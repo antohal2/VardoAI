@@ -931,7 +931,7 @@
       "id": "B017",
       "milestone": "M2",
       "title": "Реализовать Terminal module",
-      "status": "IN_PROGRESS",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B005",
@@ -953,13 +953,14 @@
         "QA-34"
       ],
       "definition_of_done": "Команды выполняются с явными argv/cwd/env; поток вывода ограничен; stop/timeout подтверждаются наблюдением группы процессов.",
-      "verification_note": "В работе: неинтерактивная команда через Terminal SDK, точное согласование, ограниченный вывод и наблюдаемая остановка управляемой группы."
+      "verification_note": "Локальный Terminal: явные argv/cwd/env, отдельное подтверждение каждого запуска, ограниченные stdout/stderr. На stop/timeout наблюдалось завершение управляемой группы; не обещается остановка отделившихся процессов или откат.",
+      "evidence_report": "docs/reports/B017_TERMINAL.md"
     },
     {
       "id": "B018",
       "milestone": "M2",
       "title": "Реализовать MCP client и сопоставление инструментов",
-      "status": "PLANNED",
+      "status": "IN_PROGRESS",
       "owner": "Hermes",
       "depends_on": [
         "B009",
@@ -980,7 +981,8 @@
         "QA-14",
         "QA-40"
       ],
-      "definition_of_done": "Работают stdio и Streamable HTTP по проверенным revisions; авторизация, schemas, paging, errors и tool catalog отражены честно."
+      "definition_of_done": "Работают stdio и Streamable HTTP по проверенным revisions; авторизация, schemas, paging, errors и tool catalog отражены честно.",
+      "verification_note": "В работе клиент MCP, проверка транспорта stdio и Streamable HTTP, каталога и разрешений."
     },
     {
       "id": "B019",
