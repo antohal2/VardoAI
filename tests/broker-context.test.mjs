@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import {run} from '../core/run.mjs';import {Store} from '../desktop/store.cjs';
+for(const decision of ['deny','ask'])test('read '+decision+' is enforced before project extraction or transport',async()=>{
+ const dir=fs.realpathSync(fs.mkdtempSync(path.join(process.env.HOME,'.hermes/cache/scratch','broker-context-')));fs.writeFileSync(path.join(dir,'source.txt'),'NEVER_EXTRACT_7832');const store=new Store(path.join(dir,'db'));store.createProject(dir);store.setConnection(dir,'synthetic');store.addSource(dir,dir,'source.txt');store.setPolicy(dir,{scope:'project',project:dir,tool:'files_read',resource:'',decision});let reads=0,transmissions=0,approvals=0;const originalRead=fs.readSync,originalFetch=globalThis.fetch;fs.readSync=(...args)=>{reads++;return originalRead(...args)};globalThis.fetch=()=>{transmissions++;throw Error('must not transmit')};try{
+ await assert.rejects(run({folder:dir,file:'source.txt',prompt:'private',model:'synthetic',projectContext:()=>store.project(dir),policy:()=>store.policy(dir),currentEpochs:()=>store.epochs(dir),approve:async preview=>{approvals++;assert.equal(preview.tool,'files_read');assert.ok(!JSON.stringify(preview).includes('NEVER_EXTRACT'));return false}}),{code:decision==='deny'?'POLICY_DENIED':'APPROVAL_DENIED'});
+ assert.equal(reads,0);assert.equal(transmissions,0);assert.equal(approvals,decision==='ask'?1:0);
+ }finally{fs.readSync=originalRead;globalThis.fetch=originalFetch;store.close()}
+});

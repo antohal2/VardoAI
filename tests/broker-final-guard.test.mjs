@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import {createToolBroker} from '../core/broker.mjs';import {makeRun} from '../core/contracts.mjs';import {scopedFiles} from '../core/files.mjs';
+test('read receipt callback revocation cannot slip between write authorization and filesystem create',async()=>{
+ const dir=fs.realpathSync(fs.mkdtempSync(path.join(process.env.HOME,'.hermes/cache/scratch','broker-final-')));fs.writeFileSync(path.join(dir,'source.txt'),'data');const files=scopedFiles(dir,'source.txt'),source=files.read();let denied=false;
+ const broker=createToolBroker({snapshot:makeRun({projectId:dir,model:'fixture'}),currentEpochs:()=>({contextEpoch:1,capabilityEpoch:1}),policy:()=>({mode:'autonomous',rules:denied?[{project:dir,tool:'files_create_markdown',scope:'project',resource:'',decision:'deny'}]:[]}),journal:m=>{if(m.kind==='Receipt'&&m.outcome==='succeeded')denied=true}});
+ const write=await broker.authorize(broker.prepare('files_create_markdown',{name:'result.md',sha256:'a'.repeat(64)},path.join(dir,'result.md')));
+ const read=await broker.authorize(broker.prepare('files_read',{path:'source.txt'},path.join(dir,'source.txt')));
+ assert.throws(()=>broker.dispatch(write,guard=>files.create('result.md','result',source,undefined,()=>broker.dispatch(read,()=>files.read()),guard)),{code:'POLICY_DENIED'});assert.equal(fs.existsSync(path.join(dir,'result.md')),false);
+});

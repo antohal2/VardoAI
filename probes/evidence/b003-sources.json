@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": 1,
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/core/src/tools/spec_plan.rs",
+      "title": "",
+      "accessed": "2026-12-02"
+    },
+    {
+      "id": 2,
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/core/src/tools/handlers/view_image.rs",
+      "title": "",
+      "accessed": "2026-12-02"
+    },
+    {
+      "id": 3,
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/core/src/tools/handlers/dynamic.rs",
+      "title": "",
+      "accessed": "2026-12-02"
+    },
+    {
+      "id": 4,
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/ext/extension-api/src/tool_policy.rs",
+      "title": "",
+      "accessed": "2026-12-02"
+    },
+    {
+      "id": 5,
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/app-server/src/extensions.rs",
+      "title": "",
+      "accessed": "2026-12-02"
+    },
+    {
+      "id": 6,
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/ext/skills/src/tools/read.rs",
+      "title": "",
+      "accessed": "2026-12-02"
+    },
+    {
+      "id": 7,
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/core/config.schema.json",
+      "title": "",
+      "accessed": "2026-12-02"
+    }
+  ]
+}

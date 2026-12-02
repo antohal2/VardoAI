@@ -56,14 +56,15 @@ export function scopedFiles(folder, file) {
       return Object.freeze({path:file, text, sha256:hash(data), identity:opened});
     } finally {if (fd !== undefined) fs.closeSync(fd);}
   }
-  function create(name, markdown, snapshot, signal) {
+  function create(name, markdown, snapshot, signal, readSource=()=>read(signal),beforeCreate=()=>{}) {
     if (typeof name !== 'string' || path.basename(name) !== name || !name.endsWith('.md') || Buffer.byteLength(markdown) > MAX_BYTES) throw fail('INVALID_OUTPUT','Invalid Markdown output');
     checkCancelled(signal); validate();
-    const current = read(signal);
+    const current = readSource();
     if (!same(current.identity, snapshot.identity) || current.sha256 !== snapshot.sha256) throw fail('STALE_SOURCE','Source changed after read; a fresh run and approval are required');
     checkCancelled(signal); validate();
     const destination = path.join(folder,name);
     let fd;
+    beforeCreate();
     try {
       fd = fs.openSync(destination, fs.constants.O_RDWR | fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_NOFOLLOW, 0o600);
     } catch (e) {
@@ -83,6 +84,8 @@ export function scopedFiles(folder, file) {
       }
       if (!saved.equals(expected) || created.size !== expected.length) throw new Error('Read-back mismatch');
       fs.closeSync(fd); fd = undefined;
+      const directory=fs.openSync(folder,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);
+      try{fs.fsyncSync(directory)}finally{fs.closeSync(directory)}
       return {path:destination, markdown};
     } catch (e) {
       throw Object.assign(fail('WRITE_UNKNOWN','Create dispatched but persistence/read-back not confirmed; inspect path before retry'), {path:destination, cause:e});

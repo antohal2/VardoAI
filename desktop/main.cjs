@@ -17,7 +17,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   tray=new Tray(nativeImage.createEmpty());tray.setTitle('VA');tray.setToolTip('VardoAI');tray.setContextMenu(Menu.buildFromTemplate([{label:'Быстрая панель',click:()=>show(panel)},{label:'Основное окно',click:()=>show(main)},{role:'quit',label:'Завершить VardoAI'}]));
   shortcut=globalShortcut.register('CommandOrControl+Shift+Space',()=>show(panel));app.on('activate',()=>show(main));
   bind('panel',()=>show(panel));bind('main',()=>show(main));
-  bind('state',()=>{const state=store.state();return {...state,project:state.folder?store.project(state.folder):null,busy:!!active,shortcut,secrets:secrets.status()}});
+  bind('state',()=>{const state=store.state();return {...state,project:state.folder?store.project(state.folder):null,policy:state.folder?store.policy(state.folder):null,busy:!!active,shortcut,secrets:secrets.status()}});
   bind('choose',async e=>{idle();const r=await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender),{properties:['openDirectory']});idle();if(!r.canceled){store.createProject(fs.realpathSync(r.filePaths[0]));refresh()}});
   bind('select',(_,folder)=>{idle();store.requireProject(folder);store.select(folder);refresh()});
   bind('addRoot',async(e,project)=>{idle();selected(project);const r=await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender),{properties:['openDirectory']});idle();selected(project);if(!r.canceled){store.addRoot(project,fs.realpathSync(r.filePaths[0]));refresh()}});
@@ -26,6 +26,15 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   bind('revokeSource',(_,project,id)=>{selected(project);if(typeof id!=='string')throw Error('Неверный источник');store.revokeSource(project,id);active?.ac.abort();refresh()});
   bind('revokeRoot',(_,project,folder)=>{selected(project);if(typeof folder!=='string')throw Error('Неверная папка');store.revokeRoot(project,folder);active?.ac.abort();refresh()});
   bind('connection',(_,project,model)=>{idle();selected(project);if(!models.includes(model))throw Error('Выберите доступную модель LM Studio');store.setConnection(project,model);refresh()});
+  async function confirmPolicy(e,project,detail,apply){
+   selected(project);const before=JSON.stringify(store.epochs(project));
+   const answer=await dialog.showMessageBox(BrowserWindow.fromWebContents(e.sender),{type:'warning',title:'Права VardoAI',message:'Изменить сохраняемые права?',detail:detail+'\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников.',buttons:['Отмена','Сохранить правило'],defaultId:0,cancelId:0});
+   selected(project);if(JSON.stringify(store.epochs(project))!==before)throw Error('Права изменились; повторите настройку');if(answer.response!==1)return false;
+   apply();active?.ac.abort();refresh();return true;
+  }
+  bind('setPolicy',async(e,project,rule)=>{selected(project);require('../core/policy.cjs').validateRule(rule);if(rule.project!==null&&rule.project!==project)throw Error('Policy project mismatch');return confirmPolicy(e,project,JSON.stringify(rule,null,2),()=>store.setPolicy(project,rule))});
+  bind('removePolicy',async(e,project,id)=>{selected(project);const rule=store.policy(project).rules.find(r=>r.id===id);if(!rule)throw Error('Unknown policy');return confirmPolicy(e,project,'Удалить правило: '+JSON.stringify(rule),()=>store.removePolicy(project,id))});
+  bind('setMode',async(e,project,mode)=>{selected(project);if(!require('../core/policy.cjs').modes.includes(mode))throw Error('Invalid autonomy mode');return confirmPolicy(e,project,'Режим: '+mode,()=>store.setMode(project,mode))});
   bind('models',async()=>{const {listModels}=await import('../core/lmstudio.mjs');models=(await listModels()).filter(x=>! /embedding/i.test(x));return models});
   bind('cancel',()=>{if(active){active.ac.abort();store.update(active.id,'Останавливается');refresh()}});
   bind('send',async(e,req)=>{
@@ -36,9 +45,9 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    const {file,prompt,model}=req;const id=store.begin(prompt,model,file),ac=new AbortController();active={id,ac};refresh();
    try{
     const {run}=await import('../core/run.mjs');
-    const out=await run({folder,file,prompt,model,runId:id,projectContext:()=>store.project(folder),currentEpochs:()=>store.epochs(folder),onContract:m=>store.record(id,'v1:'+m.kind,JSON.stringify(m)),signal:ac.signal,
+    const out=await run({folder,file,prompt,model,runId:id,projectContext:()=>store.project(folder),policy:()=>store.policy(folder),currentEpochs:()=>store.epochs(folder),onContract:m=>store.record(id,'v1:'+m.kind,JSON.stringify(m)),signal:ac.signal,
      onEvent:ev=>{store.record(id,ev.type,JSON.stringify({name:ev.name,path:ev.path,sha256:ev.sha256,code:ev.code,lineage:ev.lineage}));if(!ac.signal.aborted){store.update(id,'Выполняется',String(ev?.type??'Действие'));refresh()}},
-     approve:async({name,markdown})=>{if(ac.signal.aborted)return false;store.update(id,'Ожидает подтверждения',name);refresh();const a=await dialog.showMessageBox(BrowserWindow.fromWebContents(e.sender),{type:'question',title:'Разрешение VardoAI',message:'Создать файл '+name+'?',detail:folder+'\n\n'+markdown,buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal:ac.signal});const ok=a.response===1&&!ac.signal.aborted;store.record(id,ok?'approved_once':'denied',JSON.stringify({name,sha256:require('node:crypto').createHash('sha256').update(markdown).digest('hex')}));return ok}
+     approve:async({name,markdown,tool,resource,purpose,actionDigest})=>{if(ac.signal.aborted)return false;store.update(id,'Ожидает подтверждения',name??resource);refresh();const a=await dialog.showMessageBox(BrowserWindow.fromWebContents(e.sender),{type:'question',title:'Разрешение VardoAI',message:tool==='files_read'?'Прочитать файл для AI?':'Создать файл '+name+'?',detail:resource+'\n'+(purpose??'')+'\nAction digest: '+actionDigest+'\n\n'+(markdown??'Содержимое будет извлечено и передано выбранной модели. Предпросмотр содержимого до разрешения не выполняется.'),buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal:ac.signal});const ok=a.response===1&&!ac.signal.aborted;store.record(id,ok?'approved_once':'denied',JSON.stringify({name,resource,tool,actionDigest}));return ok}
     });store.update(id,'Завершено',out.path)
    }catch(err){store.update(id,({CANCELLED:'Остановлено',WRITE_UNKNOWN:'Нужна проверка результата',APPROVAL_DENIED:'Отклонено'})[err.code]||'Ошибка',[err.message,err.path].filter(Boolean).join(' · '))}
    finally{active=null;refresh()}
