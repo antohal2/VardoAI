@@ -812,7 +812,11 @@
       ],
       "definition_of_done": "Чтение, поиск, запись и move используют разрешённые корни; проверяются revision, симлинки и конфликт назначения; результат подтверждён.",
       "verification_note": "Чтение, поиск, создание и move без перезаписи подтверждены в packaged UI. Замена существующего файла по expected revision пока недоступна: UNSUPPORTED_ATOMIC_REPLACE.",
-      "evidence_report": "docs/reports/B012_FILES.md"
+      "evidence_report": "docs/reports/B012_FILES.md",
+      "update_investigation": {
+        "report": "docs/reports/B012_UPDATE.md",
+        "finding": "11 локальных опытов APFS: координация не исключает стороннего писателя; перенос оригинала оставляет интервал отсутствия имени. Обновление существующего файла запрещено до доказательства гарантии или явно согласованного изменения требований."
+      }
     },
     {
       "id": "B013",

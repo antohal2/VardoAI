@@ -1,0 +1,140 @@
+{
+  "observedAt": "2026-12-02T17:38:06+0700",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "scratch": "/Users/apetrenko/.hermes/cache/scratch/b012-update-90kizn92",
+  "cases": [
+    {
+      "name": "native-lease-availability",
+      "results": [
+        {
+          "errno": 1,
+          "directory": false,
+          "get": 2,
+          "type": 1,
+          "rc": -1,
+          "getErrno": 0
+        },
+        {
+          "errno": 1,
+          "directory": false,
+          "get": 2,
+          "type": 3,
+          "rc": -1,
+          "getErrno": 0
+        },
+        {
+          "errno": 1,
+          "directory": true,
+          "get": 2,
+          "type": 1,
+          "rc": -1,
+          "getErrno": 0
+        },
+        {
+          "errno": 45,
+          "directory": true,
+          "get": 2,
+          "type": 3,
+          "rc": -1,
+          "getErrno": 0
+        }
+      ],
+      "filesystem": "apfs"
+    },
+    {
+      "name": "coordinator-cooperative-only",
+      "secondBlockedForObservation": true,
+      "nonparticipantWriteDuringAccessor": "UNCOORDINATED WRITE\n"
+    },
+    {
+      "name": "detached-gap-and-metadata",
+      "observerErrno": 2,
+      "capturedIdentityRevisionMetadataRetained": true,
+      "stageMetadataEqualsOriginal": false,
+      "originalMetadata": {
+        "mode": 488,
+        "uid": 502,
+        "gid": 20,
+        "flags": 0,
+        "birthtime": 1796207885.6688876,
+        "xattrs": {
+          "com.apple.provenance": "01 02 00 2F 17 CA 9B 4B A9 20 15",
+          "com.vardo.b012.update": "73 79 6E 74 68 65 74 69 63 20 78 61 74 74 72"
+        },
+        "acl": [
+          " 0: user:apetrenko allow read,write,readattr,writeattr,readextattr,writeextattr,readsecurity"
+        ]
+      },
+      "publishedMetadata": {
+        "mode": 488,
+        "uid": 502,
+        "gid": 20,
+        "flags": 0,
+        "birthtime": 1796207885.6689935,
+        "xattrs": {
+          "com.apple.provenance": "01 02 00 2F 17 CA 9B 4B A9 20 15",
+          "com.vardo.b012.update": "73 79 6E 74 68 65 74 69 63 20 78 61 74 74 72"
+        },
+        "acl": [
+          " 0: user:apetrenko allow read,write,readattr,writeattr,readextattr,writeextattr,readsecurity"
+        ]
+      }
+    },
+    {
+      "name": "capture-mismatch-False",
+      "noClobberRestore": true,
+      "collidedCapturePreserved": false
+    },
+    {
+      "name": "capture-mismatch-True",
+      "noClobberRestore": false,
+      "collidedCapturePreserved": true
+    },
+    {
+      "name": "publish-and-restore-collision",
+      "allThreeVersionsPreserved": true
+    },
+    {
+      "name": "post-validation-retained-writer",
+      "capturedBytes": "LATE EXTERNAL EDIT\n",
+      "visibleBytes": "NEW APPROVED CONTENT\n",
+      "capturedMode": 448,
+      "visibleMode": 488,
+      "unconditionalRevisionCAS": false
+    },
+    {
+      "name": "crash-detached-False-False",
+      "recovery": "RESTORED_NO_CLOBBER",
+      "durableIntentPresent": true,
+      "capturedOriginalRetained": false
+    },
+    {
+      "name": "crash-detached-True-False",
+      "recovery": "UNKNOWN_OCCUPIED_PRESERVED",
+      "durableIntentPresent": true,
+      "capturedOriginalRetained": true
+    },
+    {
+      "name": "crash-published-False-False",
+      "recovery": "UNKNOWN_OCCUPIED_PRESERVED",
+      "durableIntentPresent": true,
+      "capturedOriginalRetained": true
+    },
+    {
+      "name": "crash-detached-False-True",
+      "recovery": "UNKNOWN_CHANGED_CAPTURE_PRESERVED",
+      "durableIntentPresent": true,
+      "capturedOriginalRetained": true
+    }
+  ],
+  "limitations": [
+    "Counterexample prototype; not linked to app",
+    "SIGKILL is not power-loss testing",
+    "No hostile same-uid transaction-dir protection",
+    "No production metadata/durability guarantee"
+  ],
+  "sourceHashes": {
+    "spikes/b012-update/probe.py": "fffa9bc408431eef7160fdb21836f9c4035df86947cf36286db0e20eb28762e1",
+    "spikes/b012-update/native-probe.m": "36b0bb8d39c73275cd00705dd763c2fdb6f3da16802a94bee9068fa572213814"
+  }
+}
