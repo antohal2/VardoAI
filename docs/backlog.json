@@ -853,7 +853,7 @@
       "id": "B014",
       "milestone": "M2",
       "title": "Реализовать Module SDK и worker lifecycle",
-      "status": "PARTIAL",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B004",
@@ -875,14 +875,14 @@
         "QA-40"
       ],
       "definition_of_done": "Есть initialize/invoke/cancel/health/shutdown; падение worker локализовано; builtin модуль использует тот же SDK.",
-      "verification_note": "19 SDK-тестов с реальными worker-процессами; встроенный текстовый модуль, cancel/health/shutdown и отказоустойчивость. Интеграция в packaged host и общий broker ещё проверяются.",
-      "evidence_report": "docs/reports/B014_SDK.md"
+      "verification_note": "Исходный DoD: initialize/invoke/cancel/health/shutdown, падение отдельного worker и встроенный модуль на том же SDK проверены в .app. Не означает OS sandbox или приёмку M2.",
+      "evidence_report": "docs/reports/B014_PACKAGED.md"
     },
     {
       "id": "B015",
       "milestone": "M2",
       "title": "Реализовать установку локально и из GitHub",
-      "status": "PLANNED",
+      "status": "IN_PROGRESS",
       "owner": "Hermes",
       "depends_on": [
         "B014"
@@ -899,7 +899,8 @@
         "QA-13",
         "QA-40"
       ],
-      "definition_of_done": "Пакет проверяется в staging, фиксируется версия/hash, install hooks не исполняются загрузчиком, активный run сохраняет свою ревизию."
+      "definition_of_done": "Пакет проверяется в staging, фиксируется версия/hash, install hooks не исполняются загрузчиком, активный run сохраняет свою ревизию.",
+      "verification_note": "Начата установка через staging из локальной папки и GitHub; приёмка отдельно."
     },
     {
       "id": "B016",

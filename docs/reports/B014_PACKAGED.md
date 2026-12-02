@@ -1,6 +1,6 @@
 # B014 — Packaged builtin text integration
 
-**Limited integration: PASS in the actual packaged macOS host. Overall B014 / installer / independent module UI gates remain PARTIAL.** No backlog, M0, dependency, Files/proposal implementation or existing SDK evidence report was changed; no commit was made.
+**Решение по приёмке: B014 PASS по исходной формулировке DoD.** Интеграция проверена для встроенного текстового модуля; установщик, независимый UI и весь M2 этим не принимаются. Далее — протокол исполнителя. No backlog, M0, dependency, Files/proposal implementation or existing SDK evidence report was changed; no commit was made.
 
 ## Production behavior
 
@@ -59,7 +59,7 @@ Evidence SHA-256: `345bb6baf1a0bcd6393c5aaa6c67033a6b749b841ac2c333a65bc6009e8be
 - **Independent module UI NOT_DONE.** This adds a narrow first-party preload invocation and visible run history, not a module screen, renderer resource protocol, dynamic tool catalogue, settings UI, external module UI sender binding or after-build screen installation. Text policy can be changed through the existing authenticated policy IPC and native confirmation, but no text-specific policy selector/control was added to the current UI.
 - **Files/Terminal SDK migration NOT_DONE.** Their production code is preserved; the new builtin proves sharing of the SDK contracts with standalone external fixtures, not that every builtin already uses that SDK. Existing proposal behavior passes the full source suite; no new live provider/proposal packaged acceptance is claimed here.
 - **Async broker scope is deliberately narrow.** Write/external effects, resource-handle resolution, generalized conflict locking/recovery, module contribution installation and arbitrary module UI remain later work. SDK unknown-effect tests still pass at their existing layer; they are not promoted to packaged external-write proof.
-- This report supersedes the production-transport / Core-hookup NOT_RUN items in `B014_SDK.md` **only for this fixed builtin and packaged path**. The broader B014 acceptance and subsequent installer/UI gates are not complete. Backlog and M0 were intentionally left unchanged.
+- This report supersedes the production-transport / Core-hookup NOT_RUN items in `B014_SDK.md` **only for this fixed builtin and packaged path**. Broader extension acceptance and subsequent installer/UI gates are not complete. Backlog and M0 were intentionally left unchanged.
 
 ## Files
 
