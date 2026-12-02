@@ -1,0 +1,40 @@
+{
+  "observedAt": "2026-12-02T13:31:26.656714+00:00",
+  "counts": {
+    "tests": 175,
+    "pass": 175,
+    "fail": 0,
+    "skipped": 0
+  },
+  "artifacts": [
+    {
+      "artifact": "B018_PACKAGED_EVIDENCE.json",
+      "cases": 12,
+      "matchedSourceHashes": 8,
+      "artifactSHA256": "7cfdce779423187511e37713b1e50077f53fdef14a5dde82b831ae81d8c2f79f"
+    },
+    {
+      "artifact": "B018_TERMINAL_REGRESSION.json",
+      "cases": 12,
+      "matchedSourceHashes": 9,
+      "artifactSHA256": "33183f8e280631f713579bb85c1fa13532a4c20b3eddefc7e0edad50555cc5cc"
+    },
+    {
+      "artifact": "B018_PROPOSAL_REGRESSION.json",
+      "cases": 3,
+      "matchedSourceHashes": 7,
+      "artifactSHA256": "965fa8b8a15be39fa5afdcf2141a9bf655711af709c48a2f64166f5483868157"
+    }
+  ],
+  "trackedChangedFiles": [
+    "README.md",
+    "core/policy.cjs",
+    "desktop/index.html",
+    "desktop/main.cjs",
+    "desktop/preload.cjs",
+    "desktop/ui.js",
+    "docs/04_EXTENSIONS.md",
+    "scripts/package.mjs"
+  ],
+  "protectedM0BacklogUnchanged": true
+}

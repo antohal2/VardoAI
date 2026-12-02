@@ -6,6 +6,19 @@
 
 Это новый самостоятельный проект. Mac-Work-Center не используется как исходная кодовая база. Начальная версия приложения проверена на целевом Mac. Статусы проверок и границы прототипа — в [отчёте M0](docs/reports/M0_REPORT.md).
 
+## MCP — bounded legacy path (B018)
+
+В main/panel есть **MCP · bounded legacy client**: stdio с отдельными executable/args/cwd либо явно доверенный numeric loopback HTTP endpoint, revisions `2025-11-25` / `2025-06-18`. Только **auth:none**; remote HTTPS, OAuth, credential refs и modern `2026-07-28` не реализованы. Каталог показывается только в выбранном проекте, соединения не сохраняются между запусками; доверие соединению и каждый точный вызов подтверждаются отдельно native-диалогами. Это доверенный исполняемый код/endpoint, не OS sandbox и не model-direct execution.
+
+```sh
+npm test
+npm run package
+node tests/mcp-packaged.mjs
+node tests/b018-proposal-packaged.mjs
+```
+
+Проверки используют только локально написанные безвредные fixture servers и synthetic data; ответы native-диалогов в harness синтетические. JSON конфигурации не предназначен для секретов. Точные схемы, ограничения протокола/авторизации, ручной reconnect/revoke и матрица доказательств: [B018_MCP](docs/reports/B018_MCP.md), [ADR 006](docs/adr/006_BOUNDED_MCP.md). Это не заявление о совместимости Mail MCP или готовности полного MVP.
+
 ## С чего начать
 
 1. Прочитать [HERMES_START.md](HERMES_START.md) и [AGENTS.md](AGENTS.md).

@@ -1,0 +1,22 @@
+> vardoai@0.1.0 package
+> node scripts/package.mjs
+
+/Users/apetrenko/.hermes/cache/scratch/vardo-package-2XFo5t/core/files-helper
+/Users/apetrenko/.hermes/cache/scratch/vardo-package-2XFo5t/core/files-helper: replacing existing signature
+Packaging app for platform darwin arm64 using electron v45.6.0
+/Users/apetrenko/dev/VardoAI/dist/VardoAI-darwin-arm64/VardoAI.app: replacing existing signature
+/Users/apetrenko/dev/VardoAI/dist/VardoAI-darwin-arm64/VardoAI.app
+{"status":"PASS","cases":12,"root":"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi"}
+{"status":"PASS","cases":3,"root":"/Users/apetrenko/.hermes/cache/scratch/b018-proposals-AK5Zes"}
+
+> vardoai@0.1.0 smoke
+> node tests/desktop-smoke.mjs
+
+Packaged shell; selected folder via injected picker; shared panel verified
+Packaged runtime probes (Keychain opt-in) {
+  sqlite: '3.54.1',
+  syntheticCDP: 'local',
+  secret: null,
+  loginItem: false
+}
+Selected project restored after packaged restart /Users/apetrenko/.hermes/cache/scratch/vardo-ui-ydfv4b

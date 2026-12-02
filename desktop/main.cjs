@@ -3,14 +3,14 @@ protocol.registerSchemesAsPrivileged([{scheme:'vardo-module',privileges:{standar
 const fs=require('node:fs');const path=require('node:path');const {pathToFileURL}=require('node:url');const {Store}=require('./store.cjs');
 const secrets=require('./secrets.cjs').initializeSecretService(require('electron').safeStorage);
 const page=pathToFileURL(path.join(__dirname,'index.html')).href;
-let store,main,panel,tray,textModule,terminalModule,moduleInstaller,moduleUI,moduleInstalling=false,active=null,models=[],shortcut=false,quitting=false,shutdownComplete=false;
+let store,main,panel,tray,textModule,terminalModule,mcp,moduleInstaller,moduleUI,moduleInstalling=false,active=null,models=[],shortcut=false,quitting=false,shutdownComplete=false;
 function win(compact){const w=new BrowserWindow({title:compact?'VardoAI · Быстрая панель':'VardoAI',width:compact?540:1000,height:compact?650:820,show:false,alwaysOnTop:compact,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}});w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault());w.on('close',e=>{if(!quitting){e.preventDefault();w.hide()}});w.loadURL(page+(compact?'#panel':''));return w}
 function show(w){w.show();w.focus()}
 function refresh(){moduleUI?.reconcileProject(store?.state().folder);for(const w of [main,panel])if(w&&!w.isDestroyed())w.webContents.send('v:changed')}
 function bind(k,f){ipcMain.handle('v:'+k,(e,...a)=>{if(quitting||![main?.webContents,panel?.webContents].includes(e.sender)||!e.senderFrame||e.senderFrame!==e.sender.mainFrame||e.senderFrame.url.split('#')[0]!==page)throw Error('Недоверенный источник');return f(e,...a)})}
 function selected(project){if(typeof project!=='string'||store.state().folder!==project)throw Error('Проект изменился');return store.project(project)}
 function idle(){if(active)throw Error('Дождитесь завершения поручения')}
-app.on('before-quit',e=>{if(shutdownComplete)return;e.preventDefault();if(quitting)return;quitting=true;active?.ac.abort();Promise.resolve(active?.done).then(()=>Promise.all([textModule?.shutdown(),terminalModule?.shutdown(),moduleUI?.shutdown()])).catch(console.error).finally(()=>{shutdownComplete=true;app.quit()})});app.on('will-quit',()=>globalShortcut.unregisterAll());
+app.on('before-quit',e=>{if(shutdownComplete)return;e.preventDefault();if(quitting)return;quitting=true;active?.ac.abort();Promise.resolve(active?.done).then(()=>Promise.all([textModule?.shutdown(),terminalModule?.shutdown(),moduleUI?.shutdown(),mcp?.close()])).catch(console.error).finally(()=>{shutdownComplete=true;app.quit()})});app.on('will-quit',()=>globalShortcut.unregisterAll());
 if(!app.requestSingleInstanceLock()){app.quit()}else{
  app.on('second-instance',()=>main&&show(main));
  app.whenReady().then(async()=>{
@@ -38,7 +38,22 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   }});
   bind('openModuleUI',(e,...args)=>{idle();if(args.length!==1)throw Error('INVALID_UI_REQUEST');return moduleUI.open(args[0],BrowserWindow.fromWebContents(e.sender));});
   bind('disableModuleUI',(_,...args)=>{if(args.length!==1)throw Error('INVALID_UI_REQUEST');return moduleUI.disable(args[0]);});
-  bind('state',async()=>{const state=store.state();return {...state,modules:await moduleInstaller.list(),moduleUI:moduleUI.status(),moduleInstalling,project:state.folder?store.project(state.folder):null,policy:state.folder?store.policy(state.folder):null,busy:!!active,shortcut,secrets:secrets.status(),textModule:textModule.status(),terminalModule:terminalModule.status()}});
+  const {MCPService}=await import('../core/mcp.mjs');
+  mcp=new MCPService({current:project=>({active:!quitting&&store.state().folder===project,...store.epochs(project)}),policy:project=>store.policy(project),journal:m=>store.record(m.runId,'mcp:'+m.kind,JSON.stringify(m)),trust:async preview=>{
+   const answer=await dialog.showMessageBox(main,{type:'warning',title:'Доверие MCP',message:'Доверять точному MCP-процессу / loopback endpoint на этот запуск приложения?',detail:JSON.stringify(preview,null,2)+'\n\nТолько auth:none. Не вводите секреты в JSON/argv/URL. stdio получает фиксированный env, но исполняемый код имеет ambient-права пользователя, НЕ OS sandbox. Доверие разрешает запуск сервера и discovery, но не вызовы инструментов. Ревизия протокола закреплена; remote HTTPS/OAuth пока не поддерживаются.',buttons:['Отклонить','Доверять соединению'],defaultId:0,cancelId:0,signal:active?.ac.signal});return answer.response===1&&!quitting;
+  },approve:async preview=>{
+   store.update(preview.action.runId,'Ожидает подтверждения',preview.action.tool);refresh();const answer=await dialog.showMessageBox(main,{type:'warning',title:'Разрешение MCP',message:'Разрешить точный внешний вызов один раз?',detail:JSON.stringify(preview,null,2)+'\n\nАннотации сервера не являются правами. Результат — недоверенные данные. Отмена/ошибка не гарантируют откат внешних эффектов. Повторов автоматически нет.',buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal:active?.ac.signal});return answer.response===1&&!quitting;
+  }});
+  async function mcpOperation(kind,request){
+   idle();const folder=store.state().folder;selected(folder);const id=store.begin('MCP · '+kind,'MCP bounded client','synthetic / explicit connection'),ac=new AbortController();let finish;active={id,ac,done:new Promise(r=>finish=r)};refresh();
+   try{const result=kind==='connect'?await mcp.connect(folder,request,{signal:ac.signal}):await mcp.invoke(folder,request,{runId:id,signal:ac.signal});store.update(id,result.isError?'Ошибка инструмента':'Завершено',JSON.stringify(result));return {ok:true,result};}
+   catch(error){store.update(id,error.code==='EFFECT_UNKNOWN'?'Нужна проверка результата':['CANCELLED','STALE_SCOPE'].includes(error.code)?'Остановлено':['POLICY_DENIED','APPROVAL_DENIED','HOST_TRUST_DENIED'].includes(error.code)?'Отклонено':'Ошибка',error.code??'MCP_FAILED');return {ok:false,code:error.code??'MCP_FAILED'};}
+   finally{active=null;finish();refresh()}
+  }
+  bind('mcpConnect',(_, ...requests)=>{if(requests.length!==1)throw Error('INVALID_INPUT');return mcpOperation('connect',requests[0])});
+  bind('mcpCall',(_, ...requests)=>{if(requests.length!==1)throw Error('INVALID_INPUT');return mcpOperation('call',requests[0])});
+  bind('mcpRevoke',(_, ...requests)=>{if(requests.length!==1||typeof requests[0]!=='string')throw Error('INVALID_INPUT');const project=store.state().folder;selected(project);mcp.revoke(project,requests[0]);refresh();return {ok:true}});
+  bind('state',async()=>{const state=store.state();return {...state,mcp:mcp.list(state.folder),modules:await moduleInstaller.list(),moduleUI:moduleUI.status(),moduleInstalling,project:state.folder?store.project(state.folder):null,policy:state.folder?store.policy(state.folder):null,busy:!!active,shortcut,secrets:secrets.status(),textModule:textModule.status(),terminalModule:terminalModule.status()}});
   // Installer authority stays in the trusted host. Renderer cannot supply trust,
   // review IDs, filesystem destinations or activation flags.
   async function installModule(e,load){

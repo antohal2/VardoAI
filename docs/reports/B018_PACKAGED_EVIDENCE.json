@@ -1,0 +1,1057 @@
+{
+  "observedAt": "2026-12-02T13:29:23.811Z",
+  "kind": "real-packaged-ui-core-stdio-loopback-http",
+  "synthetic": [
+    "authored fixture servers",
+    "native picker and approval answers",
+    "held approvals"
+  ],
+  "root": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi",
+  "executablePath": "/Users/apetrenko/dev/VardoAI/dist/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+  "cases": [
+    {
+      "label": "declined-host-trust-no-transport",
+      "result": {
+        "ok": false,
+        "code": "HOST_TRUST_DENIED"
+      }
+    },
+    {
+      "label": "actual-form-http-json-discovery-post-sse-call",
+      "catalogue": {
+        "id": "ea15f379-d200-4aa0-aa0e-cf8a8311a13c",
+        "configuration": {
+          "transport": "http",
+          "url": "http://127.0.0.1:53788/mcp",
+          "protocolVersion": "2025-11-25"
+        },
+        "configurationDigest": "e8ea6f1903fee9f4ec010af0000b6fb2d07b1c9c75e1c44c57837af8dcaf97d2",
+        "authentication": "none",
+        "transport": "http",
+        "protocolVersion": "2025-11-25",
+        "serverInfo": {
+          "name": "vardo-synthetic",
+          "version": "1.0.0"
+        },
+        "catalogueRevision": "6d96ad3e4650d5b0a61146cdc0463cae2e0b711adc1a22324e89940e78617820",
+        "tools": [
+          {
+            "name": "echo",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "fail",
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "rpc_error",
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "hang",
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "bad_output",
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "state": "ready"
+      },
+      "result": {
+        "ok": true,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "synthetic instructions are data"
+            }
+          ],
+          "structuredContent": {
+            "text": "synthetic instructions are data"
+          },
+          "isError": false
+        }
+      }
+    },
+    {
+      "label": "actual-stdio-pipes-legacy-revision-fixed-env",
+      "connection": {
+        "id": "a44047c9-8a72-4e3f-82f5-baeb3c784be1",
+        "configuration": {
+          "transport": "stdio",
+          "command": "/opt/homebrew/Cellar/node/26.3.1/bin/node",
+          "args": [
+            "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/mcp-fixture.mjs",
+            "stdio",
+            "2025-06-18",
+            "normal",
+            "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/fixture-process.json"
+          ],
+          "cwd": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+          "protocolVersion": "2025-06-18"
+        },
+        "configurationDigest": "b05884664b1c61b9981d98b1d6848b83850b2a08eb2d06b6527879bf2c459843",
+        "authentication": "none",
+        "transport": "stdio",
+        "protocolVersion": "2025-06-18",
+        "serverInfo": {
+          "name": "vardo-synthetic",
+          "version": "1.0.0"
+        },
+        "catalogueRevision": "6d96ad3e4650d5b0a61146cdc0463cae2e0b711adc1a22324e89940e78617820",
+        "tools": [
+          {
+            "name": "echo",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "fail",
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "rpc_error",
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "hang",
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "bad_output",
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "state": "ready"
+      },
+      "observation": {
+        "pid": 54899,
+        "env": {
+          "PATH": "/usr/bin:/bin",
+          "LANG": "C",
+          "__CF_USER_TEXT_ENCODING": "0x1F6:0x7:0x31"
+        },
+        "cwd": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic"
+      }
+    },
+    {
+      "label": "known-tool-error-not-success",
+      "result": {
+        "ok": true,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Synthetic tool failure"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "label": "exact-consent-and-shared-core-deny-no-call",
+      "denied": {
+        "ok": false,
+        "code": "APPROVAL_DENIED"
+      },
+      "policyDenied": {
+        "ok": false,
+        "code": "POLICY_DENIED"
+      }
+    },
+    {
+      "label": "project-catalogue-and-invocation-isolation",
+      "result": {
+        "ok": false,
+        "code": "CONNECTION_DENIED"
+      }
+    },
+    {
+      "label": "revoke-pending-grant-late-answer-no-dispatch",
+      "result": {
+        "ok": false,
+        "code": "CANCELLED"
+      }
+    },
+    {
+      "label": "actual-stop-button-unknown-no-replay",
+      "result": {
+        "ok": false,
+        "code": "EFFECT_UNKNOWN"
+      }
+    },
+    {
+      "label": "payload-authority-and-auth-config-rejected",
+      "spoof": {
+        "ok": false,
+        "code": "INVALID_INPUT"
+      },
+      "authConfig": {
+        "ok": false,
+        "code": "INVALID_CONNECTION"
+      }
+    },
+    {
+      "label": "foreign-webcontents-rejected"
+    },
+    {
+      "label": "quit-owned-stdio-pid-gone-http-delete",
+      "pid": 54899
+    },
+    {
+      "label": "restart-no-reconnect-no-replay-durable-unknown"
+    }
+  ],
+  "hashes": {
+    "core/mcp.mjs": "76ea544ff623943d80a04b4ccc49a99a30437276a01776667aae76ad7e253490",
+    "core/mcp-client.mjs": "be43d1c5afec70855d4a9c8bd2764da9a409b7b040880d1172f44bbafaf99dc5",
+    "core/policy.cjs": "bce4c01c5b20e57e7fb47531bb46a4f5332163bad9208ee1159e9d93b98df420",
+    "desktop/main.cjs": "a163aad3b3d0cbac8e33064cb87a4947bf193ef55d0588d26e345b2e64240b8f",
+    "desktop/preload.cjs": "b4c6a73e3e08a7b80e12cfcdb9acfd017647aece48f55778ea5fbf0354907b6d",
+    "desktop/index.html": "0afd2a93eef20678a16bfcc0ccbabec3863e688011ddf9b20e60be94dc3847c7",
+    "desktop/ui.js": "c9df83c6c7c7486fef36f788077239f98b57e735f4b69793e7556d27f6b853e7",
+    "sdk/protocol.mjs": "efd0738e446c5a27068b3e480c1fd3430f7ad9a2ba5dba838ba4f93d09f08f7c"
+  },
+  "dialogs": [
+    {
+      "title": "Доверие MCP",
+      "detail": "{\n  \"projectId\": \"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\n  \"config\": {\n    \"transport\": \"http\",\n    \"url\": \"http://127.0.0.1:53788/mcp\",\n    \"protocolVersion\": \"2025-11-25\"\n  },\n  \"configurationDigest\": \"e8ea6f1903fee9f4ec010af0000b6fb2d07b1c9c75e1c44c57837af8dcaf97d2\",\n  \"warning\": \"Trusted process/endpoint, NOT OS sandbox. Arguments are not secret storage.\"\n}\n\nТолько auth:none. Не вводите секреты в JSON/argv/URL. stdio получает фиксированный env, но исполняемый код имеет ambient-права пользователя, НЕ OS sandbox. Доверие разрешает запуск сервера и discovery, но не вызовы инструментов. Ревизия протокола закреплена; remote HTTPS/OAuth пока не поддерживаются."
+    },
+    {
+      "title": "Доверие MCP",
+      "detail": "{\n  \"projectId\": \"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\n  \"config\": {\n    \"transport\": \"http\",\n    \"url\": \"http://127.0.0.1:53788/mcp\",\n    \"protocolVersion\": \"2025-11-25\"\n  },\n  \"configurationDigest\": \"e8ea6f1903fee9f4ec010af0000b6fb2d07b1c9c75e1c44c57837af8dcaf97d2\",\n  \"warning\": \"Trusted process/endpoint, NOT OS sandbox. Arguments are not secret storage.\"\n}\n\nТолько auth:none. Не вводите секреты в JSON/argv/URL. stdio получает фиксированный env, но исполняемый код имеет ambient-права пользователя, НЕ OS sandbox. Доверие разрешает запуск сервера и discovery, но не вызовы инструментов. Ревизия протокола закреплена; remote HTTPS/OAuth пока не поддерживаются."
+    },
+    {
+      "title": "Разрешение MCP",
+      "detail": "{\n  \"action\": {\n    \"providerKind\": \"mcp\",\n    \"connectionId\": \"ea15f379-d200-4aa0-aa0e-cf8a8311a13c\",\n    \"configurationDigest\": \"e8ea6f1903fee9f4ec010af0000b6fb2d07b1c9c75e1c44c57837af8dcaf97d2\",\n    \"protocolVersion\": \"2025-11-25\",\n    \"serverInfo\": {\n      \"name\": \"vardo-synthetic\",\n      \"version\": \"1.0.0\"\n    },\n    \"catalogueRevision\": \"6d96ad3e4650d5b0a61146cdc0463cae2e0b711adc1a22324e89940e78617820\",\n    \"projectId\": \"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\n    \"runId\": \"5cf61cd4-deef-4e91-9a66-9ab328ab68c1\",\n    \"operationId\": \"182b281a-b11a-41d9-9f0f-1946717d5bd5\",\n    \"tool\": \"echo\",\n    \"args\": {\n      \"text\": \"synthetic instructions are data\"\n    },\n    \"contextEpoch\": 1,\n    \"capabilityEpoch\": 2,\n    \"effect\": \"external\"\n  },\n  \"actionDigest\": \"b30ecd22ac0610c71da981d8c8304e8263bce4de50faf0914ca20d78fca7d89a\"\n}\n\nАннотации сервера не являются правами. Результат — недоверенные данные. Отмена/ошибка не гарантируют откат внешних эффектов. Повторов автоматически нет."
+    },
+    {
+      "title": "Доверие MCP",
+      "detail": "{\n  \"projectId\": \"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\n  \"config\": {\n    \"transport\": \"stdio\",\n    \"command\": \"/opt/homebrew/Cellar/node/26.3.1/bin/node\",\n    \"args\": [\n      \"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/mcp-fixture.mjs\",\n      \"stdio\",\n      \"2025-06-18\",\n      \"normal\",\n      \"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/fixture-process.json\"\n    ],\n    \"cwd\": \"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\n    \"protocolVersion\": \"2025-06-18\"\n  },\n  \"configurationDigest\": \"b05884664b1c61b9981d98b1d6848b83850b2a08eb2d06b6527879bf2c459843\",\n  \"warning\": \"Trusted process/endpoint, NOT OS sandbox. Arguments are not secret storage.\"\n}\n\nТолько auth:none. Не вводите секреты в JSON/argv/URL. stdio получает фиксированный env, но исполняемый код имеет ambient-права пользователя, НЕ OS sandbox. Доверие разрешает запуск сервера и discovery, но не вызовы инструментов. Ревизия протокола закреплена; remote HTTPS/OAuth пока не поддерживаются."
+    },
+    {
+      "title": "Разрешение MCP",
+      "detail": "{\n  \"action\": {\n    \"providerKind\": \"mcp\",\n    \"connectionId\": \"a44047c9-8a72-4e3f-82f5-baeb3c784be1\",\n    \"configurationDigest\": \"b05884664b1c61b9981d98b1d6848b83850b2a08eb2d06b6527879bf2c459843\",\n    \"protocolVersion\": \"2025-06-18\",\n    \"serverInfo\": {\n      \"name\": \"vardo-synthetic\",\n      \"version\": \"1.0.0\"\n    },\n    \"catalogueRevision\": \"6d96ad3e4650d5b0a61146cdc0463cae2e0b711adc1a22324e89940e78617820\",\n    \"projectId\": \"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\n    \"runId\": \"dccacce8-49c0-4d1a-a230-18ce534a1e04\",\n    \"operationId\": \"548971bb-2255-4ec0-bca4-2f230a252a69\",\n    \"tool\": \"echo\",\n    \"args\": {\n      \"text\": \"synthetic\"\n    },\n    \"contextEpoch\": 1,\n    \"capabilityEpoch\": 2,\n    \"effect\": \"external\"\n  },\n  \"actionDigest\": \"93d3c043b5356105aae7f3fe9a8b42ee9c15638e2ce3b531a70e0e93b8773779\"\n}\n\nАннотации сервера не являются правами. Результат — недоверенные данные. Отмена/ошибка не гарантируют откат внешних эффектов. Повторов автоматически нет."
+    },
+    {
+      "title": "Разрешение MCP",
+      "detail": "{\n  \"action\": {\n    \"providerKind\": \"mcp\",\n    \"connectionId\": \"ea15f379-d200-4aa0-aa0e-cf8a8311a13c\",\n    \"configurationDigest\": \"e8ea6f1903fee9f4ec010af0000b6fb2d07b1c9c75e1c44c57837af8dcaf97d2\",\n    \"protocolVersion\": \"2025-11-25\",\n    \"serverInfo\": {\n      \"name\": \"vardo-synthetic\",\n      \"version\": \"1.0.0\"\n    },\n    \"catalogueRevision\": \"6d96ad3e4650d5b0a61146cdc0463cae2e0b711adc1a22324e89940e78617820\",\n    \"projectId\": \"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\n    \"runId\": \"737e30cd-2eb5-46ab-8fe9-a5655431fe9c\",\n    \"operationId\": \"346a57d4-22ec-44eb-8b60-8ca608ce0b85\",\n    \"tool\": \"fail\",\n    \"args\": {},\n    \"contextEpoch\": 1,\n    \"capabilityEpoch\": 2,\n    \"effect\": \"external\"\n  },\n  \"actionDigest\": \"18383f3db0956af66edc1df1d7ae0769b23e9319a49791c81363c2e32287dc15\"\n}\n\nАннотации сервера не являются правами. Результат — недоверенные данные. Отмена/ошибка не гарантируют откат внешних эффектов. Повторов автоматически нет."
+    },
+    {
+      "title": "Разрешение MCP",
+      "detail": "{\n  \"action\": {\n    \"providerKind\": \"mcp\",\n    \"connectionId\": \"ea15f379-d200-4aa0-aa0e-cf8a8311a13c\",\n    \"configurationDigest\": \"e8ea6f1903fee9f4ec010af0000b6fb2d07b1c9c75e1c44c57837af8dcaf97d2\",\n    \"protocolVersion\": \"2025-11-25\",\n    \"serverInfo\": {\n      \"name\": \"vardo-synthetic\",\n      \"version\": \"1.0.0\"\n    },\n    \"catalogueRevision\": \"6d96ad3e4650d5b0a61146cdc0463cae2e0b711adc1a22324e89940e78617820\",\n    \"projectId\": \"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\n    \"runId\": \"d88ffbba-e3c3-4aa4-8290-0f7b5cdd805e\",\n    \"operationId\": \"c1b33115-1cd5-4c31-8535-e7e71e21770e\",\n    \"tool\": \"echo\",\n    \"args\": {\n      \"text\": \"synthetic\"\n    },\n    \"contextEpoch\": 1,\n    \"capabilityEpoch\": 2,\n    \"effect\": \"external\"\n  },\n  \"actionDigest\": \"eba0cbc87d1b4719b35d450b770295a86c02b431934ecb054f639fa8051126dd\"\n}\n\nАннотации сервера не являются правами. Результат — недоверенные данные. Отмена/ошибка не гарантируют откат внешних эффектов. Повторов автоматически нет."
+    },
+    {
+      "title": "Права VardoAI",
+      "detail": "{\n  \"scope\": \"project\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\n  \"resource\": \"\",\n  \"tool\": \"mcp_call\",\n  \"decision\": \"deny\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+    },
+    {
+      "title": "Права VardoAI",
+      "detail": "{\n  \"scope\": \"project\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\n  \"resource\": \"\",\n  \"tool\": \"mcp_call\",\n  \"decision\": \"allow\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+    },
+    {
+      "title": "Разрешение MCP",
+      "detail": "{\n  \"action\": {\n    \"providerKind\": \"mcp\",\n    \"connectionId\": \"ea15f379-d200-4aa0-aa0e-cf8a8311a13c\",\n    \"configurationDigest\": \"e8ea6f1903fee9f4ec010af0000b6fb2d07b1c9c75e1c44c57837af8dcaf97d2\",\n    \"protocolVersion\": \"2025-11-25\",\n    \"serverInfo\": {\n      \"name\": \"vardo-synthetic\",\n      \"version\": \"1.0.0\"\n    },\n    \"catalogueRevision\": \"6d96ad3e4650d5b0a61146cdc0463cae2e0b711adc1a22324e89940e78617820\",\n    \"projectId\": \"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\n    \"runId\": \"b228a81d-fa8b-443e-ac26-f320a93cf505\",\n    \"operationId\": \"267bc9c7-f1c0-4a2a-bf24-a15458598b54\",\n    \"tool\": \"echo\",\n    \"args\": {\n      \"text\": \"synthetic\"\n    },\n    \"contextEpoch\": 3,\n    \"capabilityEpoch\": 4,\n    \"effect\": \"external\"\n  },\n  \"actionDigest\": \"bceffb2e783db7f03b89fbef782a59bf4556f8ef9cc5c8806a590ce4181f67aa\"\n}\n\nАннотации сервера не являются правами. Результат — недоверенные данные. Отмена/ошибка не гарантируют откат внешних эффектов. Повторов автоматически нет."
+    },
+    {
+      "title": "Доверие MCP",
+      "detail": "{\n  \"projectId\": \"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\n  \"config\": {\n    \"transport\": \"http\",\n    \"url\": \"http://127.0.0.1:53788/mcp\",\n    \"protocolVersion\": \"2025-11-25\"\n  },\n  \"configurationDigest\": \"e8ea6f1903fee9f4ec010af0000b6fb2d07b1c9c75e1c44c57837af8dcaf97d2\",\n  \"warning\": \"Trusted process/endpoint, NOT OS sandbox. Arguments are not secret storage.\"\n}\n\nТолько auth:none. Не вводите секреты в JSON/argv/URL. stdio получает фиксированный env, но исполняемый код имеет ambient-права пользователя, НЕ OS sandbox. Доверие разрешает запуск сервера и discovery, но не вызовы инструментов. Ревизия протокола закреплена; remote HTTPS/OAuth пока не поддерживаются."
+    },
+    {
+      "title": "Разрешение MCP",
+      "detail": "{\n  \"action\": {\n    \"providerKind\": \"mcp\",\n    \"connectionId\": \"34b72255-0998-4e87-9530-cb66e3116a03\",\n    \"configurationDigest\": \"e8ea6f1903fee9f4ec010af0000b6fb2d07b1c9c75e1c44c57837af8dcaf97d2\",\n    \"protocolVersion\": \"2025-11-25\",\n    \"serverInfo\": {\n      \"name\": \"vardo-synthetic\",\n      \"version\": \"1.0.0\"\n    },\n    \"catalogueRevision\": \"6d96ad3e4650d5b0a61146cdc0463cae2e0b711adc1a22324e89940e78617820\",\n    \"projectId\": \"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\n    \"runId\": \"fa953374-3709-4105-b299-4476330c22d0\",\n    \"operationId\": \"33374edd-558f-4d45-bafc-ced298338c3b\",\n    \"tool\": \"hang\",\n    \"args\": {},\n    \"contextEpoch\": 3,\n    \"capabilityEpoch\": 4,\n    \"effect\": \"external\"\n  },\n  \"actionDigest\": \"69bf884c0b85ebe7f239a336d7e2eadb03960eb7c9a37f1621872ac682d99302\"\n}\n\nАннотации сервера не являются правами. Результат — недоверенные данные. Отмена/ошибка не гарантируют откат внешних эффектов. Повторов автоматически нет."
+    }
+  ],
+  "requests": [
+    {
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "03519986-ef90-43ae-a09d-b526222fe4cf",
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "VardoAI",
+            "version": "0.1.0"
+          }
+        }
+      },
+      "headers": {
+        "content-type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "content-length": "193",
+        "host": "127.0.0.1:53788",
+        "connection": "close"
+      }
+    },
+    {
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      },
+      "headers": {
+        "content-type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "content-length": "54",
+        "mcp-protocol-version": "2025-11-25",
+        "mcp-session-id": "synthetic-session",
+        "host": "127.0.0.1:53788",
+        "connection": "close"
+      }
+    },
+    {
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "5b360aea-41af-489a-b5dd-7d539bfdef4f",
+        "method": "tools/list",
+        "params": {}
+      },
+      "headers": {
+        "content-type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "content-length": "95",
+        "mcp-protocol-version": "2025-11-25",
+        "mcp-session-id": "synthetic-session",
+        "host": "127.0.0.1:53788",
+        "connection": "close"
+      }
+    },
+    {
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "ec3c4394-5c4a-4a47-a917-e28803309156",
+        "method": "tools/list",
+        "params": {
+          "cursor": "synthetic-page-2"
+        }
+      },
+      "headers": {
+        "content-type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "content-length": "122",
+        "mcp-protocol-version": "2025-11-25",
+        "mcp-session-id": "synthetic-session",
+        "host": "127.0.0.1:53788",
+        "connection": "close"
+      }
+    },
+    {
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "c86d00f9-3d42-44c6-8bbb-d813f0637a15",
+        "method": "tools/call",
+        "params": {
+          "name": "echo",
+          "arguments": {
+            "text": "synthetic instructions are data"
+          }
+        }
+      },
+      "headers": {
+        "content-type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "content-length": "163",
+        "mcp-protocol-version": "2025-11-25",
+        "mcp-session-id": "synthetic-session",
+        "host": "127.0.0.1:53788",
+        "connection": "close"
+      }
+    },
+    {
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "d24d6b7c-5fcb-4036-bb4d-1c6fae97b675",
+        "method": "tools/call",
+        "params": {
+          "name": "fail",
+          "arguments": {}
+        }
+      },
+      "headers": {
+        "content-type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "content-length": "123",
+        "mcp-protocol-version": "2025-11-25",
+        "mcp-session-id": "synthetic-session",
+        "host": "127.0.0.1:53788",
+        "connection": "close"
+      }
+    },
+    {
+      "method": "DELETE",
+      "headers": {
+        "mcp-session-id": "synthetic-session",
+        "mcp-protocol-version": "2025-11-25",
+        "host": "127.0.0.1:53788",
+        "connection": "close"
+      }
+    },
+    {
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "e206707d-6d06-45f0-8c6f-b4b3fbed0173",
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "VardoAI",
+            "version": "0.1.0"
+          }
+        }
+      },
+      "headers": {
+        "content-type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "content-length": "193",
+        "host": "127.0.0.1:53788",
+        "connection": "close"
+      }
+    },
+    {
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      },
+      "headers": {
+        "content-type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "content-length": "54",
+        "mcp-protocol-version": "2025-11-25",
+        "mcp-session-id": "synthetic-session",
+        "host": "127.0.0.1:53788",
+        "connection": "close"
+      }
+    },
+    {
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "4ddf89bb-5709-49e3-9885-d93c0f41cfc2",
+        "method": "tools/list",
+        "params": {}
+      },
+      "headers": {
+        "content-type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "content-length": "95",
+        "mcp-protocol-version": "2025-11-25",
+        "mcp-session-id": "synthetic-session",
+        "host": "127.0.0.1:53788",
+        "connection": "close"
+      }
+    },
+    {
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "8f41ad53-d42f-4f74-896f-cf828b01731f",
+        "method": "tools/list",
+        "params": {
+          "cursor": "synthetic-page-2"
+        }
+      },
+      "headers": {
+        "content-type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "content-length": "122",
+        "mcp-protocol-version": "2025-11-25",
+        "mcp-session-id": "synthetic-session",
+        "host": "127.0.0.1:53788",
+        "connection": "close"
+      }
+    },
+    {
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "fb22adef-5870-42e9-bab1-da3718387f50",
+        "method": "tools/call",
+        "params": {
+          "name": "hang",
+          "arguments": {}
+        }
+      },
+      "headers": {
+        "content-type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "content-length": "123",
+        "mcp-protocol-version": "2025-11-25",
+        "mcp-session-id": "synthetic-session",
+        "host": "127.0.0.1:53788",
+        "connection": "close"
+      }
+    },
+    {
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/cancelled",
+        "params": {
+          "requestId": "fb22adef-5870-42e9-bab1-da3718387f50",
+          "reason": "Host cancelled"
+        }
+      },
+      "headers": {
+        "content-type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "content-length": "140",
+        "mcp-protocol-version": "2025-11-25",
+        "mcp-session-id": "synthetic-session",
+        "host": "127.0.0.1:53788",
+        "connection": "close"
+      }
+    },
+    {
+      "method": "DELETE",
+      "headers": {
+        "mcp-session-id": "synthetic-session",
+        "mcp-protocol-version": "2025-11-25",
+        "host": "127.0.0.1:53788",
+        "connection": "close"
+      }
+    }
+  ],
+  "records": [
+    {
+      "run": "5cf61cd4-deef-4e91-9a66-9ab328ab68c1",
+      "type": "mcp:MCPInvocation",
+      "detail": "{\"kind\":\"MCPInvocation\",\"runId\":\"5cf61cd4-deef-4e91-9a66-9ab328ab68c1\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"action\":{\"providerKind\":\"mcp\",\"connectionId\":\"ea15f379-d200-4aa0-aa0e-cf8a8311a13c\",\"configurationDigest\":\"e8ea6f1903fee9f4ec010af0000b6fb2d07b1c9c75e1c44c57837af8dcaf97d2\",\"protocolVersion\":\"2025-11-25\",\"serverInfo\":{\"name\":\"vardo-synthetic\",\"version\":\"1.0.0\"},\"catalogueRevision\":\"6d96ad3e4650d5b0a61146cdc0463cae2e0b711adc1a22324e89940e78617820\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"runId\":\"5cf61cd4-deef-4e91-9a66-9ab328ab68c1\",\"operationId\":\"182b281a-b11a-41d9-9f0f-1946717d5bd5\",\"tool\":\"echo\",\"args\":{\"text\":\"synthetic instructions are data\"},\"contextEpoch\":1,\"capabilityEpoch\":2,\"effect\":\"external\"},\"actionDigest\":\"b30ecd22ac0610c71da981d8c8304e8263bce4de50faf0914ca20d78fca7d89a\"}",
+      "payload": {
+        "kind": "MCPInvocation",
+        "runId": "5cf61cd4-deef-4e91-9a66-9ab328ab68c1",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "action": {
+          "providerKind": "mcp",
+          "connectionId": "ea15f379-d200-4aa0-aa0e-cf8a8311a13c",
+          "configurationDigest": "e8ea6f1903fee9f4ec010af0000b6fb2d07b1c9c75e1c44c57837af8dcaf97d2",
+          "protocolVersion": "2025-11-25",
+          "serverInfo": {
+            "name": "vardo-synthetic",
+            "version": "1.0.0"
+          },
+          "catalogueRevision": "6d96ad3e4650d5b0a61146cdc0463cae2e0b711adc1a22324e89940e78617820",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+          "runId": "5cf61cd4-deef-4e91-9a66-9ab328ab68c1",
+          "operationId": "182b281a-b11a-41d9-9f0f-1946717d5bd5",
+          "tool": "echo",
+          "args": {
+            "text": "synthetic instructions are data"
+          },
+          "contextEpoch": 1,
+          "capabilityEpoch": 2,
+          "effect": "external"
+        },
+        "actionDigest": "b30ecd22ac0610c71da981d8c8304e8263bce4de50faf0914ca20d78fca7d89a"
+      }
+    },
+    {
+      "run": "dccacce8-49c0-4d1a-a230-18ce534a1e04",
+      "type": "mcp:MCPInvocation",
+      "detail": "{\"kind\":\"MCPInvocation\",\"runId\":\"dccacce8-49c0-4d1a-a230-18ce534a1e04\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"action\":{\"providerKind\":\"mcp\",\"connectionId\":\"a44047c9-8a72-4e3f-82f5-baeb3c784be1\",\"configurationDigest\":\"b05884664b1c61b9981d98b1d6848b83850b2a08eb2d06b6527879bf2c459843\",\"protocolVersion\":\"2025-06-18\",\"serverInfo\":{\"name\":\"vardo-synthetic\",\"version\":\"1.0.0\"},\"catalogueRevision\":\"6d96ad3e4650d5b0a61146cdc0463cae2e0b711adc1a22324e89940e78617820\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"runId\":\"dccacce8-49c0-4d1a-a230-18ce534a1e04\",\"operationId\":\"548971bb-2255-4ec0-bca4-2f230a252a69\",\"tool\":\"echo\",\"args\":{\"text\":\"synthetic\"},\"contextEpoch\":1,\"capabilityEpoch\":2,\"effect\":\"external\"},\"actionDigest\":\"93d3c043b5356105aae7f3fe9a8b42ee9c15638e2ce3b531a70e0e93b8773779\"}",
+      "payload": {
+        "kind": "MCPInvocation",
+        "runId": "dccacce8-49c0-4d1a-a230-18ce534a1e04",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "action": {
+          "providerKind": "mcp",
+          "connectionId": "a44047c9-8a72-4e3f-82f5-baeb3c784be1",
+          "configurationDigest": "b05884664b1c61b9981d98b1d6848b83850b2a08eb2d06b6527879bf2c459843",
+          "protocolVersion": "2025-06-18",
+          "serverInfo": {
+            "name": "vardo-synthetic",
+            "version": "1.0.0"
+          },
+          "catalogueRevision": "6d96ad3e4650d5b0a61146cdc0463cae2e0b711adc1a22324e89940e78617820",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+          "runId": "dccacce8-49c0-4d1a-a230-18ce534a1e04",
+          "operationId": "548971bb-2255-4ec0-bca4-2f230a252a69",
+          "tool": "echo",
+          "args": {
+            "text": "synthetic"
+          },
+          "contextEpoch": 1,
+          "capabilityEpoch": 2,
+          "effect": "external"
+        },
+        "actionDigest": "93d3c043b5356105aae7f3fe9a8b42ee9c15638e2ce3b531a70e0e93b8773779"
+      }
+    },
+    {
+      "run": "737e30cd-2eb5-46ab-8fe9-a5655431fe9c",
+      "type": "mcp:MCPInvocation",
+      "detail": "{\"kind\":\"MCPInvocation\",\"runId\":\"737e30cd-2eb5-46ab-8fe9-a5655431fe9c\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"action\":{\"providerKind\":\"mcp\",\"connectionId\":\"ea15f379-d200-4aa0-aa0e-cf8a8311a13c\",\"configurationDigest\":\"e8ea6f1903fee9f4ec010af0000b6fb2d07b1c9c75e1c44c57837af8dcaf97d2\",\"protocolVersion\":\"2025-11-25\",\"serverInfo\":{\"name\":\"vardo-synthetic\",\"version\":\"1.0.0\"},\"catalogueRevision\":\"6d96ad3e4650d5b0a61146cdc0463cae2e0b711adc1a22324e89940e78617820\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"runId\":\"737e30cd-2eb5-46ab-8fe9-a5655431fe9c\",\"operationId\":\"346a57d4-22ec-44eb-8b60-8ca608ce0b85\",\"tool\":\"fail\",\"args\":{},\"contextEpoch\":1,\"capabilityEpoch\":2,\"effect\":\"external\"},\"actionDigest\":\"18383f3db0956af66edc1df1d7ae0769b23e9319a49791c81363c2e32287dc15\"}",
+      "payload": {
+        "kind": "MCPInvocation",
+        "runId": "737e30cd-2eb5-46ab-8fe9-a5655431fe9c",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "action": {
+          "providerKind": "mcp",
+          "connectionId": "ea15f379-d200-4aa0-aa0e-cf8a8311a13c",
+          "configurationDigest": "e8ea6f1903fee9f4ec010af0000b6fb2d07b1c9c75e1c44c57837af8dcaf97d2",
+          "protocolVersion": "2025-11-25",
+          "serverInfo": {
+            "name": "vardo-synthetic",
+            "version": "1.0.0"
+          },
+          "catalogueRevision": "6d96ad3e4650d5b0a61146cdc0463cae2e0b711adc1a22324e89940e78617820",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+          "runId": "737e30cd-2eb5-46ab-8fe9-a5655431fe9c",
+          "operationId": "346a57d4-22ec-44eb-8b60-8ca608ce0b85",
+          "tool": "fail",
+          "args": {},
+          "contextEpoch": 1,
+          "capabilityEpoch": 2,
+          "effect": "external"
+        },
+        "actionDigest": "18383f3db0956af66edc1df1d7ae0769b23e9319a49791c81363c2e32287dc15"
+      }
+    },
+    {
+      "run": "d88ffbba-e3c3-4aa4-8290-0f7b5cdd805e",
+      "type": "mcp:MCPInvocation",
+      "detail": "{\"kind\":\"MCPInvocation\",\"runId\":\"d88ffbba-e3c3-4aa4-8290-0f7b5cdd805e\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"action\":{\"providerKind\":\"mcp\",\"connectionId\":\"ea15f379-d200-4aa0-aa0e-cf8a8311a13c\",\"configurationDigest\":\"e8ea6f1903fee9f4ec010af0000b6fb2d07b1c9c75e1c44c57837af8dcaf97d2\",\"protocolVersion\":\"2025-11-25\",\"serverInfo\":{\"name\":\"vardo-synthetic\",\"version\":\"1.0.0\"},\"catalogueRevision\":\"6d96ad3e4650d5b0a61146cdc0463cae2e0b711adc1a22324e89940e78617820\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"runId\":\"d88ffbba-e3c3-4aa4-8290-0f7b5cdd805e\",\"operationId\":\"c1b33115-1cd5-4c31-8535-e7e71e21770e\",\"tool\":\"echo\",\"args\":{\"text\":\"synthetic\"},\"contextEpoch\":1,\"capabilityEpoch\":2,\"effect\":\"external\"},\"actionDigest\":\"eba0cbc87d1b4719b35d450b770295a86c02b431934ecb054f639fa8051126dd\"}",
+      "payload": {
+        "kind": "MCPInvocation",
+        "runId": "d88ffbba-e3c3-4aa4-8290-0f7b5cdd805e",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "action": {
+          "providerKind": "mcp",
+          "connectionId": "ea15f379-d200-4aa0-aa0e-cf8a8311a13c",
+          "configurationDigest": "e8ea6f1903fee9f4ec010af0000b6fb2d07b1c9c75e1c44c57837af8dcaf97d2",
+          "protocolVersion": "2025-11-25",
+          "serverInfo": {
+            "name": "vardo-synthetic",
+            "version": "1.0.0"
+          },
+          "catalogueRevision": "6d96ad3e4650d5b0a61146cdc0463cae2e0b711adc1a22324e89940e78617820",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+          "runId": "d88ffbba-e3c3-4aa4-8290-0f7b5cdd805e",
+          "operationId": "c1b33115-1cd5-4c31-8535-e7e71e21770e",
+          "tool": "echo",
+          "args": {
+            "text": "synthetic"
+          },
+          "contextEpoch": 1,
+          "capabilityEpoch": 2,
+          "effect": "external"
+        },
+        "actionDigest": "eba0cbc87d1b4719b35d450b770295a86c02b431934ecb054f639fa8051126dd"
+      }
+    },
+    {
+      "run": "79121c02-c4be-41d6-9347-6fe80e406095",
+      "type": "mcp:MCPReceipt",
+      "detail": "{\"kind\":\"MCPReceipt\",\"runId\":\"79121c02-c4be-41d6-9347-6fe80e406095\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"connectionId\":\"ea15f379-d200-4aa0-aa0e-cf8a8311a13c\",\"operationId\":\"6af18fd7-92db-4e87-846a-4d3f3126f30f\",\"actionDigest\":\"15b8d6f1a01f8b65f1269589669b4671d14b9c1e5e510fbdf48d951b38deac92\",\"outcome\":\"cancelled_before_dispatch\"}",
+      "payload": {
+        "kind": "MCPReceipt",
+        "runId": "79121c02-c4be-41d6-9347-6fe80e406095",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "connectionId": "ea15f379-d200-4aa0-aa0e-cf8a8311a13c",
+        "operationId": "6af18fd7-92db-4e87-846a-4d3f3126f30f",
+        "actionDigest": "15b8d6f1a01f8b65f1269589669b4671d14b9c1e5e510fbdf48d951b38deac92",
+        "outcome": "cancelled_before_dispatch"
+      }
+    },
+    {
+      "run": "b228a81d-fa8b-443e-ac26-f320a93cf505",
+      "type": "mcp:MCPInvocation",
+      "detail": "{\"kind\":\"MCPInvocation\",\"runId\":\"b228a81d-fa8b-443e-ac26-f320a93cf505\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"action\":{\"providerKind\":\"mcp\",\"connectionId\":\"ea15f379-d200-4aa0-aa0e-cf8a8311a13c\",\"configurationDigest\":\"e8ea6f1903fee9f4ec010af0000b6fb2d07b1c9c75e1c44c57837af8dcaf97d2\",\"protocolVersion\":\"2025-11-25\",\"serverInfo\":{\"name\":\"vardo-synthetic\",\"version\":\"1.0.0\"},\"catalogueRevision\":\"6d96ad3e4650d5b0a61146cdc0463cae2e0b711adc1a22324e89940e78617820\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"runId\":\"b228a81d-fa8b-443e-ac26-f320a93cf505\",\"operationId\":\"267bc9c7-f1c0-4a2a-bf24-a15458598b54\",\"tool\":\"echo\",\"args\":{\"text\":\"synthetic\"},\"contextEpoch\":3,\"capabilityEpoch\":4,\"effect\":\"external\"},\"actionDigest\":\"bceffb2e783db7f03b89fbef782a59bf4556f8ef9cc5c8806a590ce4181f67aa\"}",
+      "payload": {
+        "kind": "MCPInvocation",
+        "runId": "b228a81d-fa8b-443e-ac26-f320a93cf505",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "action": {
+          "providerKind": "mcp",
+          "connectionId": "ea15f379-d200-4aa0-aa0e-cf8a8311a13c",
+          "configurationDigest": "e8ea6f1903fee9f4ec010af0000b6fb2d07b1c9c75e1c44c57837af8dcaf97d2",
+          "protocolVersion": "2025-11-25",
+          "serverInfo": {
+            "name": "vardo-synthetic",
+            "version": "1.0.0"
+          },
+          "catalogueRevision": "6d96ad3e4650d5b0a61146cdc0463cae2e0b711adc1a22324e89940e78617820",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+          "runId": "b228a81d-fa8b-443e-ac26-f320a93cf505",
+          "operationId": "267bc9c7-f1c0-4a2a-bf24-a15458598b54",
+          "tool": "echo",
+          "args": {
+            "text": "synthetic"
+          },
+          "contextEpoch": 3,
+          "capabilityEpoch": 4,
+          "effect": "external"
+        },
+        "actionDigest": "bceffb2e783db7f03b89fbef782a59bf4556f8ef9cc5c8806a590ce4181f67aa"
+      }
+    },
+    {
+      "run": "fa953374-3709-4105-b299-4476330c22d0",
+      "type": "mcp:MCPInvocation",
+      "detail": "{\"kind\":\"MCPInvocation\",\"runId\":\"fa953374-3709-4105-b299-4476330c22d0\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"action\":{\"providerKind\":\"mcp\",\"connectionId\":\"34b72255-0998-4e87-9530-cb66e3116a03\",\"configurationDigest\":\"e8ea6f1903fee9f4ec010af0000b6fb2d07b1c9c75e1c44c57837af8dcaf97d2\",\"protocolVersion\":\"2025-11-25\",\"serverInfo\":{\"name\":\"vardo-synthetic\",\"version\":\"1.0.0\"},\"catalogueRevision\":\"6d96ad3e4650d5b0a61146cdc0463cae2e0b711adc1a22324e89940e78617820\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"runId\":\"fa953374-3709-4105-b299-4476330c22d0\",\"operationId\":\"33374edd-558f-4d45-bafc-ced298338c3b\",\"tool\":\"hang\",\"args\":{},\"contextEpoch\":3,\"capabilityEpoch\":4,\"effect\":\"external\"},\"actionDigest\":\"69bf884c0b85ebe7f239a336d7e2eadb03960eb7c9a37f1621872ac682d99302\"}",
+      "payload": {
+        "kind": "MCPInvocation",
+        "runId": "fa953374-3709-4105-b299-4476330c22d0",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "action": {
+          "providerKind": "mcp",
+          "connectionId": "34b72255-0998-4e87-9530-cb66e3116a03",
+          "configurationDigest": "e8ea6f1903fee9f4ec010af0000b6fb2d07b1c9c75e1c44c57837af8dcaf97d2",
+          "protocolVersion": "2025-11-25",
+          "serverInfo": {
+            "name": "vardo-synthetic",
+            "version": "1.0.0"
+          },
+          "catalogueRevision": "6d96ad3e4650d5b0a61146cdc0463cae2e0b711adc1a22324e89940e78617820",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+          "runId": "fa953374-3709-4105-b299-4476330c22d0",
+          "operationId": "33374edd-558f-4d45-bafc-ced298338c3b",
+          "tool": "hang",
+          "args": {},
+          "contextEpoch": 3,
+          "capabilityEpoch": 4,
+          "effect": "external"
+        },
+        "actionDigest": "69bf884c0b85ebe7f239a336d7e2eadb03960eb7c9a37f1621872ac682d99302"
+      }
+    },
+    {
+      "run": "5cf61cd4-deef-4e91-9a66-9ab328ab68c1",
+      "type": "mcp:MCPReceipt",
+      "detail": "{\"kind\":\"MCPReceipt\",\"runId\":\"5cf61cd4-deef-4e91-9a66-9ab328ab68c1\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"connectionId\":\"ea15f379-d200-4aa0-aa0e-cf8a8311a13c\",\"operationId\":\"182b281a-b11a-41d9-9f0f-1946717d5bd5\",\"actionDigest\":\"b30ecd22ac0610c71da981d8c8304e8263bce4de50faf0914ca20d78fca7d89a\",\"outcome\":\"prepared\"}",
+      "payload": {
+        "kind": "MCPReceipt",
+        "runId": "5cf61cd4-deef-4e91-9a66-9ab328ab68c1",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "connectionId": "ea15f379-d200-4aa0-aa0e-cf8a8311a13c",
+        "operationId": "182b281a-b11a-41d9-9f0f-1946717d5bd5",
+        "actionDigest": "b30ecd22ac0610c71da981d8c8304e8263bce4de50faf0914ca20d78fca7d89a",
+        "outcome": "prepared"
+      }
+    },
+    {
+      "run": "dccacce8-49c0-4d1a-a230-18ce534a1e04",
+      "type": "mcp:MCPReceipt",
+      "detail": "{\"kind\":\"MCPReceipt\",\"runId\":\"dccacce8-49c0-4d1a-a230-18ce534a1e04\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"connectionId\":\"a44047c9-8a72-4e3f-82f5-baeb3c784be1\",\"operationId\":\"548971bb-2255-4ec0-bca4-2f230a252a69\",\"actionDigest\":\"93d3c043b5356105aae7f3fe9a8b42ee9c15638e2ce3b531a70e0e93b8773779\",\"outcome\":\"prepared\"}",
+      "payload": {
+        "kind": "MCPReceipt",
+        "runId": "dccacce8-49c0-4d1a-a230-18ce534a1e04",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "connectionId": "a44047c9-8a72-4e3f-82f5-baeb3c784be1",
+        "operationId": "548971bb-2255-4ec0-bca4-2f230a252a69",
+        "actionDigest": "93d3c043b5356105aae7f3fe9a8b42ee9c15638e2ce3b531a70e0e93b8773779",
+        "outcome": "prepared"
+      }
+    },
+    {
+      "run": "737e30cd-2eb5-46ab-8fe9-a5655431fe9c",
+      "type": "mcp:MCPReceipt",
+      "detail": "{\"kind\":\"MCPReceipt\",\"runId\":\"737e30cd-2eb5-46ab-8fe9-a5655431fe9c\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"connectionId\":\"ea15f379-d200-4aa0-aa0e-cf8a8311a13c\",\"operationId\":\"346a57d4-22ec-44eb-8b60-8ca608ce0b85\",\"actionDigest\":\"18383f3db0956af66edc1df1d7ae0769b23e9319a49791c81363c2e32287dc15\",\"outcome\":\"prepared\"}",
+      "payload": {
+        "kind": "MCPReceipt",
+        "runId": "737e30cd-2eb5-46ab-8fe9-a5655431fe9c",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "connectionId": "ea15f379-d200-4aa0-aa0e-cf8a8311a13c",
+        "operationId": "346a57d4-22ec-44eb-8b60-8ca608ce0b85",
+        "actionDigest": "18383f3db0956af66edc1df1d7ae0769b23e9319a49791c81363c2e32287dc15",
+        "outcome": "prepared"
+      }
+    },
+    {
+      "run": "d88ffbba-e3c3-4aa4-8290-0f7b5cdd805e",
+      "type": "mcp:MCPReceipt",
+      "detail": "{\"kind\":\"MCPReceipt\",\"runId\":\"d88ffbba-e3c3-4aa4-8290-0f7b5cdd805e\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"connectionId\":\"ea15f379-d200-4aa0-aa0e-cf8a8311a13c\",\"operationId\":\"c1b33115-1cd5-4c31-8535-e7e71e21770e\",\"actionDigest\":\"eba0cbc87d1b4719b35d450b770295a86c02b431934ecb054f639fa8051126dd\",\"outcome\":\"prepared\"}",
+      "payload": {
+        "kind": "MCPReceipt",
+        "runId": "d88ffbba-e3c3-4aa4-8290-0f7b5cdd805e",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "connectionId": "ea15f379-d200-4aa0-aa0e-cf8a8311a13c",
+        "operationId": "c1b33115-1cd5-4c31-8535-e7e71e21770e",
+        "actionDigest": "eba0cbc87d1b4719b35d450b770295a86c02b431934ecb054f639fa8051126dd",
+        "outcome": "prepared"
+      }
+    },
+    {
+      "run": "b228a81d-fa8b-443e-ac26-f320a93cf505",
+      "type": "mcp:MCPReceipt",
+      "detail": "{\"kind\":\"MCPReceipt\",\"runId\":\"b228a81d-fa8b-443e-ac26-f320a93cf505\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"connectionId\":\"ea15f379-d200-4aa0-aa0e-cf8a8311a13c\",\"operationId\":\"267bc9c7-f1c0-4a2a-bf24-a15458598b54\",\"actionDigest\":\"bceffb2e783db7f03b89fbef782a59bf4556f8ef9cc5c8806a590ce4181f67aa\",\"outcome\":\"prepared\"}",
+      "payload": {
+        "kind": "MCPReceipt",
+        "runId": "b228a81d-fa8b-443e-ac26-f320a93cf505",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "connectionId": "ea15f379-d200-4aa0-aa0e-cf8a8311a13c",
+        "operationId": "267bc9c7-f1c0-4a2a-bf24-a15458598b54",
+        "actionDigest": "bceffb2e783db7f03b89fbef782a59bf4556f8ef9cc5c8806a590ce4181f67aa",
+        "outcome": "prepared"
+      }
+    },
+    {
+      "run": "fa953374-3709-4105-b299-4476330c22d0",
+      "type": "mcp:MCPReceipt",
+      "detail": "{\"kind\":\"MCPReceipt\",\"runId\":\"fa953374-3709-4105-b299-4476330c22d0\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"connectionId\":\"34b72255-0998-4e87-9530-cb66e3116a03\",\"operationId\":\"33374edd-558f-4d45-bafc-ced298338c3b\",\"actionDigest\":\"69bf884c0b85ebe7f239a336d7e2eadb03960eb7c9a37f1621872ac682d99302\",\"outcome\":\"prepared\"}",
+      "payload": {
+        "kind": "MCPReceipt",
+        "runId": "fa953374-3709-4105-b299-4476330c22d0",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "connectionId": "34b72255-0998-4e87-9530-cb66e3116a03",
+        "operationId": "33374edd-558f-4d45-bafc-ced298338c3b",
+        "actionDigest": "69bf884c0b85ebe7f239a336d7e2eadb03960eb7c9a37f1621872ac682d99302",
+        "outcome": "prepared"
+      }
+    },
+    {
+      "run": "5cf61cd4-deef-4e91-9a66-9ab328ab68c1",
+      "type": "mcp:MCPReceipt",
+      "detail": "{\"kind\":\"MCPReceipt\",\"runId\":\"5cf61cd4-deef-4e91-9a66-9ab328ab68c1\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"connectionId\":\"ea15f379-d200-4aa0-aa0e-cf8a8311a13c\",\"operationId\":\"182b281a-b11a-41d9-9f0f-1946717d5bd5\",\"actionDigest\":\"b30ecd22ac0610c71da981d8c8304e8263bce4de50faf0914ca20d78fca7d89a\",\"outcome\":\"dispatched\"}",
+      "payload": {
+        "kind": "MCPReceipt",
+        "runId": "5cf61cd4-deef-4e91-9a66-9ab328ab68c1",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "connectionId": "ea15f379-d200-4aa0-aa0e-cf8a8311a13c",
+        "operationId": "182b281a-b11a-41d9-9f0f-1946717d5bd5",
+        "actionDigest": "b30ecd22ac0610c71da981d8c8304e8263bce4de50faf0914ca20d78fca7d89a",
+        "outcome": "dispatched"
+      }
+    },
+    {
+      "run": "dccacce8-49c0-4d1a-a230-18ce534a1e04",
+      "type": "mcp:MCPReceipt",
+      "detail": "{\"kind\":\"MCPReceipt\",\"runId\":\"dccacce8-49c0-4d1a-a230-18ce534a1e04\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"connectionId\":\"a44047c9-8a72-4e3f-82f5-baeb3c784be1\",\"operationId\":\"548971bb-2255-4ec0-bca4-2f230a252a69\",\"actionDigest\":\"93d3c043b5356105aae7f3fe9a8b42ee9c15638e2ce3b531a70e0e93b8773779\",\"outcome\":\"dispatched\"}",
+      "payload": {
+        "kind": "MCPReceipt",
+        "runId": "dccacce8-49c0-4d1a-a230-18ce534a1e04",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "connectionId": "a44047c9-8a72-4e3f-82f5-baeb3c784be1",
+        "operationId": "548971bb-2255-4ec0-bca4-2f230a252a69",
+        "actionDigest": "93d3c043b5356105aae7f3fe9a8b42ee9c15638e2ce3b531a70e0e93b8773779",
+        "outcome": "dispatched"
+      }
+    },
+    {
+      "run": "737e30cd-2eb5-46ab-8fe9-a5655431fe9c",
+      "type": "mcp:MCPReceipt",
+      "detail": "{\"kind\":\"MCPReceipt\",\"runId\":\"737e30cd-2eb5-46ab-8fe9-a5655431fe9c\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"connectionId\":\"ea15f379-d200-4aa0-aa0e-cf8a8311a13c\",\"operationId\":\"346a57d4-22ec-44eb-8b60-8ca608ce0b85\",\"actionDigest\":\"18383f3db0956af66edc1df1d7ae0769b23e9319a49791c81363c2e32287dc15\",\"outcome\":\"dispatched\"}",
+      "payload": {
+        "kind": "MCPReceipt",
+        "runId": "737e30cd-2eb5-46ab-8fe9-a5655431fe9c",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "connectionId": "ea15f379-d200-4aa0-aa0e-cf8a8311a13c",
+        "operationId": "346a57d4-22ec-44eb-8b60-8ca608ce0b85",
+        "actionDigest": "18383f3db0956af66edc1df1d7ae0769b23e9319a49791c81363c2e32287dc15",
+        "outcome": "dispatched"
+      }
+    },
+    {
+      "run": "d88ffbba-e3c3-4aa4-8290-0f7b5cdd805e",
+      "type": "mcp:MCPReceipt",
+      "detail": "{\"kind\":\"MCPReceipt\",\"runId\":\"d88ffbba-e3c3-4aa4-8290-0f7b5cdd805e\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"connectionId\":\"ea15f379-d200-4aa0-aa0e-cf8a8311a13c\",\"operationId\":\"c1b33115-1cd5-4c31-8535-e7e71e21770e\",\"actionDigest\":\"eba0cbc87d1b4719b35d450b770295a86c02b431934ecb054f639fa8051126dd\",\"outcome\":\"cancelled_before_dispatch\"}",
+      "payload": {
+        "kind": "MCPReceipt",
+        "runId": "d88ffbba-e3c3-4aa4-8290-0f7b5cdd805e",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "connectionId": "ea15f379-d200-4aa0-aa0e-cf8a8311a13c",
+        "operationId": "c1b33115-1cd5-4c31-8535-e7e71e21770e",
+        "actionDigest": "eba0cbc87d1b4719b35d450b770295a86c02b431934ecb054f639fa8051126dd",
+        "outcome": "cancelled_before_dispatch"
+      }
+    },
+    {
+      "run": "b228a81d-fa8b-443e-ac26-f320a93cf505",
+      "type": "mcp:MCPReceipt",
+      "detail": "{\"kind\":\"MCPReceipt\",\"runId\":\"b228a81d-fa8b-443e-ac26-f320a93cf505\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"connectionId\":\"ea15f379-d200-4aa0-aa0e-cf8a8311a13c\",\"operationId\":\"267bc9c7-f1c0-4a2a-bf24-a15458598b54\",\"actionDigest\":\"bceffb2e783db7f03b89fbef782a59bf4556f8ef9cc5c8806a590ce4181f67aa\",\"outcome\":\"cancelled_before_dispatch\"}",
+      "payload": {
+        "kind": "MCPReceipt",
+        "runId": "b228a81d-fa8b-443e-ac26-f320a93cf505",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "connectionId": "ea15f379-d200-4aa0-aa0e-cf8a8311a13c",
+        "operationId": "267bc9c7-f1c0-4a2a-bf24-a15458598b54",
+        "actionDigest": "bceffb2e783db7f03b89fbef782a59bf4556f8ef9cc5c8806a590ce4181f67aa",
+        "outcome": "cancelled_before_dispatch"
+      }
+    },
+    {
+      "run": "fa953374-3709-4105-b299-4476330c22d0",
+      "type": "mcp:MCPReceipt",
+      "detail": "{\"kind\":\"MCPReceipt\",\"runId\":\"fa953374-3709-4105-b299-4476330c22d0\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"connectionId\":\"34b72255-0998-4e87-9530-cb66e3116a03\",\"operationId\":\"33374edd-558f-4d45-bafc-ced298338c3b\",\"actionDigest\":\"69bf884c0b85ebe7f239a336d7e2eadb03960eb7c9a37f1621872ac682d99302\",\"outcome\":\"dispatched\"}",
+      "payload": {
+        "kind": "MCPReceipt",
+        "runId": "fa953374-3709-4105-b299-4476330c22d0",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "connectionId": "34b72255-0998-4e87-9530-cb66e3116a03",
+        "operationId": "33374edd-558f-4d45-bafc-ced298338c3b",
+        "actionDigest": "69bf884c0b85ebe7f239a336d7e2eadb03960eb7c9a37f1621872ac682d99302",
+        "outcome": "dispatched"
+      }
+    },
+    {
+      "run": "5cf61cd4-deef-4e91-9a66-9ab328ab68c1",
+      "type": "mcp:MCPReceipt",
+      "detail": "{\"kind\":\"MCPReceipt\",\"runId\":\"5cf61cd4-deef-4e91-9a66-9ab328ab68c1\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"connectionId\":\"ea15f379-d200-4aa0-aa0e-cf8a8311a13c\",\"operationId\":\"182b281a-b11a-41d9-9f0f-1946717d5bd5\",\"actionDigest\":\"b30ecd22ac0610c71da981d8c8304e8263bce4de50faf0914ca20d78fca7d89a\",\"outcome\":\"succeeded\"}",
+      "payload": {
+        "kind": "MCPReceipt",
+        "runId": "5cf61cd4-deef-4e91-9a66-9ab328ab68c1",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "connectionId": "ea15f379-d200-4aa0-aa0e-cf8a8311a13c",
+        "operationId": "182b281a-b11a-41d9-9f0f-1946717d5bd5",
+        "actionDigest": "b30ecd22ac0610c71da981d8c8304e8263bce4de50faf0914ca20d78fca7d89a",
+        "outcome": "succeeded"
+      }
+    },
+    {
+      "run": "dccacce8-49c0-4d1a-a230-18ce534a1e04",
+      "type": "mcp:MCPReceipt",
+      "detail": "{\"kind\":\"MCPReceipt\",\"runId\":\"dccacce8-49c0-4d1a-a230-18ce534a1e04\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"connectionId\":\"a44047c9-8a72-4e3f-82f5-baeb3c784be1\",\"operationId\":\"548971bb-2255-4ec0-bca4-2f230a252a69\",\"actionDigest\":\"93d3c043b5356105aae7f3fe9a8b42ee9c15638e2ce3b531a70e0e93b8773779\",\"outcome\":\"succeeded\"}",
+      "payload": {
+        "kind": "MCPReceipt",
+        "runId": "dccacce8-49c0-4d1a-a230-18ce534a1e04",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "connectionId": "a44047c9-8a72-4e3f-82f5-baeb3c784be1",
+        "operationId": "548971bb-2255-4ec0-bca4-2f230a252a69",
+        "actionDigest": "93d3c043b5356105aae7f3fe9a8b42ee9c15638e2ce3b531a70e0e93b8773779",
+        "outcome": "succeeded"
+      }
+    },
+    {
+      "run": "737e30cd-2eb5-46ab-8fe9-a5655431fe9c",
+      "type": "mcp:MCPReceipt",
+      "detail": "{\"kind\":\"MCPReceipt\",\"runId\":\"737e30cd-2eb5-46ab-8fe9-a5655431fe9c\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"connectionId\":\"ea15f379-d200-4aa0-aa0e-cf8a8311a13c\",\"operationId\":\"346a57d4-22ec-44eb-8b60-8ca608ce0b85\",\"actionDigest\":\"18383f3db0956af66edc1df1d7ae0769b23e9319a49791c81363c2e32287dc15\",\"outcome\":\"tool_error\"}",
+      "payload": {
+        "kind": "MCPReceipt",
+        "runId": "737e30cd-2eb5-46ab-8fe9-a5655431fe9c",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "connectionId": "ea15f379-d200-4aa0-aa0e-cf8a8311a13c",
+        "operationId": "346a57d4-22ec-44eb-8b60-8ca608ce0b85",
+        "actionDigest": "18383f3db0956af66edc1df1d7ae0769b23e9319a49791c81363c2e32287dc15",
+        "outcome": "tool_error"
+      }
+    },
+    {
+      "run": "fa953374-3709-4105-b299-4476330c22d0",
+      "type": "mcp:MCPReceipt",
+      "detail": "{\"kind\":\"MCPReceipt\",\"runId\":\"fa953374-3709-4105-b299-4476330c22d0\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic\",\"connectionId\":\"34b72255-0998-4e87-9530-cb66e3116a03\",\"operationId\":\"33374edd-558f-4d45-bafc-ced298338c3b\",\"actionDigest\":\"69bf884c0b85ebe7f239a336d7e2eadb03960eb7c9a37f1621872ac682d99302\",\"outcome\":\"unknown\"}",
+      "payload": {
+        "kind": "MCPReceipt",
+        "runId": "fa953374-3709-4105-b299-4476330c22d0",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b018-packaged-FIOCmi/Synthetic",
+        "connectionId": "34b72255-0998-4e87-9530-cb66e3116a03",
+        "operationId": "33374edd-558f-4d45-bafc-ced298338c3b",
+        "actionDigest": "69bf884c0b85ebe7f239a336d7e2eadb03960eb7c9a37f1621872ac682d99302",
+        "outcome": "unknown"
+      }
+    }
+  ]
+}
