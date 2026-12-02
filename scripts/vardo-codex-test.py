@@ -39,6 +39,47 @@ class Boundaries(unittest.TestCase):
         self.assertEqual(subprocess.check_output(['/usr/bin/git', 'rev-parse', '--show-toplevel'], env=env, cwd=cwd, text=True).strip(), str(cwd))
         self.assertEqual(b.stat().st_mode & 0o777, 0o700)
 
+    def test_real_home_separate_from_codex_state(self):
+        _, _, env = launcher.setup(True)
+        self.assertEqual(env['HOME'], launcher.REAL_HOME)
+        self.assertNotEqual(env['HOME'], env['CODEX_HOME'])
+
+    def test_credential_classification_is_not_preflight(self):
+        cases = [(1, 'Not logged in', 'UNAUTHENTICATED'),
+                 (0, 'Logged in using ChatGPT', 'CHATGPT_LOGGED_IN'),
+                 (1, 'A default keychain could not be found.', 'UNAVAILABLE'),
+                 (1, 'User interaction is not allowed. (-25308)', 'DENIED'),
+                 (1, 'The user name or passphrase you entered is not correct.', 'UNKNOWN'),
+                 (0, 'Logged in using an API key: synthetic', 'UNKNOWN')]
+        for code, text, expected in cases:
+            with self.subTest(expected=expected):
+                self.assertEqual(launcher.classify_auth(code, text), expected)
+        self.assertEqual(launcher.classify_auth(None, ''), 'TIMEOUT')
+
+    def test_real_timeout_is_classified(self):
+        fixture = self.root / 'sleep-fixture'
+        fixture.write_text('#!/usr/bin/python3\nimport time\ntime.sleep(2)\n')
+        fixture.chmod(0o700)
+        result = launcher.auth_status(fixture, self.root, {'PATH': '/usr/bin:/bin'}, timeout=0.01)
+        self.assertEqual(result['classification'], 'TIMEOUT')
+        self.assertFalse(result['login_started'])
+
+    def test_dangling_credential_symlink_fails(self):
+        launcher.setup(True)
+        (self.base / 'state/auth.json').symlink_to(self.root / 'absent')
+        with self.assertRaises(RuntimeError):
+            launcher.setup()
+
+    def test_workspace_agents_discovery_fails(self):
+        _, cwd, _ = launcher.setup(True)
+        (cwd / '.agents').mkdir()
+        with self.assertRaises(RuntimeError):
+            launcher.setup()
+
+    def test_login_gate_is_fail_closed(self):
+        with self.assertRaises(RuntimeError):
+            launcher.require_login_gate({'auth': 'UNAUTHENTICATED', 'inventory': {}})
+
     def test_corrupted_binary_fails(self):
         b, _, _ = launcher.setup(True)
         b.write_bytes(b'changed')

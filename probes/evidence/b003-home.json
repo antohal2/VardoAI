@@ -1,0 +1,370 @@
+{
+  "date": "2026-12-02T08:00:06Z",
+  "binary_sha256": "c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2",
+  "codex_home_same_in_both_runs": true,
+  "runs": {
+    "isolated_home": {
+      "keychain_preflight": {
+        "classification": "UNAVAILABLE",
+        "credential_read_proven": false,
+        "exit_code": 1
+      },
+      "credential_lookup": {
+        "classification": "UNAVAILABLE",
+        "exit_code": 1,
+        "login_started": false,
+        "source": "pinned_cli_login_status"
+      },
+      "inventory": {
+        "config_check": "PASS",
+        "layer_types": [
+          "user",
+          "system"
+        ],
+        "requirements_present": true,
+        "approval_policy": "on-request",
+        "sandbox_mode": "read-only",
+        "credential_store": "keyring",
+        "skills": {
+          "count": 6,
+          "scopes": {
+            "system": 6
+          },
+          "roots": {
+            "CODEX_HOME/skills/.system": 6
+          },
+          "errors": 0
+        },
+        "discovery_metadata": {
+          "home_agents_skills_present": false,
+          "codex_home_agents_instruction_present": false
+        },
+        "configured_mcp_count": 0,
+        "mcp_inventory": {
+          "status": "PASS",
+          "servers": 0,
+          "tools": 0
+        },
+        "plugins_local": {
+          "response_keys": [
+            "featuredPluginIds",
+            "marketplaceLoadErrors",
+            "marketplaces"
+          ],
+          "marketplaces": 0,
+          "configured_plugins": 0,
+          "errors": 0
+        },
+        "additional_config_sources": {
+          "hooks": false,
+          "notify": false,
+          "instructions": false,
+          "developer_instructions": false,
+          "model_instructions_file": false,
+          "experimental_instructions_file": false,
+          "skills": false,
+          "apps": false,
+          "agents": false,
+          "features": true
+        },
+        "features": {
+          "count": 226,
+          "enabled": [
+            "api_key_cyber_access_programs",
+            "api_key_model_discovery",
+            "apps",
+            "auth_elicitation",
+            "bedrock_setup_wizard",
+            "browser_annotation_api",
+            "browser_use",
+            "browser_use_external",
+            "browser_use_full_cdp_access",
+            "cli_daybreak",
+            "code_mode_host",
+            "code_mode_host_output_truncation",
+            "code_mode_interrupt",
+            "collaboration_modes",
+            "compaction_image_budget",
+            "computer_use",
+            "content_item_kinds",
+            "daemon_auto_start",
+            "daemon_updates",
+            "deferred_tool_world_state",
+            "enable_request_compression",
+            "fast_mode",
+            "goals",
+            "guardian_approval",
+            "guardian_include_additional_context",
+            "guardian_reuse_parent_compaction",
+            "hooks",
+            "image_generation",
+            "in_app_browser",
+            "in_app_chat",
+            "in_app_dictation",
+            "in_app_local_automation",
+            "in_app_updates",
+            "in_app_voice",
+            "incremental_tools",
+            "incremental_tools_legacy",
+            "incremental_tools_legacy_gcp",
+            "instant_interrupt",
+            "item_ids",
+            "mcp_connection_sharing",
+            "mcp_lazy_stdio_startup",
+            "mcp_oauth_refresh_coordination",
+            "mentions_v2",
+            "multi_agent",
+            "plugin_sharing",
+            "plugins",
+            "prediction_preserve_parent_tools",
+            "realtime_conversation",
+            "reasoning_effort_override",
+            "remote_plugin",
+            "resize_all_images",
+            "retain_client_tool_outputs",
+            "shell_snapshot",
+            "shell_tool",
+            "skill_mcp_dependency_install",
+            "skill_search",
+            "sleep_tool",
+            "sqlite",
+            "steer",
+            "system_proxy_fallback",
+            "terminal_resize_reflow",
+            "tool_call_mcp_elicitation",
+            "tool_search_always_defer_mcp_tools",
+            "tool_suggest",
+            "tui_app_server",
+            "tui_workspace",
+            "ultrafast_mode",
+            "unbounded_connection_retries",
+            "unified_exec",
+            "unified_exec_tty",
+            "unified_image_budget",
+            "untrusted_as_tool_output",
+            "view_image",
+            "workspace_dependencies",
+            "worktrees",
+            "write_stdin_approval"
+          ]
+        },
+        "other_tools": {
+          "effective_turn_registry": "NOT_RUN",
+          "reason": "No authenticated model turn; MCP inventory and feature flags are not a complete tool allowlist"
+        },
+        "app_server_exit": 0
+      }
+    },
+    "real_home": {
+      "keychain_preflight": {
+        "classification": "METADATA_AVAILABLE",
+        "credential_read_proven": false,
+        "exit_code": 0
+      },
+      "credential_lookup": {
+        "classification": "UNAUTHENTICATED",
+        "exit_code": 1,
+        "login_started": false,
+        "source": "pinned_cli_login_status"
+      },
+      "inventory": {
+        "config_check": "PASS",
+        "layer_types": [
+          "user",
+          "system"
+        ],
+        "requirements_present": true,
+        "approval_policy": "on-request",
+        "sandbox_mode": "read-only",
+        "credential_store": "keyring",
+        "skills": {
+          "count": 24,
+          "scopes": {
+            "user": 18,
+            "system": 6
+          },
+          "roots": {
+            "HOME/.agents/skills": 18,
+            "CODEX_HOME/skills/.system": 6
+          },
+          "errors": 0
+        },
+        "discovery_metadata": {
+          "home_agents_skills_present": true,
+          "codex_home_agents_instruction_present": false
+        },
+        "configured_mcp_count": 0,
+        "mcp_inventory": {
+          "status": "PASS",
+          "servers": 0,
+          "tools": 0
+        },
+        "plugins_local": {
+          "response_keys": [
+            "featuredPluginIds",
+            "marketplaceLoadErrors",
+            "marketplaces"
+          ],
+          "marketplaces": 0,
+          "configured_plugins": 0,
+          "errors": 0
+        },
+        "additional_config_sources": {
+          "hooks": false,
+          "notify": false,
+          "instructions": false,
+          "developer_instructions": false,
+          "model_instructions_file": false,
+          "experimental_instructions_file": false,
+          "skills": false,
+          "apps": false,
+          "agents": false,
+          "features": true
+        },
+        "features": {
+          "count": 226,
+          "enabled": [
+            "api_key_cyber_access_programs",
+            "api_key_model_discovery",
+            "apps",
+            "auth_elicitation",
+            "bedrock_setup_wizard",
+            "browser_annotation_api",
+            "browser_use",
+            "browser_use_external",
+            "browser_use_full_cdp_access",
+            "cli_daybreak",
+            "code_mode_host",
+            "code_mode_host_output_truncation",
+            "code_mode_interrupt",
+            "collaboration_modes",
+            "compaction_image_budget",
+            "computer_use",
+            "content_item_kinds",
+            "daemon_auto_start",
+            "daemon_updates",
+            "deferred_tool_world_state",
+            "enable_request_compression",
+            "fast_mode",
+            "goals",
+            "guardian_approval",
+            "guardian_include_additional_context",
+            "guardian_reuse_parent_compaction",
+            "hooks",
+            "image_generation",
+            "in_app_browser",
+            "in_app_chat",
+            "in_app_dictation",
+            "in_app_local_automation",
+            "in_app_updates",
+            "in_app_voice",
+            "incremental_tools",
+            "incremental_tools_legacy",
+            "incremental_tools_legacy_gcp",
+            "instant_interrupt",
+            "item_ids",
+            "mcp_connection_sharing",
+            "mcp_lazy_stdio_startup",
+            "mcp_oauth_refresh_coordination",
+            "mentions_v2",
+            "multi_agent",
+            "plugin_sharing",
+            "plugins",
+            "prediction_preserve_parent_tools",
+            "realtime_conversation",
+            "reasoning_effort_override",
+            "remote_plugin",
+            "resize_all_images",
+            "retain_client_tool_outputs",
+            "shell_snapshot",
+            "shell_tool",
+            "skill_mcp_dependency_install",
+            "skill_search",
+            "sleep_tool",
+            "sqlite",
+            "steer",
+            "system_proxy_fallback",
+            "terminal_resize_reflow",
+            "tool_call_mcp_elicitation",
+            "tool_search_always_defer_mcp_tools",
+            "tool_suggest",
+            "tui_app_server",
+            "tui_workspace",
+            "ultrafast_mode",
+            "unbounded_connection_retries",
+            "unified_exec",
+            "unified_exec_tty",
+            "unified_image_budget",
+            "untrusted_as_tool_output",
+            "view_image",
+            "workspace_dependencies",
+            "worktrees",
+            "write_stdin_approval"
+          ]
+        },
+        "other_tools": {
+          "effective_turn_registry": "NOT_RUN",
+          "reason": "No authenticated model turn; MCP inventory and feature flags are not a complete tool allowlist"
+        },
+        "app_server_exit": 0
+      }
+    }
+  },
+  "pinned_process_deadline_probe": {
+    "classification": "TIMEOUT",
+    "exit_code": null,
+    "login_started": false,
+    "source": "pinned_cli_login_status"
+  },
+  "denied_live_probe": "NOT_RUN: would require OS/store state manipulation or an existing denial",
+  "credential_write_read_refresh": "NOT_RUN: no OAuth initiated",
+  "file_credentials_absent": true,
+  "default_keychain_metadata_unchanged": true,
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/login/src/auth/storage.rs",
+      "sha256": "ae70ac3edff091da6b0074d1eca0375c65657197d849eb46be8d16909377255d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/ext/skills/src/host_roots.rs",
+      "sha256": "65e4ce7a985796b25256221b575f5fdd421e20c6dc764203277dea01b9122dae"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/core/src/tools/spec_plan.rs",
+      "sha256": "fd1a1da5ea9861eee2074197e672e798f30cfc5bf97422e5824bdd2657c67f67",
+      "candidate_handlers_static_not_effective_registry": [
+        "ApplyPatchHandler",
+        "CloseAgentHandler",
+        "CodeModeExecuteHandler",
+        "CodeModeWaitHandler",
+        "CurrentTimeHandler",
+        "DynamicToolHandler",
+        "ExecCommandHandler",
+        "GetContextRemainingHandler",
+        "InterruptAgentHandler",
+        "ListAvailablePluginsToInstallHandler",
+        "ListMcpResourceTemplatesHandler",
+        "ListMcpResourcesHandler",
+        "NewContextWindowHandler",
+        "PlanHandler",
+        "ReadMcpResourceHandler",
+        "RequestPermissionsHandler",
+        "RequestPluginInstallHandler",
+        "RequestUserInputAsyncHandler",
+        "RequestUserInputHandler",
+        "ResumeAgentHandler",
+        "SendInputHandler",
+        "SendMessageToUserAsyncHandler",
+        "SleepHandler",
+        "SpawnAgentHandler",
+        "TestSyncHandler",
+        "ViewImageHandler",
+        "WaitAgentHandler",
+        "WaitForEnvironmentHandler",
+        "WriteStdinHandler"
+      ]
+    }
+  ],
+  "login_gate": "BLOCKED",
+  "login_started": false
+}

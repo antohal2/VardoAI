@@ -1,4 +1,4 @@
-"""B003 login-only launcher; deliberately not an inference/app-server adapter."""
+"""B003 diagnostic launcher: real HOME, dedicated state; OAuth remains fail-closed."""
 import hashlib
 import json
 import os
@@ -9,10 +9,13 @@ import stat
 import subprocess
 import sys
 import threading
+import time
+from collections import Counter
 
 DIGEST = 'c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2'
 SOURCE = Path('/Users/apetrenko/.hermes/cache/scratch/vardo-b003-umi0y9st/codex')
-BASE = Path(pwd.getpwuid(os.getuid()).pw_dir) / 'Library/Application Support/VardoAI/CodexSubscription'
+REAL_HOME = pwd.getpwuid(os.getuid()).pw_dir
+BASE = Path(REAL_HOME) / 'Library/Application Support/VardoAI/CodexSubscription'
 CONFIG = ('cli_auth_credentials_store = "keyring"\nforced_login_method = "chatgpt"\n'
           'approval_policy = "on-request"\nsandbox_mode = "read-only"\n')
 
@@ -62,8 +65,8 @@ def setup(install=False):
             f.write(CONFIG)
     private(config, False)
     require(config.read_text() == CONFIG, 'Managed login config changed; review before launch')
-    require(not (paths['state'] / 'auth.json').exists(), 'Unexpected file credentials; stop for review')
-    env = {'HOME': str(paths['home']), 'CODEX_HOME': str(paths['state']),
+    require(not os.path.lexists(paths['state'] / 'auth.json'), 'Unexpected file credentials; stop for review')
+    env = {'HOME': REAL_HOME, 'CODEX_HOME': str(paths['state']),
            'PATH': '/usr/bin:/bin:/usr/sbin:/sbin', 'TMPDIR': str(paths['tmp']), 'LANG': 'en_US.UTF-8'}
     cwd = paths['workspace']
     if install and not (cwd / '.git').exists():
@@ -73,7 +76,8 @@ def setup(install=False):
     root = subprocess.run(['/usr/bin/git', 'rev-parse', '--show-toplevel'], cwd=cwd,
                           env=env, capture_output=True, text=True, check=True).stdout.strip()
     require(root == str(cwd), 'Dedicated Git root mismatch')
-    require(not (cwd / '.codex').exists() and not (cwd / 'AGENTS.md').exists(),
+    require(not any(os.path.lexists(cwd / name) for name in
+                    ('.codex', '.agents', 'AGENTS.md', 'AGENTS.override.md')),
             'Unexpected workspace instructions/config; stop for review')
     return binary, cwd, env
 
@@ -96,13 +100,17 @@ def config_check(binary, cwd, env):
     def rpc(i, method, params):
         stdin.write(json.dumps({'id': i, 'method': method, 'params': params}) + '\n')
         stdin.flush()
+        deadline = time.monotonic() + 20
         while True:
-            msg = incoming.get(timeout=20)
+            remaining = deadline - time.monotonic()
+            require(remaining > 0, 'RPC deadline exceeded')
+            msg = incoming.get(timeout=remaining)
             if msg.get('id') == i:
                 require('result' in msg, 'Configuration RPC failed (details suppressed)')
                 return msg['result']
     try:
-        rpc(0, 'initialize', {'clientInfo': {'name': 'vardo_login_check', 'version': '0.1.0'}})
+        rpc(0, 'initialize', {'clientInfo': {'name': 'vardo_login_check', 'version': '0.2.0'},
+                              'capabilities': {'experimentalApi': True}})
         stdin.write('{"method":"initialized","params":{}}\n')
         stdin.flush()
         result = rpc(1, 'config/read', {'includeLayers': True, 'cwd': str(cwd)})
@@ -119,9 +127,77 @@ def config_check(binary, cwd, env):
                 'Effective policy differs; do not override managed requirements')
         # Raw config/requirements can contain organization metadata: never print them.
         requirements = rpc(2, 'configRequirements/read', {})
-        print(json.dumps({'config_check': 'PASS', 'layer_types': [x.get('name', {}).get('type') for x in layers],
-                          'requirements_present': requirements.get('requirements') is not None,
-                          'approval_policy': effective['approval_policy'], 'sandbox_mode': effective['sandbox_mode']}))
+        summary = {'config_check': 'PASS', 'layer_types': [x.get('name', {}).get('type') for x in layers],
+                   'requirements_present': requirements.get('requirements') is not None,
+                   'approval_policy': effective['approval_policy'], 'sandbox_mode': effective['sandbox_mode'],
+                   'credential_store': effective['cli_auth_credentials_store']}
+        allowed_layers = {'user', 'system', 'mdm', 'enterpriseManaged', 'packagedDefaults',
+                          'legacyManagedConfigTomlFromFile', 'legacyManagedConfigTomlFromMdm'}
+        require(all(t in allowed_layers for t in summary['layer_types']), 'Unreviewed config layer')
+        user_layers = [x for x in layers if x.get('name', {}).get('type') == 'user']
+        require(len(user_layers) == 1 and
+                user_layers[0].get('name', {}).get('file') == str(Path(env['CODEX_HOME']) / 'config.toml'),
+                'Unexpected user config path')
+        skills = rpc(3, 'skills/list', {'cwds': [str(cwd)], 'forceReload': True})
+        entries = skills.get('data')
+        require(isinstance(entries, list) and len(entries) == 1, 'Incomplete skill inventory')
+        rows = entries[0].get('skills', [])
+        scopes, roots = Counter(), Counter()
+        for row in rows:
+            scopes[str(row.get('scope'))] += 1
+            path = str(row.get('path', ''))
+            if path.startswith(str(Path(env['HOME']) / '.agents/skills') + '/'):
+                roots['HOME/.agents/skills'] += 1
+            elif path.startswith(str(Path(env['CODEX_HOME']) / 'skills/.system') + '/'):
+                roots['CODEX_HOME/skills/.system'] += 1
+            elif path.startswith(str(Path(env['CODEX_HOME'])) + '/'):
+                roots['CODEX_HOME/other'] += 1
+            elif path.startswith('/etc/codex/'):
+                roots['system_admin'] += 1
+            else:
+                roots['other'] += 1
+        summary['skills'] = {'count': len(rows), 'scopes': dict(scopes), 'roots': dict(roots),
+                             'errors': sum(len(x.get('errors', [])) for x in entries)}
+        summary['discovery_metadata'] = {
+            'home_agents_skills_present': os.path.lexists(Path(env['HOME']) / '.agents/skills'),
+            'codex_home_agents_instruction_present': any(os.path.lexists(Path(env['CODEX_HOME']) / n)
+                for n in ('AGENTS.md', 'AGENTS.override.md'))}
+        configured_mcp = effective.get('mcp_servers') or {}
+        summary['configured_mcp_count'] = len(configured_mcp)
+        # Do not initialize unreviewed external MCP processes merely to enumerate them.
+        if configured_mcp:
+            summary['mcp_inventory'] = {'status': 'BLOCKED_UNREVIEWED_CONFIG'}
+        else:
+            mcp = rpc(4, 'mcpServerStatus/list', {'limit': 100, 'detail': 'toolsAndAuthOnly'})
+            require(not mcp.get('nextCursor'), 'MCP inventory unexpectedly paginated')
+            servers = mcp.get('data')
+            require(isinstance(servers, list), 'Missing MCP inventory')
+            summary['mcp_inventory'] = {'status': 'PASS', 'servers': len(servers),
+                'tools': sum(len(x.get('tools', {})) for x in servers)}
+        plugins = rpc(5, 'plugin/list', {'cwds': [str(cwd)], 'forceRefetch': False,
+                                        'marketplaceKinds': ['local']})
+        summary['plugins_local'] = {'response_keys': sorted(plugins),
+            'marketplaces': len(plugins.get('marketplaces', [])),
+            'configured_plugins': len(effective.get('plugins') or {}),
+            'errors': len(plugins.get('marketplaceLoadErrors', []))}
+        summary['additional_config_sources'] = {key: bool(effective.get(key)) for key in
+            ('hooks', 'notify', 'instructions', 'developer_instructions', 'model_instructions_file',
+             'experimental_instructions_file', 'skills', 'apps', 'agents', 'features')}
+        features, cursor, seen = [], None, set()
+        for page in range(20):
+            result = rpc(10 + page, 'experimentalFeature/list', {'cursor': cursor, 'limit': 100})
+            require(isinstance(result.get('data'), list), 'Missing feature inventory')
+            features.extend(result['data'])
+            cursor = result.get('nextCursor')
+            if not cursor:
+                break
+            require(cursor not in seen, 'Feature pagination repeated')
+            seen.add(cursor)
+        require(not cursor, 'Feature inventory incomplete')
+        summary['features'] = {'count': len(features),
+            'enabled': sorted(x['name'] for x in features if x.get('enabled'))}
+        summary['other_tools'] = {'effective_turn_registry': 'NOT_RUN',
+            'reason': 'No authenticated model turn; MCP inventory and feature flags are not a complete tool allowlist'}
     finally:
         stdin.close()
         try:
@@ -132,6 +208,59 @@ def config_check(binary, cwd, env):
         p.stdout.close()
         thread.join(timeout=1)
     require(p.returncode == 0, 'Config subprocess did not exit successfully')
+    summary['app_server_exit'] = p.returncode
+    return summary
+
+
+def classify_auth(code, text):
+    """Classify only pinned status messages; never expose provider output."""
+    if code is None:
+        return 'TIMEOUT'
+    text = text.strip()
+    if code == 1 and text == 'Not logged in':
+        return 'UNAUTHENTICATED'
+    if code == 0 and text == 'Logged in using ChatGPT':
+        return 'CHATGPT_LOGGED_IN'
+    if code != 0 and 'A default keychain could not be found.' in text:
+        return 'UNAVAILABLE'
+    if code != 0 and any(x in text for x in ('(-25308)', '(-128)', '(-25293)',
+                                            'User interaction is not allowed.',
+                                            'The user canceled the operation.')):
+        return 'DENIED'
+    return 'UNKNOWN'
+
+
+def auth_status(binary, cwd, env, timeout=20):
+    try:
+        result = subprocess.run([str(binary), 'login', 'status'],
+            env=env, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        label = classify_auth(result.returncode, result.stdout + result.stderr)
+        code = result.returncode
+    except subprocess.TimeoutExpired:
+        label, code = 'TIMEOUT', None
+    except OSError:
+        label, code = 'UNAVAILABLE', None
+    return {'classification': label, 'exit_code': code, 'login_started': False,
+            'source': 'pinned_cli_login_status'}
+
+
+def keychain_preflight(cwd, env):
+    # Metadata only: no item queries, writes, unlocks, default/search-list changes.
+    try:
+        result = subprocess.run(['/usr/bin/security', 'default-keychain', '-d', 'user'],
+            env=env, cwd=cwd, capture_output=True, timeout=5)
+        return {'classification': 'METADATA_AVAILABLE' if result.returncode == 0 else 'UNAVAILABLE',
+                'credential_read_proven': False, 'exit_code': result.returncode}
+    except subprocess.TimeoutExpired:
+        return {'classification': 'TIMEOUT', 'credential_read_proven': False}
+    except OSError:
+        return {'classification': 'UNAVAILABLE', 'credential_read_proven': False}
+
+
+def require_login_gate(report):
+    # HOME fixes Keychain discovery, not control of model tools or user skills.
+    # Intentionally no override/environment bypass or OAuth branch until B003 bounds are proven.
+    raise RuntimeError('Login gate not ready: effective tool control and discovery bounds unverified')
 
 
 def main():
@@ -144,32 +273,25 @@ def main():
     binary, cwd, env = setup(install=action == 'prepare')
     version = subprocess.run([str(binary), '--version'], env=env, cwd=cwd, capture_output=True, text=True, check=True)
     require(version.stdout.strip() == 'codex-cli 0.173.0', 'Version mismatch')
-    config_check(binary, cwd, env)
-    if action in ('status', 'check', 'prepare', 'login'):
-        status = subprocess.run([str(binary), 'login', 'status'], env=env, cwd=cwd,
-                                capture_output=True, text=True, timeout=20)
-        text = status.stdout + status.stderr
-        # Never pass through provider output (API-key status may contain key fragments).
-        if status.returncode == 1 and text.strip() == 'Not logged in':
-            label = 'NOT_LOGGED_IN'
-        elif status.returncode == 0 and 'Logged in using ChatGPT' in text:
-            label = 'CHATGPT_LOGGED_IN'
-        else:
-            if 'A default keychain could not be found.' in text:
-                print('{"auth":"BLOCKED_KEYCHAIN_UNAVAILABLE","login_started":false}', flush=True)
-            raise RuntimeError('Unrecognized login status or secure-store error; output suppressed')
-        print(json.dumps({'binary': 'codex-cli 0.173.0', 'sha256': DIGEST, 'auth': label,
-                          'credential_store': 'keyring', 'root': str(BASE), 'env_keys': sorted(env)}))
-        if action != 'login' or label == 'CHATGPT_LOGGED_IN':
-            return
-    # No capture, transcript, token arguments, auto-fallback, or model turn.
-    os.chdir(cwd)
-    os.execve(binary, [str(binary), 'login', '--device-auth'], env)
+    inventory = config_check(binary, cwd, env)
+    report = {'binary': 'codex-cli 0.173.0', 'sha256': DIGEST,
+              'home_mode': 'real_macos_home', 'separate_codex_home': True,
+              'env_keys': sorted(env), 'inventory': inventory,
+              'keychain_preflight': keychain_preflight(cwd, env),
+              'credential_lookup': auth_status(binary, cwd, env),
+              'login_gate': 'BLOCKED', 'login_started': False,
+              'blockers': ['Effective model-turn tool registry/control is not verified',
+                           'Real HOME skill discovery is not a controlled isolated source']}
+    require(not os.path.lexists(Path(env['CODEX_HOME']) / 'auth.json'), 'File credentials appeared')
+    print(json.dumps(report), flush=True)
+    if action == 'login':
+        require_login_gate(report)
+    return 2  # Diagnostics complete, but never signal a ready login gate.
 
 
 if __name__ == '__main__':
     try:
-        main()
+        sys.exit(main())
     except (RuntimeError, OSError, subprocess.SubprocessError, queue.Empty):
         # Never serialize raw provider/OS exceptions that may carry credential data.
         print('VardoAI login preparation/check failed; inspect local permissions/config without sharing secrets.', file=sys.stderr)

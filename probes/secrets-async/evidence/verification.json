@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "assertions": 67,
+  "syntheticKeychainMetadata": "keychain: \"/Users/apetrenko/Library/Keychains/login.keychain-db\"\nversion: 512\nclass: \"genp\"\nattributes:\n    0x00000007 <blob>=\"VardoAI B005 Async 4d6db407-cf1a-41c2-add6-732ecbaeaac6 Safe Storage\"\n    0x00000008 <blob>=<NULL>\n    \"acct\"<blob>=\"VardoAI B005 Async 4d6db407-cf1a-41c2-add6-732ecbaeaac6 Key\"\n    \"cdat\"<timedate>=0x32303236313230323037353834335A00  \"20261202075843Z\\000\"\n    \"crtr\"<uint32>=<NULL>\n    \"cusi\"<sint32>=<NULL>\n    \"desc\"<blob>=<NULL>\n    \"gena\"<blob>=<NULL>\n    \"icmt\"<blob>=<NULL>\n    \"invi\"<sint32>=<NULL>\n    \"mdat\"<timedate>=0x32303236313230323037353834335A00  \"20261202075843Z\\000\"\n    \"nega\"<sint32>=<NULL>\n    \"prot\"<blob>=<NULL>\n    \"scrp\"<sint32>=<NULL>\n    \"svce\"<blob>=\"VardoAI B005 Async 4d6db407-cf1a-41c2-add6-732ecbaeaac6 Safe Storage\"\n    \"type\"<uint32>=<NULL>\n",
+  "ciphertextBytes": 35,
+  "sha256": "3489ca5bf686f31fb8b1d3946fe2b091a45cdecec912bf4339de37ee999b474b",
+  "phases": [
+    {
+      "label": "A-create",
+      "readinessMs": 19.90516600000001,
+      "operationMs": 0.05604200000016135,
+      "pendingSamples": 1,
+      "maxPendingIpcAndMainMs": 4.1793750000006185,
+      "maxMainTicks": 1
+    },
+    {
+      "label": "A-restart",
+      "readinessMs": 14.284750000000031,
+      "operationMs": 0.07087500000000091,
+      "pendingSamples": 1,
+      "maxPendingIpcAndMainMs": 14.027667000000292,
+      "maxMainTicks": 1
+    },
+    {
+      "label": "B-rebuild",
+      "readinessMs": 11792.813959,
+      "operationMs": 0.46629200000097626,
+      "pendingSamples": 60,
+      "maxPendingIpcAndMainMs": 67.10529200000019,
+      "maxMainTicks": 165
+    }
+  ]
+}

@@ -4,3 +4,4 @@
 
 `npm test`: 20 passed, 0 failed/skipped. [M0_REPORT](M0_REPORT.md) и [backlog](../11_BACKLOG.md). B001/B002/B004 PASS на уровне прототипов. B003 BLOCKED, B005 PARTIAL. B006 принят: wire v1 и отрицательные dispatch-тесты, новый packaged live-прогон и восстановление SQLite после restart. Подробности в M0_REPORT. Не считать текущий узкий Core реализацией всего SDK, Files или управления постоянными правами. Публикации нет.
 Текущий регрессионный набор: 34/34. Исторический результат 20/20 выше относится к сборке до B006.
+Последний срез: B007 PASS по ADR 004, B005 PARTIAL, B003 BLOCKED; M0 открыт. Финальный прогон 42/42 и packaged live — [M0_REPORT](M0_REPORT.md), секция «Актуальный итог».

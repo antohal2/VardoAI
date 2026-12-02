@@ -1,0 +1,321 @@
+{
+  "observedAt": "2026-12-02T08:04:39.185Z",
+  "build": [
+    "Identifier=local.vardoai.desktop",
+    "CDHash=0dc0271d63d7bda2f9c59b3b4a6617528800480f",
+    "Signature=adhoc",
+    "TeamIdentifier=not set"
+  ],
+  "executableSHA256": "7a914775044812f0336c7302af4561baf19dd83dcc52e915075deadcdc39f840",
+  "source": "e453841b8e1fb4e58c190f66e2fe48d65e27201188c16f5d153eb2b577524ad6",
+  "output": "0d331ebb94f91fd7dd8912ada0ee0d1778d5a6eb8b03785fcac8832adf9575ef",
+  "approval": {
+    "name": "brief-result-7acdbb1e-6904-4504-969a-21807b90f6b3.md",
+    "sha256": "0d331ebb94f91fd7dd8912ada0ee0d1778d5a6eb8b03785fcac8832adf9575ef"
+  },
+  "restored": {
+    "id": "7acdbb1e-6904-4504-969a-21807b90f6b3",
+    "folder": "/Users/apetrenko/.hermes/cache/scratch/vardo-ui-9GSinS/Synthetic",
+    "prompt": "Summarize the synthetic launch colour in one sentence.",
+    "model": "qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive",
+    "file": "brief.txt",
+    "status": "Завершено",
+    "result": "/Users/apetrenko/.hermes/cache/scratch/vardo-ui-9GSinS/Synthetic/brief-result-7acdbb1e-6904-4504-969a-21807b90f6b3.md",
+    "created": 1796198672933,
+    "events": "v1:Run\npreparing\nrunning\nv1:ToolInvocation\nv1:Receipt\nv1:AdapterEvent\nv1:Receipt\ntool_requested\nv1:Receipt\nv1:Receipt\nv1:AdapterEvent\ntool_succeeded\nv1:AdapterEvent\nv1:ToolInvocation\nv1:Receipt\nwaiting_approval\napproved_once\nv1:Receipt\nwrite_authorized\nv1:Receipt\nv1:Receipt\nwrite_succeeded\ncompleted"
+  },
+  "wire": [
+    {
+      "version": 1,
+      "kind": "Run",
+      "runId": "7acdbb1e-6904-4504-969a-21807b90f6b3",
+      "sessionId": "388454f5-01ce-49f1-a401-b25d4e0df1ac",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/vardo-ui-9GSinS/Synthetic",
+      "model": "qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive",
+      "connectionId": "lmstudio",
+      "contextEpoch": 1,
+      "capabilityEpoch": 1
+    },
+    {
+      "version": 1,
+      "runId": "7acdbb1e-6904-4504-969a-21807b90f6b3",
+      "sessionId": "388454f5-01ce-49f1-a401-b25d4e0df1ac",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/vardo-ui-9GSinS/Synthetic",
+      "contextEpoch": 1,
+      "capabilityEpoch": 1,
+      "kind": "ToolInvocation",
+      "invocationId": "e592d999-dc84-4d0b-ba18-209d970c1b53",
+      "tool": "files_read",
+      "args": {
+        "path": "brief.txt"
+      }
+    },
+    {
+      "version": 1,
+      "runId": "7acdbb1e-6904-4504-969a-21807b90f6b3",
+      "sessionId": "388454f5-01ce-49f1-a401-b25d4e0df1ac",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/vardo-ui-9GSinS/Synthetic",
+      "contextEpoch": 1,
+      "capabilityEpoch": 1,
+      "kind": "Receipt",
+      "receiptId": "dbb942c4-815e-4c4e-97b8-19be0d6dfdd6",
+      "invocationId": "e592d999-dc84-4d0b-ba18-209d970c1b53",
+      "outcome": "prepared",
+      "detail": {}
+    },
+    {
+      "version": 1,
+      "runId": "7acdbb1e-6904-4504-969a-21807b90f6b3",
+      "sessionId": "388454f5-01ce-49f1-a401-b25d4e0df1ac",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/vardo-ui-9GSinS/Synthetic",
+      "contextEpoch": 1,
+      "capabilityEpoch": 1,
+      "kind": "AdapterEvent",
+      "eventId": "017fa592-50c9-497c-958b-b6508f7da6c0",
+      "seq": 1,
+      "at": "2026-12-02T08:04:36.430Z",
+      "type": "tool_call_requested",
+      "payload": {
+        "callId": "eKQGIp5tfAse1irrUBTgT2kV14QLq6wo",
+        "invocationId": "e592d999-dc84-4d0b-ba18-209d970c1b53"
+      }
+    },
+    {
+      "version": 1,
+      "runId": "7acdbb1e-6904-4504-969a-21807b90f6b3",
+      "sessionId": "388454f5-01ce-49f1-a401-b25d4e0df1ac",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/vardo-ui-9GSinS/Synthetic",
+      "contextEpoch": 1,
+      "capabilityEpoch": 1,
+      "kind": "Receipt",
+      "receiptId": "5f559115-4c90-4e2d-a3cb-15f7fdb3932b",
+      "invocationId": "e592d999-dc84-4d0b-ba18-209d970c1b53",
+      "outcome": "authorized",
+      "detail": {}
+    },
+    {
+      "version": 1,
+      "runId": "7acdbb1e-6904-4504-969a-21807b90f6b3",
+      "sessionId": "388454f5-01ce-49f1-a401-b25d4e0df1ac",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/vardo-ui-9GSinS/Synthetic",
+      "contextEpoch": 1,
+      "capabilityEpoch": 1,
+      "kind": "Receipt",
+      "receiptId": "65a7cccf-f138-485e-a6f4-e80371c25a30",
+      "invocationId": "e592d999-dc84-4d0b-ba18-209d970c1b53",
+      "outcome": "dispatched",
+      "detail": {}
+    },
+    {
+      "version": 1,
+      "runId": "7acdbb1e-6904-4504-969a-21807b90f6b3",
+      "sessionId": "388454f5-01ce-49f1-a401-b25d4e0df1ac",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/vardo-ui-9GSinS/Synthetic",
+      "contextEpoch": 1,
+      "capabilityEpoch": 1,
+      "kind": "Receipt",
+      "receiptId": "2ba1f82e-7470-435d-8b60-e73d0d118fab",
+      "invocationId": "e592d999-dc84-4d0b-ba18-209d970c1b53",
+      "outcome": "succeeded",
+      "detail": {
+        "path": "brief.txt",
+        "sha256": "e453841b8e1fb4e58c190f66e2fe48d65e27201188c16f5d153eb2b577524ad6"
+      }
+    },
+    {
+      "version": 1,
+      "runId": "7acdbb1e-6904-4504-969a-21807b90f6b3",
+      "sessionId": "388454f5-01ce-49f1-a401-b25d4e0df1ac",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/vardo-ui-9GSinS/Synthetic",
+      "contextEpoch": 1,
+      "capabilityEpoch": 1,
+      "kind": "AdapterEvent",
+      "eventId": "9957c8d1-ebe8-4d81-ac1f-98a876eb3bba",
+      "seq": 2,
+      "at": "2026-12-02T08:04:36.436Z",
+      "type": "tool_result",
+      "payload": {
+        "invocationId": "e592d999-dc84-4d0b-ba18-209d970c1b53"
+      }
+    },
+    {
+      "version": 1,
+      "runId": "7acdbb1e-6904-4504-969a-21807b90f6b3",
+      "sessionId": "388454f5-01ce-49f1-a401-b25d4e0df1ac",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/vardo-ui-9GSinS/Synthetic",
+      "contextEpoch": 1,
+      "capabilityEpoch": 1,
+      "kind": "AdapterEvent",
+      "eventId": "e78b8f5b-791a-48f1-86ee-4e7fad8b488e",
+      "seq": 3,
+      "at": "2026-12-02T08:04:38.473Z",
+      "type": "provider_completed",
+      "payload": {}
+    },
+    {
+      "version": 1,
+      "runId": "7acdbb1e-6904-4504-969a-21807b90f6b3",
+      "sessionId": "388454f5-01ce-49f1-a401-b25d4e0df1ac",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/vardo-ui-9GSinS/Synthetic",
+      "contextEpoch": 1,
+      "capabilityEpoch": 1,
+      "kind": "ToolInvocation",
+      "invocationId": "04a207eb-04fc-41c8-af54-19f5511c4a46",
+      "tool": "files_create_markdown",
+      "args": {
+        "name": "brief-result-7acdbb1e-6904-4504-969a-21807b90f6b3.md",
+        "sha256": "0d331ebb94f91fd7dd8912ada0ee0d1778d5a6eb8b03785fcac8832adf9575ef"
+      }
+    },
+    {
+      "version": 1,
+      "runId": "7acdbb1e-6904-4504-969a-21807b90f6b3",
+      "sessionId": "388454f5-01ce-49f1-a401-b25d4e0df1ac",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/vardo-ui-9GSinS/Synthetic",
+      "contextEpoch": 1,
+      "capabilityEpoch": 1,
+      "kind": "Receipt",
+      "receiptId": "29e22cea-a5aa-41df-b571-e002eca53c94",
+      "invocationId": "04a207eb-04fc-41c8-af54-19f5511c4a46",
+      "outcome": "prepared",
+      "detail": {}
+    },
+    {
+      "version": 1,
+      "runId": "7acdbb1e-6904-4504-969a-21807b90f6b3",
+      "sessionId": "388454f5-01ce-49f1-a401-b25d4e0df1ac",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/vardo-ui-9GSinS/Synthetic",
+      "contextEpoch": 1,
+      "capabilityEpoch": 1,
+      "kind": "Receipt",
+      "receiptId": "5c895689-b5e2-4a62-80a8-a8eb84f465f5",
+      "invocationId": "04a207eb-04fc-41c8-af54-19f5511c4a46",
+      "outcome": "authorized",
+      "detail": {}
+    },
+    {
+      "version": 1,
+      "runId": "7acdbb1e-6904-4504-969a-21807b90f6b3",
+      "sessionId": "388454f5-01ce-49f1-a401-b25d4e0df1ac",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/vardo-ui-9GSinS/Synthetic",
+      "contextEpoch": 1,
+      "capabilityEpoch": 1,
+      "kind": "Receipt",
+      "receiptId": "8723cf5d-1172-4b9e-a6c5-bceb28982f2c",
+      "invocationId": "04a207eb-04fc-41c8-af54-19f5511c4a46",
+      "outcome": "dispatched",
+      "detail": {}
+    },
+    {
+      "version": 1,
+      "runId": "7acdbb1e-6904-4504-969a-21807b90f6b3",
+      "sessionId": "388454f5-01ce-49f1-a401-b25d4e0df1ac",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/vardo-ui-9GSinS/Synthetic",
+      "contextEpoch": 1,
+      "capabilityEpoch": 1,
+      "kind": "Receipt",
+      "receiptId": "c82fd830-dfde-44ac-87a7-e33486f4d9f6",
+      "invocationId": "04a207eb-04fc-41c8-af54-19f5511c4a46",
+      "outcome": "succeeded",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/vardo-ui-9GSinS/Synthetic/brief-result-7acdbb1e-6904-4504-969a-21807b90f6b3.md",
+        "sha256": "0d331ebb94f91fd7dd8912ada0ee0d1778d5a6eb8b03785fcac8832adf9575ef"
+      }
+    }
+  ],
+  "sequence": [
+    {
+      "seq": 1,
+      "type": "v1:Run"
+    },
+    {
+      "seq": 2,
+      "type": "preparing"
+    },
+    {
+      "seq": 3,
+      "type": "running"
+    },
+    {
+      "seq": 4,
+      "type": "v1:ToolInvocation"
+    },
+    {
+      "seq": 5,
+      "type": "v1:Receipt"
+    },
+    {
+      "seq": 6,
+      "type": "v1:AdapterEvent"
+    },
+    {
+      "seq": 7,
+      "type": "v1:Receipt"
+    },
+    {
+      "seq": 8,
+      "type": "tool_requested"
+    },
+    {
+      "seq": 9,
+      "type": "v1:Receipt"
+    },
+    {
+      "seq": 10,
+      "type": "v1:Receipt"
+    },
+    {
+      "seq": 11,
+      "type": "v1:AdapterEvent"
+    },
+    {
+      "seq": 12,
+      "type": "tool_succeeded"
+    },
+    {
+      "seq": 13,
+      "type": "v1:AdapterEvent"
+    },
+    {
+      "seq": 14,
+      "type": "v1:ToolInvocation"
+    },
+    {
+      "seq": 15,
+      "type": "v1:Receipt"
+    },
+    {
+      "seq": 16,
+      "type": "waiting_approval"
+    },
+    {
+      "seq": 17,
+      "type": "approved_once"
+    },
+    {
+      "seq": 18,
+      "type": "v1:Receipt"
+    },
+    {
+      "seq": 19,
+      "type": "write_authorized"
+    },
+    {
+      "seq": 20,
+      "type": "v1:Receipt"
+    },
+    {
+      "seq": 21,
+      "type": "v1:Receipt"
+    },
+    {
+      "seq": 22,
+      "type": "write_succeeded"
+    },
+    {
+      "seq": 23,
+      "type": "completed"
+    }
+  ],
+  "automation": "Actual renderer buttons and restart; main-process dialog.showOpenDialog and dialog.showMessageBox responses substituted in test."
+}

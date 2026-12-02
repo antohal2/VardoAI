@@ -1,0 +1,1237 @@
+{
+  "root": "/Users/apetrenko/.hermes/cache/scratch/vardo-async-UJyiy0",
+  "namespace": "VardoAI B005 Async 4d6db407-cf1a-41c2-add6-732ecbaeaac6",
+  "profile": "/Users/apetrenko/.hermes/cache/scratch/vardo-async-UJyiy0/profile",
+  "kind": "FULL_DESKTOP_SYNTHETIC_NAMESPACE",
+  "originalTimeoutCause": "UNKNOWN",
+  "phases": [
+    {
+      "label": "A-create",
+      "identity": {
+        "name": "VardoAI B005 Async 4d6db407-cf1a-41c2-add6-732ecbaeaac6",
+        "version": "45.6.0",
+        "packaged": true,
+        "appPath": "/Users/apetrenko/.hermes/cache/scratch/vardo-async-UJyiy0/A/VardoAI-darwin-arm64/VardoAI.app/Contents/Resources/app.asar",
+        "profile": "/Users/apetrenko/.hermes/cache/scratch/vardo-async-UJyiy0/profile"
+      },
+      "result": {
+        "ready": {
+          "status": "PASS",
+          "code": "READY",
+          "readinessMs": 19.90516600000001
+        },
+        "operation": {
+          "status": "PASS",
+          "readinessMs": 0.03408300000000963,
+          "operationMs": 0.05604200000016135,
+          "ciphertext": "djEwnGOloafDJONwCgMn1KWmvBBPkBoKygSFazpjK/ct+6Q=",
+          "matches": false
+        }
+      },
+      "samples": [
+        {
+          "latencyMs": 4.1793750000006185,
+          "pending": true,
+          "ticks": 0,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 2.52179199999955,
+          "pending": false,
+          "ticks": 1,
+          "readiness": "READY",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        }
+      ],
+      "fixture": {
+        "label": "INJECTED_PENDING_BACKEND",
+        "ipcLatencyMs": [
+          2.7361250000003565,
+          1.4128749999999854,
+          1.269166000000041,
+          1.060707999999977,
+          1.1064160000005359
+        ]
+      },
+      "ciphertextSha256": "3489ca5bf686f31fb8b1d3946fe2b091a45cdecec912bf4339de37ee999b474b"
+    },
+    {
+      "label": "A-restart",
+      "identity": {
+        "name": "VardoAI B005 Async 4d6db407-cf1a-41c2-add6-732ecbaeaac6",
+        "version": "45.6.0",
+        "packaged": true,
+        "appPath": "/Users/apetrenko/.hermes/cache/scratch/vardo-async-UJyiy0/A/VardoAI-darwin-arm64/VardoAI.app/Contents/Resources/app.asar",
+        "profile": "/Users/apetrenko/.hermes/cache/scratch/vardo-async-UJyiy0/profile"
+      },
+      "result": {
+        "ready": {
+          "status": "PASS",
+          "code": "READY",
+          "readinessMs": 14.284750000000031
+        },
+        "operation": {
+          "status": "PASS",
+          "readinessMs": 0.03237500000000182,
+          "operationMs": 0.07087500000000091,
+          "matches": true,
+          "shouldReEncrypt": false
+        }
+      },
+      "samples": [
+        {
+          "latencyMs": 14.027667000000292,
+          "pending": true,
+          "ticks": 1,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 1.9388340000004973,
+          "pending": false,
+          "ticks": 1,
+          "readiness": "READY",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        }
+      ],
+      "fixture": {
+        "label": "INJECTED_PENDING_BACKEND",
+        "ipcLatencyMs": [
+          5.229167000000416,
+          1.5121250000001965,
+          2.9547499999998763,
+          1.4657499999993888,
+          1.0333330000003116
+        ]
+      },
+      "ciphertextSha256": "3489ca5bf686f31fb8b1d3946fe2b091a45cdecec912bf4339de37ee999b474b"
+    },
+    {
+      "label": "B-rebuild",
+      "identity": {
+        "name": "VardoAI B005 Async 4d6db407-cf1a-41c2-add6-732ecbaeaac6",
+        "version": "45.6.0",
+        "packaged": true,
+        "appPath": "/Users/apetrenko/.hermes/cache/scratch/vardo-async-UJyiy0/B/VardoAI-darwin-arm64/VardoAI.app/Contents/Resources/app.asar",
+        "profile": "/Users/apetrenko/.hermes/cache/scratch/vardo-async-UJyiy0/profile"
+      },
+      "result": {
+        "ready": {
+          "status": "PASS",
+          "code": "READY",
+          "readinessMs": 11792.813959
+        },
+        "operation": {
+          "status": "PASS",
+          "readinessMs": 1.2482079999990674,
+          "operationMs": 0.46629200000097626,
+          "matches": true,
+          "shouldReEncrypt": false
+        }
+      },
+      "samples": [
+        {
+          "latencyMs": 3.055458999999246,
+          "pending": true,
+          "ticks": 0,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 1.8921250000003056,
+          "pending": true,
+          "ticks": 2,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 1.6449589999992895,
+          "pending": true,
+          "ticks": 5,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 2.3217920000006416,
+          "pending": true,
+          "ticks": 8,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 1.8460000000013679,
+          "pending": true,
+          "ticks": 10,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 1.8580000000001746,
+          "pending": true,
+          "ticks": 13,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 1.9934159999993426,
+          "pending": true,
+          "ticks": 15,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 2.065999999998894,
+          "pending": true,
+          "ticks": 17,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 2.854332999999315,
+          "pending": true,
+          "ticks": 20,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 67.10529200000019,
+          "pending": true,
+          "ticks": 23,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 3.830792000000656,
+          "pending": true,
+          "ticks": 26,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 4.952832999999373,
+          "pending": true,
+          "ticks": 29,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 7.553458000000319,
+          "pending": true,
+          "ticks": 32,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 9.729541000000609,
+          "pending": true,
+          "ticks": 35,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 3.8720830000002024,
+          "pending": true,
+          "ticks": 38,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 4.056083000001308,
+          "pending": true,
+          "ticks": 41,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 4.16937500000131,
+          "pending": true,
+          "ticks": 44,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 4.253583000001527,
+          "pending": true,
+          "ticks": 47,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 3.2450000000008004,
+          "pending": true,
+          "ticks": 49,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 2.9319590000013704,
+          "pending": true,
+          "ticks": 52,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 4.393874999999753,
+          "pending": true,
+          "ticks": 55,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 36.362458999999944,
+          "pending": true,
+          "ticks": 60,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 6.978499999999258,
+          "pending": true,
+          "ticks": 62,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 4.832000000000335,
+          "pending": true,
+          "ticks": 65,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 2.850749999999607,
+          "pending": true,
+          "ticks": 68,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 1.8127499999991414,
+          "pending": true,
+          "ticks": 71,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 3.524250000000393,
+          "pending": true,
+          "ticks": 73,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 6.091209000000163,
+          "pending": true,
+          "ticks": 76,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 3.6882080000013957,
+          "pending": true,
+          "ticks": 79,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 4.3240419999983715,
+          "pending": true,
+          "ticks": 82,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 3.752707999999984,
+          "pending": true,
+          "ticks": 84,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 4.131457999999839,
+          "pending": true,
+          "ticks": 87,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 5.401832999999897,
+          "pending": true,
+          "ticks": 90,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 3.19720899999993,
+          "pending": true,
+          "ticks": 93,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 4.280541999998604,
+          "pending": true,
+          "ticks": 96,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 5.0037499999998545,
+          "pending": true,
+          "ticks": 98,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 2.9032079999997222,
+          "pending": true,
+          "ticks": 101,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 3.2750410000007832,
+          "pending": true,
+          "ticks": 104,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 3.9297910000004777,
+          "pending": true,
+          "ticks": 107,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 4.164040999999997,
+          "pending": true,
+          "ticks": 109,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 3.2636249999995925,
+          "pending": true,
+          "ticks": 112,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 3.9996659999997064,
+          "pending": true,
+          "ticks": 115,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 4.415875000000597,
+          "pending": true,
+          "ticks": 117,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 5.033042000000933,
+          "pending": true,
+          "ticks": 120,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 3.768624999998792,
+          "pending": true,
+          "ticks": 123,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 6.367709000000104,
+          "pending": true,
+          "ticks": 126,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 5.860375000000204,
+          "pending": true,
+          "ticks": 129,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 3.9271670000016456,
+          "pending": true,
+          "ticks": 131,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 3.910250000000815,
+          "pending": true,
+          "ticks": 134,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 3.830500000000029,
+          "pending": true,
+          "ticks": 137,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 4.991249999999127,
+          "pending": true,
+          "ticks": 140,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 3.6250419999996666,
+          "pending": true,
+          "ticks": 142,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 4.060959000000366,
+          "pending": true,
+          "ticks": 145,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 4.116083999999319,
+          "pending": true,
+          "ticks": 148,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 4.877375000000029,
+          "pending": true,
+          "ticks": 151,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 3.9385829999991984,
+          "pending": true,
+          "ticks": 153,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 4.904624999999214,
+          "pending": true,
+          "ticks": 156,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 6.025166999999783,
+          "pending": true,
+          "ticks": 159,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 4.295165999999881,
+          "pending": true,
+          "ticks": 162,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        },
+        {
+          "latencyMs": 5.965874999999869,
+          "pending": true,
+          "ticks": 165,
+          "readiness": "PENDING",
+          "api": [
+            "state",
+            "choose",
+            "select",
+            "models",
+            "send",
+            "cancel",
+            "panel",
+            "main",
+            "changed"
+          ]
+        }
+      ],
+      "fixture": {
+        "label": "INJECTED_PENDING_BACKEND",
+        "ipcLatencyMs": [
+          12.171792000001005,
+          1.5369169999976293,
+          6.707875000000058,
+          1.7554589999999735,
+          1.3472079999992275
+        ]
+      },
+      "ciphertextSha256": "3489ca5bf686f31fb8b1d3946fe2b091a45cdecec912bf4339de37ee999b474b"
+    }
+  ],
+  "sourceHashes": {
+    "desktop/index.html": "7794e718a7393e45fe718879a0ccba65fdf4106728a2944ae5d5db5cca958437",
+    "desktop/main.cjs": "2c2386aeea028e211d9400338935bce0d763b40dec77fc256db7f93855c014b6",
+    "desktop/preload.cjs": "4f4417236d86ee93aa946741a3a66831772dae2c882e51b2374c949af5120d25",
+    "desktop/secrets.cjs": "595585c27111c28d09d9dadf51a209363b7dfb89ec54e755524cdf84e9a920bb",
+    "desktop/storage-schema.cjs": "b5740fe4bff90ee0a18bea1921a027b579f88b4f33b5d6d9d2fc4f1403a00be8",
+    "desktop/store.cjs": "669731f5e6c37d62fd76d7b4231e78e3e8f20d05fac7fe490f614c0207958c0e",
+    "desktop/ui.css": "e91842dbdd6d72a6a1f480baefc5e45dfeccf4c534610493592ff352514a8ced",
+    "desktop/ui.js": "39a121e8f282fc11d281a6e0d9872a4b74e2b11c97642e7915b926773fb48756",
+    "core/EVIDENCE.md": "9fcca34e2b6e259078444590873722ab43381cafa5309202c668fff43e40e0ce",
+    "core/contracts.mjs": "0a14db9058ecbad0f9d76399dd9fbf835ebc79d441bb20d1e1b1ca1d9e462f0e",
+    "core/files.mjs": "a79e66610436a619a6e2c20ccf26d111720e6f4d2fd73703f7b0b7b5e9814ad7",
+    "core/live-probe.mjs": "8ce5b07ef5c074be461ae84008223898b8f581b01b24531e6b275d6da48626b9",
+    "core/lmstudio.mjs": "b4c72ac92b2e0761bfdf2b43292a36eeebf294e4f71e3ea073edd10cea2cdc4a",
+    "core/run.mjs": "2a80bc98d2dcba197c307cda09197a5b6015dc3f3bfe9be3c877ce4c7aaadf04",
+    "core/run.test.mjs": "11b23950f7eb2cea0a596e5502f646035c75030fe65d6c29464a14cf14bcb7da",
+    "core/verify-evidence.mjs": "e959370e28db38b6502a436beedfa2c4778bc555399f29dfd51b3653ba2e5fb3"
+  },
+  "A": {
+    "bundle": "/Users/apetrenko/.hermes/cache/scratch/vardo-async-UJyiy0/A/VardoAI-darwin-arm64/VardoAI.app",
+    "executablePath": "/Users/apetrenko/.hermes/cache/scratch/vardo-async-UJyiy0/A/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+    "signature": "Executable=/Users/apetrenko/.hermes/cache/scratch/vardo-async-UJyiy0/A/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI\nIdentifier=local.vardoai.desktop\nFormat=app bundle with Mach-O thin (arm64)\nCodeDirectory v=20400 size=302 flags=0x2(adhoc) hashes=3+3 location=embedded\nVersionPlatform=1\nVersionMin=851968\nVersionSDK=1705216\nHash type=sha256 size=32\nCandidateCDHash sha256=3e41a3f834604bbf0a0804f5c558b24a0b247991\nCandidateCDHashFull sha256=3e41a3f834604bbf0a0804f5c558b24a0b24799105b2a10f91a9b8e7a4fff2e8\nHash choices=sha256\nCMSDigest=3e41a3f834604bbf0a0804f5c558b24a0b24799105b2a10f91a9b8e7a4fff2e8\nCMSDigestType=2\nExecutable Segment base=0\nExecutable Segment limit=16384\nExecutable Segment flags=0x1\nPage size=16384\nCDHash=3e41a3f834604bbf0a0804f5c558b24a0b247991\nSignature=adhoc\nInfo.plist entries=31\nTeamIdentifier=not set\nSealed Resources version=2 rules=13 files=10\nTotal signatures=1\nChosen signature=1\n"
+  },
+  "B": {
+    "bundle": "/Users/apetrenko/.hermes/cache/scratch/vardo-async-UJyiy0/B/VardoAI-darwin-arm64/VardoAI.app",
+    "executablePath": "/Users/apetrenko/.hermes/cache/scratch/vardo-async-UJyiy0/B/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+    "signature": "Executable=/Users/apetrenko/.hermes/cache/scratch/vardo-async-UJyiy0/B/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI\nIdentifier=local.vardoai.desktop\nFormat=app bundle with Mach-O thin (arm64)\nCodeDirectory v=20400 size=302 flags=0x2(adhoc) hashes=3+3 location=embedded\nVersionPlatform=1\nVersionMin=851968\nVersionSDK=1705216\nHash type=sha256 size=32\nCandidateCDHash sha256=d47c45e415b4fc8cd0a448def25c1bb0b0019432\nCandidateCDHashFull sha256=d47c45e415b4fc8cd0a448def25c1bb0b0019432503096708ee00a0fa8b856ca\nHash choices=sha256\nCMSDigest=d47c45e415b4fc8cd0a448def25c1bb0b0019432503096708ee00a0fa8b856ca\nCMSDigestType=2\nExecutable Segment base=0\nExecutable Segment limit=16384\nExecutable Segment flags=0x1\nPage size=16384\nCDHash=d47c45e415b4fc8cd0a448def25c1bb0b0019432\nSignature=adhoc\nInfo.plist entries=31\nTeamIdentifier=not set\nSealed Resources version=2 rules=13 files=10\nTotal signatures=1\nChosen signature=1\n"
+  },
+  "status": "PASS"
+}
