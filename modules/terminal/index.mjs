@@ -1,0 +1,5 @@
+import {fileURLToPath} from 'node:url';
+import {ModuleWorker,inspectLocalModule} from '../../sdk/host.mjs';
+import {inputSchema,outputSchema} from './contract.mjs';
+export const manifest={schemaVersion:1,id:'dev.vardo.terminal',name:'Terminal diagnostics',version:'0.1.0',coreApi:'^1.0.0',runtime:{kind:'node-worker',entry:'worker.mjs'},tools:[{name:'execute_command',title:'Execute exact local command',inputSchema,outputSchema,effect:'execute',capabilities:['process.local'],idempotency:'unsupported',cancellation:'cooperative'},{name:'stop_command',title:'Stop owned run process group',inputSchema:{type:'object',properties:{runId:{type:'string',maxLength:36}},required:['runId'],additionalProperties:false},outputSchema:{type:'object',properties:{requested:{type:'boolean'}},required:['requested'],additionalProperties:false},effect:'execute',capabilities:['process.stop-owned'],idempotency:'supported',cancellation:'unsupported'}]};
+export async function loadBuiltinTerminal(options={}){return new ModuleWorker(await inspectLocalModule(fileURLToPath(new URL('.',import.meta.url)),manifest),{timeoutMs:60000,...options,trusted:true});}

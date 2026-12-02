@@ -3,18 +3,19 @@ protocol.registerSchemesAsPrivileged([{scheme:'vardo-module',privileges:{standar
 const fs=require('node:fs');const path=require('node:path');const {pathToFileURL}=require('node:url');const {Store}=require('./store.cjs');
 const secrets=require('./secrets.cjs').initializeSecretService(require('electron').safeStorage);
 const page=pathToFileURL(path.join(__dirname,'index.html')).href;
-let store,main,panel,tray,textModule,moduleInstaller,moduleUI,moduleInstalling=false,active=null,models=[],shortcut=false,quitting=false,shutdownComplete=false;
+let store,main,panel,tray,textModule,terminalModule,moduleInstaller,moduleUI,moduleInstalling=false,active=null,models=[],shortcut=false,quitting=false,shutdownComplete=false;
 function win(compact){const w=new BrowserWindow({title:compact?'VardoAI · Быстрая панель':'VardoAI',width:compact?540:1000,height:compact?650:820,show:false,alwaysOnTop:compact,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}});w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault());w.on('close',e=>{if(!quitting){e.preventDefault();w.hide()}});w.loadURL(page+(compact?'#panel':''));return w}
 function show(w){w.show();w.focus()}
 function refresh(){moduleUI?.reconcileProject(store?.state().folder);for(const w of [main,panel])if(w&&!w.isDestroyed())w.webContents.send('v:changed')}
 function bind(k,f){ipcMain.handle('v:'+k,(e,...a)=>{if(quitting||![main?.webContents,panel?.webContents].includes(e.sender)||!e.senderFrame||e.senderFrame!==e.sender.mainFrame||e.senderFrame.url.split('#')[0]!==page)throw Error('Недоверенный источник');return f(e,...a)})}
 function selected(project){if(typeof project!=='string'||store.state().folder!==project)throw Error('Проект изменился');return store.project(project)}
 function idle(){if(active)throw Error('Дождитесь завершения поручения')}
-app.on('before-quit',e=>{if(shutdownComplete)return;e.preventDefault();if(quitting)return;quitting=true;active?.ac.abort();Promise.all([textModule?.shutdown(),moduleUI?.shutdown()]).catch(console.error).finally(()=>{shutdownComplete=true;app.quit()})});app.on('will-quit',()=>globalShortcut.unregisterAll());
+app.on('before-quit',e=>{if(shutdownComplete)return;e.preventDefault();if(quitting)return;quitting=true;active?.ac.abort();Promise.resolve(active?.done).then(()=>Promise.all([textModule?.shutdown(),terminalModule?.shutdown(),moduleUI?.shutdown()])).catch(console.error).finally(()=>{shutdownComplete=true;app.quit()})});app.on('will-quit',()=>globalShortcut.unregisterAll());
 if(!app.requestSingleInstanceLock()){app.quit()}else{
  app.on('second-instance',()=>main&&show(main));
  app.whenReady().then(async()=>{
   const {createTextModuleService}=await import('./text-module.mjs');textModule=createTextModuleService({packaged:app.isPackaged,resourcesPath:process.resourcesPath,appPath:app.getAppPath()});
+  const {createTerminalModuleService}=await import('./terminal-module.mjs');terminalModule=createTerminalModuleService({packaged:app.isPackaged,resourcesPath:process.resourcesPath,appPath:app.getAppPath()});
   textModule.ready().then(refresh,error=>{console.error('Text module startup:',error.code??error.message);refresh()});
   const {ModuleInstaller}=await import('../sdk/install.mjs');moduleInstaller=await ModuleInstaller.open(path.join(app.getPath('userData'),'managed-modules'));
   store=new Store(path.join(app.getPath('userData'),'vardo.sqlite'));main=win(false);panel=win(true);main.once('ready-to-show',()=>show(main));
@@ -37,7 +38,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   }});
   bind('openModuleUI',(e,...args)=>{idle();if(args.length!==1)throw Error('INVALID_UI_REQUEST');return moduleUI.open(args[0],BrowserWindow.fromWebContents(e.sender));});
   bind('disableModuleUI',(_,...args)=>{if(args.length!==1)throw Error('INVALID_UI_REQUEST');return moduleUI.disable(args[0]);});
-  bind('state',async()=>{const state=store.state();return {...state,modules:await moduleInstaller.list(),moduleUI:moduleUI.status(),moduleInstalling,project:state.folder?store.project(state.folder):null,policy:state.folder?store.policy(state.folder):null,busy:!!active,shortcut,secrets:secrets.status(),textModule:textModule.status()}});
+  bind('state',async()=>{const state=store.state();return {...state,modules:await moduleInstaller.list(),moduleUI:moduleUI.status(),moduleInstalling,project:state.folder?store.project(state.folder):null,policy:state.folder?store.policy(state.folder):null,busy:!!active,shortcut,secrets:secrets.status(),textModule:textModule.status(),terminalModule:terminalModule.status()}});
   // Installer authority stays in the trusted host. Renderer cannot supply trust,
   // review IDs, filesystem destinations or activation flags.
   async function installModule(e,load){
@@ -83,6 +84,22 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     const result=await broker.invoke(args);store.update(id,'Завершено',JSON.stringify(result.output));return {ok:true,...result};
    }catch(error){store.update(id,['CANCELLED','STALE_SCOPE'].includes(error.code)?'Остановлено':['POLICY_DENIED','APPROVAL_DENIED'].includes(error.code)?'Отклонено':'Ошибка',[error.code,error.message].join(' · '));return {ok:false,code:error.code??'MODULE_FAILED'};}
    finally{active=null;refresh()}
+  });
+  bind('terminal',async(e,...requests)=>{
+   idle();const {folder}=store.state();if(!folder)throw Error('Выберите проект');selected(folder);
+   const {validateCommand}=await import('../modules/terminal/contract.mjs');let args;
+   try{if(requests.length!==1)throw Error('INVALID_INPUT');args=validateCommand(requests[0])}catch(error){return {ok:false,code:error.code??'INVALID_INPUT'}}
+   idle();selected(folder);const id=store.begin('Terminal · '+args.executable,'Terminal SDK v1',args.cwd),ac=new AbortController();let finish;
+   active={id,ac,done:new Promise(r=>finish=r)};refresh();
+   try{
+    const {createTerminalBroker}=await import('../core/terminal.mjs'),worker=await terminalModule.ready();
+    const snapshot={runId:id,projectId:folder,...store.epochs(folder)};
+    const broker=createTerminalBroker({worker,installationId:terminalModule.installationId,snapshot,current:()=>({active:active?.id===id&&!quitting&&store.state().folder===folder,...store.epochs(folder)}),projectContext:()=>store.project(folder),policy:()=>store.policy(folder),signal:ac.signal,journal:m=>store.record(id,'terminal:'+(m.kind??'Receipt'),JSON.stringify(m)),approve:async preview=>{
+     store.update(id,'Ожидает подтверждения',args.executable);refresh();const answer=await dialog.showMessageBox(BrowserWindow.fromWebContents(e.sender),{type:'warning',title:'Разрешение Terminal',message:'Выполнить точную локальную команду один раз?',detail:JSON.stringify(preview,null,2)+'\n\nstdin закрыт; shell:false; env не наследуется. Это доверенный исполняемый код с правами пользователя, НЕ OS sandbox. cwd не ограничивает доступ. Команда и её argv могут читать/менять файлы или сеть. Не вводите секреты. Остановка охватывает только управляемую группу; detached/setsid процессы могут выйти из неё. Уже совершённые эффекты не откатываются.',buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal:ac.signal});return answer.response===1&&!ac.signal.aborted;
+    }});
+    const result=await broker.invoke(args),o=result.output;store.update(id,o.reason==='timed_out'?'Таймаут':o.exitCode===0&&!o.spawnError&&o.groupGone?'Завершено':'Ошибка',JSON.stringify(o));return {ok:true,...result};
+   }catch(error){store.update(id,error.code==='EFFECT_UNKNOWN'?'Нужна проверка результата':['CANCELLED','STALE_SCOPE'].includes(error.code)?'Остановлено':['POLICY_DENIED','APPROVAL_DENIED'].includes(error.code)?'Отклонено':'Ошибка',JSON.stringify({code:error.code,observation:error.observation}));return {ok:false,code:error.code??'TERMINAL_FAILED',...(error.observation?{observation:error.observation}:{})};}
+   finally{active=null;finish();refresh()}
   });
   const filesCursors=new Map();
   bind('files',async(e,request)=>{

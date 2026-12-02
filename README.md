@@ -99,3 +99,11 @@ LM Studio подключается как модель, для которой ц
 **«Отключить экран»**, закрытие окна, смена проекта или restart прекращают привязку; автоматической активации/повтора нет. Обновление удерживает старую UI/worker revision до закрытия, новую нужно открыть отдельно. После падения worker отключите экран и откройте заново. Settings/run-list/artifact APIs, общий каталог внешних эффектов, внешние live-пакеты и остальные задачи M2 этим не реализованы.
 
 Проверки: `npm test`; `npm run package && node tests/module-ui-packaged.mjs`. Harness создаёт benign local fixture **после** сборки host, устанавливает и использует экран/инструмент без пересборки; native answers и worker-loss fault синтетические. Никакой загрузки/запуска стороннего кода из сети. Доказательства и ограничения — [B016 UI](docs/reports/B016_UI.md).
+
+### Terminal (B017 · bounded local diagnostics)
+
+В основном окне и панели доступен **Terminal · локальная диагностика**: явный canonical executable, JSON argv, cwd в активной папке проекта, explicit env (`LANG`/`LC_ALL`/`TZ`/`TERM`), таймаут 100–45000 ms и независимый лимит stdout/stderr 1024–65536 raw bytes. stdin закрыт, shell:false, окружение host не наследуется; вывод отображается финальным ограниченным снимком. Каждый запуск требует точного native one-shot согласия даже в режиме allow/autonomous; глобальный/проектный deny запрещает dispatch. Команды не предлагаются модели для автономного выполнения.
+
+**Остановить Terminal** останавливает управляемую группу (TERM → KILL) и журналирует наблюдение. `groupGone` не означает откат эффектов или гибель detached/setsid descendants; cancellation после dispatch остаётся `EFFECT_UNKNOWN`. Worker/host crash может оставить команду живой. Это **не OS sandbox**: cwd/env не ограничивают доступ доверенного кода к файлам, сети или ambient credentials. Не вводите секреты или неизвестные команды. Полные границы и наблюдённые survivor-тесты — [B017 Terminal](docs/reports/B017_TERMINAL.md).
+
+Проверки: `npm test`; `npm run package && node tests/terminal-packaged.mjs`; `TMPDIR="$HOME/.hermes/cache/scratch" npm run smoke`. Terminal acceptance выполняет только benign synthetic local fixtures, без сетевых/credential тестов или загруженных команд.

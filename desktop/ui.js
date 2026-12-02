@@ -10,10 +10,12 @@ async function filesCall(operation,cursor=null){
  filesEnable();if(!result.ok)throw Error(result.code+' · '+result.message);
 }
 for(const [id,operation] of Object.entries({filesRead:'read_text',filesList:'list',filesWrite:'write_text',filesMove:'move',filesSearchPaths:'search_paths',filesSearchText:'search_text'}))$(id).onclick=guard(()=>filesCall(operation));
+$('terminalRun').onclick=guard(async()=>{const result=await v.terminal({executable:$('terminalExecutable').value,argv:JSON.parse($('terminalArgv').value),cwd:$('terminalCwd').value,env:JSON.parse($('terminalEnv').value),timeoutMs:Number($('terminalTimeout').value),maxOutputBytes:Number($('terminalOutputLimit').value)});$('terminalResult').textContent=JSON.stringify(result,null,2);await draw()});
+$('terminalCancel').onclick=guard(()=>v.cancel());
 $('filesNext').onclick=guard(()=>filesCall(filesPage.operation,filesPage.cursor));
 $('swap').textContent=compact?'Основное окно':'Быстрая панель';if(compact)document.querySelector('h1').textContent='Быстрая панель';
 function options(el,arr,val){el.replaceChildren(...arr.map(x=>new Option(x,x)));if(arr.includes(val))el.value=val}
-function enable(){const p=state.project;const bound=p?.sources.some(s=>s.enabled&&s.root===state.folder&&s.file===$('file').value)&&p?.roots.some(r=>r.folder===state.folder&&r.enabled);$('send').disabled=!bound||state.busy||!p?.connection||!catalog.includes(p.connection.id)||!$('prompt').value.trim();for(const id of ['choose','projects','model','addRoot','addSource','runMode','proposalDestination'])$(id).disabled=!!state.busy||(!state.folder&&!['choose','projects'].includes(id));$('cancel').disabled=!state.busy;filesEnable()}
+function enable(){for(const id of ['terminalExecutable','terminalArgv','terminalCwd','terminalEnv','terminalTimeout','terminalOutputLimit','terminalRun'])$(id).disabled=!!state.busy||!state.folder;$('terminalCancel').disabled=!state.busy;const p=state.project;const bound=p?.sources.some(s=>s.enabled&&s.root===state.folder&&s.file===$('file').value)&&p?.roots.some(r=>r.folder===state.folder&&r.enabled);$('send').disabled=!bound||state.busy||!p?.connection||!catalog.includes(p.connection.id)||!$('prompt').value.trim();for(const id of ['choose','projects','model','addRoot','addSource','runMode','proposalDestination'])$(id).disabled=!!state.busy||(!state.folder&&!['choose','projects'].includes(id));$('cancel').disabled=!state.busy;filesEnable()}
 function guard(fn){return async()=>{try{await fn();$('msg').textContent=''}catch(e){$('msg').textContent=e.message;enable()}}}
 function action(label,fn,disabled=false){const button=document.createElement('button');button.textContent=label;button.disabled=disabled;button.onclick=guard(fn);return button}
 async function draw(){
@@ -24,7 +26,7 @@ async function draw(){
  for(const id of ['autonomy','setMode','setPolicy','policyScope','policyResource','policyTool','policyDecision'])$(id).disabled=!state.folder;
  $('policyRules').replaceChildren(...(state.policy?.rules??[]).map(r=>{const row=document.createElement('div');row.textContent=[r.scope,r.resource||r.project||'Все проекты',r.tool,r.decision].join(' · ')+' ';row.append(action('Удалить правило…',()=>v.removePolicy(state.folder,r.id)));return row}));
  const roots=state.project?.roots??[],sources=state.project?.sources??[];
- if(filesProject!==state.folder){filesProject=state.folder;filesPage=null;for(const id of ['filesPath','filesRevision','filesText','filesDestination','filesQuery'])$(id).value='';$('filesResult').textContent='';}
+ if(filesProject!==state.folder){$('terminalCwd').value=state.folder??'';$('terminalResult').textContent='';filesProject=state.folder;filesPage=null;for(const id of ['filesPath','filesRevision','filesText','filesDestination','filesQuery'])$(id).value='';$('filesResult').textContent='';}
  for(const id of ['filesRoot','filesDestinationRoot'])options($(id),roots.filter(r=>r.enabled).map(r=>r.folder),$(id).value);
  options($('sourceRoot'),roots.filter(r=>r.enabled).map(r=>r.folder),$('sourceRoot').value);
  $('roots').replaceChildren(...roots.map(r=>{const row=document.createElement('div');row.textContent=r.folder+(r.enabled?' · разрешена ':' · отозвана ');if(r.enabled)row.append(action('Отозвать папку',()=>v.revokeRoot(state.folder,r.folder)));return row}));

@@ -1,5 +1,5 @@
 const path=require('node:path');
-const tools=['*','text_summarize','files_read','files_create_markdown','files_read_text','files_write_text','files_move','files_list','files_search_paths','files_search_text'];
+const tools=['*','terminal_execute','text_summarize','files_read','files_create_markdown','files_read_text','files_write_text','files_move','files_list','files_search_paths','files_search_text'];
 const modes=['rules','confirm','autonomous'];
 function validateRule(rule){
  if(!rule||typeof rule!=='object'||Array.isArray(rule)||Object.keys(rule).sort().join()!=='decision,project,resource,scope,tool'||!tools.includes(rule.tool)||!['allow','ask','deny'].includes(rule.decision)||!['global','project','root','resource'].includes(rule.scope))throw Error('Invalid policy rule');
