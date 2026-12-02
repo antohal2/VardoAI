@@ -646,7 +646,7 @@
       "id": "B007",
       "milestone": "M1",
       "title": "Реализовать хранилище и миграции",
-      "status": "PARTIAL",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B005",
@@ -664,7 +664,18 @@
         "QA-36",
         "QA-40"
       ],
-      "definition_of_done": "Core — один writer; настройки, проекты и журнал переживают restart; проверена миграция и восстановление тестовой копии."
+      "definition_of_done": "Core — один writer; настройки, проекты и журнал переживают restart; проверена миграция и восстановление тестовой копии.",
+      "dependency_gates": {
+        "B005": {
+          "criterion": "sqlite-storage",
+          "status": "PASS",
+          "decision": "docs/adr/004_STORAGE_GATE.md"
+        },
+        "B006": {
+          "criterion": "versioned-core-contracts",
+          "status": "PASS"
+        }
+      }
     },
     {
       "id": "B008",
