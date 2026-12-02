@@ -1,0 +1,44 @@
+{
+  "observedAt": "2026-12-02T12:19:35.621Z",
+  "kind": "LIVE_PUBLIC_GITHUB_READ_ONLY_NEGATIVE_NOT_MODULE_INSTALL",
+  "request": {
+    "owner": "octocat",
+    "repo": "Hello-World",
+    "commit": "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d"
+  },
+  "requests": [
+    {
+      "url": "https://api.github.com/repos/octocat/Hello-World/git/commits/7fd1a60b01f91b314f59955a4e4d4e80d8edf11d",
+      "status": 200,
+      "sha": "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d"
+    },
+    {
+      "url": "https://api.github.com/repos/octocat/Hello-World/git/trees/b4eecafa9be2f2006ce1b709d6857b07069b4608?recursive=1",
+      "status": 200,
+      "sha": "b4eecafa9be2f2006ce1b709d6857b07069b4608",
+      "tree": [
+        {
+          "path": "README",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "980a0d5f19a64b4b30a87d4206aade58726b60e3",
+          "size": 13,
+          "url": "https://api.github.com/repos/octocat/Hello-World/git/blobs/980a0d5f19a64b4b30a87d4206aade58726b60e3"
+        }
+      ]
+    },
+    {
+      "url": "https://api.github.com/repos/octocat/Hello-World/git/blobs/980a0d5f19a64b4b30a87d4206aade58726b60e3",
+      "status": 200,
+      "sha": "980a0d5f19a64b4b30a87d4206aade58726b60e3",
+      "blob": {
+        "size": 13,
+        "sha256": "03ba204e50d126e4674c005e04d82e84c21366780af1f43bd54a37816b6ab340"
+      }
+    }
+  ],
+  "outcome": {
+    "code": "ENOENT",
+    "reason": "Public immutable snapshot downloaded and blob-verified; no vardo.module.json. Not installed or executed."
+  }
+}

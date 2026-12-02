@@ -17,7 +17,8 @@ function enable(){const p=state.project;const bound=p?.sources.some(s=>s.enabled
 function guard(fn){return async()=>{try{await fn();$('msg').textContent=''}catch(e){$('msg').textContent=e.message;enable()}}}
 function action(label,fn,disabled=false){const button=document.createElement('button');button.textContent=label;button.disabled=disabled;button.onclick=guard(fn);return button}
 async function draw(){
- state=await v.state();options($('projects'),state.projects,state.folder);
+ state=await v.state();for(const id of ['installLocal','installGitHub','moduleOwner','moduleRepo','moduleCommit'])$(id).disabled=!!state.moduleInstalling;
+ $('installedModules').replaceChildren(...(state.modules??[]).map(m=>{const row=document.createElement('pre');row.textContent=m.id+' · '+m.version+' · '+m.state+'\nSHA-256: '+m.revision+'\nManifest: '+m.manifestHash+'\n'+JSON.stringify(m.origin)+'\nTrust: '+m.trust+' · '+m.installedAt+(m.pendingRevision?'\nОжидает освобождения старой ревизии: '+m.pendingRevision:'');return row}));options($('projects'),state.projects,state.folder);
  const current=state.project?.connection?.id??'';options($('model'),['',...new Set([...catalog,...(current?[current]:[])])],current);
  $('autonomy').value=state.policy?.mode??'rules';
  for(const id of ['autonomy','setMode','setPolicy','policyScope','policyResource','policyTool','policyDecision'])$(id).disabled=!state.folder;
@@ -33,4 +34,6 @@ async function draw(){
 }
 async function models(){catalog=await v.models();await draw();if(!catalog.length)$('msg').textContent='Модели не найдены'}
 for(const [id,fn] of Object.entries({choose:()=>v.choose(),swap:()=>compact?v.main():v.panel(),cancel:()=>v.cancel(),reload:models,addRoot:()=>v.addRoot(state.folder),addSource:()=>v.addSource(state.folder,{root:$('sourceRoot').value,file:$('sourceFile').value}),setMode:()=>v.setMode(state.folder,$('autonomy').value),setPolicy:()=>{const scope=$('policyScope').value;return v.setPolicy(state.folder,{project:scope==='global'?null:state.folder,scope,resource:['root','resource'].includes(scope)?$('policyResource').value:'',tool:$('policyTool').value,decision:$('policyDecision').value})},send:()=>v.send({folder:state.folder,prompt:$('prompt').value,file:$('file').value,model:state.project.connection.id,mode:$('runMode').value,...($('runMode').value==='proposal'&&$('proposalDestination').value?{destination:$('proposalDestination').value}:{})})}))$(id).onclick=guard(fn);
+$('installLocal').onclick=guard(async()=>{$('moduleInstallResult').textContent='Проверка staging…';const result=await v.installLocal();$('moduleInstallResult').textContent=JSON.stringify(result,null,2);await draw()});
+$('installGitHub').onclick=guard(async()=>{$('moduleInstallResult').textContent='Получение неизменяемой ревизии…';const result=await v.installGitHub({owner:$('moduleOwner').value,repo:$('moduleRepo').value,commit:$('moduleCommit').value});$('moduleInstallResult').textContent=JSON.stringify(result,null,2);await draw()});
 $('projects').onchange=guard(()=>v.select($('projects').value));$('model').onchange=guard(()=>v.connection(state.folder,$('model').value));for(const id of ['file','prompt'])$(id).oninput=enable;v.changed(guard(draw));guard(draw)();guard(models)();

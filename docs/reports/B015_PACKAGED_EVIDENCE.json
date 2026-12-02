@@ -1,0 +1,112 @@
+{
+  "observedAt": "2026-12-02T12:25:01.945Z",
+  "kind": "real-packaged-installer-with-synthetic-native-answers",
+  "root": "/Users/apetrenko/.hermes/cache/scratch/b015-packaged-Kwu4IU",
+  "executablePath": "/Users/apetrenko/dev/VardoAI/dist/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+  "cases": [
+    {
+      "label": "declined-native-review-no-install"
+    },
+    {
+      "label": "real-renderer-picker-review-managed-install",
+      "installed": {
+        "id": "dev.vardo.install-proof",
+        "installationId": "0d037971-4051-4d30-9244-c0e91ccdc4df",
+        "version": "1.0.0",
+        "revision": "1c4aa8d7e6dfc8825a1ffefbe98847ad8522a7696272a636ba81e67a9f89a99e",
+        "manifestHash": "0a5f40447cc8e4651c0043adcdfbcc74c19d84f9a95351cceec0ab6c81ef15c8",
+        "origin": {
+          "kind": "local",
+          "folder": "/Users/apetrenko/.hermes/cache/scratch/b015-packaged-Kwu4IU/Benign"
+        },
+        "installedAt": "2026-12-02T12:25:00.698Z",
+        "trust": "user_reviewed",
+        "state": "installed_disabled",
+        "capabilityEpoch": 1,
+        "pendingRevision": null
+      }
+    },
+    {
+      "label": "mutable-ref-authority-injection-rejected",
+      "result": {
+        "allowed": false,
+        "message": "Error invoking remote method 'v:installGitHub': Error: INVALID_GITHUB_SOURCE"
+      }
+    },
+    {
+      "label": "foreign-renderer-cannot-stage-or-approve",
+      "result": {
+        "allowed": false,
+        "message": "Error invoking remote method 'v:installLocal': Error: Недоверенный источник"
+      }
+    },
+    {
+      "label": "real-packaged-benign-utility-invocation-pinned-through-update",
+      "r1": "1c4aa8d7e6dfc8825a1ffefbe98847ad8522a7696272a636ba81e67a9f89a99e",
+      "r2": "4e575c4e90247abf390152bc40ddd4c7ab94b11899a50610b11e003d36a08139",
+      "during": [
+        {
+          "id": "dev.vardo.install-proof",
+          "installationId": "facdf378-9526-4e28-925f-e26c52f6650f",
+          "version": "1.0.0",
+          "revision": "1c4aa8d7e6dfc8825a1ffefbe98847ad8522a7696272a636ba81e67a9f89a99e",
+          "manifestHash": "0a5f40447cc8e4651c0043adcdfbcc74c19d84f9a95351cceec0ab6c81ef15c8",
+          "origin": {
+            "kind": "local",
+            "folder": "/Users/apetrenko/.hermes/cache/scratch/b015-packaged-Kwu4IU/Benign"
+          },
+          "installedAt": "2026-12-02T12:25:00.941Z",
+          "trust": "user_reviewed",
+          "state": "ready_for_activation",
+          "capabilityEpoch": 1,
+          "pendingRevision": "4e575c4e90247abf390152bc40ddd4c7ab94b11899a50610b11e003d36a08139"
+        }
+      ],
+      "old": {
+        "status": "succeeded",
+        "output": {
+          "text": "old-v1"
+        },
+        "artifacts": [],
+        "sources": [],
+        "warnings": [],
+        "complete": true
+      },
+      "next": {
+        "status": "succeeded",
+        "output": {
+          "text": "new-v2"
+        },
+        "artifacts": [],
+        "sources": [],
+        "warnings": [],
+        "complete": true
+      },
+      "pids": [
+        42897,
+        42899
+      ]
+    },
+    {
+      "label": "installed-revision-trust-origin-survive-packaged-restart-disabled"
+    }
+  ],
+  "native": {
+    "title": "Проверка модуля VardoAI",
+    "message": "Доверять выбранным байтам и установить отключённый пакет?",
+    "detail": "Источник (данные пакета не являются разрешениями):\n{\"kind\":\"local\",\"folder\":\"/Users/apetrenko/.hermes/cache/scratch/b015-packaged-Kwu4IU/Benign\"}\n\n{\n  \"name\": \"Synthetic benign module\",\n  \"id\": \"dev.vardo.install-proof\",\n  \"version\": \"1.0.0\",\n  \"tools\": [\n    {\n      \"name\": \"echo\",\n      \"effect\": \"read\",\n      \"capabilities\": []\n    }\n  ]\n}\n\nSHA-256 пакета: 1c4aa8d7e6dfc8825a1ffefbe98847ad8522a7696272a636ba81e67a9f89a99e\nSHA-256 manifest: 0a5f40447cc8e4651c0043adcdfbcc74c19d84f9a95351cceec0ab6c81ef15c8\nРазмер: 722 bytes; записей: 2\n\nHash не подтверждает добросовестность автора. Worker — доверенный исполняемый код с правами текущего пользователя, не OS sandbox. Установщик не запускает код, hooks, сборку или установку зависимостей. Пакет останется installed_disabled: это не выдаёт прав инструментам и не запускает worker. Отдельная активация/экран внешних модулей пока не подключены.",
+    "buttons": [
+      "Отмена",
+      "Доверять и установить отключённым"
+    ],
+    "defaultId": 0
+  },
+  "hashes": {
+    "sdk/install.mjs": "f4a82e4df22632c25bb248b76033ffa3d7cd0dabab758b29972fc37a19242896",
+    "desktop/main.cjs": "ab52cb9e0199acd5cff66a5ac0c2605131d3198b622b20a5f0a118331af69649",
+    "desktop/preload.cjs": "3c1fc416e94c2deb44da6bed560910622578969af0cb41cbb6e16a1672c7fbef",
+    "desktop/ui.js": "a9b79ab19fbd027af6469d637183a792b6da3b0026a2bf436aa225f32e72afcc",
+    "desktop/ui.css": "88d7080c81c92a6773e5c78f67baf197d1100be3a155a7d77621fd874e92b44e",
+    "desktop/index.html": "b042c0a0e75e71eef1abf6d7806db1b64c04d540ae5361040d3bc32c346b47e2"
+  }
+}

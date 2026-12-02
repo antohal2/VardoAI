@@ -2,7 +2,7 @@ const {app,BrowserWindow,dialog,ipcMain,Menu,Tray,nativeImage,globalShortcut}=re
 const fs=require('node:fs');const path=require('node:path');const {pathToFileURL}=require('node:url');const {Store}=require('./store.cjs');
 const secrets=require('./secrets.cjs').initializeSecretService(require('electron').safeStorage);
 const page=pathToFileURL(path.join(__dirname,'index.html')).href;
-let store,main,panel,tray,textModule,active=null,models=[],shortcut=false,quitting=false,shutdownComplete=false;
+let store,main,panel,tray,textModule,moduleInstaller,moduleInstalling=false,active=null,models=[],shortcut=false,quitting=false,shutdownComplete=false;
 function win(compact){const w=new BrowserWindow({title:compact?'VardoAI · Быстрая панель':'VardoAI',width:compact?540:1000,height:compact?650:820,show:false,alwaysOnTop:compact,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}});w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault());w.on('close',e=>{if(!quitting){e.preventDefault();w.hide()}});w.loadURL(page+(compact?'#panel':''));return w}
 function show(w){w.show();w.focus()}
 function refresh(){for(const w of [main,panel])if(w&&!w.isDestroyed())w.webContents.send('v:changed')}
@@ -15,11 +15,26 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
  app.whenReady().then(async()=>{
   const {createTextModuleService}=await import('./text-module.mjs');textModule=createTextModuleService({packaged:app.isPackaged,resourcesPath:process.resourcesPath,appPath:app.getAppPath()});
   textModule.ready().then(refresh,error=>{console.error('Text module startup:',error.code??error.message);refresh()});
+  const {ModuleInstaller}=await import('../sdk/install.mjs');moduleInstaller=await ModuleInstaller.open(path.join(app.getPath('userData'),'managed-modules'));
   store=new Store(path.join(app.getPath('userData'),'vardo.sqlite'));main=win(false);panel=win(true);main.once('ready-to-show',()=>show(main));
   tray=new Tray(nativeImage.createEmpty());tray.setTitle('VA');tray.setToolTip('VardoAI');tray.setContextMenu(Menu.buildFromTemplate([{label:'Быстрая панель',click:()=>show(panel)},{label:'Основное окно',click:()=>show(main)},{role:'quit',label:'Завершить VardoAI'}]));
   shortcut=globalShortcut.register('CommandOrControl+Shift+Space',()=>show(panel));app.on('activate',()=>show(main));
   bind('panel',()=>show(panel));bind('main',()=>show(main));
-  bind('state',()=>{const state=store.state();return {...state,project:state.folder?store.project(state.folder):null,policy:state.folder?store.policy(state.folder):null,busy:!!active,shortcut,secrets:secrets.status(),textModule:textModule.status()}});
+  bind('state',async()=>{const state=store.state();return {...state,modules:await moduleInstaller.list(),moduleInstalling,project:state.folder?store.project(state.folder):null,policy:state.folder?store.policy(state.folder):null,busy:!!active,shortcut,secrets:secrets.status(),textModule:textModule.status()}});
+  // Installer authority stays in the trusted host. Renderer cannot supply trust,
+  // review IDs, filesystem destinations or activation flags.
+  async function installModule(e,load){
+   if(moduleInstalling)throw Error('Установка уже выполняется');moduleInstalling=true;refresh();let review;
+   try{
+    review=await load();if(!review)return {cancelled:true};if(quitting)throw Error('Приложение завершается');
+    const detail='Источник (данные пакета не являются разрешениями):\n'+JSON.stringify(review.origin)+'\n\n'+JSON.stringify({name:review.manifest.name,id:review.manifest.id,version:review.manifest.version,tools:review.manifest.tools.map(t=>({name:t.name,effect:t.effect,capabilities:t.capabilities}))},null,2)+'\n\nSHA-256 пакета: '+review.revision+'\nSHA-256 manifest: '+review.manifestHash+'\nРазмер: '+review.bytes+' bytes; записей: '+review.entries+'\n\nHash не подтверждает добросовестность автора. Worker — доверенный исполняемый код с правами текущего пользователя, не OS sandbox. Установщик не запускает код, hooks, сборку или установку зависимостей. Пакет останется installed_disabled: это не выдаёт прав инструментам и не запускает worker. Отдельная активация/экран внешних модулей пока не подключены.';
+    const answer=await dialog.showMessageBox(BrowserWindow.fromWebContents(e.sender),{type:'warning',title:'Проверка модуля VardoAI',message:'Доверять выбранным байтам и установить отключённый пакет?',detail,buttons:['Отмена','Доверять и установить отключённым'],defaultId:0,cancelId:0});
+    if(answer.response!==1||quitting){await moduleInstaller.discard(review.reviewId);review=null;return {cancelled:true};}
+    const result=await moduleInstaller.commit({reviewId:review.reviewId,revision:review.revision,trust:true});review=null;return result;
+   }finally{if(review)await moduleInstaller.discard(review.reviewId).catch(()=>{});moduleInstalling=false;refresh();}
+  }
+  bind('installLocal',(e,...args)=>{if(args.length)throw Error('Путь выбирается только системным диалогом');return installModule(e,async()=>{const r=await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender),{properties:['openDirectory']});return r.canceled?null:moduleInstaller.stageLocal(r.filePaths[0]);});});
+  bind('installGitHub',(e,request)=>installModule(e,()=>moduleInstaller.stageGitHub(request)));
   bind('choose',async e=>{idle();const r=await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender),{properties:['openDirectory']});idle();if(!r.canceled){store.createProject(fs.realpathSync(r.filePaths[0]));refresh()}});
   bind('select',(_,folder)=>{idle();store.requireProject(folder);store.select(folder);refresh()});
   bind('addRoot',async(e,project)=>{idle();selected(project);const r=await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender),{properties:['openDirectory']});idle();selected(project);if(!r.canceled){store.addRoot(project,fs.realpathSync(r.filePaths[0]));refresh()}});
