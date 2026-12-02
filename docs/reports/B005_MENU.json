@@ -1,0 +1,10 @@
+{
+  "tray": "VA",
+  "labels": [
+    "Быстрая панель",
+    "Основное окно",
+    "Завершить VardoAI"
+  ],
+  "panelVisible": true,
+  "openAtLogin": false
+}

@@ -593,7 +593,7 @@
       "id": "B005",
       "milestone": "M0",
       "title": "Проверить процессы, SQLite и упакованную оболочку",
-      "status": "PARTIAL",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B001"
@@ -616,8 +616,8 @@
         "QA-40"
       ],
       "definition_of_done": "Проверены отмена группы процессов и её пределы, SQLite version/recovery, хранение секрета, окно/меню и реальный статус автозапуска.",
-      "verification_note": "Полный host, тестовый namespace: async Keychain A/restart/B подтверждён. Исходный timeout UNKNOWN; production ACL и автозапуск не подтверждены.",
-      "evidence_report": "docs/reports/B005_ASYNC.md"
+      "verification_note": "Исходный локальный M0 DoD подтверждён: процессы/границы, SQLite recovery, async SecretStore, окно/меню и openAtLogin=false. Причина исторического тайм-аута UNKNOWN.",
+      "evidence_report": "docs/reports/M0_REPORT.md"
     },
     {
       "id": "B006",
