@@ -1,0 +1,11 @@
+{"at":"2026-12-02T06:58:27.956Z","pid":81571,"operation":"app.whenReady","edge":"before","mode":"decrypt","executable":"/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-B/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI","appName":"VardoAI B005 dff56e21-7a18-4f57-95d9-cd98aa24bd98","profile":"/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/profile","electron":"45.6.0"}
+{"at":"2026-12-02T06:58:28.004Z","pid":81571,"operation":"app.whenReady","edge":"after","appName":"VardoAI B005 dff56e21-7a18-4f57-95d9-cd98aa24bd98"}
+{"at":"2026-12-02T06:58:28.007Z","pid":81571,"operation":"electron.safeStorage getter","edge":"before"}
+{"at":"2026-12-02T06:58:28.011Z","pid":81571,"operation":"electron.safeStorage getter","edge":"after","obtained":true}
+{"at":"2026-12-02T06:58:28.015Z","pid":81571,"operation":"safeStorage.isEncryptionAvailable()","edge":"before"}
+{"at":"2026-12-02T06:58:41.731Z","pid":81571,"operation":"safeStorage.isEncryptionAvailable()","edge":"after","result":true}
+{"at":"2026-12-02T06:58:41.736Z","pid":81571,"operation":"read persisted synthetic ciphertext","edge":"before"}
+{"at":"2026-12-02T06:58:41.740Z","pid":81571,"operation":"read persisted synthetic ciphertext","edge":"after","bytes":51}
+{"at":"2026-12-02T06:58:41.744Z","pid":81571,"operation":"safeStorage.decryptString(persisted ciphertext)","edge":"before"}
+{"at":"2026-12-02T06:58:41.748Z","pid":81571,"operation":"safeStorage.decryptString(persisted ciphertext)","edge":"after","result":true}
+{"at":"2026-12-02T06:58:41.751Z","pid":81571,"operation":"probe.complete","edge":"after","matches":true,"mode":"decrypt"}

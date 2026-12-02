@@ -1,0 +1,15 @@
+{"at":"2026-12-02T06:56:56.796Z","pid":80973,"operation":"app.whenReady","edge":"before","mode":"encrypt","executable":"/private/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-A/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI","appName":"VardoAI B005 e873ad35-5a98-4512-8674-a90e15418693","profile":"/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/profile","electron":"45.6.0"}
+{"at":"2026-12-02T06:56:56.855Z","pid":80973,"operation":"app.whenReady","edge":"after","appName":"VardoAI B005 e873ad35-5a98-4512-8674-a90e15418693"}
+{"at":"2026-12-02T06:56:56.859Z","pid":80973,"operation":"electron.safeStorage getter","edge":"before"}
+{"at":"2026-12-02T06:56:56.863Z","pid":80973,"operation":"electron.safeStorage getter","edge":"after","obtained":true}
+{"at":"2026-12-02T06:56:56.867Z","pid":80973,"operation":"safeStorage.isEncryptionAvailable()","edge":"before"}
+{"at":"2026-12-02T06:56:56.888Z","pid":80973,"operation":"safeStorage.isEncryptionAvailable()","edge":"after","result":true}
+{"at":"2026-12-02T06:56:56.892Z","pid":80973,"operation":"safeStorage.encryptString(fixed synthetic)","edge":"before"}
+{"at":"2026-12-02T06:56:56.895Z","pid":80973,"operation":"safeStorage.encryptString(fixed synthetic)","edge":"after","bytes":51}
+{"at":"2026-12-02T06:56:56.898Z","pid":80973,"operation":"persist ciphertext exclusive+fsync","edge":"before"}
+{"at":"2026-12-02T06:56:56.906Z","pid":80973,"operation":"persist ciphertext exclusive+fsync","edge":"after","result":{"bytes":51}}
+{"at":"2026-12-02T06:56:56.909Z","pid":80973,"operation":"read persisted synthetic ciphertext","edge":"before"}
+{"at":"2026-12-02T06:56:56.912Z","pid":80973,"operation":"read persisted synthetic ciphertext","edge":"after","bytes":51}
+{"at":"2026-12-02T06:56:56.916Z","pid":80973,"operation":"safeStorage.decryptString(persisted ciphertext)","edge":"before"}
+{"at":"2026-12-02T06:56:56.919Z","pid":80973,"operation":"safeStorage.decryptString(persisted ciphertext)","edge":"after","result":true}
+{"at":"2026-12-02T06:56:56.923Z","pid":80973,"operation":"probe.complete","edge":"after","matches":true,"mode":"encrypt"}

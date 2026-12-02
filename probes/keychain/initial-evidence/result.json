@@ -1,0 +1,536 @@
+{
+  "startedAt": "2026-12-02T06:56:51.814Z",
+  "root": "/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j",
+  "config": {
+    "serviceAppName": "VardoAI B005 e873ad35-5a98-4512-8674-a90e15418693",
+    "appBundleId": "local.vardoai.desktop"
+  },
+  "operationDeadlineMs": 20000,
+  "killGraceMs": 2000,
+  "scope": "Minimal packaged safeStorage probe; VardoAI bundle id; unique synthetic-only app-name/Keychain namespace; no existing VardoAI key accessed",
+  "git": {
+    "command": [
+      "git",
+      "-C",
+      "/Users/apetrenko/dev/VardoAI",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exitCode": 0,
+    "output": "dc9e709f12099b909f5f7dc7cac72070e296194f\n"
+  },
+  "system": {
+    "command": [
+      "sw_vers"
+    ],
+    "exitCode": 0,
+    "output": "ProductName:\t\tmacOS\nProductVersion:\t\t27.2.1\nBuildVersion:\t\t26B131\n"
+  },
+  "arch": {
+    "command": [
+      "uname",
+      "-m"
+    ],
+    "exitCode": 0,
+    "output": "arm64\n"
+  },
+  "signingIdentities": {
+    "command": [
+      "security",
+      "find-identity",
+      "-v",
+      "-p",
+      "codesigning"
+    ],
+    "exitCode": 0,
+    "output": "     0 valid identities found\n"
+  },
+  "builds": [
+    {
+      "label": "A",
+      "version": "0.1.0",
+      "app": "/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-A/VardoAI-darwin-arm64/VardoAI.app",
+      "signing": {
+        "command": [
+          "codesign",
+          "--force",
+          "--deep",
+          "--sign",
+          "-",
+          "/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-A/VardoAI-darwin-arm64/VardoAI.app"
+        ],
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "",
+        "stderr": "/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-A/VardoAI-darwin-arm64/VardoAI.app: replacing existing signature\n"
+      },
+      "verification": {
+        "command": [
+          "codesign",
+          "--verify",
+          "--deep",
+          "--strict",
+          "/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-A/VardoAI-darwin-arm64/VardoAI.app"
+        ],
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "",
+        "stderr": ""
+      },
+      "identity": {
+        "command": [
+          "codesign",
+          "--display",
+          "--verbose=4",
+          "--requirements",
+          "-",
+          "/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-A/VardoAI-darwin-arm64/VardoAI.app"
+        ],
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "# designated => cdhash H\"45e5be3113fbebc8c496739037d13fbb4f7fa145\"\n",
+        "stderr": "Executable=/private/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-A/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI\nIdentifier=local.vardoai.desktop\nFormat=app bundle with Mach-O thin (arm64)\nCodeDirectory v=20400 size=302 flags=0x2(adhoc) hashes=3+3 location=embedded\nVersionPlatform=1\nVersionMin=851968\nVersionSDK=1705216\nHash type=sha256 size=32\nCandidateCDHash sha256=45e5be3113fbebc8c496739037d13fbb4f7fa145\nCandidateCDHashFull sha256=45e5be3113fbebc8c496739037d13fbb4f7fa145f6e7faac1511b439d92f2ecc\nHash choices=sha256\nCMSDigest=45e5be3113fbebc8c496739037d13fbb4f7fa145f6e7faac1511b439d92f2ecc\nCMSDigestType=2\nExecutable Segment base=0\nExecutable Segment limit=16384\nExecutable Segment flags=0x1\nPage size=16384\nCDHash=45e5be3113fbebc8c496739037d13fbb4f7fa145\nSignature=adhoc\nInfo.plist entries=31\nTeamIdentifier=not set\nSealed Resources version=2 rules=13 files=10\nTotal signatures=1\nChosen signature=1\n"
+      },
+      "bundleIdentifier": "local.vardoai.desktop",
+      "bundleName": "VardoAI",
+      "executable": "VardoAI",
+      "electronVersion": "45.6.0"
+    },
+    {
+      "label": "B",
+      "version": "0.1.1",
+      "app": "/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-B/VardoAI-darwin-arm64/VardoAI.app",
+      "signing": {
+        "command": [
+          "codesign",
+          "--force",
+          "--deep",
+          "--sign",
+          "-",
+          "/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-B/VardoAI-darwin-arm64/VardoAI.app"
+        ],
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "",
+        "stderr": "/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-B/VardoAI-darwin-arm64/VardoAI.app: replacing existing signature\n"
+      },
+      "verification": {
+        "command": [
+          "codesign",
+          "--verify",
+          "--deep",
+          "--strict",
+          "/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-B/VardoAI-darwin-arm64/VardoAI.app"
+        ],
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "",
+        "stderr": ""
+      },
+      "identity": {
+        "command": [
+          "codesign",
+          "--display",
+          "--verbose=4",
+          "--requirements",
+          "-",
+          "/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-B/VardoAI-darwin-arm64/VardoAI.app"
+        ],
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "# designated => cdhash H\"8f250d06417c085b3e51030e53dd9ae039988259\"\n",
+        "stderr": "Executable=/private/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-B/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI\nIdentifier=local.vardoai.desktop\nFormat=app bundle with Mach-O thin (arm64)\nCodeDirectory v=20400 size=302 flags=0x2(adhoc) hashes=3+3 location=embedded\nVersionPlatform=1\nVersionMin=851968\nVersionSDK=1705216\nHash type=sha256 size=32\nCandidateCDHash sha256=8f250d06417c085b3e51030e53dd9ae039988259\nCandidateCDHashFull sha256=8f250d06417c085b3e51030e53dd9ae039988259536fdc49fc0d980117fe1438\nHash choices=sha256\nCMSDigest=8f250d06417c085b3e51030e53dd9ae039988259536fdc49fc0d980117fe1438\nCMSDigestType=2\nExecutable Segment base=0\nExecutable Segment limit=16384\nExecutable Segment flags=0x1\nPage size=16384\nCDHash=8f250d06417c085b3e51030e53dd9ae039988259\nSignature=adhoc\nInfo.plist entries=31\nTeamIdentifier=not set\nSealed Resources version=2 rules=13 files=10\nTotal signatures=1\nChosen signature=1\n"
+      },
+      "bundleIdentifier": "local.vardoai.desktop",
+      "bundleName": "VardoAI",
+      "executable": "VardoAI",
+      "electronVersion": "45.6.0"
+    }
+  ],
+  "runs": [
+    {
+      "label": "A-create",
+      "mode": "encrypt",
+      "executable": "/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-A/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+      "args": [
+        "--probe-root=/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j",
+        "--probe-label=A-create",
+        "--probe-mode=encrypt",
+        "--user-data-dir=/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/profile"
+      ],
+      "beforeCiphertext": {
+        "exists": false
+      },
+      "startedAt": "2026-12-02T06:56:55.201Z",
+      "pid": 80973,
+      "stdout": "",
+      "stderr": "sandbox_extension_issue_file_to_process failed for /var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-A/VardoAI-darwin-arm64/VardoAI.app: 1 (Operation not permitted)\n(electron) 'safeStorage.isEncryptionAvailable' is deprecated and will be removed. Please use 'safeStorage.isAsyncEncryptionAvailable' instead.\n(electron) 'safeStorage.encryptString' is deprecated and will be removed. Please use 'safeStorage.encryptStringAsync' instead.\n(electron) 'safeStorage.decryptString' is deprecated and will be removed. Please use 'safeStorage.decryptStringAsync' instead.\n",
+      "exitCode": 0,
+      "signal": null,
+      "endedAt": "2026-12-02T06:56:56.944Z",
+      "events": [
+        {
+          "at": "2026-12-02T06:56:56.796Z",
+          "pid": 80973,
+          "operation": "app.whenReady",
+          "edge": "before",
+          "mode": "encrypt",
+          "executable": "/private/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-A/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+          "appName": "VardoAI B005 e873ad35-5a98-4512-8674-a90e15418693",
+          "profile": "/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/profile",
+          "electron": "45.6.0"
+        },
+        {
+          "at": "2026-12-02T06:56:56.855Z",
+          "pid": 80973,
+          "operation": "app.whenReady",
+          "edge": "after",
+          "appName": "VardoAI B005 e873ad35-5a98-4512-8674-a90e15418693"
+        },
+        {
+          "at": "2026-12-02T06:56:56.859Z",
+          "pid": 80973,
+          "operation": "electron.safeStorage getter",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:56:56.863Z",
+          "pid": 80973,
+          "operation": "electron.safeStorage getter",
+          "edge": "after",
+          "obtained": true
+        },
+        {
+          "at": "2026-12-02T06:56:56.867Z",
+          "pid": 80973,
+          "operation": "safeStorage.isEncryptionAvailable()",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:56:56.888Z",
+          "pid": 80973,
+          "operation": "safeStorage.isEncryptionAvailable()",
+          "edge": "after",
+          "result": true
+        },
+        {
+          "at": "2026-12-02T06:56:56.892Z",
+          "pid": 80973,
+          "operation": "safeStorage.encryptString(fixed synthetic)",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:56:56.895Z",
+          "pid": 80973,
+          "operation": "safeStorage.encryptString(fixed synthetic)",
+          "edge": "after",
+          "bytes": 51
+        },
+        {
+          "at": "2026-12-02T06:56:56.898Z",
+          "pid": 80973,
+          "operation": "persist ciphertext exclusive+fsync",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:56:56.906Z",
+          "pid": 80973,
+          "operation": "persist ciphertext exclusive+fsync",
+          "edge": "after",
+          "result": {
+            "bytes": 51
+          }
+        },
+        {
+          "at": "2026-12-02T06:56:56.909Z",
+          "pid": 80973,
+          "operation": "read persisted synthetic ciphertext",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:56:56.912Z",
+          "pid": 80973,
+          "operation": "read persisted synthetic ciphertext",
+          "edge": "after",
+          "bytes": 51
+        },
+        {
+          "at": "2026-12-02T06:56:56.916Z",
+          "pid": 80973,
+          "operation": "safeStorage.decryptString(persisted ciphertext)",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:56:56.919Z",
+          "pid": 80973,
+          "operation": "safeStorage.decryptString(persisted ciphertext)",
+          "edge": "after",
+          "result": true
+        },
+        {
+          "at": "2026-12-02T06:56:56.923Z",
+          "pid": 80973,
+          "operation": "probe.complete",
+          "edge": "after",
+          "matches": true,
+          "mode": "encrypt"
+        }
+      ],
+      "lastEvent": {
+        "at": "2026-12-02T06:56:56.923Z",
+        "pid": 80973,
+        "operation": "probe.complete",
+        "edge": "after",
+        "matches": true,
+        "mode": "encrypt"
+      },
+      "afterCiphertext": {
+        "exists": true,
+        "bytes": 51,
+        "sha256": "e7b95111f7ffdbdc27969a1c9cd47ba4194da35c9df0b57afa7ac486c8a43d88"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "label": "A-restart",
+      "mode": "decrypt",
+      "executable": "/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-A/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+      "args": [
+        "--probe-root=/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j",
+        "--probe-label=A-restart",
+        "--probe-mode=decrypt",
+        "--user-data-dir=/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/profile"
+      ],
+      "beforeCiphertext": {
+        "exists": true,
+        "bytes": 51,
+        "sha256": "e7b95111f7ffdbdc27969a1c9cd47ba4194da35c9df0b57afa7ac486c8a43d88"
+      },
+      "startedAt": "2026-12-02T06:56:56.945Z",
+      "pid": 80994,
+      "stdout": "",
+      "stderr": "sandbox_extension_issue_file_to_process failed for /var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-A/VardoAI-darwin-arm64/VardoAI.app: 1 (Operation not permitted)\n(electron) 'safeStorage.isEncryptionAvailable' is deprecated and will be removed. Please use 'safeStorage.isAsyncEncryptionAvailable' instead.\n(electron) 'safeStorage.decryptString' is deprecated and will be removed. Please use 'safeStorage.decryptStringAsync' instead.\n",
+      "exitCode": 0,
+      "signal": null,
+      "endedAt": "2026-12-02T06:56:57.188Z",
+      "events": [
+        {
+          "at": "2026-12-02T06:56:57.067Z",
+          "pid": 80994,
+          "operation": "app.whenReady",
+          "edge": "before",
+          "mode": "decrypt",
+          "executable": "/private/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-A/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+          "appName": "VardoAI B005 e873ad35-5a98-4512-8674-a90e15418693",
+          "profile": "/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/profile",
+          "electron": "45.6.0"
+        },
+        {
+          "at": "2026-12-02T06:56:57.110Z",
+          "pid": 80994,
+          "operation": "app.whenReady",
+          "edge": "after",
+          "appName": "VardoAI B005 e873ad35-5a98-4512-8674-a90e15418693"
+        },
+        {
+          "at": "2026-12-02T06:56:57.115Z",
+          "pid": 80994,
+          "operation": "electron.safeStorage getter",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:56:57.119Z",
+          "pid": 80994,
+          "operation": "electron.safeStorage getter",
+          "edge": "after",
+          "obtained": true
+        },
+        {
+          "at": "2026-12-02T06:56:57.123Z",
+          "pid": 80994,
+          "operation": "safeStorage.isEncryptionAvailable()",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:56:57.133Z",
+          "pid": 80994,
+          "operation": "safeStorage.isEncryptionAvailable()",
+          "edge": "after",
+          "result": true
+        },
+        {
+          "at": "2026-12-02T06:56:57.137Z",
+          "pid": 80994,
+          "operation": "read persisted synthetic ciphertext",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:56:57.141Z",
+          "pid": 80994,
+          "operation": "read persisted synthetic ciphertext",
+          "edge": "after",
+          "bytes": 51
+        },
+        {
+          "at": "2026-12-02T06:56:57.145Z",
+          "pid": 80994,
+          "operation": "safeStorage.decryptString(persisted ciphertext)",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:56:57.149Z",
+          "pid": 80994,
+          "operation": "safeStorage.decryptString(persisted ciphertext)",
+          "edge": "after",
+          "result": true
+        },
+        {
+          "at": "2026-12-02T06:56:57.152Z",
+          "pid": 80994,
+          "operation": "probe.complete",
+          "edge": "after",
+          "matches": true,
+          "mode": "decrypt"
+        }
+      ],
+      "lastEvent": {
+        "at": "2026-12-02T06:56:57.152Z",
+        "pid": 80994,
+        "operation": "probe.complete",
+        "edge": "after",
+        "matches": true,
+        "mode": "decrypt"
+      },
+      "afterCiphertext": {
+        "exists": true,
+        "bytes": 51,
+        "sha256": "e7b95111f7ffdbdc27969a1c9cd47ba4194da35c9df0b57afa7ac486c8a43d88"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "label": "B-rebuild",
+      "mode": "decrypt",
+      "executable": "/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-B/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+      "args": [
+        "--probe-root=/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j",
+        "--probe-label=B-rebuild",
+        "--probe-mode=decrypt",
+        "--user-data-dir=/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/profile"
+      ],
+      "beforeCiphertext": {
+        "exists": true,
+        "bytes": 51,
+        "sha256": "e7b95111f7ffdbdc27969a1c9cd47ba4194da35c9df0b57afa7ac486c8a43d88"
+      },
+      "startedAt": "2026-12-02T06:56:59.132Z",
+      "pid": 81033,
+      "stdout": "",
+      "stderr": "sandbox_extension_issue_file_to_process failed for /var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-B/VardoAI-darwin-arm64/VardoAI.app: 1 (Operation not permitted)\n(electron) 'safeStorage.isEncryptionAvailable' is deprecated and will be removed. Please use 'safeStorage.isAsyncEncryptionAvailable' instead.\n(electron) 'safeStorage.decryptString' is deprecated and will be removed. Please use 'safeStorage.decryptStringAsync' instead.\n[81033:1202/135716.599559:ERROR:content/browser/network_service_instance_impl.cc:652] Network service crashed or was terminated, restarting service.\n",
+      "exitCode": 0,
+      "signal": null,
+      "endedAt": "2026-12-02T06:57:16.681Z",
+      "events": [
+        {
+          "at": "2026-12-02T06:57:00.752Z",
+          "pid": 81033,
+          "operation": "app.whenReady",
+          "edge": "before",
+          "mode": "decrypt",
+          "executable": "/private/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/package-B/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+          "appName": "VardoAI B005 e873ad35-5a98-4512-8674-a90e15418693",
+          "profile": "/var/folders/t4/8bh95txx76547yvsj5mpl3740000gp/T/vardo-b005-keychain-AuMb2j/profile",
+          "electron": "45.6.0"
+        },
+        {
+          "at": "2026-12-02T06:57:00.796Z",
+          "pid": 81033,
+          "operation": "app.whenReady",
+          "edge": "after",
+          "appName": "VardoAI B005 e873ad35-5a98-4512-8674-a90e15418693"
+        },
+        {
+          "at": "2026-12-02T06:57:00.800Z",
+          "pid": 81033,
+          "operation": "electron.safeStorage getter",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:57:00.804Z",
+          "pid": 81033,
+          "operation": "electron.safeStorage getter",
+          "edge": "after",
+          "obtained": true
+        },
+        {
+          "at": "2026-12-02T06:57:00.808Z",
+          "pid": 81033,
+          "operation": "safeStorage.isEncryptionAvailable()",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:57:16.551Z",
+          "pid": 81033,
+          "operation": "safeStorage.isEncryptionAvailable()",
+          "edge": "after",
+          "result": true
+        },
+        {
+          "at": "2026-12-02T06:57:16.556Z",
+          "pid": 81033,
+          "operation": "read persisted synthetic ciphertext",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:57:16.565Z",
+          "pid": 81033,
+          "operation": "read persisted synthetic ciphertext",
+          "edge": "after",
+          "bytes": 51
+        },
+        {
+          "at": "2026-12-02T06:57:16.569Z",
+          "pid": 81033,
+          "operation": "safeStorage.decryptString(persisted ciphertext)",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:57:16.575Z",
+          "pid": 81033,
+          "operation": "safeStorage.decryptString(persisted ciphertext)",
+          "edge": "after",
+          "result": true
+        },
+        {
+          "at": "2026-12-02T06:57:16.581Z",
+          "pid": 81033,
+          "operation": "probe.complete",
+          "edge": "after",
+          "matches": true,
+          "mode": "decrypt"
+        }
+      ],
+      "lastEvent": {
+        "at": "2026-12-02T06:57:16.581Z",
+        "pid": 81033,
+        "operation": "probe.complete",
+        "edge": "after",
+        "matches": true,
+        "mode": "decrypt"
+      },
+      "afterCiphertext": {
+        "exists": true,
+        "bytes": 51,
+        "sha256": "e7b95111f7ffdbdc27969a1c9cd47ba4194da35c9df0b57afa7ac486c8a43d88"
+      },
+      "outcome": "PASS"
+    }
+  ],
+  "finalCiphertext": {
+    "exists": true,
+    "bytes": 51,
+    "sha256": "e7b95111f7ffdbdc27969a1c9cd47ba4194da35c9df0b57afa7ac486c8a43d88"
+  },
+  "completedAt": "2026-12-02T06:57:16.683Z",
+  "status": "PASS_SYNTHETIC_PROBE_ONLY"
+}

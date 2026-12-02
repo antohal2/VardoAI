@@ -1,0 +1,578 @@
+{
+  "startedAt": "2026-12-02T06:58:19.231Z",
+  "root": "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN",
+  "config": {
+    "serviceAppName": "VardoAI B005 dff56e21-7a18-4f57-95d9-cd98aa24bd98",
+    "appBundleId": "local.vardoai.desktop"
+  },
+  "operationDeadlineMs": 20000,
+  "killGraceMs": 2000,
+  "scope": "Minimal packaged safeStorage probe; VardoAI bundle id; unique synthetic-only app-name/Keychain namespace; no existing VardoAI key accessed",
+  "git": {
+    "command": [
+      "git",
+      "-C",
+      "/Users/apetrenko/dev/VardoAI",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exitCode": 0,
+    "output": "dc9e709f12099b909f5f7dc7cac72070e296194f\n"
+  },
+  "system": {
+    "command": [
+      "sw_vers"
+    ],
+    "exitCode": 0,
+    "output": "ProductName:\t\tmacOS\nProductVersion:\t\t27.2.1\nBuildVersion:\t\t26B131\n"
+  },
+  "arch": {
+    "command": [
+      "uname",
+      "-m"
+    ],
+    "exitCode": 0,
+    "output": "arm64\n"
+  },
+  "signingIdentities": {
+    "command": [
+      "security",
+      "find-identity",
+      "-v",
+      "-p",
+      "codesigning"
+    ],
+    "exitCode": 0,
+    "output": "     0 valid identities found\n"
+  },
+  "builds": [
+    {
+      "label": "A",
+      "version": "0.1.0",
+      "app": "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-A/VardoAI-darwin-arm64/VardoAI.app",
+      "signing": {
+        "command": [
+          "codesign",
+          "--force",
+          "--deep",
+          "--sign",
+          "-",
+          "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-A/VardoAI-darwin-arm64/VardoAI.app"
+        ],
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "",
+        "stderr": "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-A/VardoAI-darwin-arm64/VardoAI.app: replacing existing signature\n"
+      },
+      "verification": {
+        "command": [
+          "codesign",
+          "--verify",
+          "--deep",
+          "--strict",
+          "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-A/VardoAI-darwin-arm64/VardoAI.app"
+        ],
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "",
+        "stderr": ""
+      },
+      "identity": {
+        "command": [
+          "codesign",
+          "--display",
+          "--verbose=4",
+          "--requirements",
+          "-",
+          "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-A/VardoAI-darwin-arm64/VardoAI.app"
+        ],
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "# designated => cdhash H\"a8798e2001cdf28003b914e00e1100a7b5b725c7\"\n",
+        "stderr": "Executable=/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-A/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI\nIdentifier=local.vardoai.desktop\nFormat=app bundle with Mach-O thin (arm64)\nCodeDirectory v=20400 size=302 flags=0x2(adhoc) hashes=3+3 location=embedded\nVersionPlatform=1\nVersionMin=851968\nVersionSDK=1705216\nHash type=sha256 size=32\nCandidateCDHash sha256=a8798e2001cdf28003b914e00e1100a7b5b725c7\nCandidateCDHashFull sha256=a8798e2001cdf28003b914e00e1100a7b5b725c7b9b645f26f2293dcf6c32e84\nHash choices=sha256\nCMSDigest=a8798e2001cdf28003b914e00e1100a7b5b725c7b9b645f26f2293dcf6c32e84\nCMSDigestType=2\nExecutable Segment base=0\nExecutable Segment limit=16384\nExecutable Segment flags=0x1\nPage size=16384\nCDHash=a8798e2001cdf28003b914e00e1100a7b5b725c7\nSignature=adhoc\nInfo.plist entries=31\nTeamIdentifier=not set\nSealed Resources version=2 rules=13 files=10\nTotal signatures=1\nChosen signature=1\n"
+      },
+      "bundleIdentifier": "local.vardoai.desktop",
+      "bundleName": "VardoAI",
+      "executable": "VardoAI",
+      "electronVersion": "45.6.0"
+    },
+    {
+      "label": "B",
+      "version": "0.1.1",
+      "app": "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-B/VardoAI-darwin-arm64/VardoAI.app",
+      "signing": {
+        "command": [
+          "codesign",
+          "--force",
+          "--deep",
+          "--sign",
+          "-",
+          "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-B/VardoAI-darwin-arm64/VardoAI.app"
+        ],
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "",
+        "stderr": "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-B/VardoAI-darwin-arm64/VardoAI.app: replacing existing signature\n"
+      },
+      "verification": {
+        "command": [
+          "codesign",
+          "--verify",
+          "--deep",
+          "--strict",
+          "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-B/VardoAI-darwin-arm64/VardoAI.app"
+        ],
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "",
+        "stderr": ""
+      },
+      "identity": {
+        "command": [
+          "codesign",
+          "--display",
+          "--verbose=4",
+          "--requirements",
+          "-",
+          "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-B/VardoAI-darwin-arm64/VardoAI.app"
+        ],
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "# designated => cdhash H\"2f9b5e962bb841d41793a79ccab2b933d50a3d10\"\n",
+        "stderr": "Executable=/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-B/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI\nIdentifier=local.vardoai.desktop\nFormat=app bundle with Mach-O thin (arm64)\nCodeDirectory v=20400 size=302 flags=0x2(adhoc) hashes=3+3 location=embedded\nVersionPlatform=1\nVersionMin=851968\nVersionSDK=1705216\nHash type=sha256 size=32\nCandidateCDHash sha256=2f9b5e962bb841d41793a79ccab2b933d50a3d10\nCandidateCDHashFull sha256=2f9b5e962bb841d41793a79ccab2b933d50a3d1068dfd45604fbd0b814c43e33\nHash choices=sha256\nCMSDigest=2f9b5e962bb841d41793a79ccab2b933d50a3d1068dfd45604fbd0b814c43e33\nCMSDigestType=2\nExecutable Segment base=0\nExecutable Segment limit=16384\nExecutable Segment flags=0x1\nPage size=16384\nCDHash=2f9b5e962bb841d41793a79ccab2b933d50a3d10\nSignature=adhoc\nInfo.plist entries=31\nTeamIdentifier=not set\nSealed Resources version=2 rules=13 files=10\nTotal signatures=1\nChosen signature=1\n"
+      },
+      "bundleIdentifier": "local.vardoai.desktop",
+      "bundleName": "VardoAI",
+      "executable": "VardoAI",
+      "electronVersion": "45.6.0"
+    }
+  ],
+  "runs": [
+    {
+      "label": "A-create",
+      "mode": "encrypt",
+      "executable": "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-A/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+      "args": [
+        "--probe-root=/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN",
+        "--probe-label=A-create",
+        "--probe-mode=encrypt",
+        "--user-data-dir=/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/profile"
+      ],
+      "beforeCiphertext": {
+        "exists": false
+      },
+      "startedAt": "2026-12-02T06:58:22.145Z",
+      "pid": 81540,
+      "stdout": "",
+      "stderr": "(electron) 'safeStorage.isEncryptionAvailable' is deprecated and will be removed. Please use 'safeStorage.isAsyncEncryptionAvailable' instead.\n(electron) 'safeStorage.encryptString' is deprecated and will be removed. Please use 'safeStorage.encryptStringAsync' instead.\n(electron) 'safeStorage.decryptString' is deprecated and will be removed. Please use 'safeStorage.decryptStringAsync' instead.\n",
+      "exitCode": 0,
+      "signal": null,
+      "endedAt": "2026-12-02T06:58:23.979Z",
+      "events": [
+        {
+          "at": "2026-12-02T06:58:23.812Z",
+          "pid": 81540,
+          "operation": "app.whenReady",
+          "edge": "before",
+          "mode": "encrypt",
+          "executable": "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-A/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+          "appName": "VardoAI B005 dff56e21-7a18-4f57-95d9-cd98aa24bd98",
+          "profile": "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/profile",
+          "electron": "45.6.0"
+        },
+        {
+          "at": "2026-12-02T06:58:23.869Z",
+          "pid": 81540,
+          "operation": "app.whenReady",
+          "edge": "after",
+          "appName": "VardoAI B005 dff56e21-7a18-4f57-95d9-cd98aa24bd98"
+        },
+        {
+          "at": "2026-12-02T06:58:23.871Z",
+          "pid": 81540,
+          "operation": "electron.safeStorage getter",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:58:23.875Z",
+          "pid": 81540,
+          "operation": "electron.safeStorage getter",
+          "edge": "after",
+          "obtained": true
+        },
+        {
+          "at": "2026-12-02T06:58:23.880Z",
+          "pid": 81540,
+          "operation": "safeStorage.isEncryptionAvailable()",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:58:23.902Z",
+          "pid": 81540,
+          "operation": "safeStorage.isEncryptionAvailable()",
+          "edge": "after",
+          "result": true
+        },
+        {
+          "at": "2026-12-02T06:58:23.906Z",
+          "pid": 81540,
+          "operation": "safeStorage.encryptString(fixed synthetic)",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:58:23.909Z",
+          "pid": 81540,
+          "operation": "safeStorage.encryptString(fixed synthetic)",
+          "edge": "after",
+          "bytes": 51
+        },
+        {
+          "at": "2026-12-02T06:58:23.912Z",
+          "pid": 81540,
+          "operation": "persist ciphertext exclusive+fsync",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:58:23.922Z",
+          "pid": 81540,
+          "operation": "persist ciphertext exclusive+fsync",
+          "edge": "after",
+          "result": {
+            "bytes": 51
+          }
+        },
+        {
+          "at": "2026-12-02T06:58:23.926Z",
+          "pid": 81540,
+          "operation": "read persisted synthetic ciphertext",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:58:23.929Z",
+          "pid": 81540,
+          "operation": "read persisted synthetic ciphertext",
+          "edge": "after",
+          "bytes": 51
+        },
+        {
+          "at": "2026-12-02T06:58:23.934Z",
+          "pid": 81540,
+          "operation": "safeStorage.decryptString(persisted ciphertext)",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:58:23.937Z",
+          "pid": 81540,
+          "operation": "safeStorage.decryptString(persisted ciphertext)",
+          "edge": "after",
+          "result": true
+        },
+        {
+          "at": "2026-12-02T06:58:23.940Z",
+          "pid": 81540,
+          "operation": "probe.complete",
+          "edge": "after",
+          "matches": true,
+          "mode": "encrypt"
+        }
+      ],
+      "lastEvent": {
+        "at": "2026-12-02T06:58:23.940Z",
+        "pid": 81540,
+        "operation": "probe.complete",
+        "edge": "after",
+        "matches": true,
+        "mode": "encrypt"
+      },
+      "afterCiphertext": {
+        "exists": true,
+        "bytes": 51,
+        "sha256": "21a58c779834992c4af567d2e23aabec595106f42945c6b8ea0cc807d61de1fd"
+      },
+      "syntheticItemMetadata": {
+        "command": [
+          "security",
+          "find-generic-password",
+          "-s",
+          "VardoAI B005 dff56e21-7a18-4f57-95d9-cd98aa24bd98 Safe Storage",
+          "-a",
+          "VardoAI B005 dff56e21-7a18-4f57-95d9-cd98aa24bd98"
+        ],
+        "exitCode": 44,
+        "signal": null,
+        "stdout": "",
+        "stderr": "security: SecKeychainSearchCopyNext: The specified item could not be found in the keychain.\n"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "label": "A-restart",
+      "mode": "decrypt",
+      "executable": "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-A/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+      "args": [
+        "--probe-root=/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN",
+        "--probe-label=A-restart",
+        "--probe-mode=decrypt",
+        "--user-data-dir=/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/profile"
+      ],
+      "beforeCiphertext": {
+        "exists": true,
+        "bytes": 51,
+        "sha256": "21a58c779834992c4af567d2e23aabec595106f42945c6b8ea0cc807d61de1fd"
+      },
+      "startedAt": "2026-12-02T06:58:23.993Z",
+      "pid": 81549,
+      "stdout": "",
+      "stderr": "(electron) 'safeStorage.isEncryptionAvailable' is deprecated and will be removed. Please use 'safeStorage.isAsyncEncryptionAvailable' instead.\n(electron) 'safeStorage.decryptString' is deprecated and will be removed. Please use 'safeStorage.decryptStringAsync' instead.\n",
+      "exitCode": 0,
+      "signal": null,
+      "endedAt": "2026-12-02T06:58:24.217Z",
+      "events": [
+        {
+          "at": "2026-12-02T06:58:24.103Z",
+          "pid": 81549,
+          "operation": "app.whenReady",
+          "edge": "before",
+          "mode": "decrypt",
+          "executable": "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-A/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+          "appName": "VardoAI B005 dff56e21-7a18-4f57-95d9-cd98aa24bd98",
+          "profile": "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/profile",
+          "electron": "45.6.0"
+        },
+        {
+          "at": "2026-12-02T06:58:24.144Z",
+          "pid": 81549,
+          "operation": "app.whenReady",
+          "edge": "after",
+          "appName": "VardoAI B005 dff56e21-7a18-4f57-95d9-cd98aa24bd98"
+        },
+        {
+          "at": "2026-12-02T06:58:24.148Z",
+          "pid": 81549,
+          "operation": "electron.safeStorage getter",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:58:24.152Z",
+          "pid": 81549,
+          "operation": "electron.safeStorage getter",
+          "edge": "after",
+          "obtained": true
+        },
+        {
+          "at": "2026-12-02T06:58:24.156Z",
+          "pid": 81549,
+          "operation": "safeStorage.isEncryptionAvailable()",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:58:24.166Z",
+          "pid": 81549,
+          "operation": "safeStorage.isEncryptionAvailable()",
+          "edge": "after",
+          "result": true
+        },
+        {
+          "at": "2026-12-02T06:58:24.170Z",
+          "pid": 81549,
+          "operation": "read persisted synthetic ciphertext",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:58:24.174Z",
+          "pid": 81549,
+          "operation": "read persisted synthetic ciphertext",
+          "edge": "after",
+          "bytes": 51
+        },
+        {
+          "at": "2026-12-02T06:58:24.178Z",
+          "pid": 81549,
+          "operation": "safeStorage.decryptString(persisted ciphertext)",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:58:24.182Z",
+          "pid": 81549,
+          "operation": "safeStorage.decryptString(persisted ciphertext)",
+          "edge": "after",
+          "result": true
+        },
+        {
+          "at": "2026-12-02T06:58:24.186Z",
+          "pid": 81549,
+          "operation": "probe.complete",
+          "edge": "after",
+          "matches": true,
+          "mode": "decrypt"
+        }
+      ],
+      "lastEvent": {
+        "at": "2026-12-02T06:58:24.186Z",
+        "pid": 81549,
+        "operation": "probe.complete",
+        "edge": "after",
+        "matches": true,
+        "mode": "decrypt"
+      },
+      "afterCiphertext": {
+        "exists": true,
+        "bytes": 51,
+        "sha256": "21a58c779834992c4af567d2e23aabec595106f42945c6b8ea0cc807d61de1fd"
+      },
+      "syntheticItemMetadata": {
+        "command": [
+          "security",
+          "find-generic-password",
+          "-s",
+          "VardoAI B005 dff56e21-7a18-4f57-95d9-cd98aa24bd98 Safe Storage",
+          "-a",
+          "VardoAI B005 dff56e21-7a18-4f57-95d9-cd98aa24bd98"
+        ],
+        "exitCode": 44,
+        "signal": null,
+        "stdout": "",
+        "stderr": "security: SecKeychainSearchCopyNext: The specified item could not be found in the keychain.\n"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "label": "B-rebuild",
+      "mode": "decrypt",
+      "executable": "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-B/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+      "args": [
+        "--probe-root=/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN",
+        "--probe-label=B-rebuild",
+        "--probe-mode=decrypt",
+        "--user-data-dir=/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/profile"
+      ],
+      "beforeCiphertext": {
+        "exists": true,
+        "bytes": 51,
+        "sha256": "21a58c779834992c4af567d2e23aabec595106f42945c6b8ea0cc807d61de1fd"
+      },
+      "startedAt": "2026-12-02T06:58:26.359Z",
+      "pid": 81571,
+      "stdout": "",
+      "stderr": "(electron) 'safeStorage.isEncryptionAvailable' is deprecated and will be removed. Please use 'safeStorage.isAsyncEncryptionAvailable' instead.\n(electron) 'safeStorage.decryptString' is deprecated and will be removed. Please use 'safeStorage.decryptStringAsync' instead.\n",
+      "exitCode": 0,
+      "signal": null,
+      "endedAt": "2026-12-02T06:58:41.783Z",
+      "events": [
+        {
+          "at": "2026-12-02T06:58:27.956Z",
+          "pid": 81571,
+          "operation": "app.whenReady",
+          "edge": "before",
+          "mode": "decrypt",
+          "executable": "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-B/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+          "appName": "VardoAI B005 dff56e21-7a18-4f57-95d9-cd98aa24bd98",
+          "profile": "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/profile",
+          "electron": "45.6.0"
+        },
+        {
+          "at": "2026-12-02T06:58:28.004Z",
+          "pid": 81571,
+          "operation": "app.whenReady",
+          "edge": "after",
+          "appName": "VardoAI B005 dff56e21-7a18-4f57-95d9-cd98aa24bd98"
+        },
+        {
+          "at": "2026-12-02T06:58:28.007Z",
+          "pid": 81571,
+          "operation": "electron.safeStorage getter",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:58:28.011Z",
+          "pid": 81571,
+          "operation": "electron.safeStorage getter",
+          "edge": "after",
+          "obtained": true
+        },
+        {
+          "at": "2026-12-02T06:58:28.015Z",
+          "pid": 81571,
+          "operation": "safeStorage.isEncryptionAvailable()",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:58:41.731Z",
+          "pid": 81571,
+          "operation": "safeStorage.isEncryptionAvailable()",
+          "edge": "after",
+          "result": true
+        },
+        {
+          "at": "2026-12-02T06:58:41.736Z",
+          "pid": 81571,
+          "operation": "read persisted synthetic ciphertext",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:58:41.740Z",
+          "pid": 81571,
+          "operation": "read persisted synthetic ciphertext",
+          "edge": "after",
+          "bytes": 51
+        },
+        {
+          "at": "2026-12-02T06:58:41.744Z",
+          "pid": 81571,
+          "operation": "safeStorage.decryptString(persisted ciphertext)",
+          "edge": "before"
+        },
+        {
+          "at": "2026-12-02T06:58:41.748Z",
+          "pid": 81571,
+          "operation": "safeStorage.decryptString(persisted ciphertext)",
+          "edge": "after",
+          "result": true
+        },
+        {
+          "at": "2026-12-02T06:58:41.751Z",
+          "pid": 81571,
+          "operation": "probe.complete",
+          "edge": "after",
+          "matches": true,
+          "mode": "decrypt"
+        }
+      ],
+      "lastEvent": {
+        "at": "2026-12-02T06:58:41.751Z",
+        "pid": 81571,
+        "operation": "probe.complete",
+        "edge": "after",
+        "matches": true,
+        "mode": "decrypt"
+      },
+      "afterCiphertext": {
+        "exists": true,
+        "bytes": 51,
+        "sha256": "21a58c779834992c4af567d2e23aabec595106f42945c6b8ea0cc807d61de1fd"
+      },
+      "syntheticItemMetadata": {
+        "command": [
+          "security",
+          "find-generic-password",
+          "-s",
+          "VardoAI B005 dff56e21-7a18-4f57-95d9-cd98aa24bd98 Safe Storage",
+          "-a",
+          "VardoAI B005 dff56e21-7a18-4f57-95d9-cd98aa24bd98"
+        ],
+        "exitCode": 44,
+        "signal": null,
+        "stdout": "",
+        "stderr": "security: SecKeychainSearchCopyNext: The specified item could not be found in the keychain.\n"
+      },
+      "outcome": "PASS"
+    }
+  ],
+  "finalCiphertext": {
+    "exists": true,
+    "bytes": 51,
+    "sha256": "21a58c779834992c4af567d2e23aabec595106f42945c6b8ea0cc807d61de1fd"
+  },
+  "completedAt": "2026-12-02T06:58:41.805Z",
+  "status": "PASS_SYNTHETIC_PROBE_ONLY"
+}

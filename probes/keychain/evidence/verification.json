@@ -1,0 +1,276 @@
+{
+  "at": "2026-12-02T07:04:58.220Z",
+  "checks": [
+    "two packaged builds",
+    "three separate launches",
+    "A: deep strict signature",
+    "A: recorded identity matches read-back",
+    "A: ad hoc, VardoAI id, no team",
+    "B: deep strict signature",
+    "B: recorded identity matches read-back",
+    "B: ad hoc, VardoAI id, no team",
+    "same app id but changed CDHash and designated requirement",
+    "persisted ciphertext matches retained evidence",
+    "persisted ciphertext digest matches recorded state",
+    "A-create: completed successfully within deadline",
+    "A-create: retained JSONL matches result events",
+    "A-create: app.whenReady before/after",
+    "A-create: electron.safeStorage getter before/after",
+    "A-create: safeStorage.isEncryptionAvailable() before/after",
+    "A-create: safeStorage.encryptString(fixed synthetic) before/after",
+    "A-create: persist ciphertext exclusive+fsync before/after",
+    "A-create: read persisted synthetic ciphertext before/after",
+    "A-create: safeStorage.decryptString(persisted ciphertext) before/after",
+    "A-create: final complete event",
+    "A-create: ciphertext unchanged after run",
+    "A-restart: completed successfully within deadline",
+    "A-restart: retained JSONL matches result events",
+    "A-restart: app.whenReady before/after",
+    "A-restart: electron.safeStorage getter before/after",
+    "A-restart: safeStorage.isEncryptionAvailable() before/after",
+    "A-restart: read persisted synthetic ciphertext before/after",
+    "A-restart: safeStorage.decryptString(persisted ciphertext) before/after",
+    "A-restart: final complete event",
+    "A-restart: ciphertext unchanged after run",
+    "A-restart: persisted input unchanged",
+    "A-restart: no encryption or overwrite on restart",
+    "B-rebuild: completed successfully within deadline",
+    "B-rebuild: retained JSONL matches result events",
+    "B-rebuild: app.whenReady before/after",
+    "B-rebuild: electron.safeStorage getter before/after",
+    "B-rebuild: safeStorage.isEncryptionAvailable() before/after",
+    "B-rebuild: read persisted synthetic ciphertext before/after",
+    "B-rebuild: safeStorage.decryptString(persisted ciphertext) before/after",
+    "B-rebuild: final complete event",
+    "B-rebuild: ciphertext unchanged after run",
+    "B-rebuild: persisted input unchanged",
+    "B-rebuild: no encryption or overwrite on restart",
+    "identical isolated profile on all launches",
+    "own synthetic Keychain service exists",
+    "actual account has Key suffix"
+  ],
+  "builds": [
+    {
+      "label": "A",
+      "signature": {
+        "command": [
+          "codesign",
+          "--verify",
+          "--deep",
+          "--strict",
+          "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-A/VardoAI-darwin-arm64/VardoAI.app"
+        ],
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "",
+        "stderr": ""
+      },
+      "identity": {
+        "command": [
+          "codesign",
+          "--display",
+          "--verbose=4",
+          "--requirements",
+          "-",
+          "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-A/VardoAI-darwin-arm64/VardoAI.app"
+        ],
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "# designated => cdhash H\"a8798e2001cdf28003b914e00e1100a7b5b725c7\"\n",
+        "stderr": "Executable=/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-A/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI\nIdentifier=local.vardoai.desktop\nFormat=app bundle with Mach-O thin (arm64)\nCodeDirectory v=20400 size=302 flags=0x2(adhoc) hashes=3+3 location=embedded\nVersionPlatform=1\nVersionMin=851968\nVersionSDK=1705216\nHash type=sha256 size=32\nCandidateCDHash sha256=a8798e2001cdf28003b914e00e1100a7b5b725c7\nCandidateCDHashFull sha256=a8798e2001cdf28003b914e00e1100a7b5b725c7b9b645f26f2293dcf6c32e84\nHash choices=sha256\nCMSDigest=a8798e2001cdf28003b914e00e1100a7b5b725c7b9b645f26f2293dcf6c32e84\nCMSDigestType=2\nExecutable Segment base=0\nExecutable Segment limit=16384\nExecutable Segment flags=0x1\nPage size=16384\nCDHash=a8798e2001cdf28003b914e00e1100a7b5b725c7\nSignature=adhoc\nInfo.plist entries=31\nTeamIdentifier=not set\nSealed Resources version=2 rules=13 files=10\nTotal signatures=1\nChosen signature=1\n"
+      },
+      "cdhash": "a8798e2001cdf28003b914e00e1100a7b5b725c7"
+    },
+    {
+      "label": "B",
+      "signature": {
+        "command": [
+          "codesign",
+          "--verify",
+          "--deep",
+          "--strict",
+          "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-B/VardoAI-darwin-arm64/VardoAI.app"
+        ],
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "",
+        "stderr": ""
+      },
+      "identity": {
+        "command": [
+          "codesign",
+          "--display",
+          "--verbose=4",
+          "--requirements",
+          "-",
+          "/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-B/VardoAI-darwin-arm64/VardoAI.app"
+        ],
+        "exitCode": 0,
+        "signal": null,
+        "stdout": "# designated => cdhash H\"2f9b5e962bb841d41793a79ccab2b933d50a3d10\"\n",
+        "stderr": "Executable=/Users/apetrenko/.hermes/cache/scratch/vardo-b005-keychain-3MJRBN/package-B/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI\nIdentifier=local.vardoai.desktop\nFormat=app bundle with Mach-O thin (arm64)\nCodeDirectory v=20400 size=302 flags=0x2(adhoc) hashes=3+3 location=embedded\nVersionPlatform=1\nVersionMin=851968\nVersionSDK=1705216\nHash type=sha256 size=32\nCandidateCDHash sha256=2f9b5e962bb841d41793a79ccab2b933d50a3d10\nCandidateCDHashFull sha256=2f9b5e962bb841d41793a79ccab2b933d50a3d1068dfd45604fbd0b814c43e33\nHash choices=sha256\nCMSDigest=2f9b5e962bb841d41793a79ccab2b933d50a3d1068dfd45604fbd0b814c43e33\nCMSDigestType=2\nExecutable Segment base=0\nExecutable Segment limit=16384\nExecutable Segment flags=0x1\nPage size=16384\nCDHash=2f9b5e962bb841d41793a79ccab2b933d50a3d10\nSignature=adhoc\nInfo.plist entries=31\nTeamIdentifier=not set\nSealed Resources version=2 rules=13 files=10\nTotal signatures=1\nChosen signature=1\n"
+      },
+      "cdhash": "2f9b5e962bb841d41793a79ccab2b933d50a3d10"
+    }
+  ],
+  "runs": [
+    {
+      "label": "A-create",
+      "durations": [
+        {
+          "operation": "app.whenReady",
+          "before": "2026-12-02T06:58:23.812Z",
+          "after": "2026-12-02T06:58:23.869Z",
+          "ms": 57
+        },
+        {
+          "operation": "electron.safeStorage getter",
+          "before": "2026-12-02T06:58:23.871Z",
+          "after": "2026-12-02T06:58:23.875Z",
+          "ms": 4
+        },
+        {
+          "operation": "safeStorage.isEncryptionAvailable()",
+          "before": "2026-12-02T06:58:23.880Z",
+          "after": "2026-12-02T06:58:23.902Z",
+          "ms": 22
+        },
+        {
+          "operation": "safeStorage.encryptString(fixed synthetic)",
+          "before": "2026-12-02T06:58:23.906Z",
+          "after": "2026-12-02T06:58:23.909Z",
+          "ms": 3
+        },
+        {
+          "operation": "persist ciphertext exclusive+fsync",
+          "before": "2026-12-02T06:58:23.912Z",
+          "after": "2026-12-02T06:58:23.922Z",
+          "ms": 10
+        },
+        {
+          "operation": "read persisted synthetic ciphertext",
+          "before": "2026-12-02T06:58:23.926Z",
+          "after": "2026-12-02T06:58:23.929Z",
+          "ms": 3
+        },
+        {
+          "operation": "safeStorage.decryptString(persisted ciphertext)",
+          "before": "2026-12-02T06:58:23.934Z",
+          "after": "2026-12-02T06:58:23.937Z",
+          "ms": 3
+        }
+      ],
+      "lastEvent": {
+        "at": "2026-12-02T06:58:23.940Z",
+        "pid": 81540,
+        "operation": "probe.complete",
+        "edge": "after",
+        "matches": true,
+        "mode": "encrypt"
+      }
+    },
+    {
+      "label": "A-restart",
+      "durations": [
+        {
+          "operation": "app.whenReady",
+          "before": "2026-12-02T06:58:24.103Z",
+          "after": "2026-12-02T06:58:24.144Z",
+          "ms": 41
+        },
+        {
+          "operation": "electron.safeStorage getter",
+          "before": "2026-12-02T06:58:24.148Z",
+          "after": "2026-12-02T06:58:24.152Z",
+          "ms": 4
+        },
+        {
+          "operation": "safeStorage.isEncryptionAvailable()",
+          "before": "2026-12-02T06:58:24.156Z",
+          "after": "2026-12-02T06:58:24.166Z",
+          "ms": 10
+        },
+        {
+          "operation": "read persisted synthetic ciphertext",
+          "before": "2026-12-02T06:58:24.170Z",
+          "after": "2026-12-02T06:58:24.174Z",
+          "ms": 4
+        },
+        {
+          "operation": "safeStorage.decryptString(persisted ciphertext)",
+          "before": "2026-12-02T06:58:24.178Z",
+          "after": "2026-12-02T06:58:24.182Z",
+          "ms": 4
+        }
+      ],
+      "lastEvent": {
+        "at": "2026-12-02T06:58:24.186Z",
+        "pid": 81549,
+        "operation": "probe.complete",
+        "edge": "after",
+        "matches": true,
+        "mode": "decrypt"
+      }
+    },
+    {
+      "label": "B-rebuild",
+      "durations": [
+        {
+          "operation": "app.whenReady",
+          "before": "2026-12-02T06:58:27.956Z",
+          "after": "2026-12-02T06:58:28.004Z",
+          "ms": 48
+        },
+        {
+          "operation": "electron.safeStorage getter",
+          "before": "2026-12-02T06:58:28.007Z",
+          "after": "2026-12-02T06:58:28.011Z",
+          "ms": 4
+        },
+        {
+          "operation": "safeStorage.isEncryptionAvailable()",
+          "before": "2026-12-02T06:58:28.015Z",
+          "after": "2026-12-02T06:58:41.731Z",
+          "ms": 13716
+        },
+        {
+          "operation": "read persisted synthetic ciphertext",
+          "before": "2026-12-02T06:58:41.736Z",
+          "after": "2026-12-02T06:58:41.740Z",
+          "ms": 4
+        },
+        {
+          "operation": "safeStorage.decryptString(persisted ciphertext)",
+          "before": "2026-12-02T06:58:41.744Z",
+          "after": "2026-12-02T06:58:41.748Z",
+          "ms": 4
+        }
+      ],
+      "lastEvent": {
+        "at": "2026-12-02T06:58:41.751Z",
+        "pid": 81571,
+        "operation": "probe.complete",
+        "edge": "after",
+        "matches": true,
+        "mode": "decrypt"
+      }
+    }
+  ],
+  "syntheticItemMetadata": {
+    "command": [
+      "security",
+      "find-generic-password",
+      "-s",
+      "VardoAI B005 dff56e21-7a18-4f57-95d9-cd98aa24bd98 Safe Storage"
+    ],
+    "exitCode": 0,
+    "signal": null,
+    "stdout": "keychain: \"/Users/apetrenko/Library/Keychains/login.keychain-db\"\nversion: 512\nclass: \"genp\"\nattributes:\n    0x00000007 <blob>=\"VardoAI B005 dff56e21-7a18-4f57-95d9-cd98aa24bd98 Safe Storage\"\n    0x00000008 <blob>=<NULL>\n    \"acct\"<blob>=\"VardoAI B005 dff56e21-7a18-4f57-95d9-cd98aa24bd98 Key\"\n    \"cdat\"<timedate>=0x32303236313230323036353832335A00  \"20261202065823Z\\000\"\n    \"crtr\"<uint32>=<NULL>\n    \"cusi\"<sint32>=<NULL>\n    \"desc\"<blob>=<NULL>\n    \"gena\"<blob>=<NULL>\n    \"icmt\"<blob>=<NULL>\n    \"invi\"<sint32>=<NULL>\n    \"mdat\"<timedate>=0x32303236313230323036353832335A00  \"20261202065823Z\\000\"\n    \"nega\"<sint32>=<NULL>\n    \"prot\"<blob>=<NULL>\n    \"scrp\"<sint32>=<NULL>\n    \"svce\"<blob>=\"VardoAI B005 dff56e21-7a18-4f57-95d9-cd98aa24bd98 Safe Storage\"\n    \"type\"<uint32>=<NULL>\n",
+    "stderr": ""
+  },
+  "status": "PASS_SYNTHETIC_PROBE_ONLY",
+  "ciphertext": {
+    "bytes": 51,
+    "sha256": "21a58c779834992c4af567d2e23aabec595106f42945c6b8ea0cc807d61de1fd"
+  }
+}
