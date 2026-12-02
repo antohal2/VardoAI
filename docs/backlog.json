@@ -960,7 +960,7 @@
       "id": "B018",
       "milestone": "M2",
       "title": "Реализовать MCP client и сопоставление инструментов",
-      "status": "IN_PROGRESS",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B009",
@@ -982,13 +982,14 @@
         "QA-40"
       ],
       "definition_of_done": "Работают stdio и Streamable HTTP по проверенным revisions; авторизация, schemas, paging, errors и tool catalog отражены честно.",
-      "verification_note": "В работе клиент MCP, проверка транспорта stdio и Streamable HTTP, каталога и разрешений."
+      "verification_note": "Проверены stdio и loopback Streamable HTTP для двух заданных revisions: постраничный каталог, ограниченные схемы, ошибки, отдельное подтверждение и отзыв. Аутентификация сервера: только none; remote/Mail/OAuth не приняты.",
+      "evidence_report": "docs/reports/B018_MCP.md"
     },
     {
       "id": "B019",
       "milestone": "M2",
       "title": "Реализовать пакеты навыков",
-      "status": "PLANNED",
+      "status": "IN_PROGRESS",
       "owner": "Hermes",
       "depends_on": [
         "B015",
@@ -1004,7 +1005,8 @@
         "QA-15",
         "QA-39"
       ],
-      "definition_of_done": "Импортируется SKILL.md с ресурсами; activation привязан к проекту; скрипт исполняется через Terminal; текст навыка не выдаёт права."
+      "definition_of_done": "Импортируется SKILL.md с ресурсами; activation привязан к проекту; скрипт исполняется через Terminal; текст навыка не выдаёт права.",
+      "verification_note": "В работе: импорт SKILL.md с ресурсами, активация в проекте и отдельное согласие на скрипты через Terminal."
     },
     {
       "id": "B020",
