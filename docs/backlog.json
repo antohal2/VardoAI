@@ -882,7 +882,7 @@
       "id": "B015",
       "milestone": "M2",
       "title": "Реализовать установку локально и из GitHub",
-      "status": "IN_PROGRESS",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B014"
@@ -900,13 +900,14 @@
         "QA-40"
       ],
       "definition_of_done": "Пакет проверяется в staging, фиксируется версия/hash, install hooks не исполняются загрузчиком, активный run сохраняет свою ревизию.",
-      "verification_note": "Начата установка через staging из локальной папки и GitHub; приёмка отдельно."
+      "verification_note": "DoD установщика: проверка пакета до установки, фиксированные хеш и версия, без запуска install hooks; начатый вызов завершился на прежней ревизии. Локальная установка реальная; успешный GitHub-пакет — HTTP fixture, реальный GitHub — отрицательный контроль.",
+      "evidence_report": "docs/reports/B015_INSTALL.md"
     },
     {
       "id": "B016",
       "milestone": "M2",
       "title": "Реализовать optional module UI",
-      "status": "PLANNED",
+      "status": "IN_PROGRESS",
       "owner": "Hermes",
       "depends_on": [
         "B011",
@@ -922,7 +923,8 @@
         "QA-11",
         "QA-14"
       ],
-      "definition_of_done": "Экран отдельно установленного модуля работает через host bridge; подмена actor/project и произвольная навигация не повышают права."
+      "definition_of_done": "Экран отдельно установленного модуля работает через host bridge; подмена actor/project и произвольная навигация не повышают права.",
+      "verification_note": "В работе: отдельный экран установленного модуля с привязкой к проекту и проверяемым host bridge."
     },
     {
       "id": "B017",
