@@ -1,4 +1,4 @@
-"""B003 diagnostic launcher: real HOME, dedicated state; OAuth remains fail-closed."""
+"""B003: separate user-operated auth-only gate from blocked model execution."""
 import hashlib
 import json
 import os
@@ -10,7 +10,41 @@ import subprocess
 import sys
 import threading
 import time
-from collections import Counter
+from contextlib import contextmanager
+
+BUNDLED_SKILLS = ('create-statusline', 'imagegen', 'openai-docs', 'review-agent',
+                  'skill-creator', 'skill-installer')
+SAFE_METHODS = frozenset(('initialize', 'config/read', 'configRequirements/read',
+                          'skills/list', 'skills/config/write'))
+
+
+def require_safe_method(method):
+    require(method in SAFE_METHODS, 'RPC outside metadata/skill-configuration allowlist')
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def config_digest(env):
+    return hashlib.sha256((Path(env['CODEX_HOME']) / 'config.toml').read_bytes()).hexdigest()
+
+
+def receipt_path():
+    return BASE / 'state/vardo-skills-receipt.json'
+
+
+def read_receipt():
+    path = receipt_path()
+    require(path.exists(), 'No reviewed skill receipt')
+    private(path, False)
+    return json.loads(path.read_text())
+
+
+def verify_skill_receipt(expected, actual):
+    require(all(expected.get(k) == actual.get(k) for k in
+                ('inventory_sha256', 'config_sha256', 'config_sources_sha256')),
+            'Skill/config drift; stop and repeat review before execution')
 
 DIGEST = 'c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2'
 SOURCE = Path('/Users/apetrenko/.hermes/cache/scratch/vardo-b003-umi0y9st/codex')
@@ -64,7 +98,11 @@ def setup(install=False):
         with config.open('x') as f:
             f.write(CONFIG)
     private(config, False)
-    require(config.read_text() == CONFIG, 'Managed login config changed; review before launch')
+    if config.read_text() != CONFIG:
+        receipt = read_receipt()
+        require(receipt.get('binary_sha256') == DIGEST and
+                receipt.get('config_sha256') == hashlib.sha256(config.read_bytes()).hexdigest(),
+                'Managed config changed; review before launch')
     require(not os.path.lexists(paths['state'] / 'auth.json'), 'Unexpected file credentials; stop for review')
     env = {'HOME': REAL_HOME, 'CODEX_HOME': str(paths['state']),
            'PATH': '/usr/bin:/bin:/usr/sbin:/sbin', 'TMPDIR': str(paths['tmp']), 'LANG': 'en_US.UTF-8'}
@@ -82,7 +120,8 @@ def setup(install=False):
     return binary, cwd, env
 
 
-def config_check(binary, cwd, env):
+@contextmanager
+def metadata_rpc(binary, cwd, env):
     p = subprocess.Popen([str(binary), 'app-server', '--strict-config', '--listen', 'stdio://'],
                          cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                          stderr=subprocess.DEVNULL, text=True)
@@ -97,7 +136,17 @@ def config_check(binary, cwd, env):
                 incoming.put({'error': 'invalid protocol'})
     thread = threading.Thread(target=drain, daemon=True)
     thread.start()
-    def rpc(i, method, params):
+    counter = 0
+    def rpc(method, params):
+        nonlocal counter
+        require_safe_method(method)
+        counter += 1
+        i = counter
+        if method == 'skills/config/write':
+            require(set(params) == {'path', 'enabled'} and params['enabled'] is False,
+                    'Only exact-path skill disabling is permitted')
+            require(isinstance(params['path'], str) and Path(params['path']).is_absolute(),
+                    'Absolute skill path required')
         stdin.write(json.dumps({'id': i, 'method': method, 'params': params}) + '\n')
         stdin.flush()
         deadline = time.monotonic() + 20
@@ -105,111 +154,161 @@ def config_check(binary, cwd, env):
             remaining = deadline - time.monotonic()
             require(remaining > 0, 'RPC deadline exceeded')
             msg = incoming.get(timeout=remaining)
+            # Never answer server-initiated approval/execution requests.
+            require(not (msg.get('method') and 'id' in msg), 'Unexpected server request')
             if msg.get('id') == i:
-                require('result' in msg, 'Configuration RPC failed (details suppressed)')
+                require('result' in msg, 'Metadata/configuration RPC failed (details suppressed)')
                 return msg['result']
     try:
-        rpc(0, 'initialize', {'clientInfo': {'name': 'vardo_login_check', 'version': '0.2.0'},
-                              'capabilities': {'experimentalApi': True}})
+        rpc('initialize', {'clientInfo': {'name': 'vardo_auth_only', 'version': '0.3.0'},
+                           'capabilities': {'experimentalApi': True}})
         stdin.write('{"method":"initialized","params":{}}\n')
         stdin.flush()
-        result = rpc(1, 'config/read', {'includeLayers': True, 'cwd': str(cwd)})
-        layers = result.get('layers', [])
-        require(layers, 'Missing config layers')
-        require(not any(x.get('name', {}).get('type') == 'project' for x in layers),
-                'Unexpected project layer; refusing login')
-        effective = result.get('config', {})
-        require(effective.get('cli_auth_credentials_store') == 'keyring' and
-                effective.get('forced_login_method') == 'chatgpt',
-                'Effective authentication differs; do not override managed requirements')
-        require(effective.get('approval_policy') == 'on-request' and
-                effective.get('sandbox_mode') == 'read-only',
-                'Effective policy differs; do not override managed requirements')
-        # Raw config/requirements can contain organization metadata: never print them.
-        requirements = rpc(2, 'configRequirements/read', {})
-        summary = {'config_check': 'PASS', 'layer_types': [x.get('name', {}).get('type') for x in layers],
-                   'requirements_present': requirements.get('requirements') is not None,
-                   'approval_policy': effective['approval_policy'], 'sandbox_mode': effective['sandbox_mode'],
-                   'credential_store': effective['cli_auth_credentials_store']}
-        allowed_layers = {'user', 'system', 'mdm', 'enterpriseManaged', 'packagedDefaults',
-                          'legacyManagedConfigTomlFromFile', 'legacyManagedConfigTomlFromMdm'}
-        require(all(t in allowed_layers for t in summary['layer_types']), 'Unreviewed config layer')
-        user_layers = [x for x in layers if x.get('name', {}).get('type') == 'user']
-        require(len(user_layers) == 1 and
-                user_layers[0].get('name', {}).get('file') == str(Path(env['CODEX_HOME']) / 'config.toml'),
-                'Unexpected user config path')
-        skills = rpc(3, 'skills/list', {'cwds': [str(cwd)], 'forceReload': True})
-        entries = skills.get('data')
-        require(isinstance(entries, list) and len(entries) == 1, 'Incomplete skill inventory')
-        rows = entries[0].get('skills', [])
-        scopes, roots = Counter(), Counter()
-        for row in rows:
-            scopes[str(row.get('scope'))] += 1
-            path = str(row.get('path', ''))
-            if path.startswith(str(Path(env['HOME']) / '.agents/skills') + '/'):
-                roots['HOME/.agents/skills'] += 1
-            elif path.startswith(str(Path(env['CODEX_HOME']) / 'skills/.system') + '/'):
-                roots['CODEX_HOME/skills/.system'] += 1
-            elif path.startswith(str(Path(env['CODEX_HOME'])) + '/'):
-                roots['CODEX_HOME/other'] += 1
-            elif path.startswith('/etc/codex/'):
-                roots['system_admin'] += 1
-            else:
-                roots['other'] += 1
-        summary['skills'] = {'count': len(rows), 'scopes': dict(scopes), 'roots': dict(roots),
-                             'errors': sum(len(x.get('errors', [])) for x in entries)}
-        summary['discovery_metadata'] = {
-            'home_agents_skills_present': os.path.lexists(Path(env['HOME']) / '.agents/skills'),
-            'codex_home_agents_instruction_present': any(os.path.lexists(Path(env['CODEX_HOME']) / n)
-                for n in ('AGENTS.md', 'AGENTS.override.md'))}
-        configured_mcp = effective.get('mcp_servers') or {}
-        summary['configured_mcp_count'] = len(configured_mcp)
-        # Do not initialize unreviewed external MCP processes merely to enumerate them.
-        if configured_mcp:
-            summary['mcp_inventory'] = {'status': 'BLOCKED_UNREVIEWED_CONFIG'}
-        else:
-            mcp = rpc(4, 'mcpServerStatus/list', {'limit': 100, 'detail': 'toolsAndAuthOnly'})
-            require(not mcp.get('nextCursor'), 'MCP inventory unexpectedly paginated')
-            servers = mcp.get('data')
-            require(isinstance(servers, list), 'Missing MCP inventory')
-            summary['mcp_inventory'] = {'status': 'PASS', 'servers': len(servers),
-                'tools': sum(len(x.get('tools', {})) for x in servers)}
-        plugins = rpc(5, 'plugin/list', {'cwds': [str(cwd)], 'forceRefetch': False,
-                                        'marketplaceKinds': ['local']})
-        summary['plugins_local'] = {'response_keys': sorted(plugins),
-            'marketplaces': len(plugins.get('marketplaces', [])),
-            'configured_plugins': len(effective.get('plugins') or {}),
-            'errors': len(plugins.get('marketplaceLoadErrors', []))}
-        summary['additional_config_sources'] = {key: bool(effective.get(key)) for key in
-            ('hooks', 'notify', 'instructions', 'developer_instructions', 'model_instructions_file',
-             'experimental_instructions_file', 'skills', 'apps', 'agents', 'features')}
-        features, cursor, seen = [], None, set()
-        for page in range(20):
-            result = rpc(10 + page, 'experimentalFeature/list', {'cursor': cursor, 'limit': 100})
-            require(isinstance(result.get('data'), list), 'Missing feature inventory')
-            features.extend(result['data'])
-            cursor = result.get('nextCursor')
-            if not cursor:
-                break
-            require(cursor not in seen, 'Feature pagination repeated')
-            seen.add(cursor)
-        require(not cursor, 'Feature inventory incomplete')
-        summary['features'] = {'count': len(features),
-            'enabled': sorted(x['name'] for x in features if x.get('enabled'))}
-        summary['other_tools'] = {'effective_turn_registry': 'NOT_RUN',
-            'reason': 'No authenticated model turn; MCP inventory and feature flags are not a complete tool allowlist'}
+        yield rpc
     finally:
         stdin.close()
         try:
             p.wait(timeout=5)
         except subprocess.TimeoutExpired:
             p.terminate()
-            p.wait(timeout=5)
-        p.stdout.close()
+            try:
+                p.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                p.kill()
+                p.wait(timeout=5)
+        stdout.close()
         thread.join(timeout=1)
-    require(p.returncode == 0, 'Config subprocess did not exit successfully')
-    summary['app_server_exit'] = p.returncode
+    require(p.returncode == 0, 'Metadata subprocess did not exit successfully')
+
+
+def checked_config(rpc, cwd, env):
+    result = rpc('config/read', {'includeLayers': True, 'cwd': str(cwd)})
+    layers = result.get('layers', [])
+    allowed = {'user', 'system', 'mdm', 'enterpriseManaged', 'packagedDefaults',
+               'legacyManagedConfigTomlFromFile', 'legacyManagedConfigTomlFromMdm'}
+    require(layers and all(x.get('name', {}).get('type') in allowed for x in layers),
+            'Unexpected config layer; no policy overrides allowed')
+    user = [x for x in layers if x.get('name', {}).get('type') == 'user']
+    require(len(user) == 1 and user[0].get('name', {}).get('file') ==
+            str(Path(env['CODEX_HOME']) / 'config.toml'), 'Unexpected user config path')
+    config = result.get('config', {})
+    for key, value in (('cli_auth_credentials_store', 'keyring'), ('forced_login_method', 'chatgpt'),
+                       ('approval_policy', 'on-request'), ('sandbox_mode', 'read-only')):
+        require(config.get(key) == value, 'Effective authentication/policy differs; stop for review')
+    requirements = rpc('configRequirements/read', {})
+    summary = {'config_check': 'PASS', 'layer_types': [x['name']['type'] for x in layers],
+               'requirements_present': requirements.get('requirements') is not None,
+               'credential_store': config['cli_auth_credentials_store'],
+               'approval_policy': config['approval_policy'], 'sandbox_mode': config['sandbox_mode'],
+               'configured_mcp_count': len(config.get('mcp_servers') or {}),
+               'configured_plugin_count': len(config.get('plugins') or {}),
+               'no_model_turn_or_tool_requests': True,
+               'config_sources_sha256': digest([result, requirements])}
+    return result, summary
+
+
+def config_check(binary, cwd, env):
+    # Auth preflight does not enumerate/start MCP, plugins, threads or models.
+    with metadata_rpc(binary, cwd, env) as rpc:
+        _, summary = checked_config(rpc, cwd, env)
+    summary['app_server_exit'] = 0
     return summary
+
+
+def skill_rows(result, cwd):
+    data = result.get('data')
+    require(isinstance(data, list) and len(data) == 1, 'Incomplete skill inventory')
+    entry = data[0]
+    require(entry.get('cwd') == str(cwd) and entry.get('errors') == [], 'Skill discovery error/cwd mismatch')
+    rows = entry.get('skills')
+    require(isinstance(rows, list), 'Missing skill rows')
+    seen = set()
+    for row in rows:
+        path = row.get('path')
+        require(isinstance(path, str) and Path(path).is_absolute() and
+                str(Path(path)) == path and '..' not in Path(path).parts and
+                Path(path).name == 'SKILL.md', 'Unexpected skill path format')
+        require(path not in seen and type(row.get('enabled')) is bool, 'Duplicate/malformed skill')
+        seen.add(path)
+    return rows
+
+
+def is_user_skill(row, env):
+    root = str(Path(env['HOME']) / '.agents/skills') + '/'
+    return row.get('scope') == 'user' and row['path'].startswith(root)
+
+
+def validate_skills(result, cwd, env):
+    rows = skill_rows(result, cwd)
+    expected = {str(Path(env['CODEX_HOME']) / 'skills/.system' / n / 'SKILL.md') for n in BUNDLED_SKILLS}
+    active = set()
+    for row in rows:
+        if row['enabled']:
+            require(row.get('scope') == 'system' and row['path'] in expected,
+                    'Unexpected enabled skill; execution remains blocked')
+            active.add(row['path'])
+        else:
+            require(is_user_skill(row, env), 'Unexpected disabled source; review policy')
+    require(active == expected, 'Bundled skill active set changed; review required')
+    return {'count': len(rows), 'enabled': len(active), 'disabled': len(rows) - len(active),
+            'enabled_user': 0, 'enabled_bundled': sorted(BUNDLED_SKILLS),
+            'inventory_sha256': digest(sorted(rows, key=lambda x: x['path'])),
+            'config_sha256': config_digest(env)}
+
+
+def skills_check(binary, cwd, env):
+    with metadata_rpc(binary, cwd, env) as rpc:
+        _, config = checked_config(rpc, cwd, env)
+        result = validate_skills(rpc('skills/list', {'cwds': [str(cwd)], 'forceReload': True}), cwd, env)
+        result['config_sources_sha256'] = config['config_sources_sha256']
+    verify_skill_receipt(read_receipt(), result)
+    return dict(result, status='PASS_RESTART_INVENTORY_ONLY', per_turn='NOT_RUN',
+                automatic_catalogue='PINNED_SOURCE_ONLY_NOT_LIVE_TURN')
+
+
+def prepare_skills(binary, cwd, env):
+    # Explicit reviewed baseline only; normal checks never auto-disable discoveries.
+    # Re-baselining an existing receipt is forbidden: drift requires human review.
+    require(not os.path.lexists(receipt_path()), 'Existing skill baseline; drift requires review, not automatic rebasing')
+    require((Path(env['CODEX_HOME']) / 'config.toml').read_text() == CONFIG, 'Initial config required')
+    with metadata_rpc(binary, cwd, env) as rpc:
+        before, _ = checked_config(rpc, cwd, env)
+        inventory = rpc('skills/list', {'cwds': [str(cwd)], 'forceReload': True})
+        rows = skill_rows(inventory, cwd)
+        candidates = [r for r in rows if is_user_skill(r, env)]
+        # Validate all sources *before* any writes. Preserve admin/system policy.
+        validate_skills({'data': [{'cwd': str(cwd), 'errors': [], 'skills':
+                         [dict(r, enabled=False) if r in candidates else r for r in rows]}]}, cwd, env)
+        for row in candidates:
+            response = rpc('skills/config/write', {'path': row['path'], 'enabled': False})
+            require(response.get('effectiveEnabled') is False, 'Skill configuration write not effective')
+        after, after_summary = checked_config(rpc, cwd, env)
+        old_config, new_config = dict(before['config']), dict(after['config'])
+        old_config.pop('skills', None)
+        changed_skills = new_config.pop('skills', None)
+        require(old_config == new_config, 'Unexpected non-skill config change')
+        # Codex may render absent optional fields as null; exact selector set is authoritative.
+        require(isinstance(changed_skills, dict), 'Missing effective skill config')
+        selectors = changed_skills.get('config', [])
+        require(len(selectors) == len(candidates) and
+                {x.get('path') for x in selectors} == {x['path'] for x in candidates} and
+                all(x.get('enabled') is False and not x.get('name') for x in selectors),
+                'Unexpected effective skill selectors')
+        require(all(not v for k, v in changed_skills.items() if k != 'config'),
+                'Unexpected skill configuration fields')
+        current = validate_skills(rpc('skills/list', {'cwds': [str(cwd)], 'forceReload': True}), cwd, env)
+        current['config_sources_sha256'] = after_summary['config_sources_sha256']
+        receipt = dict(current, binary_sha256=DIGEST,
+                       disabled_paths=sorted(r['path'] for r in candidates))
+    path = receipt_path()
+    with path.open('x') as f:
+        json.dump(receipt, f, sort_keys=True)
+    path.chmod(0o600)
+    private(path, False)
+    require(read_receipt() == receipt, 'Receipt write verification failed')
+    # Separate app-server process; re-read actual persisted state, not the write acknowledgement.
+    result = skills_check(binary, cwd, env)
+    return dict(result, writes=len(candidates), restarted=True)
 
 
 def classify_auth(code, text):
@@ -258,20 +357,29 @@ def keychain_preflight(cwd, env):
 
 
 def require_login_gate(report):
-    # HOME fixes Keychain discovery, not control of model tools or user skills.
-    # Intentionally no override/environment bypass or OAuth branch until B003 bounds are proven.
-    raise RuntimeError('Login gate not ready: effective tool control and discovery bounds unverified')
+    require(report.get('inventory', {}).get('config_check') == 'PASS', 'Auth config not verified')
+    require(report.get('keychain_preflight', {}).get('classification') == 'METADATA_AVAILABLE',
+            'Default Keychain metadata unavailable')
+    require(report.get('credential_lookup', {}).get('classification') in
+            ('UNAUTHENTICATED', 'CHATGPT_LOGGED_IN'), 'Credential lookup unknown/denied; stop')
+
+
+def auth_command(binary):
+    # Official browser-based ChatGPT login. No prompt, exec, thread, turn or tool flags.
+    return [str(binary), 'login']
 
 
 def main():
-    require(len(sys.argv) == 2 and sys.argv[1] in ('prepare', 'check', 'status', 'login'),
-            'Usage: vardo-codex {prepare|check|status|login}; no extra flags accepted')
+    actions = ('prepare', 'check', 'status', 'login', 'prepare-skills', 'skills-check')
+    require(len(sys.argv) == 2 and sys.argv[1] in actions,
+            'Usage: vardo-codex {prepare|check|status|login|prepare-skills|skills-check}; no extra flags')
     action = sys.argv[1]
     if action == 'login':
         require(sys.stdin.isatty() and sys.stdout.isatty() and sys.stderr.isatty(),
                 'Login must run directly in your unrecorded local terminal')
     binary, cwd, env = setup(install=action == 'prepare')
-    version = subprocess.run([str(binary), '--version'], env=env, cwd=cwd, capture_output=True, text=True, check=True)
+    version = subprocess.run([str(binary), '--version'], env=env, cwd=cwd,
+                             capture_output=True, text=True, check=True, timeout=10)
     require(version.stdout.strip() == 'codex-cli 0.173.0', 'Version mismatch')
     inventory = config_check(binary, cwd, env)
     report = {'binary': 'codex-cli 0.173.0', 'sha256': DIGEST,
@@ -279,20 +387,35 @@ def main():
               'env_keys': sorted(env), 'inventory': inventory,
               'keychain_preflight': keychain_preflight(cwd, env),
               'credential_lookup': auth_status(binary, cwd, env),
-              'login_gate': 'BLOCKED', 'login_started': False,
-              'blockers': ['Effective model-turn tool registry/control is not verified',
-                           'Real HOME skill discovery is not a controlled isolated source']}
+              'auth_only_gate': 'BLOCKED', 'execution_gate': 'BLOCKED',
+              'login_started': False, 'model_turn_started': False,
+              'blockers': ['Per-turn effective catalogue and tool/Core mediation NOT_RUN',
+                           'Auth-only readiness is not execution approval']}
+    try:
+        require_login_gate(report)
+        report['auth_only_gate'] = 'READY_USER_ACTION' if report['credential_lookup']['classification'] == 'UNAUTHENTICATED' else 'ALREADY_AUTHENTICATED'
+    except RuntimeError:
+        pass
+    if action == 'prepare-skills':
+        report['skills'] = prepare_skills(binary, cwd, env)
+    elif action == 'skills-check':
+        report['skills'] = skills_check(binary, cwd, env)
     require(not os.path.lexists(Path(env['CODEX_HOME']) / 'auth.json'), 'File credentials appeared')
     print(json.dumps(report), flush=True)
     if action == 'login':
         require_login_gate(report)
-    return 2  # Diagnostics complete, but never signal a ready login gate.
+        if report['credential_lookup']['classification'] == 'CHATGPT_LOGGED_IN':
+            return 0
+        # Only the user invokes this branch directly. The agent must never invoke it.
+        os.chdir(cwd)
+        os.execve(str(binary), auth_command(binary), env)
+    return 0 if report['auth_only_gate'] != 'BLOCKED' else 2
 
 
 if __name__ == '__main__':
     try:
         sys.exit(main())
-    except (RuntimeError, OSError, subprocess.SubprocessError, queue.Empty):
+    except (RuntimeError, OSError, subprocess.SubprocessError, queue.Empty, ValueError, TypeError, KeyError):
         # Never serialize raw provider/OS exceptions that may carry credential data.
-        print('VardoAI login preparation/check failed; inspect local permissions/config without sharing secrets.', file=sys.stderr)
+        print('VardoAI auth/skills check BLOCKED; execution remains BLOCKED. Review local state without sharing secrets.', file=sys.stderr)
         sys.exit(2)

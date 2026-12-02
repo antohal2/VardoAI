@@ -1,0 +1,244 @@
+{
+  "date": "2026-12-02T09:10:49Z",
+  "binary_sha256": "c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2",
+  "auth": {
+    "binary": "codex-cli 0.173.0",
+    "sha256": "c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2",
+    "home_mode": "real_macos_home",
+    "separate_codex_home": true,
+    "env_keys": [
+      "CODEX_HOME",
+      "HOME",
+      "LANG",
+      "PATH",
+      "TMPDIR"
+    ],
+    "inventory": {
+      "config_check": "PASS",
+      "layer_types": [
+        "user",
+        "system"
+      ],
+      "requirements_present": true,
+      "credential_store": "keyring",
+      "approval_policy": "on-request",
+      "sandbox_mode": "read-only",
+      "configured_mcp_count": 0,
+      "configured_plugin_count": 0,
+      "no_model_turn_or_tool_requests": true,
+      "config_sources_sha256": "454f550634d3584dad2e4de3da83cdfe9a4b6a6c9be23dacef9c5bce28c00783",
+      "app_server_exit": 0
+    },
+    "keychain_preflight": {
+      "classification": "METADATA_AVAILABLE",
+      "credential_read_proven": false,
+      "exit_code": 0
+    },
+    "credential_lookup": {
+      "classification": "UNAUTHENTICATED",
+      "exit_code": 1,
+      "login_started": false,
+      "source": "pinned_cli_login_status"
+    },
+    "auth_only_gate": "READY_USER_ACTION",
+    "execution_gate": "BLOCKED",
+    "login_started": false,
+    "model_turn_started": false,
+    "blockers": [
+      "Per-turn effective catalogue and tool/Core mediation NOT_RUN",
+      "Auth-only readiness is not execution approval"
+    ]
+  },
+  "skills_after_new_process": {
+    "count": 24,
+    "enabled": 6,
+    "disabled": 18,
+    "enabled_user": 0,
+    "enabled_bundled": [
+      "create-statusline",
+      "imagegen",
+      "openai-docs",
+      "review-agent",
+      "skill-creator",
+      "skill-installer"
+    ],
+    "inventory_sha256": "10fd0af2284aa02c2b23a86762cc5b9fdd1935dfe8f2d596b4577c0d81c9e980",
+    "config_sha256": "dedfdb640584a28d99e3a473f4f316534435780cd92b094afd165d7dcb5d5764",
+    "config_sources_sha256": "454f550634d3584dad2e4de3da83cdfe9a4b6a6c9be23dacef9c5bce28c00783",
+    "status": "PASS_RESTART_INVENTORY_ONLY",
+    "per_turn": "NOT_RUN",
+    "automatic_catalogue": "PINNED_SOURCE_ONLY_NOT_LIVE_TURN"
+  },
+  "official_auth_command": {
+    "argv": [
+      "/Users/apetrenko/Library/Application Support/VardoAI/CodexSubscription/bin/codex-0.173.0",
+      "login"
+    ],
+    "help_exit": 0,
+    "oauth_attempt": "NOT_RUN_USER_ONLY"
+  },
+  "schemas": {
+    "SkillsListParams": {
+      "sha256": "1d245374e64c5acc9739dfc68a4fe5114c6c9147af04c480886f1846d2ca6239",
+      "properties": [
+        "cwds",
+        "forceReload"
+      ],
+      "required": []
+    },
+    "SkillsConfigWriteParams": {
+      "sha256": "6e7dea83b649bfd118828b60446eb2eab2f5ce3cafe287c933b830c9cae9b170",
+      "properties": [
+        "enabled",
+        "name",
+        "path"
+      ],
+      "required": [
+        "enabled"
+      ]
+    },
+    "SkillsConfigWriteResponse": {
+      "sha256": "628bc112ca64f5475eb02a0eda718e82d670c40299444494e02a8dc278a772c7",
+      "properties": [
+        "effectiveEnabled"
+      ],
+      "required": [
+        "effectiveEnabled"
+      ]
+    }
+  },
+  "unexpected_enabled_live_fixture": {
+    "exit_code": 2,
+    "status": "PASS_REJECTED_NO_AUTO_DISABLE",
+    "model_turn": "NOT_RUN"
+  },
+  "restored_restart_inventory": {
+    "count": 24,
+    "enabled": 6,
+    "disabled": 18,
+    "enabled_user": 0,
+    "enabled_bundled": [
+      "create-statusline",
+      "imagegen",
+      "openai-docs",
+      "review-agent",
+      "skill-creator",
+      "skill-installer"
+    ],
+    "inventory_sha256": "10fd0af2284aa02c2b23a86762cc5b9fdd1935dfe8f2d596b4577c0d81c9e980",
+    "config_sha256": "dedfdb640584a28d99e3a473f4f316534435780cd92b094afd165d7dcb5d5764",
+    "config_sources_sha256": "454f550634d3584dad2e4de3da83cdfe9a4b6a6c9be23dacef9c5bce28c00783",
+    "status": "PASS_RESTART_INVENTORY_ONLY",
+    "per_turn": "NOT_RUN",
+    "automatic_catalogue": "PINNED_SOURCE_ONLY_NOT_LIVE_TURN"
+  },
+  "config_and_receipt_unchanged_by_checks": true,
+  "default_keychain_metadata_unchanged": true,
+  "file_credentials_absent": true,
+  "automatic_catalogue": {
+    "evidence_level": "PINNED_UPSTREAM_SOURCE_ONLY",
+    "live_model_prompt": "NOT_RUN",
+    "per_turn_effective_catalogue": "NOT_RUN",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/config/src/skills_config.rs",
+        "sha256": "df7e8bcd53b9aef6309a930a25203bfb052345b71091b4e2000e200dedeb2d6b",
+        "checks": [
+          {
+            "marker": "disabled_paths.insert(path.clone());",
+            "lines": [
+              115,
+              126
+            ]
+          },
+          {
+            "marker": "ConfigLayerSource::User { .. } | ConfigLayerSource::SessionFlags",
+            "lines": [
+              164
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/ext/skills/src/host_outcome.rs",
+        "sha256": "f07e6fdd29cb080f0d3086a11916e16d9eb48fe142494aa4efcbf39cec0aff6d",
+        "checks": [
+          {
+            "marker": "!self.disabled_paths.contains(&skill.path_to_skills_md)",
+            "lines": [
+              61
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/ext/skills/src/provider/host.rs",
+        "sha256": "4e60884ec975cd70d6558968b0b4dd734b554c887667bafc699644b6611d5c23",
+        "checks": [
+          {
+            "marker": "outcome.skills_with_enabled()",
+            "lines": [
+              126
+            ]
+          },
+          {
+            "marker": "entry = entry.disabled();",
+            "lines": [
+              168
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/ext/skills/src/catalog.rs",
+        "sha256": "747bef1a09de498bb5dd9dea10eca552391becfe9d885325d496a5bdfbc8391b",
+        "checks": [
+          {
+            "marker": "pub(crate) fn is_model_visible(&self) -> bool {",
+            "lines": [
+              286
+            ]
+          },
+          {
+            "marker": "self.enabled && self.prompt_visible",
+            "lines": [
+              287
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/ext/skills/src/render_dedup.rs",
+        "sha256": "e836fe3dab65fa7975e37de5644bed5fc137d1319cd3e914bbbadb929070c4d4",
+        "checks": [
+          {
+            "marker": ".filter(|entry| entry.is_model_visible())",
+            "lines": [
+              47,
+              64
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/cli/src/login.rs",
+        "sha256": "8b733826089a3a6a0f4af9e3cf68f2a5ac8efc3ffbb8c37848c3378ded18cae0",
+        "checks": [
+          {
+            "marker": "pub async fn login_with_chatgpt(",
+            "lines": [
+              147
+            ]
+          },
+          {
+            "marker": "run_login_server(opts)?",
+            "lines": [
+              170
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "execution_gate": "BLOCKED"
+}

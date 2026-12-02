@@ -76,9 +76,90 @@ class Boundaries(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             launcher.setup()
 
-    def test_login_gate_is_fail_closed(self):
+    def test_auth_gate_is_independent_of_execution(self):
+        report = {'inventory': {'config_check': 'PASS'},
+                  'keychain_preflight': {'classification': 'METADATA_AVAILABLE'},
+                  'credential_lookup': {'classification': 'UNAUTHENTICATED'},
+                  'execution_gate': 'BLOCKED'}
+        launcher.require_login_gate(report)
+        for status in ('DENIED', 'TIMEOUT', 'UNKNOWN', 'UNAVAILABLE'):
+            report['credential_lookup']['classification'] = status
+            with self.assertRaises(RuntimeError):
+                launcher.require_login_gate(report)
+
+    def test_auth_command_is_only_pinned_official_login(self):
+        binary, _, _ = launcher.setup(True)
+        self.assertEqual(launcher.auth_command(binary), [str(binary), 'login'])
+
+    def skill_rows(self):
+        return [{'path': str(self.base / 'state/skills/.system' / n / 'SKILL.md'),
+                 'scope': 'system', 'enabled': True} for n in launcher.BUNDLED_SKILLS]
+
+    def test_inventory_allows_only_explicit_bundled_set(self):
+        _, cwd, env = launcher.setup(True)
+        rows = self.skill_rows()
+        rows.append({'path': str(Path(launcher.REAL_HOME) / '.agents/skills/fixture/SKILL.md'),
+                     'scope': 'user', 'enabled': False})
+        result = launcher.validate_skills({'data': [{'cwd': str(cwd), 'errors': [], 'skills': rows}]}, cwd, env)
+        self.assertEqual(result['enabled'], 6)
+        self.assertEqual(result['disabled'], 1)
+        rows[-1]['enabled'] = True
         with self.assertRaises(RuntimeError):
-            launcher.require_login_gate({'auth': 'UNAUTHENTICATED', 'inventory': {}})
+            launcher.validate_skills({'data': [{'cwd': str(cwd), 'errors': [], 'skills': rows}]}, cwd, env)
+        rows[-1]['enabled'] = False
+        rows.append({'path': '/etc/codex/skills/fixture/SKILL.md', 'scope': 'admin', 'enabled': True})
+        with self.assertRaises(RuntimeError):
+            launcher.validate_skills({'data': [{'cwd': str(cwd), 'errors': [], 'skills': rows}]}, cwd, env)
+
+    def test_skill_inventory_incomplete_or_errors_fail(self):
+        _, cwd, env = launcher.setup(True)
+        for data in ([], [{'cwd': str(cwd), 'errors': ['fixture'], 'skills': self.skill_rows()}],
+                     [{'cwd': '/wrong', 'errors': [], 'skills': self.skill_rows()}],
+                     [{'cwd': str(cwd), 'errors': [], 'skills': self.skill_rows()[:-1]}]):
+            with self.assertRaises(RuntimeError):
+                launcher.validate_skills({'data': data}, cwd, env)
+
+    def test_skill_receipt_drift_fails(self):
+        first = {'inventory_sha256': 'first', 'config_sha256': 'config'}
+        launcher.verify_skill_receipt(first, dict(first))
+        for changed in ({'inventory_sha256': 'second', 'config_sha256': 'config'},
+                        {'inventory_sha256': 'first', 'config_sha256': 'changed'}):
+            with self.assertRaises(RuntimeError):
+                launcher.verify_skill_receipt(first, changed)
+
+    def test_rpc_methods_cannot_start_execution_or_oauth(self):
+        for method in ('turn/start', 'thread/start', 'command/exec', 'account/login/start'):
+            with self.assertRaises(RuntimeError):
+                launcher.require_safe_method(method)
+        launcher.require_safe_method('skills/list')
+        launcher.require_safe_method('skills/config/write')
+
+    def test_user_login_dispatch_has_no_model_or_tool_arguments(self):
+        binary, cwd, env = launcher.setup(True)
+        with patch.object(launcher, 'setup', return_value=(binary, cwd, env)), \
+             patch.object(sys, 'argv', ['vardo-codex', 'login']), \
+             patch.object(sys.stdin, 'isatty', return_value=True), \
+             patch.object(sys.stdout, 'isatty', return_value=True), \
+             patch.object(sys.stderr, 'isatty', return_value=True), \
+             patch.object(launcher.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, 'codex-cli 0.173.0\n')), \
+             patch.object(launcher, 'config_check', return_value={'config_check': 'PASS'}), \
+             patch.object(launcher, 'keychain_preflight', return_value={'classification': 'METADATA_AVAILABLE'}), \
+             patch.object(launcher, 'auth_status', return_value={'classification': 'UNAUTHENTICATED'}), \
+             patch.object(launcher.os, 'chdir') as chdir, \
+             patch.object(launcher.os, 'execve', side_effect=RuntimeError('synthetic intercept; never OAuth')) as execve, \
+             patch('builtins.print'):
+            with self.assertRaisesRegex(RuntimeError, 'synthetic intercept'):
+                launcher.main()
+        chdir.assert_called_once_with(cwd)
+        execve.assert_called_once_with(str(binary), [str(binary), 'login'], env)
+        self.assertEqual(env['HOME'], launcher.REAL_HOME)
+        self.assertEqual(env['CODEX_HOME'], str(self.base / 'state'))
+
+    def test_skill_baseline_cannot_silently_rebase(self):
+        binary, cwd, env = launcher.setup(True)
+        launcher.receipt_path().write_text('{}')
+        with self.assertRaises(RuntimeError):
+            launcher.prepare_skills(binary, cwd, env)
 
     def test_corrupted_binary_fails(self):
         b, _, _ = launcher.setup(True)
