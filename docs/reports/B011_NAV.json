@@ -1,0 +1,45 @@
+{
+  "samples": [
+    {
+      "stage": "panel-after-run",
+      "folder": "/Users/apetrenko/.hermes/cache/scratch/vardo-navigation-Ej4Lai/Synthetic",
+      "model": "qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive",
+      "id": "a09fc4ba-9105-4775-b4f2-f65730e61c47",
+      "result": "/Users/apetrenko/.hermes/cache/scratch/vardo-navigation-Ej4Lai/Synthetic/brief-result-a09fc4ba-9105-4775-b4f2-f65730e61c47.md",
+      "historyText": "B011 synthetic: name the instrument in the file in one sentence. · Завершено\nqwen3.6-35b-a3b-uncensored-hauhaucs-aggressive · brief.txt\n/Users/apetrenko/.hermes/cache/scratch/vardo-navigation-Ej4Lai/Synthetic/brief-result-a09fc4ba-9105-4775-b4f2-f65730e61c47.md\nХод поручения"
+    },
+    {
+      "stage": "main-after-navigation",
+      "folder": "/Users/apetrenko/.hermes/cache/scratch/vardo-navigation-Ej4Lai/Synthetic",
+      "model": "qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive",
+      "id": "a09fc4ba-9105-4775-b4f2-f65730e61c47",
+      "result": "/Users/apetrenko/.hermes/cache/scratch/vardo-navigation-Ej4Lai/Synthetic/brief-result-a09fc4ba-9105-4775-b4f2-f65730e61c47.md",
+      "historyText": "B011 synthetic: name the instrument in the file in one sentence. · Завершено\nqwen3.6-35b-a3b-uncensored-hauhaucs-aggressive · brief.txt\n/Users/apetrenko/.hermes/cache/scratch/vardo-navigation-Ej4Lai/Synthetic/brief-result-a09fc4ba-9105-4775-b4f2-f65730e61c47.md\nХод поручения"
+    },
+    {
+      "stage": "panel-after-return",
+      "folder": "/Users/apetrenko/.hermes/cache/scratch/vardo-navigation-Ej4Lai/Synthetic",
+      "model": "qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive",
+      "id": "a09fc4ba-9105-4775-b4f2-f65730e61c47",
+      "result": "/Users/apetrenko/.hermes/cache/scratch/vardo-navigation-Ej4Lai/Synthetic/brief-result-a09fc4ba-9105-4775-b4f2-f65730e61c47.md",
+      "historyText": "B011 synthetic: name the instrument in the file in one sentence. · Завершено\nqwen3.6-35b-a3b-uncensored-hauhaucs-aggressive · brief.txt\n/Users/apetrenko/.hermes/cache/scratch/vardo-navigation-Ej4Lai/Synthetic/brief-result-a09fc4ba-9105-4775-b4f2-f65730e61c47.md\nХод поручения"
+    },
+    {
+      "stage": "main-after-restart",
+      "folder": "/Users/apetrenko/.hermes/cache/scratch/vardo-navigation-Ej4Lai/Synthetic",
+      "model": "qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive",
+      "id": "a09fc4ba-9105-4775-b4f2-f65730e61c47",
+      "result": "/Users/apetrenko/.hermes/cache/scratch/vardo-navigation-Ej4Lai/Synthetic/brief-result-a09fc4ba-9105-4775-b4f2-f65730e61c47.md",
+      "historyText": "B011 synthetic: name the instrument in the file in one sentence. · Завершено\nqwen3.6-35b-a3b-uncensored-hauhaucs-aggressive · brief.txt\n/Users/apetrenko/.hermes/cache/scratch/vardo-navigation-Ej4Lai/Synthetic/brief-result-a09fc4ba-9105-4775-b4f2-f65730e61c47.md\nХод поручения"
+    },
+    {
+      "stage": "panel-after-restart",
+      "folder": "/Users/apetrenko/.hermes/cache/scratch/vardo-navigation-Ej4Lai/Synthetic",
+      "model": "qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive",
+      "id": "a09fc4ba-9105-4775-b4f2-f65730e61c47",
+      "result": "/Users/apetrenko/.hermes/cache/scratch/vardo-navigation-Ej4Lai/Synthetic/brief-result-a09fc4ba-9105-4775-b4f2-f65730e61c47.md",
+      "historyText": "B011 synthetic: name the instrument in the file in one sentence. · Завершено\nqwen3.6-35b-a3b-uncensored-hauhaucs-aggressive · brief.txt\n/Users/apetrenko/.hermes/cache/scratch/vardo-navigation-Ej4Lai/Synthetic/brief-result-a09fc4ba-9105-4775-b4f2-f65730e61c47.md\nХод поручения"
+    }
+  ],
+  "automation": "actual renderer buttons; native picker and approval responses injected"
+}

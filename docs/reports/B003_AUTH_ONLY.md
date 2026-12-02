@@ -1,5 +1,9 @@
 # B003 — independent auth-only and execution gates
 
+**Текущий статус:** `ALREADY_AUTHENTICATED` в двух свежих процессах. Пользователь уже выполнил вход; повторять историческую инструкцию ниже не нужно. [Подтверждение](AUTH_RESTART.json).
+
+## История: состояние до входа
+
 **2026-12-02 — auth-only READY_USER_ACTION; execution BLOCKED.** Supersedes the combined login-gate conclusions in `B003_HOME.md` / `B003_LOGIN.md`. Does not mark B003 or M0 PASS; no backlog/M0 files changed.
 
 ## Exact user action (agent did not initiate OAuth)

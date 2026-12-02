@@ -1,0 +1,34 @@
+[
+  {
+    "binary": "codex-cli 0.173.0",
+    "sha256": "c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2",
+    "credential_lookup": {
+      "classification": "CHATGPT_LOGGED_IN",
+      "exit_code": 0,
+      "login_started": false,
+      "source": "pinned_cli_login_status"
+    },
+    "auth_only_gate": "ALREADY_AUTHENTICATED",
+    "execution_gate": "BLOCKED",
+    "model_turn_started": false,
+    "command": "status",
+    "keyring": "keyring",
+    "enabled_user": null
+  },
+  {
+    "binary": "codex-cli 0.173.0",
+    "sha256": "c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2",
+    "credential_lookup": {
+      "classification": "CHATGPT_LOGGED_IN",
+      "exit_code": 0,
+      "login_started": false,
+      "source": "pinned_cli_login_status"
+    },
+    "auth_only_gate": "ALREADY_AUTHENTICATED",
+    "execution_gate": "BLOCKED",
+    "model_turn_started": false,
+    "command": "skills-check",
+    "keyring": "keyring",
+    "enabled_user": 0
+  }
+]
