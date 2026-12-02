@@ -1,0 +1,367 @@
+{
+  "at": "2026-12-02T06:22:22.107Z",
+  "kind": "LIVE_LM_STUDIO_SYNTHETIC_FILES",
+  "node": "v26.3.1",
+  "root": "/Users/apetrenko/dev/VardoAI/core/evidence/live-ttBju2",
+  "models": [
+    "qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive",
+    "text-embedding-nomic-embed-text-v1.5"
+  ],
+  "cases": [
+    {
+      "label": "approved",
+      "status": "PASS",
+      "token": "FIXTURE_25eef2f2-9dfa-4a81-8771-24ebf70a275d",
+      "output": "/Users/apetrenko/dev/VardoAI/core/evidence/live-ttBju2/approved/source-result-efce665f-627c-418e-8002-c559404dd869.md",
+      "sha256": "9aab1b61c398411d244194834169dde009583af42100b55441143042554b39e2",
+      "events": [
+        {
+          "type": "preparing",
+          "runId": "efce665f-627c-418e-8002-c559404dd869",
+          "seq": 1,
+          "at": "2026-12-02T06:22:22.141Z"
+        },
+        {
+          "type": "running",
+          "runId": "efce665f-627c-418e-8002-c559404dd869",
+          "seq": 2,
+          "at": "2026-12-02T06:22:22.142Z",
+          "model": "qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive"
+        },
+        {
+          "type": "tool_requested",
+          "runId": "efce665f-627c-418e-8002-c559404dd869",
+          "seq": 3,
+          "at": "2026-12-02T06:22:24.546Z",
+          "name": "files_read",
+          "callId": "pyUEUCh43ctCsEEN9tR9FS8iAaOkjp2w"
+        },
+        {
+          "type": "tool_succeeded",
+          "runId": "efce665f-627c-418e-8002-c559404dd869",
+          "seq": 4,
+          "at": "2026-12-02T06:22:24.546Z",
+          "name": "files_read",
+          "callId": "pyUEUCh43ctCsEEN9tR9FS8iAaOkjp2w",
+          "path": "source.txt",
+          "sha256": "d38978060aeb478f3832316de1f9f8ffb76bfa02584dfa6cd7a5bb187064883c"
+        },
+        {
+          "type": "waiting_approval",
+          "runId": "efce665f-627c-418e-8002-c559404dd869",
+          "seq": 5,
+          "at": "2026-12-02T06:22:28.292Z",
+          "name": "source-result-efce665f-627c-418e-8002-c559404dd869.md",
+          "markdown": "### File Summary: source.txt\n\n*   **Validation Marker:** `FIXTURE_25eef2f2-9dfa-4a81-8771-24ebf70a275d`\n*   **Copper Kites Counted:** 3\n\n## Sources\n\n- [source.txt](<source.txt>) — sha256:d38978060aeb478f3832316de1f9f8ffb76bfa02584dfa6cd7a5bb187064883c\n"
+        },
+        {
+          "type": "write_authorized",
+          "runId": "efce665f-627c-418e-8002-c559404dd869",
+          "seq": 6,
+          "at": "2026-12-02T06:22:28.292Z",
+          "name": "source-result-efce665f-627c-418e-8002-c559404dd869.md"
+        },
+        {
+          "type": "write_succeeded",
+          "runId": "efce665f-627c-418e-8002-c559404dd869",
+          "seq": 7,
+          "at": "2026-12-02T06:22:28.298Z",
+          "path": "/Users/apetrenko/dev/VardoAI/core/evidence/live-ttBju2/approved/source-result-efce665f-627c-418e-8002-c559404dd869.md"
+        },
+        {
+          "type": "completed",
+          "runId": "efce665f-627c-418e-8002-c559404dd869",
+          "seq": 8,
+          "at": "2026-12-02T06:22:28.298Z",
+          "path": "/Users/apetrenko/dev/VardoAI/core/evidence/live-ttBju2/approved/source-result-efce665f-627c-418e-8002-c559404dd869.md"
+        }
+      ]
+    },
+    {
+      "label": "denied",
+      "status": "PASS_EXPECTED_DENIAL",
+      "code": "APPROVAL_DENIED",
+      "message": "Exact preview was not approved",
+      "files": [
+        "source.txt"
+      ],
+      "events": [
+        {
+          "type": "preparing",
+          "runId": "a3e818a3-55c3-4ceb-88b5-1134f29f640e",
+          "seq": 1,
+          "at": "2026-12-02T06:22:28.301Z"
+        },
+        {
+          "type": "running",
+          "runId": "a3e818a3-55c3-4ceb-88b5-1134f29f640e",
+          "seq": 2,
+          "at": "2026-12-02T06:22:28.301Z",
+          "model": "qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive"
+        },
+        {
+          "type": "tool_requested",
+          "runId": "a3e818a3-55c3-4ceb-88b5-1134f29f640e",
+          "seq": 3,
+          "at": "2026-12-02T06:22:30.591Z",
+          "name": "files_read",
+          "callId": "RRdG996zjGJqehPUn8p6enqTUWTWpHPk"
+        },
+        {
+          "type": "tool_succeeded",
+          "runId": "a3e818a3-55c3-4ceb-88b5-1134f29f640e",
+          "seq": 4,
+          "at": "2026-12-02T06:22:30.591Z",
+          "name": "files_read",
+          "callId": "RRdG996zjGJqehPUn8p6enqTUWTWpHPk",
+          "path": "source.txt",
+          "sha256": "191e782799cefaab67f4fa2417787afbe8fbf545d23bc5ed7455a274cbab6125"
+        },
+        {
+          "type": "waiting_approval",
+          "runId": "a3e818a3-55c3-4ceb-88b5-1134f29f640e",
+          "seq": 5,
+          "at": "2026-12-02T06:22:34.134Z",
+          "name": "source-result-a3e818a3-55c3-4ceb-88b5-1134f29f640e.md",
+          "markdown": "### File Summary: source.txt\n\n*   **Validation Marker:** `FIXTURE_6346f532-2aba-4596-a85a-f4a69354add8`\n*   **Copper Kites Count:** 3\n\n## Sources\n\n- [source.txt](<source.txt>) — sha256:191e782799cefaab67f4fa2417787afbe8fbf545d23bc5ed7455a274cbab6125\n"
+        },
+        {
+          "type": "failed",
+          "runId": "a3e818a3-55c3-4ceb-88b5-1134f29f640e",
+          "seq": 6,
+          "at": "2026-12-02T06:22:34.134Z",
+          "code": "APPROVAL_DENIED"
+        }
+      ]
+    },
+    {
+      "label": "cancelled-before-write",
+      "status": "PASS_EXPECTED_CANCELLATION",
+      "code": "CANCELLED",
+      "message": "Approval wait cancelled",
+      "files": [
+        "source.txt"
+      ],
+      "events": [
+        {
+          "type": "preparing",
+          "runId": "1f985e81-2848-477d-be75-999dfaf9597f",
+          "seq": 1,
+          "at": "2026-12-02T06:22:34.138Z"
+        },
+        {
+          "type": "running",
+          "runId": "1f985e81-2848-477d-be75-999dfaf9597f",
+          "seq": 2,
+          "at": "2026-12-02T06:22:34.138Z",
+          "model": "qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive"
+        },
+        {
+          "type": "tool_requested",
+          "runId": "1f985e81-2848-477d-be75-999dfaf9597f",
+          "seq": 3,
+          "at": "2026-12-02T06:22:36.410Z",
+          "name": "files_read",
+          "callId": "ckiCfAZPFmNeNKKYaYRCBMeTuT42WdgK"
+        },
+        {
+          "type": "tool_succeeded",
+          "runId": "1f985e81-2848-477d-be75-999dfaf9597f",
+          "seq": 4,
+          "at": "2026-12-02T06:22:36.411Z",
+          "name": "files_read",
+          "callId": "ckiCfAZPFmNeNKKYaYRCBMeTuT42WdgK",
+          "path": "source.txt",
+          "sha256": "3a4d10892e8f8373c1d808b092a4073a8dd19e211287b0881b055cf19b91b164"
+        },
+        {
+          "type": "waiting_approval",
+          "runId": "1f985e81-2848-477d-be75-999dfaf9597f",
+          "seq": 5,
+          "at": "2026-12-02T06:22:39.997Z",
+          "name": "source-result-1f985e81-2848-477d-be75-999dfaf9597f.md",
+          "markdown": "### File Summary: source.txt\n\n*   **Validation Marker:** `FIXTURE_ce4bb157-3aac-41d5-afa3-b1b9f5b47973`\n*   **Copper Kites Count:** 3\n\n## Sources\n\n- [source.txt](<source.txt>) — sha256:3a4d10892e8f8373c1d808b092a4073a8dd19e211287b0881b055cf19b91b164\n"
+        },
+        {
+          "type": "cancelled",
+          "runId": "1f985e81-2848-477d-be75-999dfaf9597f",
+          "seq": 6,
+          "at": "2026-12-02T06:22:39.998Z",
+          "code": "CANCELLED"
+        }
+      ]
+    },
+    {
+      "label": "cancelled-in-flight",
+      "status": "PASS_EXPECTED_TRANSPORT_CANCELLATION",
+      "code": "CANCELLED",
+      "message": "Provider transport cancelled; server-side generation stop is not confirmed",
+      "files": [
+        "source.txt"
+      ],
+      "events": [
+        {
+          "type": "preparing",
+          "runId": "b244c355-3927-48c9-a3b2-5529ded16f5b",
+          "seq": 1,
+          "at": "2026-12-02T06:22:40.000Z"
+        },
+        {
+          "type": "running",
+          "runId": "b244c355-3927-48c9-a3b2-5529ded16f5b",
+          "seq": 2,
+          "at": "2026-12-02T06:22:40.000Z",
+          "model": "qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive"
+        },
+        {
+          "type": "cancelled",
+          "runId": "b244c355-3927-48c9-a3b2-5529ded16f5b",
+          "seq": 3,
+          "at": "2026-12-02T06:22:40.152Z",
+          "code": "CANCELLED"
+        }
+      ]
+    },
+    {
+      "label": "parallel-b",
+      "status": "PASS",
+      "token": "FIXTURE_0d6fb6b4-2a7e-4b79-905b-a59933b7af2b",
+      "output": "/Users/apetrenko/dev/VardoAI/core/evidence/live-ttBju2/parallel-b/source-result-de8fc458-b8b1-40f9-95af-685efbf2fa76.md",
+      "sha256": "13e22914f2476ed453308f25f3920d8a79ada50ae774971f3b13d859f59b0c41",
+      "events": [
+        {
+          "type": "preparing",
+          "runId": "de8fc458-b8b1-40f9-95af-685efbf2fa76",
+          "seq": 1,
+          "at": "2026-12-02T06:22:40.156Z"
+        },
+        {
+          "type": "running",
+          "runId": "de8fc458-b8b1-40f9-95af-685efbf2fa76",
+          "seq": 2,
+          "at": "2026-12-02T06:22:40.157Z",
+          "model": "qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive"
+        },
+        {
+          "type": "tool_requested",
+          "runId": "de8fc458-b8b1-40f9-95af-685efbf2fa76",
+          "seq": 3,
+          "at": "2026-12-02T06:22:42.544Z",
+          "name": "files_read",
+          "callId": "SzvfOI4kHb398PNMX3TMF6sM8xLATyYL"
+        },
+        {
+          "type": "tool_succeeded",
+          "runId": "de8fc458-b8b1-40f9-95af-685efbf2fa76",
+          "seq": 4,
+          "at": "2026-12-02T06:22:42.544Z",
+          "name": "files_read",
+          "callId": "SzvfOI4kHb398PNMX3TMF6sM8xLATyYL",
+          "path": "source.txt",
+          "sha256": "b28f56fec8e87f7a06630bdcb5da0d82e908e20ee23b1b9cd2b08927f7404fd9"
+        },
+        {
+          "type": "waiting_approval",
+          "runId": "de8fc458-b8b1-40f9-95af-685efbf2fa76",
+          "seq": 5,
+          "at": "2026-12-02T06:22:48.876Z",
+          "name": "source-result-de8fc458-b8b1-40f9-95af-685efbf2fa76.md",
+          "markdown": "### File Summary: source.txt\n\n*   **Validation Marker:** `FIXTURE_0d6fb6b4-2a7e-4b79-905b-a59933b7af2b`\n*   **Copper Kites Counted:** Three\n\n## Sources\n\n- [source.txt](<source.txt>) — sha256:b28f56fec8e87f7a06630bdcb5da0d82e908e20ee23b1b9cd2b08927f7404fd9\n"
+        },
+        {
+          "type": "write_authorized",
+          "runId": "de8fc458-b8b1-40f9-95af-685efbf2fa76",
+          "seq": 6,
+          "at": "2026-12-02T06:22:48.876Z",
+          "name": "source-result-de8fc458-b8b1-40f9-95af-685efbf2fa76.md"
+        },
+        {
+          "type": "write_succeeded",
+          "runId": "de8fc458-b8b1-40f9-95af-685efbf2fa76",
+          "seq": 7,
+          "at": "2026-12-02T06:22:48.882Z",
+          "path": "/Users/apetrenko/dev/VardoAI/core/evidence/live-ttBju2/parallel-b/source-result-de8fc458-b8b1-40f9-95af-685efbf2fa76.md"
+        },
+        {
+          "type": "completed",
+          "runId": "de8fc458-b8b1-40f9-95af-685efbf2fa76",
+          "seq": 8,
+          "at": "2026-12-02T06:22:48.882Z",
+          "path": "/Users/apetrenko/dev/VardoAI/core/evidence/live-ttBju2/parallel-b/source-result-de8fc458-b8b1-40f9-95af-685efbf2fa76.md"
+        }
+      ]
+    },
+    {
+      "label": "parallel-a",
+      "status": "PASS",
+      "token": "FIXTURE_16562196-6fbc-4999-ab0e-95df547f632c",
+      "output": "/Users/apetrenko/dev/VardoAI/core/evidence/live-ttBju2/parallel-a/source-result-fe49bfec-2ce3-43f3-942d-8a7affd6c770.md",
+      "sha256": "540511e384b5891041149b1548800cf04421b9b3364f82a9c3ab997a11dda489",
+      "events": [
+        {
+          "type": "preparing",
+          "runId": "fe49bfec-2ce3-43f3-942d-8a7affd6c770",
+          "seq": 1,
+          "at": "2026-12-02T06:22:40.159Z"
+        },
+        {
+          "type": "running",
+          "runId": "fe49bfec-2ce3-43f3-942d-8a7affd6c770",
+          "seq": 2,
+          "at": "2026-12-02T06:22:40.159Z",
+          "model": "qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive"
+        },
+        {
+          "type": "tool_requested",
+          "runId": "fe49bfec-2ce3-43f3-942d-8a7affd6c770",
+          "seq": 3,
+          "at": "2026-12-02T06:22:44.852Z",
+          "name": "files_read",
+          "callId": "A8kiYDpLcDvoeI3IYRLJLLaUvniwasi7"
+        },
+        {
+          "type": "tool_succeeded",
+          "runId": "fe49bfec-2ce3-43f3-942d-8a7affd6c770",
+          "seq": 4,
+          "at": "2026-12-02T06:22:44.852Z",
+          "name": "files_read",
+          "callId": "A8kiYDpLcDvoeI3IYRLJLLaUvniwasi7",
+          "path": "source.txt",
+          "sha256": "72d4ca45883b27bdb68267fa81e55ef73307307d3f2fee932dd6566b6855b68d"
+        },
+        {
+          "type": "waiting_approval",
+          "runId": "fe49bfec-2ce3-43f3-942d-8a7affd6c770",
+          "seq": 5,
+          "at": "2026-12-02T06:22:52.559Z",
+          "name": "source-result-fe49bfec-2ce3-43f3-942d-8a7affd6c770.md",
+          "markdown": "### File Summary: source.txt\n\n*   **Validation Marker:** `FIXTURE_16562196-6fbc-4999-ab0e-95df547f632c`\n*   **Copper Kites Count:** 3\n\n## Sources\n\n- [source.txt](<source.txt>) — sha256:72d4ca45883b27bdb68267fa81e55ef73307307d3f2fee932dd6566b6855b68d\n"
+        },
+        {
+          "type": "write_authorized",
+          "runId": "fe49bfec-2ce3-43f3-942d-8a7affd6c770",
+          "seq": 6,
+          "at": "2026-12-02T06:22:52.559Z",
+          "name": "source-result-fe49bfec-2ce3-43f3-942d-8a7affd6c770.md"
+        },
+        {
+          "type": "write_succeeded",
+          "runId": "fe49bfec-2ce3-43f3-942d-8a7affd6c770",
+          "seq": 7,
+          "at": "2026-12-02T06:22:52.565Z",
+          "path": "/Users/apetrenko/dev/VardoAI/core/evidence/live-ttBju2/parallel-a/source-result-fe49bfec-2ce3-43f3-942d-8a7affd6c770.md"
+        },
+        {
+          "type": "completed",
+          "runId": "fe49bfec-2ce3-43f3-942d-8a7affd6c770",
+          "seq": 8,
+          "at": "2026-12-02T06:22:52.565Z",
+          "path": "/Users/apetrenko/dev/VardoAI/core/evidence/live-ttBju2/parallel-a/source-result-fe49bfec-2ce3-43f3-942d-8a7affd6c770.md"
+        }
+      ]
+    }
+  ],
+  "model": "qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive",
+  "serverSideGenerationStop": "UNKNOWN: HTTP cancellation is not proof of server-side generation stop",
+  "status": "PASS"
+}

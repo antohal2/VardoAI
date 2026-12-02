@@ -1,0 +1,24 @@
+{
+  "last_result": {
+    "status": "denied",
+    "reason": "invalid_args"
+  },
+  "receipts": [
+    {
+      "status": "success",
+      "args": {
+        "text": "module screen fixture"
+      },
+      "revision": "1"
+    },
+    {
+      "status": "denied",
+      "reason": "approval_required"
+    },
+    {
+      "status": "denied",
+      "reason": "invalid_args"
+    }
+  ],
+  "dispatches": 1
+}

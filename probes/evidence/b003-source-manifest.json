@@ -1,0 +1,15 @@
+{
+  "tag": "rust-v0.173.0",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/core/src/tools/spec_plan.rs",
+      "path": "probes/evidence/spec_plan.rs.txt",
+      "sha256": "fd1a1da5ea9861eee2074197e672e798f30cfc5bf97422e5824bdd2657c67f67"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/openai/codex/rust-v0.173.0/codex-rs/core/config.schema.json",
+      "path": "probes/evidence/config.schema.json.txt",
+      "sha256": "707f6e03aa9a6c5eac9859b8e42ee2fa98d781600fbadd71808b5053d922ee7a"
+    }
+  ]
+}

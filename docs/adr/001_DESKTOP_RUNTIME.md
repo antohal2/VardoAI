@@ -46,3 +46,5 @@ M0 должен подтвердить установку внешнего worke
 ## Наблюдения на целевом Mac
 
 Промежуточный выбор для вертикального прототипа: Electron 45.6.0 + sandboxed renderer, CommonJS/ES modules без UI-framework, SQLite 3.54.1 через node:sqlite. Реально проверены packaged arm64 shell, CDP, safeStorage и восстановление выбора проекта. React/TypeScript не требуются для проверки прототипа; отдельный долгоживущий Core не доказан, общий ADR не принят окончательно. См. [M0_REPORT](../reports/M0_REPORT.md).
+
+Отдельно упакованный Electron fixture загрузил внешний worker и экран без пересборки. В продуктовой .app проверен законченный путь LM Studio и SQLite history. Установка расширений в продукт пока не реализована.

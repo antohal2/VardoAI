@@ -1,0 +1,3 @@
+Synthetic evidence only.
+Validation marker: FIXTURE_c782aa22-968a-47d7-98f7-da9b5938f48e
+Three copper kites were counted.

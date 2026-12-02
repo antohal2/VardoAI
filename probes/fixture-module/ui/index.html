@@ -1,0 +1,9 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Fixture Echo — isolated module screen</title>
+<h1>Fixture Echo</h1>
+<p>This separately packaged screen can only propose an echo call. Approval belongs to the host.</p>
+<label>Fixture text <input id="text" value="module screen fixture"></label>
+<button id="invoke">Request Core echo</button><output id="result">Waiting for host bridge</output>
+<script src="screen.js"></script>

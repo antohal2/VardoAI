@@ -516,7 +516,7 @@
       "id": "B002",
       "milestone": "M0",
       "title": "Доказать LM Studio tool loop",
-      "status": "IN_PROGRESS",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B001"
@@ -536,7 +536,7 @@
       "id": "B003",
       "milestone": "M0",
       "title": "Доказать Codex с подпиской и отсутствие обходов",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "owner": "Hermes",
       "depends_on": [
         "B001"
@@ -569,7 +569,7 @@
       "id": "B004",
       "milestone": "M0",
       "title": "Проверить внешний модуль, экран и browser feasibility",
-      "status": "PARTIAL",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B001"
@@ -670,7 +670,7 @@
       "id": "B008",
       "milestone": "M1",
       "title": "Реализовать проекты и источник контекста",
-      "status": "PLANNED",
+      "status": "PARTIAL",
       "owner": "Hermes",
       "depends_on": [
         "B006",
@@ -691,7 +691,7 @@
       "id": "B009",
       "milestone": "M1",
       "title": "Реализовать Tool Broker, grants и receipts",
-      "status": "PLANNED",
+      "status": "PARTIAL",
       "owner": "Hermes",
       "depends_on": [
         "B006",
@@ -720,7 +720,7 @@
       "id": "B010",
       "milestone": "M1",
       "title": "Реализовать LM Studio adapter и цикл",
-      "status": "PLANNED",
+      "status": "PARTIAL",
       "owner": "Hermes",
       "depends_on": [
         "B002",
@@ -768,7 +768,7 @@
       "id": "B012",
       "milestone": "M1",
       "title": "Создать Files для текста и базовых операций",
-      "status": "PLANNED",
+      "status": "PARTIAL",
       "owner": "Hermes",
       "depends_on": [
         "B008",
@@ -793,7 +793,7 @@
       "id": "B013",
       "milestone": "M1",
       "title": "Показать ход поручения и базовую отмену",
-      "status": "PLANNED",
+      "status": "PARTIAL",
       "owner": "Hermes",
       "depends_on": [
         "B010",

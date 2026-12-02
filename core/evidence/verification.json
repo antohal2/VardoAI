@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-02T06:23:57.299101+00:00",
+  "results": [
+    {
+      "command": "node --test core/run.test.mjs",
+      "result": {
+        "output": "\u2714 real tool round-trip, exact approved bytes, source attribution and exclusive create (34.999459ms)\n\u2714 denial and non-boolean approval never save (15.806208ms)\n\u2714 complete argument validation and unknown tools cannot execute (5.68525ms)\n\u2714 model read is bound to the exact selected file, not whole folder (2.936583ms)\n\u2714 traversal, source symlinks and symlinked ancestors are denied (1.716583ms)\n\u2714 cancelled approval cannot dispatch a write (4.286291ms)\n\u2714 existing destination is never overwritten, including planted symlink (7.473334ms)\n\u2714 folder replacement or source modification while approving invalidates grant (6.766ms)\n\u2714 missing actual read or truncated model completion never reaches approval (5.125625ms)\n\u2714 two concurrent run contexts are independent (14.445125ms)\n\u2714 abort during provider request settles promptly without write (33.979959ms)\n\u2714 a never-resolving approval is interruptible and cannot later write (12.850375ms)\n\u2714 oversize, binary sources and hardlinks never reach provider (2.580458ms)\n\u2714 external endpoints cannot receive a prompt or file (1.169833ms)\n\u2714 provider transport error is not completion (2.223292ms)\n\u2714 post-dispatch persistence failure is UNKNOWN, preserves evidence and never reports completed (4.182834ms)\n\u2714 destination swap during write is unknown and read-back does not follow symlink (8.554625ms)\n\u2714 event observers cannot mutate preview or retroactively turn committed success into failure (8.877916ms)\n\u2139 tests 18\n\u2139 suites 0\n\u2139 pass 18\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 378.864667",
+        "exit_code": 0,
+        "error": null
+      }
+    },
+    {
+      "command": "npm test",
+      "result": {
+        "output": "> vardoai@0.1.0 test\n> node --test tests/*.test.mjs\n\n\u2714 restart preserves selected project and isolates history, never retries interrupted changes (5.865709ms)\n\u2139 tests 1\n\u2139 suites 0\n\u2139 pass 1\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 96.4775",
+        "exit_code": 0,
+        "error": null
+      }
+    },
+    {
+      "command": "node core/verify-evidence.mjs core/evidence/live-ttBju2/report.json",
+      "result": {
+        "output": "{\n  \"status\": \"PASS\",\n  \"report\": \"core/evidence/live-ttBju2/report.json\",\n  \"cases\": 6,\n  \"verifiedOutputs\": 3,\n  \"labels\": [\n    \"approved\",\n    \"denied\",\n    \"cancelled-before-write\",\n    \"cancelled-in-flight\",\n    \"parallel-b\",\n    \"parallel-a\"\n  ],\n  \"independentReadBack\": true\n}",
+        "exit_code": 0,
+        "error": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "browser": "Chromium fresh session",
+  "changed_args": {
+    "status": "denied",
+    "reason": "approval_required"
+  },
+  "forged_authority": {
+    "status": "denied",
+    "reason": "invalid_args"
+  },
+  "other_window_message_ignored": true,
+  "opaque_sandbox_origin": true,
+  "activation": "DOM button click in iframe CDP target (pointer clicks did not activate)"
+}
