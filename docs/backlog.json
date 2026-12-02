@@ -907,7 +907,7 @@
       "id": "B016",
       "milestone": "M2",
       "title": "Реализовать optional module UI",
-      "status": "IN_PROGRESS",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B011",
@@ -924,13 +924,14 @@
         "QA-14"
       ],
       "definition_of_done": "Экран отдельно установленного модуля работает через host bridge; подмена actor/project и произвольная навигация не повышают права.",
-      "verification_note": "В работе: отдельный экран установленного модуля с привязкой к проекту и проверяемым host bridge."
+      "verification_note": "Локальный модуль установлен после сборки; его экран вызывает собственный read-инструмент через Core. Проверены привязка отправителя/проекта, отзыв, запрет навигации и неизменность ASAR.",
+      "evidence_report": "docs/reports/B016_UI.md"
     },
     {
       "id": "B017",
       "milestone": "M2",
       "title": "Реализовать Terminal module",
-      "status": "PLANNED",
+      "status": "IN_PROGRESS",
       "owner": "Hermes",
       "depends_on": [
         "B005",
@@ -951,7 +952,8 @@
         "QA-20",
         "QA-34"
       ],
-      "definition_of_done": "Команды выполняются с явными argv/cwd/env; поток вывода ограничен; stop/timeout подтверждаются наблюдением группы процессов."
+      "definition_of_done": "Команды выполняются с явными argv/cwd/env; поток вывода ограничен; stop/timeout подтверждаются наблюдением группы процессов.",
+      "verification_note": "В работе: неинтерактивная команда через Terminal SDK, точное согласование, ограниченный вывод и наблюдаемая остановка управляемой группы."
     },
     {
       "id": "B018",
