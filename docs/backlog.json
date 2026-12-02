@@ -619,7 +619,7 @@
       "id": "B006",
       "milestone": "M1",
       "title": "Создать версионируемые контракты ядра",
-      "status": "PLANNED",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B002",

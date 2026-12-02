@@ -223,3 +223,4 @@ test('event observers cannot mutate preview or retroactively turn committed succ
   }, onEvent:() => {throw new Error('observer failed');}});
   assert.equal(await fs.readFile(result.path,'utf8'), result.markdown);
 });
+for(const key of ['contextEpoch','capabilityEpoch'])test(`B006 ${key} changed while approving: no file, unsuccessful receipt`,async t=>{const f=await fixture(t,normal),{run}=await load();let epochs={contextEpoch:1,capabilityEpoch:1},wire=[];await assert.rejects(run({...f,file:'source.txt',prompt:'summarize',currentEpochs:()=>epochs,onContract:m=>wire.push(m),approve:()=>{epochs[key]++;return true}}),{code:'STALE_EPOCH'});assert.deepEqual(await fs.readdir(f.folder),['source.txt']);assert.ok(wire.some(m=>m.kind==='Receipt'&&m.outcome==='cancelled_before_dispatch'));assert.ok(!wire.some(m=>m.tool==='files_create_markdown'&&wire.some(r=>r.invocationId===m.invocationId&&r.outcome==='dispatched')))});
