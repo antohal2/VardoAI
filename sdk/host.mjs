@@ -4,7 +4,16 @@ import {readdir,readFile,realpath,lstat} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {message,validateMessage,validateManifest,validateContext,validateValue,validateResult,check,fail,exact} from './protocol.mjs';
+import {UI_MIME} from './ui.mjs';
 const descriptors=new WeakMap();
+// Snapshot only allowlisted static UI bytes at the same inspection boundary.
+async function snapshotUI(root,manifest){
+ if(!manifest.ui)return null;const resources=new Map();
+ async function walk(dir){for(const name of (await readdir(dir)).sort()){const file=path.join(dir,name),s=await lstat(file);check(!s.isSymbolicLink(),'SYMLINK_DENIED');if(s.isDirectory())await walk(file);else{const rel=path.relative(root,file).split(path.sep).join('/');check(s.isFile() && s.size<=4*1024*1024,'INVALID_UI');check(/^ui\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.[a-z0-9]+$/.test(rel) && Object.hasOwn(UI_MIME,path.extname(rel)),'INVALID_UI');resources.set(rel,{body:await readFile(file),mime:UI_MIME[path.extname(rel)]});}}}
+ try{await walk(path.join(root,'ui'));}catch(e){if(e.code==='ENOENT')check(false,'INVALID_UI');throw e;}check(resources.has(manifest.ui.entry),'INVALID_UI');
+ return Object.freeze({entry:manifest.ui.entry,read:p=>{const r=resources.get(p);return r?{body:Buffer.from(r.body),mime:r.mime}:null;}});
+}
+export function moduleUIResources(descriptor){check(descriptors.has(descriptor),'UNBOUND_PACKAGE');const ui=descriptors.get(descriptor).ui;check(ui,'NO_MODULE_UI');return ui;}
 const freeze=x=>{if(x && typeof x==='object'){Object.freeze(x);for(const v of Object.values(x))freeze(v);}return x;};
 async function fingerprint(root,manifest) {
  const hash=createHash('sha256');let count=0,total=0;
@@ -29,8 +38,9 @@ export async function inspectLocalModule(directory,inputManifest) {
  const manifest=freeze(structuredClone(validateManifest(inputManifest)));
  const root=await realpath(directory),entry=await realpath(path.join(root,manifest.runtime.entry));
  check(entry.startsWith(root+path.sep) && (await lstat(entry)).isFile(),'INVALID_ENTRY');
- const revision=await fingerprint(root,manifest);
- const descriptor=freeze({manifest,revision});descriptors.set(descriptor,{root,entry,manifest,revision});return descriptor;
+ const revision=await fingerprint(root,manifest),ui=await snapshotUI(root,manifest);
+ check(await fingerprint(root,manifest)===revision,'REVISION_CHANGED');
+ const descriptor=freeze({manifest,revision});descriptors.set(descriptor,{root,entry,manifest,revision,ui});return descriptor;
 }
 
 // Core-only class. Never expose instance or methods to renderer/model/module UI.

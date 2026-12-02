@@ -10,10 +10,10 @@ try {
  await fs.cp('desktop',path.join(stage,'desktop'),{recursive:true});
  await fs.mkdir(path.join(stage,'sdk'));await fs.mkdir(path.join(stage,'modules/text'),{recursive:true});
  // Build-owned runtime allowlist, not a local/external module discovery mechanism.
- for(const name of ['install.mjs','protocol.mjs','host.mjs','bootstrap.mjs','broker.mjs','electron-transport.mjs'])await fs.copyFile(path.join('sdk',name),path.join(stage,'sdk',name));
+ for(const name of ['install.mjs','ui.mjs','protocol.mjs','host.mjs','bootstrap.mjs','broker.mjs','electron-transport.mjs'])await fs.copyFile(path.join('sdk',name),path.join(stage,'sdk',name));
  for(const name of ['index.mjs','worker.mjs'])await fs.copyFile(path.join('modules/text',name),path.join(stage,'modules/text',name));
  await fs.mkdir(path.join(stage,'core'));
- for(const name of ['module-broker.mjs','broker.mjs','policy.cjs','action-grant.mjs','contracts.mjs','run.mjs','proposal.mjs','files.mjs','lmstudio.mjs','context.mjs','bindings.cjs'])await fs.copyFile(path.join('core',name),path.join(stage,'core',name));
+ for(const name of ['module-ui-broker.mjs','module-broker.mjs','broker.mjs','policy.cjs','action-grant.mjs','contracts.mjs','run.mjs','proposal.mjs','files.mjs','lmstudio.mjs','context.mjs','bindings.cjs'])await fs.copyFile(path.join('core',name),path.join(stage,'core',name));
  const helper=path.join(stage,'core','files-helper');
  execFileSync(process.execPath,['scripts/build-files.mjs',helper],{stdio:'inherit'});
  execFileSync('codesign',['--force','--sign','-',helper],{stdio:'inherit'});

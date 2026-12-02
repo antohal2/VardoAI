@@ -1,0 +1,383 @@
+{
+  "observedAt": "2026-12-02T12:46:29.352Z",
+  "kind": "real-packaged-benign-local-module-with-synthetic-native-answers",
+  "root": "/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t",
+  "executablePath": "/Users/apetrenko/dev/VardoAI/dist/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+  "hostArchive": {
+    "path": "/Users/apetrenko/dev/VardoAI/dist/VardoAI-darwin-arm64/VardoAI.app/Contents/Resources/app.asar",
+    "sha256": "38ea8f7399952bd0595bba766f3ca092b841fb07e7af6918e0a11394f369875e",
+    "builtAt": "2026-12-02T12:41:18.258Z"
+  },
+  "fixtureCreatedAt": "2026-12-02T12:46:26.338Z",
+  "cases": [
+    {
+      "label": "independently-generated-local-package-installed-disabled",
+      "installed": {
+        "id": "dev.vardo.b016-benign",
+        "revision": "f178d33897b4c090eeecb188672c815500f42c8394bcc8443524450584e906b7",
+        "state": "installed_disabled",
+        "pending": false
+      }
+    },
+    {
+      "label": "native-activation-decline-does-not-execute"
+    },
+    {
+      "label": "separate-sandboxed-module-window-host-bound-project-installation",
+      "identity": {
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/Project-A",
+        "installationId": "0dd083e3-d8d2-4034-9d72-c1dd7057c812",
+        "moduleRevision": "f178d33897b4c090eeecb188672c815500f42c8394bcc8443524450584e906b7",
+        "origin": "module_ui"
+      },
+      "rendererMetric": {
+        "cpu": {
+          "cumulativeCPUUsage": 0.0777,
+          "percentCPUUsage": 0,
+          "idleWakeupsPerSecond": 0
+        },
+        "pid": 46626,
+        "type": "Tab",
+        "creationTime": 1796215587435.054,
+        "memory": {
+          "workingSetSize": 105040,
+          "peakWorkingSetSize": 105040
+        },
+        "sandboxed": true
+      },
+      "preferences": {
+        "sandbox": true,
+        "contextIsolation": true,
+        "nodeIntegration": false,
+        "webSecurity": true
+      }
+    },
+    {
+      "label": "native-tool-denial-terminal-no-success"
+    },
+    {
+      "label": "real-module-ui-core-broker-utility-result-and-durable-receipt",
+      "run": {
+        "id": "6bb913a3-c56d-4ac9-bf02-8f309c7de6b5",
+        "folder": "/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/Project-A",
+        "prompt": "Module UI · echo",
+        "model": "dev.vardo.b016-benign",
+        "file": "supplied JSON",
+        "status": "Завершено",
+        "result": "{\"text\":\"Synthetic supplied text · v1\"}",
+        "created": 1796215587603,
+        "events": "sdk-ui:Receipt\nsdk-ui:ModuleInvocation\nsdk-ui:Receipt\nsdk-ui:Receipt",
+        "proposal": null,
+        "partial": null
+      },
+      "receipts": [
+        {
+          "type": "sdk-ui:Receipt",
+          "detail": {
+            "protocolVersion": 1,
+            "receiptId": "b9b6ed7e-a488-4d62-9ce7-ebb68042f5a4",
+            "operationId": "bd3dc901-1bd2-411e-a182-d81e785dab6b",
+            "runId": "6bb913a3-c56d-4ac9-bf02-8f309c7de6b5",
+            "projectId": "/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/Project-A",
+            "moduleRevision": "f178d33897b4c090eeecb188672c815500f42c8394bcc8443524450584e906b7",
+            "actionDigest": "58e4a64ef608a6767a5ee7a45b91bc86cdc43ef736735d5da80ea93ae221be8a",
+            "outcome": "prepared"
+          }
+        },
+        {
+          "type": "sdk-ui:ModuleInvocation",
+          "detail": {
+            "kind": "ModuleInvocation",
+            "origin": "module_ui",
+            "actionDigest": "58e4a64ef608a6767a5ee7a45b91bc86cdc43ef736735d5da80ea93ae221be8a",
+            "action": {
+              "providerKind": "module",
+              "installationId": "0dd083e3-d8d2-4034-9d72-c1dd7057c812",
+              "schemaRevision": "0a03771ae8c1939589c3b6fa0292166e1bed259a710c0a5b25221cd08fc5702c",
+              "projectId": "/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/Project-A",
+              "tool": "echo",
+              "args": {
+                "text": "Synthetic supplied text"
+              },
+              "context": {
+                "runId": "6bb913a3-c56d-4ac9-bf02-8f309c7de6b5",
+                "operationId": "bd3dc901-1bd2-411e-a182-d81e785dab6b",
+                "deadline": 1796215617603,
+                "resourceHandles": [],
+                "moduleRevision": "f178d33897b4c090eeecb188672c815500f42c8394bcc8443524450584e906b7",
+                "settings": {},
+                "contextEpoch": 1,
+                "capabilityEpoch": 2,
+                "operationKey": null
+              },
+              "effect": "read",
+              "capabilities": []
+            }
+          }
+        },
+        {
+          "type": "sdk-ui:Receipt",
+          "detail": {
+            "protocolVersion": 1,
+            "receiptId": "d07b1810-57a1-496f-8c6b-7a173cfa4c9d",
+            "operationId": "bd3dc901-1bd2-411e-a182-d81e785dab6b",
+            "runId": "6bb913a3-c56d-4ac9-bf02-8f309c7de6b5",
+            "projectId": "/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/Project-A",
+            "moduleRevision": "f178d33897b4c090eeecb188672c815500f42c8394bcc8443524450584e906b7",
+            "actionDigest": "58e4a64ef608a6767a5ee7a45b91bc86cdc43ef736735d5da80ea93ae221be8a",
+            "outcome": "dispatched"
+          }
+        },
+        {
+          "type": "sdk-ui:Receipt",
+          "detail": {
+            "protocolVersion": 1,
+            "receiptId": "ce615d3f-29d2-4c07-980d-1c5ba0f21312",
+            "operationId": "bd3dc901-1bd2-411e-a182-d81e785dab6b",
+            "runId": "6bb913a3-c56d-4ac9-bf02-8f309c7de6b5",
+            "projectId": "/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/Project-A",
+            "moduleRevision": "f178d33897b4c090eeecb188672c815500f42c8394bcc8443524450584e906b7",
+            "actionDigest": "58e4a64ef608a6767a5ee7a45b91bc86cdc43ef736735d5da80ea93ae221be8a",
+            "outcome": "succeeded"
+          }
+        }
+      ]
+    },
+    {
+      "label": "synthetic-extra-authority-fields-unknown-tool-foreign-sender-refused"
+    },
+    {
+      "label": "resource-allowlist-header-csp-local-navigation-and-popup-refused",
+      "boundary": {
+        "entry": {
+          "status": 200,
+          "csp": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        },
+        "worker": {
+          "blocked": true
+        },
+        "manifest": {
+          "blocked": true
+        },
+        "other": {
+          "blocked": true
+        }
+      }
+    },
+    {
+      "label": "local-update-keeps-open-screen-and-worker-on-pinned-old-revision",
+      "oldRevision": "f178d33897b4c090eeecb188672c815500f42c8394bcc8443524450584e906b7",
+      "pendingRevision": "86e39261b6c5488bad2e53e17e5370484430e8e89cc71e62c4d48b51d71d3fdc"
+    },
+    {
+      "label": "disable-closes-renderer-and-disables-installation"
+    },
+    {
+      "label": "incompatible-local-update-rejected-without-changing-installed-revision"
+    },
+    {
+      "label": "updated-screen-uses-new-revision-worker-loss-is-contained-no-auto-replay",
+      "revision": "86e39261b6c5488bad2e53e17e5370484430e8e89cc71e62c4d48b51d71d3fdc",
+      "killedUtility": {
+        "cpu": {
+          "cumulativeCPUUsage": 0.052995,
+          "percentCPUUsage": 0,
+          "idleWakeupsPerSecond": 0
+        },
+        "pid": 46630,
+        "type": "Utility",
+        "creationTime": 1796215588232.161,
+        "serviceName": "node.mojom.NodeService",
+        "name": "VardoAI text module",
+        "memory": {
+          "workingSetSize": 71136,
+          "peakWorkingSetSize": 71136
+        },
+        "sandboxed": false
+      }
+    },
+    {
+      "label": "disable-during-pending-native-approval-blocks-late-approval-dispatch",
+      "receipts": [
+        {
+          "protocolVersion": 1,
+          "receiptId": "6303826e-0a38-41a3-9e73-1eca0cae644c",
+          "operationId": "5ae90114-d761-4ca8-af46-c9e8f26616d2",
+          "runId": "ad07ca9e-d662-45af-a99d-8edc6c99841f",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/Project-A",
+          "moduleRevision": "86e39261b6c5488bad2e53e17e5370484430e8e89cc71e62c4d48b51d71d3fdc",
+          "actionDigest": "dffa4c3c69d35ba3423edf5f45a622df52103a1217ed38f0a076523b1d46809f",
+          "outcome": "prepared"
+        },
+        {
+          "kind": "ModuleInvocation",
+          "origin": "module_ui",
+          "actionDigest": "dffa4c3c69d35ba3423edf5f45a622df52103a1217ed38f0a076523b1d46809f",
+          "action": {
+            "providerKind": "module",
+            "installationId": "0dd083e3-d8d2-4034-9d72-c1dd7057c812",
+            "schemaRevision": "0a03771ae8c1939589c3b6fa0292166e1bed259a710c0a5b25221cd08fc5702c",
+            "projectId": "/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/Project-A",
+            "tool": "echo",
+            "args": {
+              "text": "Synthetic supplied text"
+            },
+            "context": {
+              "runId": "ad07ca9e-d662-45af-a99d-8edc6c99841f",
+              "operationId": "5ae90114-d761-4ca8-af46-c9e8f26616d2",
+              "deadline": 1796215618657,
+              "resourceHandles": [],
+              "moduleRevision": "86e39261b6c5488bad2e53e17e5370484430e8e89cc71e62c4d48b51d71d3fdc",
+              "settings": {},
+              "contextEpoch": 1,
+              "capabilityEpoch": 2,
+              "operationKey": null
+            },
+            "effect": "read",
+            "capabilities": []
+          }
+        },
+        {
+          "protocolVersion": 1,
+          "receiptId": "eae57b05-675b-4f03-a5ef-ac7a6a47fce3",
+          "operationId": "5ae90114-d761-4ca8-af46-c9e8f26616d2",
+          "runId": "ad07ca9e-d662-45af-a99d-8edc6c99841f",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/Project-A",
+          "moduleRevision": "86e39261b6c5488bad2e53e17e5370484430e8e89cc71e62c4d48b51d71d3fdc",
+          "actionDigest": "dffa4c3c69d35ba3423edf5f45a622df52103a1217ed38f0a076523b1d46809f",
+          "outcome": "cancelled_before_dispatch"
+        }
+      ]
+    },
+    {
+      "label": "host-project-change-invalidates-and-closes-old-binding"
+    },
+    {
+      "label": "packaged-restart-never-auto-activates"
+    }
+  ],
+  "nativeReviews": [
+    {
+      "title": "Проверка модуля VardoAI",
+      "detail": "Источник (данные пакета не являются разрешениями):\n{\"kind\":\"local\",\"folder\":\"/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/module\"}\n\n{\n  \"name\": \"Benign local screen\",\n  \"id\": \"dev.vardo.b016-benign\",\n  \"version\": \"1.0.0\",\n  \"ui\": {\n    \"entry\": \"ui/index.html\",\n    \"title\": \"Benign local screen\"\n  },\n  \"tools\": [\n    {\n      \"name\": \"echo\",\n      \"effect\": \"read\",\n      \"capabilities\": []\n    }\n  ]\n}\n\nSHA-256 пакета: f178d33897b4c090eeecb188672c815500f42c8394bcc8443524450584e906b7\nSHA-256 manifest: 60d2ff9f53fcdf946ba7ec22c4832cb7d8fcc025b5c47925a373e449bb6eb518\nРазмер: 1631 bytes; записей: 6\n\nHash не подтверждает добросовестность автора. Worker — доверенный исполняемый код с правами текущего пользователя, не OS sandbox. Установщик не запускает код, hooks, сборку или установку зависимостей. Пакет останется installed_disabled: это не выдаёт прав инструментам и не запускает worker. Отдельный optional экран запускается только по отдельному native-подтверждению для выбранного проекта.",
+      "defaultId": 0
+    },
+    {
+      "title": "Активация Module UI",
+      "detail": "{\n  \"id\": \"dev.vardo.b016-benign\",\n  \"installationId\": \"0dd083e3-d8d2-4034-9d72-c1dd7057c812\",\n  \"projectId\": \"/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/Project-A\",\n  \"revision\": \"f178d33897b4c090eeecb188672c815500f42c8394bcc8443524450584e906b7\",\n  \"source\": {\n    \"kind\": \"local\",\n    \"folder\": \"/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/module\"\n  },\n  \"ui\": {\n    \"entry\": \"ui/index.html\",\n    \"title\": \"Benign local screen\"\n  }\n}\n\nWorker — доверенный исполняемый код с правами текущего пользователя, НЕ OS sandbox. Экран ограничен; доступны только собственные read-инструменты без capabilities, каждый вызов подтверждается отдельно в host. Активация не сохраняется после закрытия/смены проекта/перезапуска.",
+      "defaultId": 0
+    },
+    {
+      "title": "Активация Module UI",
+      "detail": "{\n  \"id\": \"dev.vardo.b016-benign\",\n  \"installationId\": \"0dd083e3-d8d2-4034-9d72-c1dd7057c812\",\n  \"projectId\": \"/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/Project-A\",\n  \"revision\": \"f178d33897b4c090eeecb188672c815500f42c8394bcc8443524450584e906b7\",\n  \"source\": {\n    \"kind\": \"local\",\n    \"folder\": \"/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/module\"\n  },\n  \"ui\": {\n    \"entry\": \"ui/index.html\",\n    \"title\": \"Benign local screen\"\n  }\n}\n\nWorker — доверенный исполняемый код с правами текущего пользователя, НЕ OS sandbox. Экран ограничен; доступны только собственные read-инструменты без capabilities, каждый вызов подтверждается отдельно в host. Активация не сохраняется после закрытия/смены проекта/перезапуска.",
+      "defaultId": 0
+    },
+    {
+      "title": "Разрешение Module UI",
+      "detail": "{\n  \"origin\": \"module_ui\",\n  \"projectId\": \"/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/Project-A\",\n  \"installationId\": \"0dd083e3-d8d2-4034-9d72-c1dd7057c812\",\n  \"moduleRevision\": \"f178d33897b4c090eeecb188672c815500f42c8394bcc8443524450584e906b7\",\n  \"tool\": \"echo\",\n  \"args\": {\n    \"text\": \"Synthetic supplied text\"\n  },\n  \"actionDigest\": \"59225e5aca83f75117c8d0340f83d9aab270a3bd1c506fbceac2f207a9dcef86\"\n}\n\nТолько переданный JSON; декларации не ограничивают ambient OS-права доверенного worker.",
+      "defaultId": 0
+    },
+    {
+      "title": "Разрешение Module UI",
+      "detail": "{\n  \"origin\": \"module_ui\",\n  \"projectId\": \"/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/Project-A\",\n  \"installationId\": \"0dd083e3-d8d2-4034-9d72-c1dd7057c812\",\n  \"moduleRevision\": \"f178d33897b4c090eeecb188672c815500f42c8394bcc8443524450584e906b7\",\n  \"tool\": \"echo\",\n  \"args\": {\n    \"text\": \"Synthetic supplied text\"\n  },\n  \"actionDigest\": \"58e4a64ef608a6767a5ee7a45b91bc86cdc43ef736735d5da80ea93ae221be8a\"\n}\n\nТолько переданный JSON; декларации не ограничивают ambient OS-права доверенного worker.",
+      "defaultId": 0
+    },
+    {
+      "title": "Проверка модуля VardoAI",
+      "detail": "Источник (данные пакета не являются разрешениями):\n{\"kind\":\"local\",\"folder\":\"/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/module\"}\n\n{\n  \"name\": \"Benign local screen\",\n  \"id\": \"dev.vardo.b016-benign\",\n  \"version\": \"1.1.0\",\n  \"ui\": {\n    \"entry\": \"ui/index.html\",\n    \"title\": \"Benign local screen\"\n  },\n  \"tools\": [\n    {\n      \"name\": \"echo\",\n      \"effect\": \"read\",\n      \"capabilities\": []\n    }\n  ]\n}\n\nSHA-256 пакета: 86e39261b6c5488bad2e53e17e5370484430e8e89cc71e62c4d48b51d71d3fdc\nSHA-256 manifest: 517d08985438ca850c4bbb3af920af8cfb57830237ebb10ed4039baaf211e896\nРазмер: 1631 bytes; записей: 6\n\nHash не подтверждает добросовестность автора. Worker — доверенный исполняемый код с правами текущего пользователя, не OS sandbox. Установщик не запускает код, hooks, сборку или установку зависимостей. Пакет останется installed_disabled: это не выдаёт прав инструментам и не запускает worker. Отдельный optional экран запускается только по отдельному native-подтверждению для выбранного проекта.",
+      "defaultId": 0
+    },
+    {
+      "title": "Разрешение Module UI",
+      "detail": "{\n  \"origin\": \"module_ui\",\n  \"projectId\": \"/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/Project-A\",\n  \"installationId\": \"0dd083e3-d8d2-4034-9d72-c1dd7057c812\",\n  \"moduleRevision\": \"f178d33897b4c090eeecb188672c815500f42c8394bcc8443524450584e906b7\",\n  \"tool\": \"echo\",\n  \"args\": {\n    \"text\": \"Pinned old revision\"\n  },\n  \"actionDigest\": \"d075db043ca0ddfb8025c1f80875646bbf1056b166e9764a4621e8b79a48155a\"\n}\n\nТолько переданный JSON; декларации не ограничивают ambient OS-права доверенного worker.",
+      "defaultId": 0
+    },
+    {
+      "title": "Активация Module UI",
+      "detail": "{\n  \"id\": \"dev.vardo.b016-benign\",\n  \"installationId\": \"0dd083e3-d8d2-4034-9d72-c1dd7057c812\",\n  \"projectId\": \"/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/Project-A\",\n  \"revision\": \"86e39261b6c5488bad2e53e17e5370484430e8e89cc71e62c4d48b51d71d3fdc\",\n  \"source\": {\n    \"kind\": \"local\",\n    \"folder\": \"/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/module\"\n  },\n  \"ui\": {\n    \"entry\": \"ui/index.html\",\n    \"title\": \"Benign local screen\"\n  }\n}\n\nWorker — доверенный исполняемый код с правами текущего пользователя, НЕ OS sandbox. Экран ограничен; доступны только собственные read-инструменты без capabilities, каждый вызов подтверждается отдельно в host. Активация не сохраняется после закрытия/смены проекта/перезапуска.",
+      "defaultId": 0
+    },
+    {
+      "title": "Разрешение Module UI",
+      "detail": "{\n  \"origin\": \"module_ui\",\n  \"projectId\": \"/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/Project-A\",\n  \"installationId\": \"0dd083e3-d8d2-4034-9d72-c1dd7057c812\",\n  \"moduleRevision\": \"86e39261b6c5488bad2e53e17e5370484430e8e89cc71e62c4d48b51d71d3fdc\",\n  \"tool\": \"echo\",\n  \"args\": {\n    \"text\": \"Synthetic supplied text\"\n  },\n  \"actionDigest\": \"2118008f0dafa4cc6ba1d2bee44bf5ef1d77f3e66c4ed95802c189785bc45737\"\n}\n\nТолько переданный JSON; декларации не ограничивают ambient OS-права доверенного worker.",
+      "defaultId": 0
+    },
+    {
+      "title": "Разрешение Text",
+      "detail": "Count supplied text only; no file, network or process access requested.\nAction digest: f98c55f78d303660915223747dbe43f5fa00f9c0de7d0b43d36f2aab7defb75a\n\nHost survives benign worker loss",
+      "defaultId": 0
+    },
+    {
+      "title": "Активация Module UI",
+      "detail": "{\n  \"id\": \"dev.vardo.b016-benign\",\n  \"installationId\": \"0dd083e3-d8d2-4034-9d72-c1dd7057c812\",\n  \"projectId\": \"/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/Project-A\",\n  \"revision\": \"86e39261b6c5488bad2e53e17e5370484430e8e89cc71e62c4d48b51d71d3fdc\",\n  \"source\": {\n    \"kind\": \"local\",\n    \"folder\": \"/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/module\"\n  },\n  \"ui\": {\n    \"entry\": \"ui/index.html\",\n    \"title\": \"Benign local screen\"\n  }\n}\n\nWorker — доверенный исполняемый код с правами текущего пользователя, НЕ OS sandbox. Экран ограничен; доступны только собственные read-инструменты без capabilities, каждый вызов подтверждается отдельно в host. Активация не сохраняется после закрытия/смены проекта/перезапуска.",
+      "defaultId": 0
+    },
+    {
+      "title": "Разрешение Module UI",
+      "detail": "{\n  \"origin\": \"module_ui\",\n  \"projectId\": \"/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/Project-A\",\n  \"installationId\": \"0dd083e3-d8d2-4034-9d72-c1dd7057c812\",\n  \"moduleRevision\": \"86e39261b6c5488bad2e53e17e5370484430e8e89cc71e62c4d48b51d71d3fdc\",\n  \"tool\": \"echo\",\n  \"args\": {\n    \"text\": \"Synthetic supplied text\"\n  },\n  \"actionDigest\": \"dffa4c3c69d35ba3423edf5f45a622df52103a1217ed38f0a076523b1d46809f\"\n}\n\nТолько переданный JSON; декларации не ограничивают ambient OS-права доверенного worker.",
+      "defaultId": 0
+    },
+    {
+      "title": "Активация Module UI",
+      "detail": "{\n  \"id\": \"dev.vardo.b016-benign\",\n  \"installationId\": \"0dd083e3-d8d2-4034-9d72-c1dd7057c812\",\n  \"projectId\": \"/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/Project-A\",\n  \"revision\": \"86e39261b6c5488bad2e53e17e5370484430e8e89cc71e62c4d48b51d71d3fdc\",\n  \"source\": {\n    \"kind\": \"local\",\n    \"folder\": \"/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t/module\"\n  },\n  \"ui\": {\n    \"entry\": \"ui/index.html\",\n    \"title\": \"Benign local screen\"\n  }\n}\n\nWorker — доверенный исполняемый код с правами текущего пользователя, НЕ OS sandbox. Экран ограничен; доступны только собственные read-инструменты без capabilities, каждый вызов подтверждается отдельно в host. Активация не сохраняется после закрытия/смены проекта/перезапуска.",
+      "defaultId": 0
+    }
+  ],
+  "runtime": {
+    "versions": {
+      "node": "24.23.0",
+      "acorn": "8.19.0",
+      "ada": "4.0.0",
+      "amaro": "1.1.11",
+      "ares": "1.34.9",
+      "brotli": "1.2.0",
+      "cldr": "48.0",
+      "icu": "78.2",
+      "llhttp": "9.4.4",
+      "merve": "1.2.2",
+      "modules": "150",
+      "napi": "10",
+      "nbytes": "0.1.4",
+      "ncrypto": "0.0.1",
+      "nghttp2": "1.71.0",
+      "nghttp3": "",
+      "ngtcp2": "",
+      "openssl": "0.0.0",
+      "simdjson": "5.1.1",
+      "simdutf": "7.7.0",
+      "sqlite": "3.54.1",
+      "tz": "2026e",
+      "undici": "7.30.2",
+      "unicode": "17.0",
+      "uv": "1.52.1",
+      "uvwasi": "0.0.23",
+      "v8": "15.6.75.63-electron.46fec525e2404bf6",
+      "zlib": "1.3.2.1-motley",
+      "zstd": "1.6.0",
+      "electron": "45.6.0",
+      "chrome": "156.0.8078.114"
+    },
+    "arch": "arm64",
+    "platform": "darwin"
+  },
+  "hashes": {
+    "sdk/ui.mjs": "1757295f1248bba050f5ab3006c0a9495ee8a6062b4b0a7239de77463935a3d3",
+    "sdk/protocol.mjs": "efd0738e446c5a27068b3e480c1fd3430f7ad9a2ba5dba838ba4f93d09f08f7c",
+    "sdk/host.mjs": "36bb603bf1b289da313fd36d4d64e1ec581e176ccf0f45be230183426731f256",
+    "sdk/install.mjs": "41557fd2ea93dee94cb359a9f669bf678216861ef59757633f6efdf7f1e7e7df",
+    "sdk/broker.mjs": "a59fb06fb95ea5a64d166e749f725f89c67c8ae957cf5d324bfd79300e6d1f34",
+    "core/module-ui-broker.mjs": "161e2a5f472ee83648bfae6a6a06d981b7556ecbec98d8e9f55c34e65bc1a0f5",
+    "desktop/module-ui.mjs": "8e8fcc00572b6efe77ff15b87146f481cda2c239705659624c4c15a7185e8a34",
+    "desktop/module-ui-preload.cjs": "43de20e13b5891d1261a75a69b3a9549c59222667bd92d2164aa9c78dd061bb5",
+    "desktop/main.cjs": "2f1dc04820cdd636e2ff8540224d0213ea4a92a806f56958be47b42cf8534a50",
+    "desktop/preload.cjs": "d73ba1bc9e7228d27909a84b936cf6267cb9011e4404f589d96526d0e1b508cb",
+    "desktop/ui.js": "c53fafa15ff74e6f37087518aa57367a4e98e48d176064704a134b4cc7801dc8"
+  },
+  "workerHashes": {
+    "sdk/bootstrap.mjs": "43893d53b3bc1ad188688fd7d24072339331d70859a00b3d364685f5fc8de576",
+    "sdk/protocol.mjs": "efd0738e446c5a27068b3e480c1fd3430f7ad9a2ba5dba838ba4f93d09f08f7c",
+    "sdk/host.mjs": "36bb603bf1b289da313fd36d4d64e1ec581e176ccf0f45be230183426731f256",
+    "sdk/ui.mjs": "1757295f1248bba050f5ab3006c0a9495ee8a6062b4b0a7239de77463935a3d3",
+    "sdk/electron-transport.mjs": "ab7894c6d3c23bfd8dd736f192665bc22de41aed47abc7c80a897223c7da265c"
+  }
+}

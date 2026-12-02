@@ -6,7 +6,17 @@
 
 Реализация установщика — `sdk/install.mjs`; воспроизводимые доказательства и открытые gates — [B015 Install](reports/B015_INSTALL.md), точный API/лимиты — [SDK](../sdk/README.md). Локальный готовый пакет копируется в staging; GitHub v1 принимает публичный репозиторий с готовым пакетом в корне по полному 40-hex commit, получает Git tree/blob через read-only API без checkout/archive/scripts. В UI требуется отдельное native review источника, версии, hash, effects/capabilities и доверия к worker; результат установки — **installed_disabled**, не grant и не запуск кода. Рабочий Core lease удерживает старую копию и revision до освобождения; новая ревизия ждёт, изменение tools/capabilities меняет epoch и отключает активацию.
 
-Это не весь предложенный ниже manifest: текущий SDK поддерживает inline-схемы и не принимает UI/settings/schema-file поля (B016 отдельно). Нет сборки/зависимостей/hooks, приватного GitHub, release archives, подкаталога пакета, внешней активации/регистрации инструментов в продуктовом UI, uninstall/GC или OS sandbox. Успешный GitHub-пакет проверяется на **инъецированном HTTP fixture**; реальный публичный README-only commit был получен read-only и корректно отклонён без manifest — это не live third-party module install.
+Это не весь предложенный ниже manifest: текущий SDK поддерживает inline-схемы и optional `ui: {entry,title}` (ограниченный B016 ниже), но не settings/schema-file поля. Нет сборки/зависимостей/hooks, приватного GitHub, release archives, подкаталога пакета, общего внешнего каталога инструментов, uninstall/GC или OS sandbox. Успешный GitHub-пакет проверяется на **инъецированном HTTP fixture**; реальный публичный README-only commit был получен read-only и корректно отклонён без manifest — это не live third-party module install.
+
+## Проверенный поднабор B016
+
+Отдельно подготовленный **benign local** пакет с экраном установлен после сборки `.app` и вызвал свой read-инструмент через Core/utility worker **без пересборки host**. Доказательства: [B016 UI](reports/B016_UI.md); точный bridge — [SDK](../sdk/README.md). Это результат ограниченного B016, **не завершение M2** и не реализация всего контракта ниже.
+
+Установка по-прежнему `installed_disabled`. Кнопка «Открыть экран…» в доверенном host требует выбранного проекта и отдельного native-подтверждения запуска конкретной installation/revision; worker не OS sandbox. После initialize/describe/health открывается отдельный sandboxed renderer, штатный preload, Node off, context isolation, непостоянная session, Core-owned `vardo-module://<binding>/ui/...`, CSP в заголовке и static MIME/path allowlist. Worker/manifest/чужие origins, сеть, subframes, popups и произвольная навигация не доступны через UI resource path.
+
+Bridge v1 предоставляет **только** `state()` (собственная привязка) и `invoke(tool,args)` (свой инструмент). Sender/main frame/точный URL проверяются; project/installation/revision/origin берутся из host binding, не payload. Только tools с `effect: read` и пустыми capabilities: schema validation, Core-owned run/epochs, wildcard policy deny и отдельное native approval точного digest/аргументов при каждом вызове, даже в autonomous; журнал до dispatch и повторная проверка перед отправкой. Это не OS-ограничение доверенного worker. Settings, run-list и artifact opening пока не экспортируются; произвольные эффекты и динамический AI-каталог отдельно.
+
+Close/disable, смена проекта и restart исключают прежний UI binding; disable/quit останавливают worker и освобождают lease. Обновление сохраняет старую UI/worker revision до закрытия, затем требует новой явной активации. Падение worker не перезапускает потерянный вызов; recovery — disable и отдельное открытие. Backlog и M0 этим заходом не изменялись.
 
 ## 1. Три вида расширения
 

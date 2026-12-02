@@ -51,7 +51,11 @@ export function validateValue(s, x, code = 'INVALID_INPUT') {
 }
 export function validateManifest(m) {
  bounded(m);
- check(exact(m,['schemaVersion','id','name','version','coreApi','runtime','tools']), 'INVALID_MANIFEST');
+ check(exact(m,['schemaVersion','id','name','version','coreApi','runtime','tools',...(Object.hasOwn(m,'ui')?['ui']:[])]), 'INVALID_MANIFEST');
+ if(Object.hasOwn(m,'ui')){
+  check(exact(m.ui,['entry','title']) && text(m.ui.title) && typeof m.ui.entry==='string' && /^ui\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.html$/.test(m.ui.entry),'INVALID_UI');
+  check(typeof m.runtime?.entry==='string' && !m.runtime.entry.startsWith('ui/'),'INVALID_UI');
+ }
  check(m.schemaVersion === 1 && text(m.id) && /^[a-z][a-z0-9.-]+$/.test(m.id) && text(m.name) && /^\d+\.\d+\.\d+$/.test(m.version), 'INVALID_MANIFEST');
  check(m.coreApi === '^1.0.0', 'INCOMPATIBLE_API');
  check(exact(m.runtime,['kind','entry']) && m.runtime.kind === 'node-worker' && text(m.runtime.entry) && !m.runtime.entry.includes('\\') && !m.runtime.entry.includes('\0') && m.runtime.entry.split('/').every(p => p && p !== '.' && p !== '..') && !m.runtime.entry.startsWith('/'), 'INVALID_ENTRY');

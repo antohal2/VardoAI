@@ -1,0 +1,48 @@
+B016 regression verification — 2026-12-02
+
+Unchanged source scripts copied to isolated scratch execution directory so historical B014/B015/M0 evidence was not overwritten.
+Scratch cwd: /Users/apetrenko/.hermes/cache/scratch/b016-regression-kJNyNH
+Read-only-by-convention source/runtime symlinks: node_modules, sdk, core, desktop, modules, dist -> /Users/apetrenko/dev/VardoAI/<name>
+Local output directories: probes/evidence, docs/reports
+
+$ TMPDIR="$HOME/.hermes/cache/scratch" node desktop-smoke.mjs
+Packaged shell; selected folder via injected picker; shared panel verified
+Packaged runtime probes (Keychain opt-in) {
+  sqlite: '3.54.1',
+  syntheticCDP: 'local',
+  secret: null,
+  loginItem: false
+}
+Selected project restored after packaged restart /Users/apetrenko/.hermes/cache/scratch/vardo-ui-2xxDZB
+
+$ node install-packaged.mjs
+{"status":"PASS","cases":6,"root":"/Users/apetrenko/.hermes/cache/scratch/b015-packaged-SnE02H"}
+
+$ node module-packaged.mjs
+{"status":"PASS","cases":14,"evidence":"docs/reports/B014_PACKAGED_EVIDENCE.json","root":"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-NPc6k1"}
+Combined regression command exit_code=0
+
+Latest enhanced B016 acceptance in repository cwd (same package, no rebuild; now records sandbox metrics/native reviews/runtime and verifies fixture viewport):
+$ node tests/module-ui-packaged.mjs
+{"status":"PASS","cases":14,"root":"/Users/apetrenko/.hermes/cache/scratch/b016-packaged-SE9E0t"}
+exit_code=0
+
+$ sw_vers && uname -m
+ProductName: macOS
+ProductVersion: 27.2.1
+BuildVersion: 26B131
+arm64
+
+$ git diff --name-only -- docs/backlog.json docs/11_BACKLOG.md docs/reports/M0_REPORT.md
+(no output)
+exit_code=0
+
+$ git diff --check
+(no output)
+exit_code=0
+
+Independent saved-evidence validation (Node SHA-256 recomputation, current source/resource hashes, unchanged ASAR, action digest/run/project bindings, renderer vs worker sandbox metrics, default-deny reviews, cancelled approval receipts):
+{"status":"PASS","cases":14,"electron":"45.6.0","archive":"38ea8f7399952bd0595bba766f3ca092b841fb07e7af6918e0a11394f369875e","receipts":"digest/scope verified","sourceHashes":"matched"}
+exit_code=0
+
+Final npm test rerun after documentation/harness completion: tests=150, pass=150, fail=0, skipped=0; exit_code=0.

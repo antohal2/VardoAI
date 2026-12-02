@@ -1,15 +1,16 @@
-const {app,BrowserWindow,dialog,ipcMain,Menu,Tray,nativeImage,globalShortcut}=require('electron');
+const {app,BrowserWindow,dialog,ipcMain,Menu,Tray,nativeImage,globalShortcut,protocol}=require('electron');
+protocol.registerSchemesAsPrivileged([{scheme:'vardo-module',privileges:{standard:true,secure:true,supportFetchAPI:true}}]);
 const fs=require('node:fs');const path=require('node:path');const {pathToFileURL}=require('node:url');const {Store}=require('./store.cjs');
 const secrets=require('./secrets.cjs').initializeSecretService(require('electron').safeStorage);
 const page=pathToFileURL(path.join(__dirname,'index.html')).href;
-let store,main,panel,tray,textModule,moduleInstaller,moduleInstalling=false,active=null,models=[],shortcut=false,quitting=false,shutdownComplete=false;
+let store,main,panel,tray,textModule,moduleInstaller,moduleUI,moduleInstalling=false,active=null,models=[],shortcut=false,quitting=false,shutdownComplete=false;
 function win(compact){const w=new BrowserWindow({title:compact?'VardoAI · Быстрая панель':'VardoAI',width:compact?540:1000,height:compact?650:820,show:false,alwaysOnTop:compact,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}});w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault());w.on('close',e=>{if(!quitting){e.preventDefault();w.hide()}});w.loadURL(page+(compact?'#panel':''));return w}
 function show(w){w.show();w.focus()}
-function refresh(){for(const w of [main,panel])if(w&&!w.isDestroyed())w.webContents.send('v:changed')}
+function refresh(){moduleUI?.reconcileProject(store?.state().folder);for(const w of [main,panel])if(w&&!w.isDestroyed())w.webContents.send('v:changed')}
 function bind(k,f){ipcMain.handle('v:'+k,(e,...a)=>{if(quitting||![main?.webContents,panel?.webContents].includes(e.sender)||!e.senderFrame||e.senderFrame!==e.sender.mainFrame||e.senderFrame.url.split('#')[0]!==page)throw Error('Недоверенный источник');return f(e,...a)})}
 function selected(project){if(typeof project!=='string'||store.state().folder!==project)throw Error('Проект изменился');return store.project(project)}
 function idle(){if(active)throw Error('Дождитесь завершения поручения')}
-app.on('before-quit',e=>{if(shutdownComplete)return;e.preventDefault();if(quitting)return;quitting=true;active?.ac.abort();Promise.resolve(textModule?.shutdown()).catch(console.error).finally(()=>{shutdownComplete=true;app.quit()})});app.on('will-quit',()=>globalShortcut.unregisterAll());
+app.on('before-quit',e=>{if(shutdownComplete)return;e.preventDefault();if(quitting)return;quitting=true;active?.ac.abort();Promise.all([textModule?.shutdown(),moduleUI?.shutdown()]).catch(console.error).finally(()=>{shutdownComplete=true;app.quit()})});app.on('will-quit',()=>globalShortcut.unregisterAll());
 if(!app.requestSingleInstanceLock()){app.quit()}else{
  app.on('second-instance',()=>main&&show(main));
  app.whenReady().then(async()=>{
@@ -20,14 +21,30 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   tray=new Tray(nativeImage.createEmpty());tray.setTitle('VA');tray.setToolTip('VardoAI');tray.setContextMenu(Menu.buildFromTemplate([{label:'Быстрая панель',click:()=>show(panel)},{label:'Основное окно',click:()=>show(main)},{role:'quit',label:'Завершить VardoAI'}]));
   shortcut=globalShortcut.register('CommandOrControl+Shift+Space',()=>show(panel));app.on('activate',()=>show(main));
   bind('panel',()=>show(panel));bind('main',()=>show(main));
-  bind('state',async()=>{const state=store.state();return {...state,modules:await moduleInstaller.list(),moduleInstalling,project:state.folder?store.project(state.folder):null,policy:state.folder?store.policy(state.folder):null,busy:!!active,shortcut,secrets:secrets.status(),textModule:textModule.status()}});
+  const {createModuleUIService}=await import('./module-ui.mjs');
+  moduleUI=createModuleUIService({installer:moduleInstaller,currentProject:()=>quitting?null:store.state().folder,changed:refresh,invoke:async({entry,tool,args,current})=>{
+   idle();selected(entry.projectId);if(!current())throw Error('STALE_UI');
+   const id=store.begin('Module UI · '+tool,entry.id,'supplied JSON'),ac=new AbortController();active={id,ac};const abort=()=>ac.abort();entry.ac.signal.addEventListener('abort',abort,{once:true});refresh();
+   try{
+    const {createCoreUIBroker}=await import('../core/module-ui-broker.mjs');
+    const snapshot={runId:id,projectId:entry.projectId,...store.epochs(entry.projectId)};
+    const broker=createCoreUIBroker({worker:entry.worker,installationId:entry.lease.installationId,snapshot,current:()=>({active:active?.id===id&&!quitting&&current(),...store.epochs(entry.projectId)}),policy:()=>store.policy(entry.projectId),signal:ac.signal,journal:m=>store.record(id,'sdk-ui:'+(m.kind??'Receipt'),JSON.stringify(m)),approve:async preview=>{
+     store.update(id,'Ожидает подтверждения',tool);refresh();const answer=await dialog.showMessageBox(main,{type:'question',title:'Разрешение Module UI',message:'Вызов инструмента из экрана модуля',detail:JSON.stringify(preview,null,2)+'\n\nТолько переданный JSON; декларации не ограничивают ambient OS-права доверенного worker.',buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal:ac.signal});return answer.response===1&&!ac.signal.aborted;
+    }});
+    const result=await broker.invoke(tool,args);store.update(id,'Завершено',JSON.stringify(result.output));return result;
+   }catch(error){store.update(id,['POLICY_DENIED','APPROVAL_DENIED'].includes(error.code)?'Отклонено':['CANCELLED','STALE_SCOPE'].includes(error.code)?'Остановлено':'Ошибка',error.code??'MODULE_FAILED');throw error;}
+   finally{entry.ac.signal.removeEventListener('abort',abort);active=null;refresh();}
+  }});
+  bind('openModuleUI',(e,...args)=>{idle();if(args.length!==1)throw Error('INVALID_UI_REQUEST');return moduleUI.open(args[0],BrowserWindow.fromWebContents(e.sender));});
+  bind('disableModuleUI',(_,...args)=>{if(args.length!==1)throw Error('INVALID_UI_REQUEST');return moduleUI.disable(args[0]);});
+  bind('state',async()=>{const state=store.state();return {...state,modules:await moduleInstaller.list(),moduleUI:moduleUI.status(),moduleInstalling,project:state.folder?store.project(state.folder):null,policy:state.folder?store.policy(state.folder):null,busy:!!active,shortcut,secrets:secrets.status(),textModule:textModule.status()}});
   // Installer authority stays in the trusted host. Renderer cannot supply trust,
   // review IDs, filesystem destinations or activation flags.
   async function installModule(e,load){
    if(moduleInstalling)throw Error('Установка уже выполняется');moduleInstalling=true;refresh();let review;
    try{
     review=await load();if(!review)return {cancelled:true};if(quitting)throw Error('Приложение завершается');
-    const detail='Источник (данные пакета не являются разрешениями):\n'+JSON.stringify(review.origin)+'\n\n'+JSON.stringify({name:review.manifest.name,id:review.manifest.id,version:review.manifest.version,tools:review.manifest.tools.map(t=>({name:t.name,effect:t.effect,capabilities:t.capabilities}))},null,2)+'\n\nSHA-256 пакета: '+review.revision+'\nSHA-256 manifest: '+review.manifestHash+'\nРазмер: '+review.bytes+' bytes; записей: '+review.entries+'\n\nHash не подтверждает добросовестность автора. Worker — доверенный исполняемый код с правами текущего пользователя, не OS sandbox. Установщик не запускает код, hooks, сборку или установку зависимостей. Пакет останется installed_disabled: это не выдаёт прав инструментам и не запускает worker. Отдельная активация/экран внешних модулей пока не подключены.';
+    const detail='Источник (данные пакета не являются разрешениями):\n'+JSON.stringify(review.origin)+'\n\n'+JSON.stringify({name:review.manifest.name,id:review.manifest.id,version:review.manifest.version,ui:review.manifest.ui??null,tools:review.manifest.tools.map(t=>({name:t.name,effect:t.effect,capabilities:t.capabilities}))},null,2)+'\n\nSHA-256 пакета: '+review.revision+'\nSHA-256 manifest: '+review.manifestHash+'\nРазмер: '+review.bytes+' bytes; записей: '+review.entries+'\n\nHash не подтверждает добросовестность автора. Worker — доверенный исполняемый код с правами текущего пользователя, не OS sandbox. Установщик не запускает код, hooks, сборку или установку зависимостей. Пакет останется installed_disabled: это не выдаёт прав инструментам и не запускает worker. Отдельный optional экран запускается только по отдельному native-подтверждению для выбранного проекта.';
     const answer=await dialog.showMessageBox(BrowserWindow.fromWebContents(e.sender),{type:'warning',title:'Проверка модуля VardoAI',message:'Доверять выбранным байтам и установить отключённый пакет?',detail,buttons:['Отмена','Доверять и установить отключённым'],defaultId:0,cancelId:0});
     if(answer.response!==1||quitting){await moduleInstaller.discard(review.reviewId);review=null;return {cancelled:true};}
     const result=await moduleInstaller.commit({reviewId:review.reviewId,revision:review.revision,trust:true});review=null;return result;
