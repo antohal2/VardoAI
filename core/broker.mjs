@@ -11,12 +11,12 @@ export function createToolBroker({snapshot,currentEpochs,policy=()=>({mode:'rule
  const gate=channel(snapshot,currentEpochs),actions=new WeakMap(),grants=new WeakMap(),pending=new Set();
  function record(message){const ret=journal(message);if(ret&&typeof ret.then==='function')throw fail('ASYNC_JOURNAL','Contract journal must be synchronous')}
  function fresh(){checkCancelled(signal);gate.fresh()}
- function decision(a){return effectivePermission({projectId:snapshot.projectId,tool:a.invocation.tool,resource:a.resource,policy:policy()})}
+ function decision(a){const rules=policy();const decisions=a.resources.map(resource=>effectivePermission({projectId:snapshot.projectId,tool:a.invocation.tool,resource,policy:rules}));return decisions.includes('deny')?'deny':decisions.includes('ask')?'ask':'allow'}
  function receipt(a,outcome,detail={}){record(gate.receipt(a.invocation,outcome,{...detail,path:a.resource}))}
  function blocked(a,error){pending.delete(a);try{receipt(a,'cancelled_before_dispatch',{code:error.code||'BROKER_FAILED'})}catch{}return error}
  function cancelPending(error){for(const a of pending)blocked(a,error)}
  function known(action){const a=actions.get(action);if(!a)throw fail('UNBOUND_INVOCATION','Invocation not issued by this broker');return a}
- function prepare(tool,args,resource){fresh();if(typeof resource!=='string'||!path.isAbsolute(resource)||path.normalize(resource)!==resource||resource.includes('\0'))throw fail('SCOPE_DENIED','Canonical absolute resource required');const invocation=gate.invocation(tool,args);const action=Object.freeze({invocation,resource});actions.set(action,action);pending.add(action);record(invocation);receipt(action,'prepared');return action}
+ function prepare(tool,args,resource,resources=[resource]){fresh();if(!Array.isArray(resources)||!resources.length||resources[0]!==resource||resources.some(r=>typeof r!=='string'||!path.isAbsolute(r)||path.normalize(r)!==r||r.includes('\0')))throw fail('SCOPE_DENIED','Canonical absolute resources required');const invocation=gate.invocation(tool,args);const action=Object.freeze({invocation,resource,resources:Object.freeze([...resources])});actions.set(action,action);pending.add(action);record(invocation);receipt(action,'prepared');return action}
  async function authorize(action,preview={}){const a=known(action);try{
   fresh();const initial=decision(a);if(initial==='deny')throw fail('POLICY_DENIED','Action denied by effective policy');
   const exact=createActionGrant(a.invocation,{clock,ttl,resource:a.resource});
@@ -38,7 +38,7 @@ export function createToolBroker({snapshot,currentEpochs,policy=()=>({mode:'rule
    result=gate.dispatch(a.invocation,()=>{dispatched=true;return effect(guard)});
    if(result&&typeof result.then==='function')throw fail('ASYNC_EFFECT','Broker effects must synchronously return verified outcomes');
    const detail={};if(typeof result?.path==='string')detail.path=result.path;if(typeof result?.sha256==='string')detail.sha256=result.sha256;else if(a.invocation.tool==='files_create_markdown')detail.sha256=a.invocation.args.sha256;
-   try{receipt(a,'succeeded',detail)}catch(cause){if(a.invocation.tool==='files_create_markdown')throw Object.assign(fail('WRITE_UNKNOWN','Write returned but durable receipt failed'),{path:result?.path,cause});throw cause}
+   try{receipt(a,'succeeded',detail)}catch(cause){if(['files_create_markdown','files_write_text','files_move'].includes(a.invocation.tool))throw Object.assign(fail('WRITE_UNKNOWN','Write returned but durable receipt failed'),{path:result?.path,cause});throw cause}
    pending.delete(a);return result;
   }catch(error){pending.delete(a);try{receipt(a,!dispatched?'cancelled_before_dispatch':error.code==='WRITE_UNKNOWN'?'unknown':'failed',{code:error.code||'BROKER_FAILED',...(error.path?{path:error.path}:{})})}catch{}throw error}
  }

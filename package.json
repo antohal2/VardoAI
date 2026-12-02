@@ -5,6 +5,8 @@
   "private": true,
   "main": "desktop/main.cjs",
   "scripts": {
+    "build:files": "node scripts/build-files.mjs",
+    "prestart": "npm run build:files",
     "start": "electron .",
     "package": "node scripts/package.mjs",
     "test": "node --test tests/*.test.mjs core/*.test.mjs",

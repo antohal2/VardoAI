@@ -35,6 +35,22 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   bind('setPolicy',async(e,project,rule)=>{selected(project);require('../core/policy.cjs').validateRule(rule);if(rule.project!==null&&rule.project!==project)throw Error('Policy project mismatch');return confirmPolicy(e,project,JSON.stringify(rule,null,2),()=>store.setPolicy(project,rule))});
   bind('removePolicy',async(e,project,id)=>{selected(project);const rule=store.policy(project).rules.find(r=>r.id===id);if(!rule)throw Error('Unknown policy');return confirmPolicy(e,project,'Удалить правило: '+JSON.stringify(rule),()=>store.removePolicy(project,id))});
   bind('setMode',async(e,project,mode)=>{selected(project);if(!require('../core/policy.cjs').modes.includes(mode))throw Error('Invalid autonomy mode');return confirmPolicy(e,project,'Режим: '+mode,()=>store.setMode(project,mode))});
+  const filesCursors=new Map();
+  bind('files',async(e,request)=>{
+   idle();const {folder}=store.state();if(!folder)throw Error('Выберите проект');selected(folder);
+   const {makeRun,validateFilesRequest}=await import('../core/contracts.mjs');try{validateFilesRequest(request)}catch(error){return {ok:false,code:error.code??'INVALID_INPUT',message:error.message}}idle();selected(folder);
+   const {createToolBroker}=await import('../core/broker.mjs'),{createFilesService}=await import('../core/files.mjs');idle();selected(folder);
+   const id=store.begin('Files · '+request.operation,'Files v1',request.path??request.query??''),ac=new AbortController();active={id,ac};refresh();
+   try{
+    const snapshot=makeRun({runId:id,projectId:folder,model:'Files v1',connectionId:'files',...store.epochs(folder)});store.record(id,'v1:Run',JSON.stringify(snapshot));
+    const broker=createToolBroker({snapshot,currentEpochs:()=>store.epochs(folder),policy:()=>store.policy(folder),signal:ac.signal,journal:m=>store.record(id,'v1:'+m.kind,JSON.stringify(m)),approve:async preview=>{
+     store.update(id,'Ожидает подтверждения',preview.resource);refresh();const answer=await dialog.showMessageBox(BrowserWindow.fromWebContents(e.sender),{type:'question',title:'Разрешение Files',message:preview.tool+' · '+preview.resource,detail:(preview.summary??preview.purpose??'')+'\nAction digest: '+preview.actionDigest+'\n\n'+(preview.text??''),buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal:ac.signal});return answer.response===1&&!ac.signal.aborted;
+    }});
+    const service=createFilesService({broker,projectId:folder,projectContext:()=>store.project(folder),currentEpochs:()=>store.epochs(folder),signal:ac.signal,cursors:filesCursors});
+    const result=await service.execute(request);store.update(id,'Завершено',result.path??JSON.stringify({count:result.items?.length,completeness:result.completeness}));return {ok:true,...result,capabilities:service.capabilities};
+   }catch(error){store.update(id,error.code==='WRITE_UNKNOWN'?'Нужна проверка результата':error.code==='CANCELLED'?'Остановлено':error.code==='APPROVAL_DENIED'?'Отклонено':'Ошибка',[error.code,error.message,error.path].filter(Boolean).join(' · '));return {ok:false,code:error.code??'FILES_FAILED',message:error.message,...(error.path?{path:error.path}:{}),...(error.currentRevision?{currentRevision:error.currentRevision}:{})};}
+   finally{active=null;refresh()}
+  });
   bind('models',async()=>{const {listModels}=await import('../core/lmstudio.mjs');models=(await listModels()).filter(x=>! /embedding/i.test(x));return models});
   bind('cancel',()=>{if(active){active.ac.abort();store.update(active.id,'Останавливается');refresh()}});
   bind('send',async(e,req)=>{

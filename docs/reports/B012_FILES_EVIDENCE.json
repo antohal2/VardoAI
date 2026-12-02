@@ -1,0 +1,1528 @@
+{
+  "observedAt": "2026-12-02T10:23:50.437Z",
+  "kind": "packaged-macOS-native-files-synthetic-fixtures",
+  "root": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd",
+  "executablePath": "/Users/apetrenko/dev/VardoAI/dist/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+  "packageHashes": {
+    "core/files-helper": "482fffde0de70a6b6d75a9aedcc704b8f22be280be19ed7c5f14dc96033d75c3",
+    "core/files.mjs": "353dbade355d7a2f0fe4ddd6d23ad399c3bdfbe7aba2a6a1d0bc99768ef4a99d",
+    "core/broker.mjs": "94c1c905cf2b9b7481399ec2bc2800e99054350687359feab99c409015520828",
+    "core/contracts.mjs": "787c7ec2e370b97801f1bed0461273641c1eca1e3b822d3c13da89c13eb54560",
+    "core/policy.cjs": "ee75c3cb43d3f0ecaffec5d54e833ca2679a701a2250c79c8a4bc4cf4aa82773",
+    "desktop/main.cjs": "e94c626709f994b7e581971c942231abb52238b7d6acbd2e4ae94df238d8e4bd",
+    "desktop/preload.cjs": "cc6b2763537e7a0687b3bcf4d5eecaa9d69f449a6c0de6d32d251dc7f3e8a7f6",
+    "desktop/ui.js": "542654f6cb4f94cf33e2add2f89cf2ebd75ec3f83571c53f0b1972015682614e"
+  },
+  "sourceHashes": {
+    "core/files.mjs": "353dbade355d7a2f0fe4ddd6d23ad399c3bdfbe7aba2a6a1d0bc99768ef4a99d",
+    "core/broker.mjs": "94c1c905cf2b9b7481399ec2bc2800e99054350687359feab99c409015520828",
+    "core/contracts.mjs": "787c7ec2e370b97801f1bed0461273641c1eca1e3b822d3c13da89c13eb54560",
+    "core/policy.cjs": "ee75c3cb43d3f0ecaffec5d54e833ca2679a701a2250c79c8a4bc4cf4aa82773",
+    "desktop/main.cjs": "e94c626709f994b7e581971c942231abb52238b7d6acbd2e4ae94df238d8e4bd",
+    "desktop/preload.cjs": "cc6b2763537e7a0687b3bcf4d5eecaa9d69f449a6c0de6d32d251dc7f3e8a7f6",
+    "desktop/ui.js": "542654f6cb4f94cf33e2add2f89cf2ebd75ec3f83571c53f0b1972015682614e",
+    "native/files-helper.m": "9d6e5dcdb6a0c9ea10f7ceeb9970c1e03911a71e4c2b6e88e9c7534799f22c13",
+    "scripts/build-files.mjs": "96891a69dd3e23424e533c5de602b7ce73b58d712c56128f5c228ba1bc5afd11"
+  },
+  "approvalDialogs": [
+    {
+      "message": "files_read_text · /Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt",
+      "detail": "{\"operation\":\"read_text\",\"rootId\":\"/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project\",\"path\":\"brief.txt\"}\nAction digest: 5ecd93768230afe9ddeb40bff486ecbec2239f9098fb1ad3b914f5bc1a5d2098\n\n"
+    },
+    {
+      "message": "files_search_text · /Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "detail": "needle\nAction digest: 60f0e467bb24283c3ef3061f4f3525ff3ca6eded0861e14a60fe7094403ef089\n\n"
+    },
+    {
+      "message": "files_list · /Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "detail": "\nAction digest: af069d8f821f5784211292731d17b2accd3b1e2254aaadfc1022e6b68b7a5141\n\n"
+    },
+    {
+      "message": "files_search_text · /Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt",
+      "detail": "\nAction digest: 46ec4e3f27a5d9ec6fd57b124c19cc8b6848601a58d2d79a0e917fbbfb0b0959\n\n"
+    },
+    {
+      "message": "files_read_text · /Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt",
+      "detail": "{\"operation\":\"read_text\",\"rootId\":\"/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project\",\"path\":\"brief.txt\"}\nAction digest: e35241c0903472870149f1bcd1e4c3c4039a4b9c4f432d4393d18bb6a7ff531f\n\n"
+    },
+    {
+      "message": "files_list · /Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/sub",
+      "detail": "\nAction digest: fddaee2e6357e8d8a6649441638c59d0b340cfc80051acd64035feac5227abad\n\n"
+    },
+    {
+      "message": "files_write_text · /Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/sub/result.md",
+      "detail": "UTF-8 bytes: 21; expected revision: absent\nAction digest: 9768e807de54617298a6db214c76cd46cd34d3763a2542126a7cbd9077379df6\n\nVerified create B012\n"
+    },
+    {
+      "message": "files_write_text · /Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/sub/result.md",
+      "detail": "UTF-8 bytes: 7; expected revision: absent\nAction digest: e02d28a7b903ad11447706dba809503c7c3f59d6dd00ecd151d768583b4e079b\n\nCLOBBER"
+    },
+    {
+      "message": "files_write_text · /Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt",
+      "detail": "UTF-8 bytes: 6; expected revision: cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4\nAction digest: 12be90e30a030dceca0cc6859cf684bfa2d8baffdddecb2fc0fa796948e6724d\n\nunsafe"
+    },
+    {
+      "message": "files_write_text · /Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt",
+      "detail": "UTF-8 bytes: 6; expected revision: 1b28a2a54e3964b4ac881b8b024ae18537c672fb6e86936f329ca86602450e39\nAction digest: ad47b14a8fd7a2622c5fc0dd3ab550f1ac38e419c0cd13309a491e8911cffff3\n\nunsafe"
+    },
+    {
+      "message": "files_move · /Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/sub/result.md",
+      "detail": "{\"operation\":\"move\",\"rootId\":\"/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project\",\"path\":\"sub/result.md\",\"destinationRootId\":\"/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project\",\"destination\":\"sub/moved.md\",\"expectedRevision\":\"0196f0459d221fc45a1c76389cbe052e6c9574d6fac6978822a4366239c59233\"}\nAction digest: 74e0cf5e8c0f0cfff113caeb5d5a7113f74fae2e25d8577f5de26b1345887acf\n\n"
+    },
+    {
+      "message": "files_move · /Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt",
+      "detail": "{\"operation\":\"move\",\"rootId\":\"/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project\",\"path\":\"brief.txt\",\"destinationRootId\":\"/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project\",\"destination\":\"sub/moved.md\",\"expectedRevision\":\"1b28a2a54e3964b4ac881b8b024ae18537c672fb6e86936f329ca86602450e39\"}\nAction digest: 98baea6c4fb8e41738c9a0038a018cb4a64472e3b8362b4bbbf8087d489b6980\n\n"
+    },
+    {
+      "message": "Изменить сохраняемые права?",
+      "detail": "{\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project\",\n  \"scope\": \"resource\",\n  \"resource\": \"/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/denied.txt\",\n  \"tool\": \"files_move\",\n  \"decision\": \"deny\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+    },
+    {
+      "message": "files_write_text · /Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/cancelled.txt",
+      "detail": "UTF-8 bytes: 2; expected revision: absent\nAction digest: 4652080ebc68b20ebfc12f4c368ffa3b2cca790556656d831782a3327cc37bb7\n\nno"
+    },
+    {
+      "message": "files_move · /Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt",
+      "detail": "{\"operation\":\"move\",\"rootId\":\"/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project\",\"path\":\"brief.txt\",\"destinationRootId\":\"/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project\",\"destination\":\"stale.txt\",\"expectedRevision\":\"1b28a2a54e3964b4ac881b8b024ae18537c672fb6e86936f329ca86602450e39\"}\nAction digest: f9475674c249f394066933b6fd826c306cb1540ff8f3a6e65a843935c1ac46ae\n\n"
+    },
+    {
+      "message": "files_write_text · /Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/unknown.txt",
+      "detail": "UTF-8 bytes: 24; expected revision: absent\nAction digest: f13af27458d41b84d91965d3bc3728f62f7234db4b4a81b304fd85be14e0f63b\n\nEFFECT ACTUALLY HAPPENED"
+    }
+  ],
+  "invocations": [
+    {
+      "version": 1,
+      "runId": "128f984c-4e0c-4068-9eea-2ba245612e03",
+      "sessionId": "63a34799-2a29-49b4-a1bf-22b8a9e356ff",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "ToolInvocation",
+      "invocationId": "ab4eefc1-359d-463b-9401-ccb39cdadedd",
+      "tool": "files_write_text",
+      "args": {
+        "rootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "path": "sub/result.md",
+        "expectedRevision": null,
+        "sha256": "d5cb97d13a2e0d956f783f1422ebe0c8fe63edaefed5b1078b0f62626f9177ab"
+      }
+    },
+    {
+      "version": 1,
+      "runId": "1a917d4e-db0b-4c62-990f-c217dd817452",
+      "sessionId": "df1ff10e-f0b4-4766-bc38-d196c6f2bfe3",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 2,
+      "capabilityEpoch": 3,
+      "kind": "ToolInvocation",
+      "invocationId": "e9c690e0-2ea2-4da6-ba98-759d15ae6b22",
+      "tool": "files_write_text",
+      "args": {
+        "rootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "path": "cancelled.txt",
+        "expectedRevision": null,
+        "sha256": "9390298f3fb0c5b160498935d79cb139aef28e1c47358b4bbba61862b9c26e59"
+      }
+    },
+    {
+      "version": 1,
+      "runId": "20baf9f4-313f-4cea-9634-ebf469367182",
+      "sessionId": "579853d8-5ce8-4d33-9517-44ca9c2cc51c",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "ToolInvocation",
+      "invocationId": "e4c9f530-d58d-42d8-a340-0b1e4bb28774",
+      "tool": "files_read_text",
+      "args": {
+        "rootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "path": "brief.txt"
+      }
+    },
+    {
+      "version": 1,
+      "runId": "9cd10926-3f6e-4969-9cb4-7ff014e4cca9",
+      "sessionId": "b047b2fa-cc12-4431-a019-29a925710b9a",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "ToolInvocation",
+      "invocationId": "959080ce-9d69-46ce-9e7f-073fe53db0b6",
+      "tool": "files_write_text",
+      "args": {
+        "rootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "path": "brief.txt",
+        "expectedRevision": "cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4",
+        "sha256": "629e3fc948fb5ca55eb9f2cc1cd815703841a4f6be23b038925fbe56bdc19c24"
+      }
+    },
+    {
+      "version": 1,
+      "runId": "aac4384d-c9cd-49c2-b90e-073dc7e0c8b0",
+      "sessionId": "4dc4cc65-a56f-4528-8836-ad2a2f2d05a0",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "ToolInvocation",
+      "invocationId": "6a97477d-9eee-45a9-baca-193ac3f84a6e",
+      "tool": "files_write_text",
+      "args": {
+        "rootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "path": "sub/result.md",
+        "expectedRevision": null,
+        "sha256": "0196f0459d221fc45a1c76389cbe052e6c9574d6fac6978822a4366239c59233"
+      }
+    },
+    {
+      "version": 1,
+      "runId": "b6a540f1-a95a-4d69-b9d1-b85340f06138",
+      "sessionId": "468145f4-a81d-4bfe-a573-49a87beb6f16",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 2,
+      "capabilityEpoch": 3,
+      "kind": "ToolInvocation",
+      "invocationId": "9f12ebf3-21e8-4d87-b42e-cf1453d9a41a",
+      "tool": "files_write_text",
+      "args": {
+        "rootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "path": "unknown.txt",
+        "expectedRevision": null,
+        "sha256": "7956565e7b7c0e7cbafba450faa8ad309dbb275bd498beed443cda59809e0db4"
+      }
+    },
+    {
+      "version": 1,
+      "runId": "cb1d023c-3609-475c-9ebf-bf38ea878721",
+      "sessionId": "e0ea8194-c9d8-4fb9-842e-e7be479e1697",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 2,
+      "capabilityEpoch": 3,
+      "kind": "ToolInvocation",
+      "invocationId": "da3073fd-feef-4f2d-8096-2e6ec84dde25",
+      "tool": "files_move",
+      "args": {
+        "rootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "path": "brief.txt",
+        "destinationRootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "destination": "denied.txt",
+        "expectedRevision": "1b28a2a54e3964b4ac881b8b024ae18537c672fb6e86936f329ca86602450e39"
+      }
+    },
+    {
+      "version": 1,
+      "runId": "d3dc586a-1aab-4646-96f3-0e8112f841ae",
+      "sessionId": "0fca4ed5-0406-431b-be04-5ae64f8afdec",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "ToolInvocation",
+      "invocationId": "39d5985e-bccb-41fc-b8cf-b2a3cb03628d",
+      "tool": "files_move",
+      "args": {
+        "rootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "path": "sub/result.md",
+        "destinationRootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "destination": "sub/moved.md",
+        "expectedRevision": "0196f0459d221fc45a1c76389cbe052e6c9574d6fac6978822a4366239c59233"
+      }
+    },
+    {
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "ToolInvocation",
+      "invocationId": "4452d2f7-65e6-42f2-91ac-32b69492e1f7",
+      "tool": "files_search_text",
+      "args": {
+        "rootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "limit": 25,
+        "cursor": null,
+        "query": "needle"
+      }
+    },
+    {
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "ToolInvocation",
+      "invocationId": "21cdf0fb-3757-4945-ab84-208fc73be800",
+      "tool": "files_list",
+      "args": {
+        "rootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "path": "",
+        "limit": 100,
+        "cursor": null
+      }
+    },
+    {
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "ToolInvocation",
+      "invocationId": "e78370f7-6a63-4b34-a911-407ebb6e485a",
+      "tool": "files_search_text",
+      "args": {
+        "rootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "limit": 25,
+        "cursor": null,
+        "query": "needle"
+      }
+    },
+    {
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "ToolInvocation",
+      "invocationId": "3cfc7c7e-bc2e-4a63-8f79-7b2c5156481a",
+      "tool": "files_read_text",
+      "args": {
+        "rootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "path": "brief.txt"
+      }
+    },
+    {
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "ToolInvocation",
+      "invocationId": "4b360301-db77-4c16-9360-6018f6281780",
+      "tool": "files_list",
+      "args": {
+        "rootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "path": "sub",
+        "limit": 100,
+        "cursor": null
+      }
+    },
+    {
+      "version": 1,
+      "runId": "e288e143-a55d-46f8-935b-1c9e15675c69",
+      "sessionId": "d0bae35f-2f56-4d09-ad26-6a7224592eb9",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 2,
+      "capabilityEpoch": 3,
+      "kind": "ToolInvocation",
+      "invocationId": "892a8d8e-af23-48a7-bb1d-3bc8ec5c0707",
+      "tool": "files_move",
+      "args": {
+        "rootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "path": "brief.txt",
+        "destinationRootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "destination": "stale.txt",
+        "expectedRevision": "1b28a2a54e3964b4ac881b8b024ae18537c672fb6e86936f329ca86602450e39"
+      }
+    },
+    {
+      "version": 1,
+      "runId": "edb1baab-7192-460b-b621-df26c83fdf1b",
+      "sessionId": "0d342bc2-f47f-4150-a495-7bd03b18392b",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "ToolInvocation",
+      "invocationId": "85490824-71d5-400e-a02f-a749ee1d6945",
+      "tool": "files_move",
+      "args": {
+        "rootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "path": "brief.txt",
+        "destinationRootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "destination": "sub/moved.md",
+        "expectedRevision": "1b28a2a54e3964b4ac881b8b024ae18537c672fb6e86936f329ca86602450e39"
+      }
+    },
+    {
+      "version": 1,
+      "runId": "f0f5373a-c907-4d78-9567-5ccf9b1d5ebe",
+      "sessionId": "2342c26e-5adc-4e61-910c-81142a698519",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "ToolInvocation",
+      "invocationId": "8a87ecef-b305-46e7-9bdb-75186d5d3558",
+      "tool": "files_write_text",
+      "args": {
+        "rootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "path": "brief.txt",
+        "expectedRevision": "1b28a2a54e3964b4ac881b8b024ae18537c672fb6e86936f329ca86602450e39",
+        "sha256": "629e3fc948fb5ca55eb9f2cc1cd815703841a4f6be23b038925fbe56bdc19c24"
+      }
+    }
+  ],
+  "synthetic": [
+    "folder picker answers",
+    "native approval answers",
+    "held approvals",
+    "discarded native helper response after actual effect"
+  ],
+  "cases": [
+    {
+      "label": "trusted-ui-read-utf8-revision",
+      "status": "PASS",
+      "revision": "1b28a2a54e3964b4ac881b8b024ae18537c672fb6e86936f329ca86602450e39"
+    },
+    {
+      "label": "trusted-ui-search-line-pointer",
+      "status": "PASS"
+    },
+    {
+      "label": "trusted-ui-staged-create-readback",
+      "status": "PASS"
+    },
+    {
+      "label": "create-collision-preserved",
+      "result": {
+        "ok": false,
+        "code": "DESTINATION_EXISTS",
+        "message": "No-clobber publication refused"
+      }
+    },
+    {
+      "label": "stale-revision-current-hash",
+      "result": {
+        "ok": false,
+        "code": "REVISION_CONFLICT",
+        "message": "Expected content revision differs; reread and obtain a new decision",
+        "currentRevision": "1b28a2a54e3964b4ac881b8b024ae18537c672fb6e86936f329ca86602450e39"
+      }
+    },
+    {
+      "label": "unsafe-atomic-replacement-refused",
+      "result": {
+        "ok": false,
+        "code": "UNSUPPORTED_ATOMIC_REPLACE",
+        "message": "Conditional hash-and-replace is not an atomic filesystem primitive. Existing file, mode, ACL and xattrs left untouched; no unsafe check-then-rename fallback."
+      }
+    },
+    {
+      "label": "trusted-ui-no-clobber-move-readback-source-absent",
+      "status": "PASS"
+    },
+    {
+      "label": "move-conflict-preserves-both",
+      "result": {
+        "ok": false,
+        "code": "DESTINATION_EXISTS",
+        "message": "No-clobber move refused"
+      }
+    },
+    {
+      "label": "scope-schema-symlink-rejection",
+      "request": {
+        "operation": "read_text",
+        "rootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "path": "alias.txt"
+      },
+      "result": {
+        "ok": false,
+        "code": "SCOPE_DENIED",
+        "message": "Symlink or non-directory component denied"
+      }
+    },
+    {
+      "label": "scope-schema-symlink-rejection",
+      "request": {
+        "operation": "write_text",
+        "rootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "path": "outside/escaped.txt",
+        "text": "no",
+        "expectedRevision": null
+      },
+      "result": {
+        "ok": false,
+        "code": "SCOPE_DENIED",
+        "message": "Symlink or non-directory component denied"
+      }
+    },
+    {
+      "label": "scope-schema-symlink-rejection",
+      "request": {
+        "operation": "read_text",
+        "rootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/other",
+        "path": "secret.txt"
+      },
+      "result": {
+        "ok": false,
+        "code": "SCOPE_DENIED",
+        "message": "Root is not enabled for this project"
+      }
+    },
+    {
+      "label": "scope-schema-symlink-rejection",
+      "request": {
+        "operation": "read_text",
+        "rootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "path": "../other/secret.txt"
+      },
+      "result": {
+        "ok": false,
+        "code": "INVALID_INPUT",
+        "message": "INVALID_INPUT"
+      }
+    },
+    {
+      "label": "scope-schema-symlink-rejection",
+      "request": {
+        "operation": "read_text",
+        "rootId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+        "path": "brief.txt",
+        "approved": true
+      },
+      "result": {
+        "ok": false,
+        "code": "INVALID_INPUT",
+        "message": "INVALID_INPUT"
+      }
+    },
+    {
+      "label": "destination-policy-deny",
+      "result": {
+        "ok": false,
+        "code": "POLICY_DENIED",
+        "message": "Action denied by effective policy"
+      }
+    },
+    {
+      "label": "cancel-during-approval-no-effect",
+      "result": {
+        "ok": false,
+        "code": "CANCELLED",
+        "message": "Approval wait cancelled"
+      }
+    },
+    {
+      "label": "source-changes-during-exact-approval",
+      "result": {
+        "ok": false,
+        "code": "REVISION_CONFLICT",
+        "message": "Expected content revision differs; reread and obtain a new decision",
+        "currentRevision": "b6f00f283e24783b68eb63deb8c6f492dfafd29a45a11fa7c2725869596f81f4"
+      }
+    },
+    {
+      "label": "synthetic-dropped-helper-response-real-effect-unknown",
+      "result": {
+        "ok": false,
+        "code": "WRITE_UNKNOWN",
+        "message": "Mutation helper outcome unconfirmed; inspect both paths before retry",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/unknown.txt"
+      }
+    },
+    {
+      "label": "untrusted-window-files-ipc-denied",
+      "result": "Error invoking remote method 'v:files': Error: Недоверенный источник"
+    },
+    {
+      "label": "files-history-and-unknown-survive-restart",
+      "status": "PASS"
+    }
+  ],
+  "receipts": [
+    {
+      "run": "128f984c-4e0c-4068-9eea-2ba245612e03",
+      "version": 1,
+      "runId": "128f984c-4e0c-4068-9eea-2ba245612e03",
+      "sessionId": "63a34799-2a29-49b4-a1bf-22b8a9e356ff",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "8dab7b62-3457-4394-9b12-a7b8292a5b8a",
+      "invocationId": "ab4eefc1-359d-463b-9401-ccb39cdadedd",
+      "outcome": "prepared",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/sub/result.md"
+      }
+    },
+    {
+      "run": "128f984c-4e0c-4068-9eea-2ba245612e03",
+      "version": 1,
+      "runId": "128f984c-4e0c-4068-9eea-2ba245612e03",
+      "sessionId": "63a34799-2a29-49b4-a1bf-22b8a9e356ff",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "093e212e-07ea-4963-84e7-3a1700c8a87f",
+      "invocationId": "ab4eefc1-359d-463b-9401-ccb39cdadedd",
+      "outcome": "authorized",
+      "detail": {
+        "sha256": "e02d28a7b903ad11447706dba809503c7c3f59d6dd00ecd151d768583b4e079b",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/sub/result.md"
+      }
+    },
+    {
+      "run": "128f984c-4e0c-4068-9eea-2ba245612e03",
+      "version": 1,
+      "runId": "128f984c-4e0c-4068-9eea-2ba245612e03",
+      "sessionId": "63a34799-2a29-49b4-a1bf-22b8a9e356ff",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "bb84b32f-29ec-44c9-a551-029ff880bd2a",
+      "invocationId": "ab4eefc1-359d-463b-9401-ccb39cdadedd",
+      "outcome": "dispatched",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/sub/result.md"
+      }
+    },
+    {
+      "run": "128f984c-4e0c-4068-9eea-2ba245612e03",
+      "version": 1,
+      "runId": "128f984c-4e0c-4068-9eea-2ba245612e03",
+      "sessionId": "63a34799-2a29-49b4-a1bf-22b8a9e356ff",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "af5d0f47-7cbb-4d6a-831f-1cb2e0df59ef",
+      "invocationId": "ab4eefc1-359d-463b-9401-ccb39cdadedd",
+      "outcome": "failed",
+      "detail": {
+        "code": "DESTINATION_EXISTS",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/sub/result.md"
+      }
+    },
+    {
+      "run": "1a917d4e-db0b-4c62-990f-c217dd817452",
+      "version": 1,
+      "runId": "1a917d4e-db0b-4c62-990f-c217dd817452",
+      "sessionId": "df1ff10e-f0b4-4766-bc38-d196c6f2bfe3",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 2,
+      "capabilityEpoch": 3,
+      "kind": "Receipt",
+      "receiptId": "076475d1-8570-49a6-8a4b-6acddcd21f91",
+      "invocationId": "e9c690e0-2ea2-4da6-ba98-759d15ae6b22",
+      "outcome": "prepared",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/cancelled.txt"
+      }
+    },
+    {
+      "run": "1a917d4e-db0b-4c62-990f-c217dd817452",
+      "version": 1,
+      "runId": "1a917d4e-db0b-4c62-990f-c217dd817452",
+      "sessionId": "df1ff10e-f0b4-4766-bc38-d196c6f2bfe3",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 2,
+      "capabilityEpoch": 3,
+      "kind": "Receipt",
+      "receiptId": "3326cb6f-03e0-4906-ad51-b07751511f35",
+      "invocationId": "e9c690e0-2ea2-4da6-ba98-759d15ae6b22",
+      "outcome": "cancelled_before_dispatch",
+      "detail": {
+        "code": "CANCELLED",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/cancelled.txt"
+      }
+    },
+    {
+      "run": "20baf9f4-313f-4cea-9634-ebf469367182",
+      "version": 1,
+      "runId": "20baf9f4-313f-4cea-9634-ebf469367182",
+      "sessionId": "579853d8-5ce8-4d33-9517-44ca9c2cc51c",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "e1e02bbb-2f28-4c3e-b920-3eb330155129",
+      "invocationId": "e4c9f530-d58d-42d8-a340-0b1e4bb28774",
+      "outcome": "prepared",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "20baf9f4-313f-4cea-9634-ebf469367182",
+      "version": 1,
+      "runId": "20baf9f4-313f-4cea-9634-ebf469367182",
+      "sessionId": "579853d8-5ce8-4d33-9517-44ca9c2cc51c",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "300d3fd7-decc-465c-bb8e-f3cc22f220fc",
+      "invocationId": "e4c9f530-d58d-42d8-a340-0b1e4bb28774",
+      "outcome": "authorized",
+      "detail": {
+        "sha256": "5ecd93768230afe9ddeb40bff486ecbec2239f9098fb1ad3b914f5bc1a5d2098",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "20baf9f4-313f-4cea-9634-ebf469367182",
+      "version": 1,
+      "runId": "20baf9f4-313f-4cea-9634-ebf469367182",
+      "sessionId": "579853d8-5ce8-4d33-9517-44ca9c2cc51c",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "849539d9-c27f-483a-8fbd-1e1423cb1f37",
+      "invocationId": "e4c9f530-d58d-42d8-a340-0b1e4bb28774",
+      "outcome": "dispatched",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "20baf9f4-313f-4cea-9634-ebf469367182",
+      "version": 1,
+      "runId": "20baf9f4-313f-4cea-9634-ebf469367182",
+      "sessionId": "579853d8-5ce8-4d33-9517-44ca9c2cc51c",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "fd40f96b-df69-45b0-ae77-e37ef25f5124",
+      "invocationId": "e4c9f530-d58d-42d8-a340-0b1e4bb28774",
+      "outcome": "succeeded",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt",
+        "sha256": "1b28a2a54e3964b4ac881b8b024ae18537c672fb6e86936f329ca86602450e39"
+      }
+    },
+    {
+      "run": "9cd10926-3f6e-4969-9cb4-7ff014e4cca9",
+      "version": 1,
+      "runId": "9cd10926-3f6e-4969-9cb4-7ff014e4cca9",
+      "sessionId": "b047b2fa-cc12-4431-a019-29a925710b9a",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "f64a56ce-9671-45fc-8f6c-95d7d2f26550",
+      "invocationId": "959080ce-9d69-46ce-9e7f-073fe53db0b6",
+      "outcome": "prepared",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "9cd10926-3f6e-4969-9cb4-7ff014e4cca9",
+      "version": 1,
+      "runId": "9cd10926-3f6e-4969-9cb4-7ff014e4cca9",
+      "sessionId": "b047b2fa-cc12-4431-a019-29a925710b9a",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "1776a31e-21ea-4df8-8686-b61c51aa78b9",
+      "invocationId": "959080ce-9d69-46ce-9e7f-073fe53db0b6",
+      "outcome": "authorized",
+      "detail": {
+        "sha256": "12be90e30a030dceca0cc6859cf684bfa2d8baffdddecb2fc0fa796948e6724d",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "9cd10926-3f6e-4969-9cb4-7ff014e4cca9",
+      "version": 1,
+      "runId": "9cd10926-3f6e-4969-9cb4-7ff014e4cca9",
+      "sessionId": "b047b2fa-cc12-4431-a019-29a925710b9a",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "757f14fe-7e8c-46c0-a909-a0c99ee60364",
+      "invocationId": "959080ce-9d69-46ce-9e7f-073fe53db0b6",
+      "outcome": "dispatched",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "9cd10926-3f6e-4969-9cb4-7ff014e4cca9",
+      "version": 1,
+      "runId": "9cd10926-3f6e-4969-9cb4-7ff014e4cca9",
+      "sessionId": "b047b2fa-cc12-4431-a019-29a925710b9a",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "40f8287f-4e71-4953-a5c9-0fd6ac35a303",
+      "invocationId": "959080ce-9d69-46ce-9e7f-073fe53db0b6",
+      "outcome": "failed",
+      "detail": {
+        "code": "REVISION_CONFLICT",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "aac4384d-c9cd-49c2-b90e-073dc7e0c8b0",
+      "version": 1,
+      "runId": "aac4384d-c9cd-49c2-b90e-073dc7e0c8b0",
+      "sessionId": "4dc4cc65-a56f-4528-8836-ad2a2f2d05a0",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "7af70b80-0c31-4cfd-8b65-4d6e00639bff",
+      "invocationId": "6a97477d-9eee-45a9-baca-193ac3f84a6e",
+      "outcome": "prepared",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/sub/result.md"
+      }
+    },
+    {
+      "run": "aac4384d-c9cd-49c2-b90e-073dc7e0c8b0",
+      "version": 1,
+      "runId": "aac4384d-c9cd-49c2-b90e-073dc7e0c8b0",
+      "sessionId": "4dc4cc65-a56f-4528-8836-ad2a2f2d05a0",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "7f6d307e-f9b2-4cd6-80b0-a5d9bf4143b8",
+      "invocationId": "6a97477d-9eee-45a9-baca-193ac3f84a6e",
+      "outcome": "authorized",
+      "detail": {
+        "sha256": "9768e807de54617298a6db214c76cd46cd34d3763a2542126a7cbd9077379df6",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/sub/result.md"
+      }
+    },
+    {
+      "run": "aac4384d-c9cd-49c2-b90e-073dc7e0c8b0",
+      "version": 1,
+      "runId": "aac4384d-c9cd-49c2-b90e-073dc7e0c8b0",
+      "sessionId": "4dc4cc65-a56f-4528-8836-ad2a2f2d05a0",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "5e1b0a42-cb41-455b-ba28-ea24662cb282",
+      "invocationId": "6a97477d-9eee-45a9-baca-193ac3f84a6e",
+      "outcome": "dispatched",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/sub/result.md"
+      }
+    },
+    {
+      "run": "aac4384d-c9cd-49c2-b90e-073dc7e0c8b0",
+      "version": 1,
+      "runId": "aac4384d-c9cd-49c2-b90e-073dc7e0c8b0",
+      "sessionId": "4dc4cc65-a56f-4528-8836-ad2a2f2d05a0",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "56018292-a242-46b6-93e1-539e3183943a",
+      "invocationId": "6a97477d-9eee-45a9-baca-193ac3f84a6e",
+      "outcome": "succeeded",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/sub/result.md",
+        "sha256": "0196f0459d221fc45a1c76389cbe052e6c9574d6fac6978822a4366239c59233"
+      }
+    },
+    {
+      "run": "b6a540f1-a95a-4d69-b9d1-b85340f06138",
+      "version": 1,
+      "runId": "b6a540f1-a95a-4d69-b9d1-b85340f06138",
+      "sessionId": "468145f4-a81d-4bfe-a573-49a87beb6f16",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 2,
+      "capabilityEpoch": 3,
+      "kind": "Receipt",
+      "receiptId": "3f56a4b5-22cb-4e92-b430-3991be441a70",
+      "invocationId": "9f12ebf3-21e8-4d87-b42e-cf1453d9a41a",
+      "outcome": "prepared",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/unknown.txt"
+      }
+    },
+    {
+      "run": "b6a540f1-a95a-4d69-b9d1-b85340f06138",
+      "version": 1,
+      "runId": "b6a540f1-a95a-4d69-b9d1-b85340f06138",
+      "sessionId": "468145f4-a81d-4bfe-a573-49a87beb6f16",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 2,
+      "capabilityEpoch": 3,
+      "kind": "Receipt",
+      "receiptId": "5fabe0b7-3d78-4031-b6ce-605146734343",
+      "invocationId": "9f12ebf3-21e8-4d87-b42e-cf1453d9a41a",
+      "outcome": "authorized",
+      "detail": {
+        "sha256": "f13af27458d41b84d91965d3bc3728f62f7234db4b4a81b304fd85be14e0f63b",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/unknown.txt"
+      }
+    },
+    {
+      "run": "b6a540f1-a95a-4d69-b9d1-b85340f06138",
+      "version": 1,
+      "runId": "b6a540f1-a95a-4d69-b9d1-b85340f06138",
+      "sessionId": "468145f4-a81d-4bfe-a573-49a87beb6f16",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 2,
+      "capabilityEpoch": 3,
+      "kind": "Receipt",
+      "receiptId": "2b938a71-ad70-4fd7-8469-035f68567029",
+      "invocationId": "9f12ebf3-21e8-4d87-b42e-cf1453d9a41a",
+      "outcome": "dispatched",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/unknown.txt"
+      }
+    },
+    {
+      "run": "b6a540f1-a95a-4d69-b9d1-b85340f06138",
+      "version": 1,
+      "runId": "b6a540f1-a95a-4d69-b9d1-b85340f06138",
+      "sessionId": "468145f4-a81d-4bfe-a573-49a87beb6f16",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 2,
+      "capabilityEpoch": 3,
+      "kind": "Receipt",
+      "receiptId": "00e1aa64-8edf-4878-ab6c-939ee77d0948",
+      "invocationId": "9f12ebf3-21e8-4d87-b42e-cf1453d9a41a",
+      "outcome": "unknown",
+      "detail": {
+        "code": "WRITE_UNKNOWN",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/unknown.txt"
+      }
+    },
+    {
+      "run": "cb1d023c-3609-475c-9ebf-bf38ea878721",
+      "version": 1,
+      "runId": "cb1d023c-3609-475c-9ebf-bf38ea878721",
+      "sessionId": "e0ea8194-c9d8-4fb9-842e-e7be479e1697",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 2,
+      "capabilityEpoch": 3,
+      "kind": "Receipt",
+      "receiptId": "ee3f1a68-6378-464d-ad94-b4a04bc577f3",
+      "invocationId": "da3073fd-feef-4f2d-8096-2e6ec84dde25",
+      "outcome": "prepared",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "cb1d023c-3609-475c-9ebf-bf38ea878721",
+      "version": 1,
+      "runId": "cb1d023c-3609-475c-9ebf-bf38ea878721",
+      "sessionId": "e0ea8194-c9d8-4fb9-842e-e7be479e1697",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 2,
+      "capabilityEpoch": 3,
+      "kind": "Receipt",
+      "receiptId": "7c251aad-204b-4654-b051-35e465a4ea95",
+      "invocationId": "da3073fd-feef-4f2d-8096-2e6ec84dde25",
+      "outcome": "cancelled_before_dispatch",
+      "detail": {
+        "code": "POLICY_DENIED",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "d3dc586a-1aab-4646-96f3-0e8112f841ae",
+      "version": 1,
+      "runId": "d3dc586a-1aab-4646-96f3-0e8112f841ae",
+      "sessionId": "0fca4ed5-0406-431b-be04-5ae64f8afdec",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "199b7dce-56c3-4ec9-ac91-39b402ab1c4d",
+      "invocationId": "39d5985e-bccb-41fc-b8cf-b2a3cb03628d",
+      "outcome": "prepared",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/sub/result.md"
+      }
+    },
+    {
+      "run": "d3dc586a-1aab-4646-96f3-0e8112f841ae",
+      "version": 1,
+      "runId": "d3dc586a-1aab-4646-96f3-0e8112f841ae",
+      "sessionId": "0fca4ed5-0406-431b-be04-5ae64f8afdec",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "5bcd37d6-fd10-4f6c-8e11-eaf8b91d28ff",
+      "invocationId": "39d5985e-bccb-41fc-b8cf-b2a3cb03628d",
+      "outcome": "authorized",
+      "detail": {
+        "sha256": "74e0cf5e8c0f0cfff113caeb5d5a7113f74fae2e25d8577f5de26b1345887acf",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/sub/result.md"
+      }
+    },
+    {
+      "run": "d3dc586a-1aab-4646-96f3-0e8112f841ae",
+      "version": 1,
+      "runId": "d3dc586a-1aab-4646-96f3-0e8112f841ae",
+      "sessionId": "0fca4ed5-0406-431b-be04-5ae64f8afdec",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "95e9e613-33f8-43f7-bcf8-afadf2d896d9",
+      "invocationId": "39d5985e-bccb-41fc-b8cf-b2a3cb03628d",
+      "outcome": "dispatched",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/sub/result.md"
+      }
+    },
+    {
+      "run": "d3dc586a-1aab-4646-96f3-0e8112f841ae",
+      "version": 1,
+      "runId": "d3dc586a-1aab-4646-96f3-0e8112f841ae",
+      "sessionId": "0fca4ed5-0406-431b-be04-5ae64f8afdec",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "da7f4f29-364f-453e-a1a3-03cda8f8df0a",
+      "invocationId": "39d5985e-bccb-41fc-b8cf-b2a3cb03628d",
+      "outcome": "succeeded",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/sub/result.md",
+        "sha256": "0196f0459d221fc45a1c76389cbe052e6c9574d6fac6978822a4366239c59233"
+      }
+    },
+    {
+      "run": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "51cb4e89-57c9-4e2f-b061-9a96c75b1162",
+      "invocationId": "4452d2f7-65e6-42f2-91ac-32b69492e1f7",
+      "outcome": "prepared",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project"
+      }
+    },
+    {
+      "run": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "d9982dd7-b32f-471c-93d5-53e6105312cc",
+      "invocationId": "21cdf0fb-3757-4945-ab84-208fc73be800",
+      "outcome": "prepared",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project"
+      }
+    },
+    {
+      "run": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "b1fa68ad-3cde-476d-8d22-5dc7e1572a40",
+      "invocationId": "21cdf0fb-3757-4945-ab84-208fc73be800",
+      "outcome": "authorized",
+      "detail": {
+        "sha256": "af069d8f821f5784211292731d17b2accd3b1e2254aaadfc1022e6b68b7a5141",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project"
+      }
+    },
+    {
+      "run": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "75e40376-a5a5-4faa-a2bd-2ec99fbae763",
+      "invocationId": "21cdf0fb-3757-4945-ab84-208fc73be800",
+      "outcome": "dispatched",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project"
+      }
+    },
+    {
+      "run": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "e4130398-26de-4107-8811-9444c9d9fe11",
+      "invocationId": "21cdf0fb-3757-4945-ab84-208fc73be800",
+      "outcome": "succeeded",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project"
+      }
+    },
+    {
+      "run": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "3b8cf378-78a0-47f6-a243-13e5c0c8584a",
+      "invocationId": "e78370f7-6a63-4b34-a911-407ebb6e485a",
+      "outcome": "prepared",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "6b3a9cb9-d8dc-47ec-ae99-f1dd4b75b999",
+      "invocationId": "e78370f7-6a63-4b34-a911-407ebb6e485a",
+      "outcome": "authorized",
+      "detail": {
+        "sha256": "46ec4e3f27a5d9ec6fd57b124c19cc8b6848601a58d2d79a0e917fbbfb0b0959",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "843caccb-8667-4a74-91d7-47fb170d59b4",
+      "invocationId": "e78370f7-6a63-4b34-a911-407ebb6e485a",
+      "outcome": "dispatched",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "e7763f8b-7d83-467a-a6d8-3bb5bf9ada17",
+      "invocationId": "e78370f7-6a63-4b34-a911-407ebb6e485a",
+      "outcome": "succeeded",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "bff3b53c-c0fa-4bc6-8aea-9fd535b9f87e",
+      "invocationId": "3cfc7c7e-bc2e-4a63-8f79-7b2c5156481a",
+      "outcome": "prepared",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "28015687-ca39-4287-ae99-baac869bc8e3",
+      "invocationId": "3cfc7c7e-bc2e-4a63-8f79-7b2c5156481a",
+      "outcome": "authorized",
+      "detail": {
+        "sha256": "e35241c0903472870149f1bcd1e4c3c4039a4b9c4f432d4393d18bb6a7ff531f",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "93a56f27-e26c-4e0b-a0d5-eb9848b7e977",
+      "invocationId": "3cfc7c7e-bc2e-4a63-8f79-7b2c5156481a",
+      "outcome": "dispatched",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "7a938ec6-06ba-4a9d-80ff-99b500adbba1",
+      "invocationId": "3cfc7c7e-bc2e-4a63-8f79-7b2c5156481a",
+      "outcome": "succeeded",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt",
+        "sha256": "1b28a2a54e3964b4ac881b8b024ae18537c672fb6e86936f329ca86602450e39"
+      }
+    },
+    {
+      "run": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "278686f9-bcf0-4e24-9974-1a00f8eb674e",
+      "invocationId": "4b360301-db77-4c16-9360-6018f6281780",
+      "outcome": "prepared",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/sub"
+      }
+    },
+    {
+      "run": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "66b14cf5-7705-4385-bafc-133bf21b57fa",
+      "invocationId": "4b360301-db77-4c16-9360-6018f6281780",
+      "outcome": "authorized",
+      "detail": {
+        "sha256": "fddaee2e6357e8d8a6649441638c59d0b340cfc80051acd64035feac5227abad",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/sub"
+      }
+    },
+    {
+      "run": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "bf01bc9b-99a4-4226-a071-8f656c613053",
+      "invocationId": "4b360301-db77-4c16-9360-6018f6281780",
+      "outcome": "dispatched",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/sub"
+      }
+    },
+    {
+      "run": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "e19901e1-9d69-415d-9010-bb183dd216c7",
+      "invocationId": "4b360301-db77-4c16-9360-6018f6281780",
+      "outcome": "succeeded",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/sub"
+      }
+    },
+    {
+      "run": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "011a186e-47d6-4c0e-8e4b-8c463c2bf0cc",
+      "invocationId": "4452d2f7-65e6-42f2-91ac-32b69492e1f7",
+      "outcome": "authorized",
+      "detail": {
+        "sha256": "60f0e467bb24283c3ef3061f4f3525ff3ca6eded0861e14a60fe7094403ef089",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project"
+      }
+    },
+    {
+      "run": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "73ccd5f1-e86d-48ee-bffc-950ed6cd1870",
+      "invocationId": "4452d2f7-65e6-42f2-91ac-32b69492e1f7",
+      "outcome": "dispatched",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project"
+      }
+    },
+    {
+      "run": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "version": 1,
+      "runId": "d46c1ac8-f8f5-4865-9415-54420716a2eb",
+      "sessionId": "87db160a-d8f7-4e8d-9680-f85c691d79fd",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "31b498b5-1098-417b-ab85-08227274a813",
+      "invocationId": "4452d2f7-65e6-42f2-91ac-32b69492e1f7",
+      "outcome": "succeeded",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project"
+      }
+    },
+    {
+      "run": "e288e143-a55d-46f8-935b-1c9e15675c69",
+      "version": 1,
+      "runId": "e288e143-a55d-46f8-935b-1c9e15675c69",
+      "sessionId": "d0bae35f-2f56-4d09-ad26-6a7224592eb9",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 2,
+      "capabilityEpoch": 3,
+      "kind": "Receipt",
+      "receiptId": "f186a970-a1ec-46c7-8127-a0649ecb5cef",
+      "invocationId": "892a8d8e-af23-48a7-bb1d-3bc8ec5c0707",
+      "outcome": "prepared",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "e288e143-a55d-46f8-935b-1c9e15675c69",
+      "version": 1,
+      "runId": "e288e143-a55d-46f8-935b-1c9e15675c69",
+      "sessionId": "d0bae35f-2f56-4d09-ad26-6a7224592eb9",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 2,
+      "capabilityEpoch": 3,
+      "kind": "Receipt",
+      "receiptId": "e3b4d36e-f696-42b7-82fd-eff99030ff50",
+      "invocationId": "892a8d8e-af23-48a7-bb1d-3bc8ec5c0707",
+      "outcome": "authorized",
+      "detail": {
+        "sha256": "f9475674c249f394066933b6fd826c306cb1540ff8f3a6e65a843935c1ac46ae",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "e288e143-a55d-46f8-935b-1c9e15675c69",
+      "version": 1,
+      "runId": "e288e143-a55d-46f8-935b-1c9e15675c69",
+      "sessionId": "d0bae35f-2f56-4d09-ad26-6a7224592eb9",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 2,
+      "capabilityEpoch": 3,
+      "kind": "Receipt",
+      "receiptId": "b62d25c7-616d-42aa-8f68-3be5ce01fa28",
+      "invocationId": "892a8d8e-af23-48a7-bb1d-3bc8ec5c0707",
+      "outcome": "dispatched",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "e288e143-a55d-46f8-935b-1c9e15675c69",
+      "version": 1,
+      "runId": "e288e143-a55d-46f8-935b-1c9e15675c69",
+      "sessionId": "d0bae35f-2f56-4d09-ad26-6a7224592eb9",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 2,
+      "capabilityEpoch": 3,
+      "kind": "Receipt",
+      "receiptId": "249c2d3a-ceed-46b2-b01c-68b63737479c",
+      "invocationId": "892a8d8e-af23-48a7-bb1d-3bc8ec5c0707",
+      "outcome": "failed",
+      "detail": {
+        "code": "REVISION_CONFLICT",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "edb1baab-7192-460b-b621-df26c83fdf1b",
+      "version": 1,
+      "runId": "edb1baab-7192-460b-b621-df26c83fdf1b",
+      "sessionId": "0d342bc2-f47f-4150-a495-7bd03b18392b",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "e0d306f7-dd8f-4eae-80b8-adbf36407fed",
+      "invocationId": "85490824-71d5-400e-a02f-a749ee1d6945",
+      "outcome": "prepared",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "edb1baab-7192-460b-b621-df26c83fdf1b",
+      "version": 1,
+      "runId": "edb1baab-7192-460b-b621-df26c83fdf1b",
+      "sessionId": "0d342bc2-f47f-4150-a495-7bd03b18392b",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "165d9071-2f96-4c3d-aa33-a56bca95dae6",
+      "invocationId": "85490824-71d5-400e-a02f-a749ee1d6945",
+      "outcome": "authorized",
+      "detail": {
+        "sha256": "98baea6c4fb8e41738c9a0038a018cb4a64472e3b8362b4bbbf8087d489b6980",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "edb1baab-7192-460b-b621-df26c83fdf1b",
+      "version": 1,
+      "runId": "edb1baab-7192-460b-b621-df26c83fdf1b",
+      "sessionId": "0d342bc2-f47f-4150-a495-7bd03b18392b",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "1630ed97-3102-49e3-a3cb-edd8f5ba2fff",
+      "invocationId": "85490824-71d5-400e-a02f-a749ee1d6945",
+      "outcome": "dispatched",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "edb1baab-7192-460b-b621-df26c83fdf1b",
+      "version": 1,
+      "runId": "edb1baab-7192-460b-b621-df26c83fdf1b",
+      "sessionId": "0d342bc2-f47f-4150-a495-7bd03b18392b",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "cd577560-34e3-42ad-8331-cbe54637766b",
+      "invocationId": "85490824-71d5-400e-a02f-a749ee1d6945",
+      "outcome": "failed",
+      "detail": {
+        "code": "DESTINATION_EXISTS",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "f0f5373a-c907-4d78-9567-5ccf9b1d5ebe",
+      "version": 1,
+      "runId": "f0f5373a-c907-4d78-9567-5ccf9b1d5ebe",
+      "sessionId": "2342c26e-5adc-4e61-910c-81142a698519",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "469ccb4e-40f9-46d9-8c4d-665f1a54397c",
+      "invocationId": "8a87ecef-b305-46e7-9bdb-75186d5d3558",
+      "outcome": "prepared",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "f0f5373a-c907-4d78-9567-5ccf9b1d5ebe",
+      "version": 1,
+      "runId": "f0f5373a-c907-4d78-9567-5ccf9b1d5ebe",
+      "sessionId": "2342c26e-5adc-4e61-910c-81142a698519",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "8a849901-7429-4135-a0e5-a95479433101",
+      "invocationId": "8a87ecef-b305-46e7-9bdb-75186d5d3558",
+      "outcome": "authorized",
+      "detail": {
+        "sha256": "ad47b14a8fd7a2622c5fc0dd3ab550f1ac38e419c0cd13309a491e8911cffff3",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "f0f5373a-c907-4d78-9567-5ccf9b1d5ebe",
+      "version": 1,
+      "runId": "f0f5373a-c907-4d78-9567-5ccf9b1d5ebe",
+      "sessionId": "2342c26e-5adc-4e61-910c-81142a698519",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "42cb1331-e08d-4ace-b5c3-8f2bb7ec8b09",
+      "invocationId": "8a87ecef-b305-46e7-9bdb-75186d5d3558",
+      "outcome": "dispatched",
+      "detail": {
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    },
+    {
+      "run": "f0f5373a-c907-4d78-9567-5ccf9b1d5ebe",
+      "version": 1,
+      "runId": "f0f5373a-c907-4d78-9567-5ccf9b1d5ebe",
+      "sessionId": "2342c26e-5adc-4e61-910c-81142a698519",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project",
+      "contextEpoch": 1,
+      "capabilityEpoch": 2,
+      "kind": "Receipt",
+      "receiptId": "cc39ec11-4be0-4cfa-8be4-14a4d71b843c",
+      "invocationId": "8a87ecef-b305-46e7-9bdb-75186d5d3558",
+      "outcome": "failed",
+      "detail": {
+        "code": "UNSUPPORTED_ATOMIC_REPLACE",
+        "path": "/Users/apetrenko/.hermes/cache/scratch/b012-packaged-UFmOOd/project/brief.txt"
+      }
+    }
+  ],
+  "limitations": [
+    "Existing-file atomic conditional replacement is refused, NOT implemented",
+    "Not an OS sandbox; no atomic compare-revision-and-rename guarantee against a malicious same-user source writer",
+    "Cross-device move unsupported"
+  ]
+}

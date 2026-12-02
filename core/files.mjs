@@ -1,6 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {createHash} from 'node:crypto';
+import {createHash,randomUUID} from 'node:crypto';
+import childProcess from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import bindings from './bindings.cjs';
+import {validateFilesRequest} from './contracts.mjs';
 
 export const MAX_BYTES = 1024 * 1024;
 export const fail = (code, message) => Object.assign(new Error(message), {code});
@@ -92,4 +96,88 @@ export function scopedFiles(folder, file) {
     } finally { if (fd !== undefined) fs.closeSync(fd); }
   }
   return Object.freeze({read,create,folder,file});
+}
+
+// Files v1 adapter: all effects share the same broker as provider/extension tools.
+// A native helper supplies descriptor-relative no-follow opens and RENAME_EXCL.
+// There is deliberately no unsafe check-hash + ordinary-rename update fallback.
+export function createFilesService({broker,projectId,projectContext,signal,nativeHelper=fileURLToPath(new URL('./files-helper',import.meta.url)).replace('/app.asar/','/app.asar.unpacked/'),cursors=new Map(),currentEpochs=()=>({})}){
+ const textExtensions=new Set(['.txt','.md','.markdown','.csv','.json','.log','.yaml','.yml','.js','.mjs','.cjs','.ts','.tsx','.jsx','.py','.swift','.c','.h','.css','.html','.xml','.sh']);
+ const rootFor=id=>{broker.fresh();const p=projectContext();if(p?.projectId!==projectId)throw fail('SCOPE_DENIED','Project binding changed');const r=p.roots.find(r=>r.project===projectId&&r.folder===id&&r.enabled);if(!r)throw fail('SCOPE_DENIED','Root is not enabled for this project');try{bindings.verifyRoot(r)}catch{throw fail('SCOPE_DENIED','Root identity changed or unavailable')}return structuredClone(r)};
+ const canonicalResource=(root,relative='')=>{
+  let current=root.folder;const parts=relative?relative.split('/'):[];
+  for(const [index,part] of parts.entries()){
+   current=path.join(current,part);let st;try{st=fs.lstatSync(current)}catch(error){if(error.code==='ENOENT'&&index===parts.length-1)return current;throw fail('SCOPE_DENIED','Resource parent unavailable')}
+   if(st.isSymbolicLink()||(index<parts.length-1&&!st.isDirectory()))throw fail('SCOPE_DENIED','Symlink or non-directory component denied');
+   if(fs.realpathSync.native(current)!==current)throw fail('SCOPE_DENIED','Non-canonical path spelling denied; use the actual filesystem name');
+  }
+  return current;
+ };
+ const native=(request,mutating=false)=>{
+  const child=childProcess.spawnSync(nativeHelper,[],{input:JSON.stringify(request),encoding:'utf8',timeout:15000,maxBuffer:8*MAX_BYTES,env:{LANG:'en_US.UTF-8'},windowsHide:true});
+  let value;try{if(child.error||child.signal||child.status!==0)throw Error('Helper did not finish');value=JSON.parse(child.stdout);if(typeof value?.ok!=='boolean')throw Error('Invalid helper response');
+   if(value.ok){
+    const validHash=h=>typeof h==='string'&&/^[a-f0-9]{64}$/.test(h);
+    if(request.operation==='list'){
+     if(!Array.isArray(value.items)||value.items.length>512||typeof value.truncated!=='boolean'||value.items.some(e=>!e||typeof e.name!=='string'||!e.name||['.','..'].includes(e.name)||e.name.includes('/')||e.name.includes('\0')||!['file','directory','symlink','other'].includes(e.type)))throw Error('Invalid listing response');
+    }else{
+     if(value.completeness!=='complete'||!validHash(value.sha256)||value.revision!==value.sha256)throw Error('Missing verified revision');
+     if(request.operation==='read_text'&&(typeof value.text!=='string'||Buffer.byteLength(value.text)>MAX_BYTES||hash(Buffer.from(value.text,'utf8'))!==value.sha256))throw Error('Invalid read response');
+     if(request.operation==='write_text'&&value.sha256!==hash(Buffer.from(request.text,'utf8')))throw Error('Create readback mismatch');
+     if(request.operation==='move'&&(value.sha256!==request.expectedRevision||value.sourceAbsent!==true))throw Error('Move readback/source absence unconfirmed');
+    }
+   }
+  }catch(cause){throw Object.assign(fail(mutating?'WRITE_UNKNOWN':'FILE_IO',mutating?'Mutation helper outcome unconfirmed; inspect both paths before retry':'Filesystem helper did not return a verified response'),{cause})}
+  if(!value.ok)throw Object.assign(fail(value.code,value.message),value.currentRevision?{currentRevision:value.currentRevision}:{});
+  delete value.ok;return value;
+ };
+ async function invoke(request,effect,resources,preview={}){
+  const {operation,text,...args}=request;if(operation==='write_text')args.sha256=hash(Buffer.from(text,'utf8'));
+  const a=broker.prepare('files_'+operation,args,resources[0],resources),g=await broker.authorize(a,preview);
+  return broker.dispatch(g,guard=>{const currentRoot=rootFor(request.rootId);canonicalResource(currentRoot,path.relative(currentRoot.folder,resources[0]));if(request.destinationRootId){const destinationRoot=rootFor(request.destinationRootId);canonicalResource(destinationRoot,request.destination)}guard();return effect(guard)});
+ }
+ function page(request,items,warnings,truncated){
+  const selected=items.slice(0,request.limit),rest=items.slice(request.limit);let continuation=null;
+  if(rest.length){if(cursors.size>=32)cursors.delete(cursors.keys().next().value);continuation=randomUUID();cursors.set(continuation,{binding:binding(request),expires:Date.now()+120000,items:rest,warnings,truncated});}
+  return {items:selected,warnings,continuation,truncated,completeness:truncated||warnings.length?'partial':'complete',snapshot:true};
+ }
+ function binding(request){const {cursor,limit,...scope}=request;return JSON.stringify({projectId,scope,root:rootFor(request.rootId),epochs:currentEpochs()})}
+ async function execute(input,nested=false){
+  const request=structuredClone(input);validateFilesRequest(request);broker.fresh();const root=rootFor(request.rootId),resource=canonicalResource(root,request.path??'');
+  const readonly=['read_text','list','search_paths','search_text'].includes(request.operation);
+  if(['read_text','write_text'].includes(request.operation)&&!textExtensions.has(path.extname(request.path).toLowerCase()))throw fail('UNSUPPORTED_FILE','Only bounded UTF-8 text formats supported');
+  try{
+   if(request.operation==='read_text'||request.operation==='write_text'||request.operation==='move'){
+    const destinationRoot=request.operation==='move'?rootFor(request.destinationRootId):null;
+    const destination=destinationRoot?canonicalResource(destinationRoot,request.destination):resource;
+    return await invoke(request,()=>{try{return {...native({...request,root,...(destinationRoot?{destinationRoot}:{})},!readonly),path:destination}}catch(error){if(error.code==='WRITE_UNKNOWN')error.path=destination;throw error}},destinationRoot?[resource,destination]:[resource],{purpose:request.operation,summary:request.operation==='write_text'?`UTF-8 bytes: ${Buffer.byteLength(request.text)}; expected revision: ${request.expectedRevision??'absent'}`:JSON.stringify(request),...(request.operation==='write_text'?{text:request.text}:{})});
+   }
+   if(request.cursor){
+    const saved=cursors.get(request.cursor);if(!saved||saved.expires<Date.now()||saved.binding!==binding(request))throw fail('INVALID_CURSOR','Expired or mismatched snapshot cursor');
+    return await invoke(request,()=>{cursors.delete(request.cursor);return page(request,saved.items,saved.warnings,saved.truncated)},[resource]);
+   }
+   if(request.operation==='list')return await invoke(request,()=>{const r=native({operation:'list',root,path:request.path});return page(request,r.items.sort((a,b)=>a.name.localeCompare(b.name)),[],r.truncated)},[resource]);
+   // Authorize the root search BEFORE traversal or extraction, then authorize every
+   // directory and every content read independently (including narrower denies).
+   const {operation,...args}=request,outer=broker.prepare('files_'+operation,args,root.folder),grant=await broker.authorize(outer,{purpose:operation,summary:request.query});
+   const items=[],warnings=[];let visited=0,truncated=false,outputBytes=0;
+   async function walk(dir,depth){
+    if(depth>8||visited>=512||outputBytes>=MAX_BYTES){truncated=true;return;}
+    let listing;try{listing=await invoke({operation:'list',rootId:request.rootId,path:dir,limit:100,cursor:null},()=>native({operation:'list',root,path:dir}),[path.join(root.folder,dir)])}catch(e){if(['CANCELLED','STALE_EPOCH'].includes(e.code))throw e;warnings.push({path:dir,code:e.code??'FILE_IO'});return}
+    truncated ||= listing.truncated;
+    for(const entry of listing.items.sort((a,b)=>a.name.localeCompare(b.name))){
+     if(++visited>512||outputBytes>=MAX_BYTES){truncated=true;break;}const relative=dir?dir+'/'+entry.name:entry.name;
+     if(entry.type==='symlink'||entry.type==='other'){warnings.push({path:relative,code:'SKIPPED_UNSAFE_TYPE'});continue;}
+     if(entry.type==='directory'){await walk(relative,depth+1);continue;}
+     if(operation==='search_paths'){
+      if(relative.includes(request.query)){try{await invoke(request,()=>null,[path.join(root.folder,relative)]);items.push({path:relative});outputBytes+=Buffer.byteLength(relative)}catch(e){if(['CANCELLED','STALE_EPOCH'].includes(e.code))throw e;warnings.push({path:relative,code:e.code??'FILE_IO'})}}
+     }else if(textExtensions.has(path.extname(relative).toLowerCase())){
+      try{await invoke(request,()=>null,[path.join(root.folder,relative)]);const read=await execute({operation:'read_text',rootId:request.rootId,path:relative},true);for(const [i,line] of read.text.split('\n').entries()){if(line.includes(request.query)){const excerpt=line.slice(0,512);items.push({path:relative,line:i+1,text:excerpt,sha256:read.sha256});outputBytes+=Buffer.byteLength(excerpt)+relative.length+100;if(items.length>=512||outputBytes>=MAX_BYTES){truncated=true;break;}}}}catch(e){if(['CANCELLED','STALE_EPOCH'].includes(e.code))throw e;warnings.push({path:relative,code:e.code??'FILE_IO'})}
+     }
+    }
+   }
+   await walk('',0);return broker.dispatch(grant,()=>page(request,items,warnings,truncated));
+  }catch(e){if(!nested)broker.cancelPending(e);throw e}
+ }
+ return Object.freeze({execute,capabilities:Object.freeze({version:1,maxBytes:MAX_BYTES,encoding:'UTF-8',create:'staged_atomic_no_replace',update:'unsupported_atomic_replace',move:'same_device_atomic_no_replace',crossDeviceMove:false,osSandbox:false})});
 }
