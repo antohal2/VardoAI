@@ -791,7 +791,7 @@
       "id": "B012",
       "milestone": "M1",
       "title": "Создать Files для текста и базовых операций",
-      "status": "PARTIAL",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B008",
@@ -811,8 +811,8 @@
         "QA-39"
       ],
       "definition_of_done": "Чтение, поиск, создание и move проверены в разрешённых корнях. Правка сохранена как отдельный новый файл без перезаписи; исходный путь/хеш снимка, путь/хеш результата, projectId и Run доступны после restart. Проверены внешний писатель, конфликт назначения, отказ, отмена и отзыв.",
-      "verification_note": "Базовые Files проверены; новый критерий предложенной редакции принимается отдельно по ADR 005.",
-      "evidence_report": "docs/reports/B012_FILES.md",
+      "verification_note": "По ADR 005 отдельная редакция создана без замены оригинала. Проверены внешний писатель, занятое имя, deny/cancel/revoke, происхождение и restart.",
+      "evidence_report": "docs/reports/B012_B013_PROPOSAL.md",
       "update_investigation": {
         "report": "docs/reports/B012_UPDATE.md",
         "finding": "11 локальных опытов APFS: координация не исключает стороннего писателя; перенос оригинала оставляет интервал отсутствия имени. Обновление существующего файла запрещено до доказательства гарантии или явно согласованного изменения требований."
@@ -823,7 +823,7 @@
       "id": "B013",
       "milestone": "M1",
       "title": "Показать ход поручения и базовую отмену",
-      "status": "PARTIAL",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B010",
@@ -845,13 +845,15 @@
         "QA-39"
       ],
       "definition_of_done": "Реальный LM Studio выполняет поручение с инструментом и созданием предложенной редакции; видны ход, подтверждение по политике, отмена, ошибка и проверенный итог с результатом после restart. Частичный ответ не объявляется успехом.",
-      "scope_decision": "docs/adr/005_PROPOSED_EDITION.md"
+      "scope_decision": "docs/adr/005_PROPOSED_EDITION.md",
+      "verification_note": "В packaged LM Studio проверены ход, политика, отмена отправленного запроса, различение неполного ответа/ошибки/успеха, результат и восстановление.",
+      "evidence_report": "docs/reports/B012_B013_PROPOSAL.md"
     },
     {
       "id": "B014",
       "milestone": "M2",
       "title": "Реализовать Module SDK и worker lifecycle",
-      "status": "PLANNED",
+      "status": "PARTIAL",
       "owner": "Hermes",
       "depends_on": [
         "B004",
@@ -872,7 +874,9 @@
         "QA-13",
         "QA-40"
       ],
-      "definition_of_done": "Есть initialize/invoke/cancel/health/shutdown; падение worker локализовано; builtin модуль использует тот же SDK."
+      "definition_of_done": "Есть initialize/invoke/cancel/health/shutdown; падение worker локализовано; builtin модуль использует тот же SDK.",
+      "verification_note": "19 SDK-тестов с реальными worker-процессами; встроенный текстовый модуль, cancel/health/shutdown и отказоустойчивость. Интеграция в packaged host и общий broker ещё проверяются.",
+      "evidence_report": "docs/reports/B014_SDK.md"
     },
     {
       "id": "B015",
