@@ -39,7 +39,7 @@ export function scopedFiles(folder, file) {
       if (now.isSymbolicLink() || !now.isDirectory() || !same(saved.stat, now)) throw fail('SCOPE_DENIED','Selected scope changed');
     }
   }
-  function read(signal) {
+  function read(signal, stable=false) {
     checkCancelled(signal); validate();
     let info; try {info = fs.lstatSync(source);} catch {throw fail('SOURCE_UNAVAILABLE','Selected source unavailable');}
     if (!info.isFile() || info.isSymbolicLink() || info.nlink !== 1) throw fail('SCOPE_DENIED','Source must be a regular, non-linked file');
@@ -57,6 +57,7 @@ export function scopedFiles(folder, file) {
       let text; try {text = new TextDecoder('utf-8',{fatal:true}).decode(data);} catch {throw fail('UNSUPPORTED_FILE','Source is not UTF-8 text');}
       if (text.includes('\0')) throw fail('UNSUPPORTED_FILE','Binary source denied');
       validate(); checkCancelled(signal);
+      if(stable){const after=fs.fstatSync(fd);if(after.size!==opened.size||after.size!==count||after.mtimeMs!==opened.mtimeMs||after.ctimeMs!==opened.ctimeMs)throw fail('STALE_SOURCE','Source changed during snapshot extraction; retry from a new read');}
       return Object.freeze({path:file, text, sha256:hash(data), identity:opened});
     } finally {if (fd !== undefined) fs.closeSync(fd);}
   }

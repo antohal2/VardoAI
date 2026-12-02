@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "observedAt": "2026-12-02T11:48:32.363Z",
+  "packagedCases": 12,
+  "completedLiveProposals": 2,
+  "liveRequests": 5,
+  "liveSuccessfulRequests": 4,
+  "liveCancelledRequests": 1,
+  "explicitlyInjectedRequests": 15,
+  "totalWireRequests": 20,
+  "nativeConfirmation": "actual native sheet pressed; provider response replay explicitly injected",
+  "independentChecks": [
+    "all Base64 request and response bytes decoded and rehashed",
+    "all actual responses finished, cancelled fetch is separate",
+    "all result files rehashed from disk",
+    "structured proposal receipts match Run identity and successful broker receipts",
+    "external writer edit preserved; proposal tied to older snapshot",
+    "final packaged/source hashes match",
+    "real native sheet result verified on disk"
+  ]
+}

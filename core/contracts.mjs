@@ -9,7 +9,7 @@ const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const exact=(x,keys)=>obj(x)&&Object.keys(x).sort().join('|')===[...keys].sort().join('|');
 const check=(x,code='INVALID_CONTRACT')=>{if(!x)throw Object.assign(Error(code),{code})};
 const common=['kind','version','runId','sessionId','projectId','contextEpoch','capabilityEpoch'];
-const fields={Run:['model','connectionId'],ToolInvocation:['invocationId','tool','args'],Receipt:['receiptId','invocationId','outcome','detail'],AdapterEvent:['eventId','seq','at','type','payload']};
+const fields={Run:['model','connectionId'],ProposalReceipt:['model','connectionId','message','sourcePath','sourceHash','sourceBindingId','resultPath','resultHash'],ToolInvocation:['invocationId','tool','args'],Receipt:['receiptId','invocationId','outcome','detail'],AdapterEvent:['eventId','seq','at','type','payload']};
 const shapes={text_delta:{text:x=>typeof x==='string'&&x.length<=1048576},tool_call_requested:{callId:text,invocationId:id},tool_result:{invocationId:id},provider_completed:{},provider_failed:{code:text},provider_interrupted:{code:text},usage_updated:{tokens:x=>x===null||(Number.isSafeInteger(x)&&x>=0)}};
 const conforms=(x,s)=>exact(x,Object.keys(s))&&Object.entries(s).every(([k,test])=>test(x[k]));
 const relative=x=>text(x)&&x.length<=1024&&!x.startsWith('/')&&!x.includes('\\')&&!x.includes('\0')&&!x.split('/').some(p=>!p||p==='.'||p==='..');
@@ -24,6 +24,7 @@ export function validateFilesRequest(request){
 }
 export function validate(x){check(obj(x)&&Object.hasOwn(fields,x.kind)&&exact(x,[...common,...fields[x.kind]])&&x.version===1&&id(x.runId)&&id(x.sessionId)&&text(x.projectId)&&pos(x.contextEpoch)&&pos(x.capabilityEpoch));
  switch(x.kind){case 'Run':check(text(x.model)&&['lmstudio','files'].includes(x.connectionId));break;
+ case 'ProposalReceipt':check(text(x.model)&&x.connectionId==='lmstudio'&&x.message==='Создана предложенная редакция'&&text(x.sourcePath)&&x.sourcePath.startsWith('/')&&text(x.resultPath)&&x.resultPath.startsWith('/')&&x.resultPath!==x.sourcePath&&hash(x.sourceHash)&&hash(x.resultHash)&&id(x.sourceBindingId));break;
  case 'ToolInvocation':check(id(x.invocationId)&&(x.tool==='files_read'?conforms(x.args,{path:text}):x.tool==='files_create_markdown'?conforms(x.args,{name:text,sha256:hash}):filesInvocation(x.tool,x.args)));break;
  case 'Receipt':check(id(x.receiptId)&&id(x.invocationId)&&['prepared','authorized','dispatched','succeeded','failed','unknown','cancelled_before_dispatch'].includes(x.outcome));check(obj(x.detail)&&Object.keys(x.detail).every(k=>['path','sha256','code'].includes(k)&&(k==='sha256'?hash:text)(x.detail[k])));break;
  case 'AdapterEvent':check(id(x.eventId)&&pos(x.seq)&&typeof x.at==='string'&&Number.isFinite(Date.parse(x.at))&&Object.hasOwn(shapes,x.type)&&conforms(x.payload,shapes[x.type]));break;}return x}

@@ -13,7 +13,9 @@ import {connection,complete} from './lmstudio.mjs';
  * confirmation; durable policy can allow or deny it. Approval resolves strictly true.
  * model: explicit ID or {id, baseURL} (loopback only). No ambient history/tools.
  */
-export async function run({folder,file,prompt,model,approve,signal,onEvent,runId=randomUUID(),currentEpochs=()=>({contextEpoch:1,capabilityEpoch:1}),projectContext,policy,onContract=()=>{}} = {}) {
+export async function run({folder,file,prompt,model,approve,signal,onEvent,runId=randomUUID(),currentEpochs=()=>({contextEpoch:1,capabilityEpoch:1}),projectContext,policy,onContract=()=>{},mode='result',destination} = {}) {
+  if(mode==='proposal'){const {runProposal}=await import('./proposal.mjs');return runProposal({folder,file,prompt,model,approve,signal,onEvent,runId,currentEpochs,projectContext,policy,onContract,destination})}
+  if(mode!=='result')throw fail('INVALID_INPUT','Unknown run mode');
   let seq=0, gate, providerActive=false;
   const journal=m=>{const ret=onContract(m);if(ret&&typeof ret.then==='function')throw fail('ASYNC_JOURNAL','Contract journal must be synchronous');};
   const emit = (type,fields={}) => {

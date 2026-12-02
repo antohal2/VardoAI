@@ -1,0 +1,46 @@
+{
+  "status": "PASS",
+  "observedAt": "2026-12-02T11:44:35.240Z",
+  "kind": "real-native-dialog-with-injected-provider-replay",
+  "root": "/Users/apetrenko/.hermes/cache/scratch/proposal-native-sAhzey",
+  "row": {
+    "id": "7c75595e-75b6-452f-b124-4705102f27b4",
+    "folder": "/Users/apetrenko/.hermes/cache/scratch/proposal-native-sAhzey/project",
+    "prompt": "Fix grammar.",
+    "model": "qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive",
+    "file": "brief.txt",
+    "status": "Создана предложенная редакция",
+    "result": "/Users/apetrenko/.hermes/cache/scratch/proposal-native-sAhzey/project/native-proposal.md",
+    "created": 1796211840195,
+    "events": "v1:Run\nproposal_reading\nv1:ToolInvocation\nv1:Receipt\nv1:Receipt\nv1:Receipt\nv1:Receipt\nproposal_snapshot_read\nproposal_preparing\nv1:ToolInvocation\nv1:Receipt\nv1:AdapterEvent\nv1:Receipt\nv1:Receipt\nv1:Receipt\nv1:AdapterEvent\ntool_succeeded\nv1:AdapterEvent\nproposal_prepared\nv1:ToolInvocation\nv1:Receipt\nwaiting_approval\napproved_once\nv1:Receipt\nv1:Receipt\nv1:Receipt\nv1:ProposalReceipt\nproposal_created",
+    "proposal": {
+      "version": 1,
+      "kind": "ProposalReceipt",
+      "runId": "7c75595e-75b6-452f-b124-4705102f27b4",
+      "sessionId": "3296933e-1480-4090-a4c6-b84be4aaa877",
+      "projectId": "/Users/apetrenko/.hermes/cache/scratch/proposal-native-sAhzey/project",
+      "model": "qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive",
+      "connectionId": "lmstudio",
+      "contextEpoch": 3,
+      "capabilityEpoch": 2,
+      "message": "Создана предложенная редакция",
+      "sourcePath": "/Users/apetrenko/.hermes/cache/scratch/proposal-native-sAhzey/project/brief.txt",
+      "sourceHash": "0e5882722a616c8be39aeae6b520535bdd4b977d8a0aa89c33b749d4e0fa6034",
+      "sourceBindingId": "8eade02f-792e-4894-8d39-0d74e1350ffe",
+      "resultPath": "/Users/apetrenko/.hermes/cache/scratch/proposal-native-sAhzey/project/native-proposal.md",
+      "resultHash": "d5699f20dfb051eda0f3a2c7c9d312d44399d3f82124b45e96a3551bd0aab326"
+    },
+    "partial": null
+  },
+  "dialogs": [
+    {
+      "message": "Создать предложенную редакцию в новом файле?",
+      "detail": "/Users/apetrenko/.hermes/cache/scratch/proposal-native-sAhzey/project/native-proposal.md\nwrite_text\nAction digest: d443267c70ef90c234facd892b77f7211e5bf27c17b933d9b7ba4486182b4546\n\nThe SYNTHETIC_PROPOSAL_731975 team needs a clear plan.\n\n## Provenance · Предложенная редакция\n\n{\n  \"projectId\": \"/Users/apetrenko/.hermes/cache/scratch/proposal-native-sAhzey/project\",\n  \"runId\": \"7c75595e-75b6-452f-b124-4705102f27b4\",\n  \"sourcePath\": \"/Users/apetrenko/.hermes/cache/scratch/proposal-native-sAhzey/project/brief.txt\",\n  \"sourceHash\": \"0e5882722a616c8be39aeae6b520535bdd4b977d8a0aa89c33b749d4e0fa6034\",\n  \"sourceBindingId\": \"8eade02f-792e-4894-8d39-0d74e1350ffe\",\n  \"sourceIdentity\": {\n    \"dev\": \"16777233\",\n    \"ino\": \"124725430\"\n  },\n  \"basis\": \"immutable snapshot; current source bytes may differ\",\n  \"lineage\": [\n    {\n      \"sourceId\": \"8eade02f-792e-4894-8d39-0d74e1350ffe\",\n      \"root\": \"/Users/apetrenko/.hermes/cache/scratch/proposal-native-sAhzey/project\",\n      \"path\": \"brief.txt\",\n      \"sourcePath\": \"/Users/apetrenko/.hermes/cache/scratch/proposal-native-sAhzey/project/brief.txt\",\n      \"sha256\": \"0e5882722a616c8be39aeae6b520535bdd4b977d8a0aa89c33b749d4e0fa6034\",\n      \"dev\": \"16777233\",\n      \"ino\": \"124725430\"\n    }\n  ]\n}\n",
+      "kind": "real-native-dialog"
+    }
+  ],
+  "sourceHash": "0e5882722a616c8be39aeae6b520535bdd4b977d8a0aa89c33b749d4e0fa6034",
+  "resultHash": "d5699f20dfb051eda0f3a2c7c9d312d44399d3f82124b45e96a3551bd0aab326",
+  "provider": "injected exact recorded live responses; not counted as live inference",
+  "confirmation": "Real native showMessageBox, answered through desktop automation"
+}
