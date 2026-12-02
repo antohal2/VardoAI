@@ -564,8 +564,8 @@
         "QA-40"
       ],
       "definition_of_done": "Реальная авторизация и завершённый ход подтверждены; доступные пути действий инвентаризированы; запрещённые эффекты не происходят вне Core. На прототипе проверены отзыв источника, исключение его из следующего контекста и обновление provider session. При блокере результат остаётся BLOCKED/FAIL; полноценные продуктовые QA проверяются отдельно.",
-      "verification_note": "Два новых процесса CLI 0.173.0 подтвердили CHATGPT_LOGGED_IN; keyring, 18 личных навыков отключены. OAuth больше не требуется. Исполнение — отдельный gate.",
-      "evidence_report": "docs/reports/AUTH_RESTART.json"
+      "verification_note": "CHATGPT_LOGGED_IN; view_image имеет собственный путь чтения вне callback Core; публичный общий allowlist для 0.173.0 не подтверждён. Live turn NOT_RUN.",
+      "evidence_report": "docs/reports/B003_SIGNED_IN.md"
     },
     {
       "id": "B004",
@@ -708,7 +708,7 @@
       "id": "B009",
       "milestone": "M1",
       "title": "Реализовать Tool Broker, grants и receipts",
-      "status": "PARTIAL",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B006",
@@ -732,14 +732,14 @@
         "QA-39"
       ],
       "definition_of_done": "Работают allow/ask/deny, action digest, повторная проверка перед dispatch, отзыв прав и квитанции результата.",
-      "verification_note": "Действие записи получило одноразовый digest и срок 5 минут; общий broker и сохраняемые правила allow/ask/deny ещё не приняты.",
-      "evidence_report": "docs/reports/B009_TRACE.json"
+      "verification_note": "Единый broker для чтения контекста и записи; сохранённые scoped allow/ask/deny, повторная проверка, отзыв, TTL, одноразовость и квитанции проверены в packaged host.",
+      "evidence_report": "docs/reports/B009_BROKER.md"
     },
     {
       "id": "B010",
       "milestone": "M1",
       "title": "Реализовать LM Studio adapter и цикл",
-      "status": "PARTIAL",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B002",
@@ -758,7 +758,9 @@
         "QA-20",
         "QA-34"
       ],
-      "definition_of_done": "Core ведёт ограниченный tool loop; неполные аргументы не исполняются; нет прямого MCP через провайдера и скрытого fallback."
+      "definition_of_done": "Core ведёт ограниченный tool loop; неполные аргументы не исполняются; нет прямого MCP через провайдера и скрытого fallback.",
+      "verification_note": "Ограниченный цикл LM Studio проверен на 14 фактических запросах: только files_read, согласованные callId/результаты, выбранная модель; неполные аргументы не исполняются.",
+      "evidence_report": "docs/reports/B010_ADAPTER.json"
     },
     {
       "id": "B011",

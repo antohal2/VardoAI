@@ -1,0 +1,20 @@
+{
+  "artifact": "docs/reports/B009_BROKER_EVIDENCE.json",
+  "artifactSHA256": "92f4509e6b07bc7fec2069a003d4eb213e20014acdd0d069a95a3c671756a1c9",
+  "pairs": 7,
+  "requests": 14,
+  "completedWrites": 5,
+  "policyCases": 14,
+  "endpoint": "http://127.0.0.1:1234/v1/chat/completions",
+  "model": "qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive",
+  "matchingProviderCallIds": [
+    "clcEMLXXjbdQxjOVzh496pQ4GQmPJLDv",
+    "oa12lGMzdMo0m740skpZWl3BjpuCEfOY",
+    "wM9G6zBnbMY9AmEWKuSiXE5KKTLRoQ7l",
+    "AGMrEBKo9SeKWTMZo3sBiSqzDFMOL4zD",
+    "V0f2s1W66cRCnF2fEIne50a5r9MJiPrC",
+    "0bA87NLM0xIyb4AyCCoej8XEwqBdgx00",
+    "MVvPg4FqNAVtg35DXJPM69U1Q6egNwNr"
+  ],
+  "verified": "single chosen model, bounded two requests, only files_read, matched tool result/bytes, no MCP spec; disk read-back vs terminal receipts for completed runs"
+}
