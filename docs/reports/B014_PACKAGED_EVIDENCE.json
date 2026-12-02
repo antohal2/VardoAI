@@ -1,0 +1,770 @@
+{
+  "observedAt": "2026-12-02T12:00:18.688Z",
+  "kind": "real-packaged-Electron-utility-process",
+  "synthetic": [
+    "native picker answers",
+    "native approval/policy answers",
+    "held approvals",
+    "worker SIGSTOP/SIGCONT scheduling",
+    "worker SIGKILL fault"
+  ],
+  "root": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6",
+  "executablePath": "/Users/apetrenko/dev/VardoAI/dist/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+  "cases": [
+    {
+      "label": "real-host-async-invocation",
+      "run": {
+        "id": "c766ba74-7617-4918-95a6-b8626fab73f5",
+        "folder": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "prompt": "Text · statistics",
+        "model": "Text SDK v1",
+        "file": "supplied text",
+        "status": "Завершено",
+        "result": "{\"characters\":10,\"lines\":2}",
+        "created": 1796212812519,
+        "events": "sdk:Receipt\nsdk:ModuleInvocation\nsdk:Receipt\nsdk:Receipt",
+        "proposal": null,
+        "partial": null
+      },
+      "result": {
+        "ok": true,
+        "status": "succeeded",
+        "output": {
+          "characters": 10,
+          "lines": 2
+        },
+        "artifacts": [],
+        "sources": [],
+        "warnings": [],
+        "complete": true
+      }
+    },
+    {
+      "label": "payload-cannot-impersonate",
+      "result": {
+        "ok": false,
+        "code": "INVALID_INPUT"
+      }
+    },
+    {
+      "label": "foreign-window-cannot-impersonate",
+      "result": {
+        "allowed": false,
+        "message": "Error invoking remote method 'v:text': Error: Недоверенный источник"
+      }
+    },
+    {
+      "label": "real-durable-policy-denial-no-dispatch",
+      "run": {
+        "id": "2cbbe9dc-8d6f-4542-b512-1e153d9b966f",
+        "folder": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "prompt": "Text · statistics",
+        "model": "Text SDK v1",
+        "file": "supplied text",
+        "status": "Отклонено",
+        "result": "POLICY_DENIED · POLICY_DENIED",
+        "created": 1796212812624,
+        "events": "sdk:Receipt\nsdk:Receipt",
+        "proposal": null,
+        "partial": null
+      },
+      "result": {
+        "ok": false,
+        "code": "POLICY_DENIED"
+      }
+    },
+    {
+      "label": "native-approval-declined",
+      "result": {
+        "ok": false,
+        "code": "APPROVAL_DENIED"
+      }
+    },
+    {
+      "label": "revoked-pending-approval-late-answer-no-dispatch",
+      "runId": "9e77223a-0753-4ac7-bcc4-ca6265d55f6a",
+      "result": {
+        "ok": false,
+        "code": "CANCELLED"
+      }
+    },
+    {
+      "label": "cancel-pending-native-approval",
+      "runId": "bec8b18f-7fb4-4f36-bff9-e60787b63b56",
+      "result": {
+        "ok": false,
+        "code": "CANCELLED"
+      }
+    },
+    {
+      "label": "cancel-after-real-dispatch",
+      "runId": "d78c0b7d-2e7d-458b-9e8e-a2cdf8caaa5b",
+      "result": {
+        "ok": false,
+        "code": "CANCELLED"
+      }
+    },
+    {
+      "label": "worker-crash-host-survives",
+      "runId": "9f514ad2-9157-4610-8b91-05f1a1bde20f",
+      "result": {
+        "ok": false,
+        "code": "WORKER_EXIT"
+      }
+    },
+    {
+      "label": "new-invocation-restarts-failed-worker",
+      "result": {
+        "ok": true,
+        "status": "succeeded",
+        "output": {
+          "characters": 11,
+          "lines": 1
+        },
+        "artifacts": [],
+        "sources": [],
+        "warnings": [],
+        "complete": true
+      }
+    },
+    {
+      "label": "existing-files-path-preserved",
+      "path": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic/preserved.txt"
+    },
+    {
+      "label": "host-graceful-shutdown-reaps-worker",
+      "pid": 37307
+    },
+    {
+      "label": "policy-and-project-survive-host-restart"
+    },
+    {
+      "label": "bounded-shutdown-reaps-unresponsive-worker",
+      "pid": 37336,
+      "quitMs": 5171
+    }
+  ],
+  "probe": {
+    "dialogs": [
+      {
+        "title": "Разрешение Text",
+        "message": "text_summarize · /Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "detail": "Count supplied text only; no file, network or process access requested.\nAction digest: 43c5b4ee86069ff47c4e351566186b5282e1e4a806e3cafe5e1126bcdbdacd18\n\nText SDK\n🌍"
+      },
+      {
+        "title": "Права VardoAI",
+        "message": "Изменить сохраняемые права?",
+        "detail": "{\n  \"scope\": \"project\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\n  \"resource\": \"\",\n  \"tool\": \"text_summarize\",\n  \"decision\": \"deny\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+      },
+      {
+        "title": "Права VardoAI",
+        "message": "Изменить сохраняемые права?",
+        "detail": "{\n  \"scope\": \"project\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\n  \"resource\": \"\",\n  \"tool\": \"text_summarize\",\n  \"decision\": \"ask\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+      },
+      {
+        "title": "Разрешение Text",
+        "message": "text_summarize · /Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "detail": "Count supplied text only; no file, network or process access requested.\nAction digest: 6dfc166edeaa4809e1a411e627a41713de15a43bea934ba52bcf9a8aab867d08\n\ndeclined"
+      },
+      {
+        "title": "Разрешение Text",
+        "message": "text_summarize · /Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "detail": "Count supplied text only; no file, network or process access requested.\nAction digest: 5042144f5a18915633e1041306c396db34f31418a6554a4373664b5a1fb1e44a\n\nrevoked"
+      },
+      {
+        "title": "Права VardoAI",
+        "message": "Изменить сохраняемые права?",
+        "detail": "{\n  \"scope\": \"project\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\n  \"resource\": \"\",\n  \"tool\": \"text_summarize\",\n  \"decision\": \"deny\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+      },
+      {
+        "title": "Права VardoAI",
+        "message": "Изменить сохраняемые права?",
+        "detail": "{\n  \"scope\": \"project\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\n  \"resource\": \"\",\n  \"tool\": \"text_summarize\",\n  \"decision\": \"ask\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+      },
+      {
+        "title": "Разрешение Text",
+        "message": "text_summarize · /Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "detail": "Count supplied text only; no file, network or process access requested.\nAction digest: f8c03f58271572be13d99ed40cc39058467b5348d1962754514abc45da7cbb4f\n\ncancelled"
+      },
+      {
+        "title": "Права VardoAI",
+        "message": "Изменить сохраняемые права?",
+        "detail": "{\n  \"scope\": \"project\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\n  \"resource\": \"\",\n  \"tool\": \"text_summarize\",\n  \"decision\": \"allow\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+      },
+      {
+        "title": "Разрешение Files",
+        "message": "files_write_text · /Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic/preserved.txt",
+        "detail": "UTF-8 bytes: 17; expected revision: absent\nAction digest: e53d31b26b90a08c2198f413ba8cb8c21fabd5d05bcf6e44d06a7df2feddee34\n\nFiles still works"
+      }
+    ],
+    "hold": false,
+    "deny": false,
+    "network": []
+  },
+  "processInfo": {
+    "cpu": {
+      "cumulativeCPUUsage": 0.053957,
+      "percentCPUUsage": 0,
+      "idleWakeupsPerSecond": 0
+    },
+    "pid": 37307,
+    "type": "Utility",
+    "creationTime": 1796212812744.186,
+    "serviceName": "node.mojom.NodeService",
+    "name": "VardoAI text module",
+    "memory": {
+      "workingSetSize": 70880,
+      "peakWorkingSetSize": 70880
+    },
+    "sandboxed": false
+  },
+  "hashes": {
+    "core/module-broker.mjs": "2fdf1d5f2f02e5a17bd48237fdd7f8cc40d9b58a5e9420f695d1e03d0bbed090",
+    "core/broker.mjs": "94c1c905cf2b9b7481399ec2bc2800e99054350687359feab99c409015520828",
+    "core/policy.cjs": "b814db36350b79d83da9d0049c77e6474e39ed3901f62234ae687821eea59adf",
+    "core/files.mjs": "30cc51c4a44a6de1d02ebd26cf8a1dbcb6dad581d7725d8269f82e629eeab119",
+    "core/proposal.mjs": "718abdc2b4d14cb334af7a9f8f44a6b971d7a73f4389855e276281a3b70e60ea",
+    "desktop/main.cjs": "4ca63a25e47071fae06ca0f4321a7df1b7d837ab997982b4e3420104c2b653f1",
+    "desktop/preload.cjs": "9822fb1320158f8b1694843d1c9d5e1878e9b6bef94c915d5af6d91a8fb75e7e",
+    "desktop/text-module.mjs": "8e0695a8321133359ccb7511beaf22dca529fcdd834ddba048d6289ff300b0a3",
+    "sdk/host.mjs": "d88bffa5d2a6ae8ec3e914417eedf785ab1a52b6bd6fee7b6b18759de30fb09d",
+    "sdk/bootstrap.mjs": "43893d53b3bc1ad188688fd7d24072339331d70859a00b3d364685f5fc8de576",
+    "sdk/protocol.mjs": "b1ba45a0f7095948f12612cb00f5f30f746baeddf73b7f3b47455a7a74d180f9",
+    "sdk/broker.mjs": "a59fb06fb95ea5a64d166e749f725f89c67c8ae957cf5d324bfd79300e6d1f34",
+    "sdk/electron-transport.mjs": "ab7894c6d3c23bfd8dd736f192665bc22de41aed47abc7c80a897223c7da265c"
+  },
+  "resourceHashes": {
+    "sdk/host.mjs": "d88bffa5d2a6ae8ec3e914417eedf785ab1a52b6bd6fee7b6b18759de30fb09d",
+    "sdk/bootstrap.mjs": "43893d53b3bc1ad188688fd7d24072339331d70859a00b3d364685f5fc8de576",
+    "sdk/protocol.mjs": "b1ba45a0f7095948f12612cb00f5f30f746baeddf73b7f3b47455a7a74d180f9",
+    "sdk/electron-transport.mjs": "ab7894c6d3c23bfd8dd736f192665bc22de41aed47abc7c80a897223c7da265c",
+    "modules/text/index.mjs": "9c2f32df0fa0820b1f3093156b815df84ed6867f2ee7f19caa1cdee936d6fe0b",
+    "modules/text/worker.mjs": "ff00b87818dae2c85190474ce5398ed6b254c5c35f01b29eac98182dad8390ba"
+  },
+  "receipts": [
+    {
+      "run": "c766ba74-7617-4918-95a6-b8626fab73f5",
+      "type": "sdk:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"a47552a4-fd0c-4cef-9f33-bfb8a2549d2c\",\"operationId\":\"f11832a3-d04c-4a68-b21e-4879b2d20388\",\"runId\":\"c766ba74-7617-4918-95a6-b8626fab73f5\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"actionDigest\":\"43c5b4ee86069ff47c4e351566186b5282e1e4a806e3cafe5e1126bcdbdacd18\",\"outcome\":\"prepared\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "a47552a4-fd0c-4cef-9f33-bfb8a2549d2c",
+        "operationId": "f11832a3-d04c-4a68-b21e-4879b2d20388",
+        "runId": "c766ba74-7617-4918-95a6-b8626fab73f5",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+        "actionDigest": "43c5b4ee86069ff47c4e351566186b5282e1e4a806e3cafe5e1126bcdbdacd18",
+        "outcome": "prepared"
+      }
+    },
+    {
+      "run": "2cbbe9dc-8d6f-4542-b512-1e153d9b966f",
+      "type": "sdk:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"2fd40eec-81d9-42ad-950d-49508dc2a1ea\",\"operationId\":\"1795d907-9c14-4199-987a-4bd78efbaf14\",\"runId\":\"2cbbe9dc-8d6f-4542-b512-1e153d9b966f\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"actionDigest\":\"4d68625f925084c8e54c8cceaa9a49438ee9a27de9fae097f19ace701e94c2f1\",\"outcome\":\"prepared\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "2fd40eec-81d9-42ad-950d-49508dc2a1ea",
+        "operationId": "1795d907-9c14-4199-987a-4bd78efbaf14",
+        "runId": "2cbbe9dc-8d6f-4542-b512-1e153d9b966f",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+        "actionDigest": "4d68625f925084c8e54c8cceaa9a49438ee9a27de9fae097f19ace701e94c2f1",
+        "outcome": "prepared"
+      }
+    },
+    {
+      "run": "1829855e-4924-45ea-9f65-632bbd1a8a70",
+      "type": "sdk:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"33bc8fb4-ddea-4f1c-93f0-22c571cb94e7\",\"operationId\":\"78531ee1-436b-424c-b88c-16c611176d78\",\"runId\":\"1829855e-4924-45ea-9f65-632bbd1a8a70\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"actionDigest\":\"6dfc166edeaa4809e1a411e627a41713de15a43bea934ba52bcf9a8aab867d08\",\"outcome\":\"prepared\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "33bc8fb4-ddea-4f1c-93f0-22c571cb94e7",
+        "operationId": "78531ee1-436b-424c-b88c-16c611176d78",
+        "runId": "1829855e-4924-45ea-9f65-632bbd1a8a70",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+        "actionDigest": "6dfc166edeaa4809e1a411e627a41713de15a43bea934ba52bcf9a8aab867d08",
+        "outcome": "prepared"
+      }
+    },
+    {
+      "run": "9e77223a-0753-4ac7-bcc4-ca6265d55f6a",
+      "type": "sdk:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"750334bc-1099-4b6e-a222-804cc6e55a69\",\"operationId\":\"ca99abb2-8901-44ec-b3d3-498c9a8d7e93\",\"runId\":\"9e77223a-0753-4ac7-bcc4-ca6265d55f6a\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"actionDigest\":\"5042144f5a18915633e1041306c396db34f31418a6554a4373664b5a1fb1e44a\",\"outcome\":\"prepared\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "750334bc-1099-4b6e-a222-804cc6e55a69",
+        "operationId": "ca99abb2-8901-44ec-b3d3-498c9a8d7e93",
+        "runId": "9e77223a-0753-4ac7-bcc4-ca6265d55f6a",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+        "actionDigest": "5042144f5a18915633e1041306c396db34f31418a6554a4373664b5a1fb1e44a",
+        "outcome": "prepared"
+      }
+    },
+    {
+      "run": "bec8b18f-7fb4-4f36-bff9-e60787b63b56",
+      "type": "sdk:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"6314538a-3082-4c71-b582-df9b0e396711\",\"operationId\":\"7fe8583d-59c5-47d0-b334-bf431b253cab\",\"runId\":\"bec8b18f-7fb4-4f36-bff9-e60787b63b56\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"actionDigest\":\"f8c03f58271572be13d99ed40cc39058467b5348d1962754514abc45da7cbb4f\",\"outcome\":\"prepared\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "6314538a-3082-4c71-b582-df9b0e396711",
+        "operationId": "7fe8583d-59c5-47d0-b334-bf431b253cab",
+        "runId": "bec8b18f-7fb4-4f36-bff9-e60787b63b56",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+        "actionDigest": "f8c03f58271572be13d99ed40cc39058467b5348d1962754514abc45da7cbb4f",
+        "outcome": "prepared"
+      }
+    },
+    {
+      "run": "d78c0b7d-2e7d-458b-9e8e-a2cdf8caaa5b",
+      "type": "sdk:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"503a555a-1084-4f07-bf9d-6e3765fe49fe\",\"operationId\":\"f782e3b2-1add-4a5e-94de-b8175e462d4d\",\"runId\":\"d78c0b7d-2e7d-458b-9e8e-a2cdf8caaa5b\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"actionDigest\":\"96e19938ca7ce0b4820a31e31aed5e1ac384a6ed41a6940fe242c4342029764d\",\"outcome\":\"prepared\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "503a555a-1084-4f07-bf9d-6e3765fe49fe",
+        "operationId": "f782e3b2-1add-4a5e-94de-b8175e462d4d",
+        "runId": "d78c0b7d-2e7d-458b-9e8e-a2cdf8caaa5b",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+        "actionDigest": "96e19938ca7ce0b4820a31e31aed5e1ac384a6ed41a6940fe242c4342029764d",
+        "outcome": "prepared"
+      }
+    },
+    {
+      "run": "9f514ad2-9157-4610-8b91-05f1a1bde20f",
+      "type": "sdk:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"6c17795e-73e0-4d43-b42b-183a36047ce1\",\"operationId\":\"1fd86b8d-8e5a-45ec-9f91-f953d20a3326\",\"runId\":\"9f514ad2-9157-4610-8b91-05f1a1bde20f\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"actionDigest\":\"fa1b1834a956e20e6ac1c93d61f526f81b3bdd84240e744de7297f4210bd4a71\",\"outcome\":\"prepared\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "6c17795e-73e0-4d43-b42b-183a36047ce1",
+        "operationId": "1fd86b8d-8e5a-45ec-9f91-f953d20a3326",
+        "runId": "9f514ad2-9157-4610-8b91-05f1a1bde20f",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+        "actionDigest": "fa1b1834a956e20e6ac1c93d61f526f81b3bdd84240e744de7297f4210bd4a71",
+        "outcome": "prepared"
+      }
+    },
+    {
+      "run": "48870fb3-a446-4b3c-8e2f-03c9a236f15c",
+      "type": "sdk:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"2725d270-db9c-46d8-970c-b4479e7fe93c\",\"operationId\":\"a23d1fdd-39bc-4743-97cb-b82e8f58840a\",\"runId\":\"48870fb3-a446-4b3c-8e2f-03c9a236f15c\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"actionDigest\":\"60a948223ab004265f2d0251f539cc6820c85ec2eebcac26ea48f8f52c6b5077\",\"outcome\":\"prepared\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "2725d270-db9c-46d8-970c-b4479e7fe93c",
+        "operationId": "a23d1fdd-39bc-4743-97cb-b82e8f58840a",
+        "runId": "48870fb3-a446-4b3c-8e2f-03c9a236f15c",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+        "actionDigest": "60a948223ab004265f2d0251f539cc6820c85ec2eebcac26ea48f8f52c6b5077",
+        "outcome": "prepared"
+      }
+    },
+    {
+      "run": "c766ba74-7617-4918-95a6-b8626fab73f5",
+      "type": "sdk:ModuleInvocation",
+      "detail": "{\"kind\":\"ModuleInvocation\",\"actionDigest\":\"43c5b4ee86069ff47c4e351566186b5282e1e4a806e3cafe5e1126bcdbdacd18\",\"action\":{\"providerKind\":\"module\",\"installationId\":\"cd65a216-37d8-4beb-b399-f8f3222bee23\",\"schemaRevision\":\"65ccd31ab882f5defe9a0abea48991354dfe9845922640cc9e659fe2106afa9f\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"tool\":\"summarize_text\",\"args\":{\"text\":\"Text SDK\\n🌍\"},\"context\":{\"runId\":\"c766ba74-7617-4918-95a6-b8626fab73f5\",\"operationId\":\"f11832a3-d04c-4a68-b21e-4879b2d20388\",\"deadline\":1796212842521,\"resourceHandles\":[],\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"settings\":{},\"contextEpoch\":1,\"capabilityEpoch\":2,\"operationKey\":null},\"effect\":\"read\",\"capabilities\":[]}}",
+      "payload": {
+        "kind": "ModuleInvocation",
+        "actionDigest": "43c5b4ee86069ff47c4e351566186b5282e1e4a806e3cafe5e1126bcdbdacd18",
+        "action": {
+          "providerKind": "module",
+          "installationId": "cd65a216-37d8-4beb-b399-f8f3222bee23",
+          "schemaRevision": "65ccd31ab882f5defe9a0abea48991354dfe9845922640cc9e659fe2106afa9f",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+          "tool": "summarize_text",
+          "args": {
+            "text": "Text SDK\n🌍"
+          },
+          "context": {
+            "runId": "c766ba74-7617-4918-95a6-b8626fab73f5",
+            "operationId": "f11832a3-d04c-4a68-b21e-4879b2d20388",
+            "deadline": 1796212842521,
+            "resourceHandles": [],
+            "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+            "settings": {},
+            "contextEpoch": 1,
+            "capabilityEpoch": 2,
+            "operationKey": null
+          },
+          "effect": "read",
+          "capabilities": []
+        }
+      }
+    },
+    {
+      "run": "2cbbe9dc-8d6f-4542-b512-1e153d9b966f",
+      "type": "sdk:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"6745d9c2-85d2-44a9-8323-a459305f3bfb\",\"operationId\":\"1795d907-9c14-4199-987a-4bd78efbaf14\",\"runId\":\"2cbbe9dc-8d6f-4542-b512-1e153d9b966f\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"actionDigest\":\"4d68625f925084c8e54c8cceaa9a49438ee9a27de9fae097f19ace701e94c2f1\",\"outcome\":\"cancelled_before_dispatch\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "6745d9c2-85d2-44a9-8323-a459305f3bfb",
+        "operationId": "1795d907-9c14-4199-987a-4bd78efbaf14",
+        "runId": "2cbbe9dc-8d6f-4542-b512-1e153d9b966f",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+        "actionDigest": "4d68625f925084c8e54c8cceaa9a49438ee9a27de9fae097f19ace701e94c2f1",
+        "outcome": "cancelled_before_dispatch"
+      }
+    },
+    {
+      "run": "1829855e-4924-45ea-9f65-632bbd1a8a70",
+      "type": "sdk:ModuleInvocation",
+      "detail": "{\"kind\":\"ModuleInvocation\",\"actionDigest\":\"6dfc166edeaa4809e1a411e627a41713de15a43bea934ba52bcf9a8aab867d08\",\"action\":{\"providerKind\":\"module\",\"installationId\":\"cd65a216-37d8-4beb-b399-f8f3222bee23\",\"schemaRevision\":\"65ccd31ab882f5defe9a0abea48991354dfe9845922640cc9e659fe2106afa9f\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"tool\":\"summarize_text\",\"args\":{\"text\":\"declined\"},\"context\":{\"runId\":\"1829855e-4924-45ea-9f65-632bbd1a8a70\",\"operationId\":\"78531ee1-436b-424c-b88c-16c611176d78\",\"deadline\":1796212842634,\"resourceHandles\":[],\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"settings\":{},\"contextEpoch\":3,\"capabilityEpoch\":4,\"operationKey\":null},\"effect\":\"read\",\"capabilities\":[]}}",
+      "payload": {
+        "kind": "ModuleInvocation",
+        "actionDigest": "6dfc166edeaa4809e1a411e627a41713de15a43bea934ba52bcf9a8aab867d08",
+        "action": {
+          "providerKind": "module",
+          "installationId": "cd65a216-37d8-4beb-b399-f8f3222bee23",
+          "schemaRevision": "65ccd31ab882f5defe9a0abea48991354dfe9845922640cc9e659fe2106afa9f",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+          "tool": "summarize_text",
+          "args": {
+            "text": "declined"
+          },
+          "context": {
+            "runId": "1829855e-4924-45ea-9f65-632bbd1a8a70",
+            "operationId": "78531ee1-436b-424c-b88c-16c611176d78",
+            "deadline": 1796212842634,
+            "resourceHandles": [],
+            "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+            "settings": {},
+            "contextEpoch": 3,
+            "capabilityEpoch": 4,
+            "operationKey": null
+          },
+          "effect": "read",
+          "capabilities": []
+        }
+      }
+    },
+    {
+      "run": "9e77223a-0753-4ac7-bcc4-ca6265d55f6a",
+      "type": "sdk:ModuleInvocation",
+      "detail": "{\"kind\":\"ModuleInvocation\",\"actionDigest\":\"5042144f5a18915633e1041306c396db34f31418a6554a4373664b5a1fb1e44a\",\"action\":{\"providerKind\":\"module\",\"installationId\":\"cd65a216-37d8-4beb-b399-f8f3222bee23\",\"schemaRevision\":\"65ccd31ab882f5defe9a0abea48991354dfe9845922640cc9e659fe2106afa9f\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"tool\":\"summarize_text\",\"args\":{\"text\":\"revoked\"},\"context\":{\"runId\":\"9e77223a-0753-4ac7-bcc4-ca6265d55f6a\",\"operationId\":\"ca99abb2-8901-44ec-b3d3-498c9a8d7e93\",\"deadline\":1796212842640,\"resourceHandles\":[],\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"settings\":{},\"contextEpoch\":3,\"capabilityEpoch\":4,\"operationKey\":null},\"effect\":\"read\",\"capabilities\":[]}}",
+      "payload": {
+        "kind": "ModuleInvocation",
+        "actionDigest": "5042144f5a18915633e1041306c396db34f31418a6554a4373664b5a1fb1e44a",
+        "action": {
+          "providerKind": "module",
+          "installationId": "cd65a216-37d8-4beb-b399-f8f3222bee23",
+          "schemaRevision": "65ccd31ab882f5defe9a0abea48991354dfe9845922640cc9e659fe2106afa9f",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+          "tool": "summarize_text",
+          "args": {
+            "text": "revoked"
+          },
+          "context": {
+            "runId": "9e77223a-0753-4ac7-bcc4-ca6265d55f6a",
+            "operationId": "ca99abb2-8901-44ec-b3d3-498c9a8d7e93",
+            "deadline": 1796212842640,
+            "resourceHandles": [],
+            "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+            "settings": {},
+            "contextEpoch": 3,
+            "capabilityEpoch": 4,
+            "operationKey": null
+          },
+          "effect": "read",
+          "capabilities": []
+        }
+      }
+    },
+    {
+      "run": "bec8b18f-7fb4-4f36-bff9-e60787b63b56",
+      "type": "sdk:ModuleInvocation",
+      "detail": "{\"kind\":\"ModuleInvocation\",\"actionDigest\":\"f8c03f58271572be13d99ed40cc39058467b5348d1962754514abc45da7cbb4f\",\"action\":{\"providerKind\":\"module\",\"installationId\":\"cd65a216-37d8-4beb-b399-f8f3222bee23\",\"schemaRevision\":\"65ccd31ab882f5defe9a0abea48991354dfe9845922640cc9e659fe2106afa9f\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"tool\":\"summarize_text\",\"args\":{\"text\":\"cancelled\"},\"context\":{\"runId\":\"bec8b18f-7fb4-4f36-bff9-e60787b63b56\",\"operationId\":\"7fe8583d-59c5-47d0-b334-bf431b253cab\",\"deadline\":1796212842662,\"resourceHandles\":[],\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"settings\":{},\"contextEpoch\":5,\"capabilityEpoch\":6,\"operationKey\":null},\"effect\":\"read\",\"capabilities\":[]}}",
+      "payload": {
+        "kind": "ModuleInvocation",
+        "actionDigest": "f8c03f58271572be13d99ed40cc39058467b5348d1962754514abc45da7cbb4f",
+        "action": {
+          "providerKind": "module",
+          "installationId": "cd65a216-37d8-4beb-b399-f8f3222bee23",
+          "schemaRevision": "65ccd31ab882f5defe9a0abea48991354dfe9845922640cc9e659fe2106afa9f",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+          "tool": "summarize_text",
+          "args": {
+            "text": "cancelled"
+          },
+          "context": {
+            "runId": "bec8b18f-7fb4-4f36-bff9-e60787b63b56",
+            "operationId": "7fe8583d-59c5-47d0-b334-bf431b253cab",
+            "deadline": 1796212842662,
+            "resourceHandles": [],
+            "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+            "settings": {},
+            "contextEpoch": 5,
+            "capabilityEpoch": 6,
+            "operationKey": null
+          },
+          "effect": "read",
+          "capabilities": []
+        }
+      }
+    },
+    {
+      "run": "d78c0b7d-2e7d-458b-9e8e-a2cdf8caaa5b",
+      "type": "sdk:ModuleInvocation",
+      "detail": "{\"kind\":\"ModuleInvocation\",\"actionDigest\":\"96e19938ca7ce0b4820a31e31aed5e1ac384a6ed41a6940fe242c4342029764d\",\"action\":{\"providerKind\":\"module\",\"installationId\":\"cd65a216-37d8-4beb-b399-f8f3222bee23\",\"schemaRevision\":\"65ccd31ab882f5defe9a0abea48991354dfe9845922640cc9e659fe2106afa9f\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"tool\":\"summarize_text\",\"args\":{\"text\":\"cancel actual IPC\"},\"context\":{\"runId\":\"d78c0b7d-2e7d-458b-9e8e-a2cdf8caaa5b\",\"operationId\":\"f782e3b2-1add-4a5e-94de-b8175e462d4d\",\"deadline\":1796212842682,\"resourceHandles\":[],\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"settings\":{},\"contextEpoch\":6,\"capabilityEpoch\":7,\"operationKey\":null},\"effect\":\"read\",\"capabilities\":[]}}",
+      "payload": {
+        "kind": "ModuleInvocation",
+        "actionDigest": "96e19938ca7ce0b4820a31e31aed5e1ac384a6ed41a6940fe242c4342029764d",
+        "action": {
+          "providerKind": "module",
+          "installationId": "cd65a216-37d8-4beb-b399-f8f3222bee23",
+          "schemaRevision": "65ccd31ab882f5defe9a0abea48991354dfe9845922640cc9e659fe2106afa9f",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+          "tool": "summarize_text",
+          "args": {
+            "text": "cancel actual IPC"
+          },
+          "context": {
+            "runId": "d78c0b7d-2e7d-458b-9e8e-a2cdf8caaa5b",
+            "operationId": "f782e3b2-1add-4a5e-94de-b8175e462d4d",
+            "deadline": 1796212842682,
+            "resourceHandles": [],
+            "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+            "settings": {},
+            "contextEpoch": 6,
+            "capabilityEpoch": 7,
+            "operationKey": null
+          },
+          "effect": "read",
+          "capabilities": []
+        }
+      }
+    },
+    {
+      "run": "9f514ad2-9157-4610-8b91-05f1a1bde20f",
+      "type": "sdk:ModuleInvocation",
+      "detail": "{\"kind\":\"ModuleInvocation\",\"actionDigest\":\"fa1b1834a956e20e6ac1c93d61f526f81b3bdd84240e744de7297f4210bd4a71\",\"action\":{\"providerKind\":\"module\",\"installationId\":\"cd65a216-37d8-4beb-b399-f8f3222bee23\",\"schemaRevision\":\"65ccd31ab882f5defe9a0abea48991354dfe9845922640cc9e659fe2106afa9f\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"tool\":\"summarize_text\",\"args\":{\"text\":\"crash actual IPC\"},\"context\":{\"runId\":\"9f514ad2-9157-4610-8b91-05f1a1bde20f\",\"operationId\":\"1fd86b8d-8e5a-45ec-9f91-f953d20a3326\",\"deadline\":1796212842724,\"resourceHandles\":[],\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"settings\":{},\"contextEpoch\":6,\"capabilityEpoch\":7,\"operationKey\":null},\"effect\":\"read\",\"capabilities\":[]}}",
+      "payload": {
+        "kind": "ModuleInvocation",
+        "actionDigest": "fa1b1834a956e20e6ac1c93d61f526f81b3bdd84240e744de7297f4210bd4a71",
+        "action": {
+          "providerKind": "module",
+          "installationId": "cd65a216-37d8-4beb-b399-f8f3222bee23",
+          "schemaRevision": "65ccd31ab882f5defe9a0abea48991354dfe9845922640cc9e659fe2106afa9f",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+          "tool": "summarize_text",
+          "args": {
+            "text": "crash actual IPC"
+          },
+          "context": {
+            "runId": "9f514ad2-9157-4610-8b91-05f1a1bde20f",
+            "operationId": "1fd86b8d-8e5a-45ec-9f91-f953d20a3326",
+            "deadline": 1796212842724,
+            "resourceHandles": [],
+            "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+            "settings": {},
+            "contextEpoch": 6,
+            "capabilityEpoch": 7,
+            "operationKey": null
+          },
+          "effect": "read",
+          "capabilities": []
+        }
+      }
+    },
+    {
+      "run": "48870fb3-a446-4b3c-8e2f-03c9a236f15c",
+      "type": "sdk:ModuleInvocation",
+      "detail": "{\"kind\":\"ModuleInvocation\",\"actionDigest\":\"60a948223ab004265f2d0251f539cc6820c85ec2eebcac26ea48f8f52c6b5077\",\"action\":{\"providerKind\":\"module\",\"installationId\":\"cd65a216-37d8-4beb-b399-f8f3222bee23\",\"schemaRevision\":\"65ccd31ab882f5defe9a0abea48991354dfe9845922640cc9e659fe2106afa9f\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"tool\":\"summarize_text\",\"args\":{\"text\":\"after crash\"},\"context\":{\"runId\":\"48870fb3-a446-4b3c-8e2f-03c9a236f15c\",\"operationId\":\"a23d1fdd-39bc-4743-97cb-b82e8f58840a\",\"deadline\":1796212842815,\"resourceHandles\":[],\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"settings\":{},\"contextEpoch\":6,\"capabilityEpoch\":7,\"operationKey\":null},\"effect\":\"read\",\"capabilities\":[]}}",
+      "payload": {
+        "kind": "ModuleInvocation",
+        "actionDigest": "60a948223ab004265f2d0251f539cc6820c85ec2eebcac26ea48f8f52c6b5077",
+        "action": {
+          "providerKind": "module",
+          "installationId": "cd65a216-37d8-4beb-b399-f8f3222bee23",
+          "schemaRevision": "65ccd31ab882f5defe9a0abea48991354dfe9845922640cc9e659fe2106afa9f",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+          "tool": "summarize_text",
+          "args": {
+            "text": "after crash"
+          },
+          "context": {
+            "runId": "48870fb3-a446-4b3c-8e2f-03c9a236f15c",
+            "operationId": "a23d1fdd-39bc-4743-97cb-b82e8f58840a",
+            "deadline": 1796212842815,
+            "resourceHandles": [],
+            "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+            "settings": {},
+            "contextEpoch": 6,
+            "capabilityEpoch": 7,
+            "operationKey": null
+          },
+          "effect": "read",
+          "capabilities": []
+        }
+      }
+    },
+    {
+      "run": "c766ba74-7617-4918-95a6-b8626fab73f5",
+      "type": "sdk:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"672adeb5-698e-4fd1-aa47-0a7602a2fb38\",\"operationId\":\"f11832a3-d04c-4a68-b21e-4879b2d20388\",\"runId\":\"c766ba74-7617-4918-95a6-b8626fab73f5\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"actionDigest\":\"43c5b4ee86069ff47c4e351566186b5282e1e4a806e3cafe5e1126bcdbdacd18\",\"outcome\":\"dispatched\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "672adeb5-698e-4fd1-aa47-0a7602a2fb38",
+        "operationId": "f11832a3-d04c-4a68-b21e-4879b2d20388",
+        "runId": "c766ba74-7617-4918-95a6-b8626fab73f5",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+        "actionDigest": "43c5b4ee86069ff47c4e351566186b5282e1e4a806e3cafe5e1126bcdbdacd18",
+        "outcome": "dispatched"
+      }
+    },
+    {
+      "run": "1829855e-4924-45ea-9f65-632bbd1a8a70",
+      "type": "sdk:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"7da9fc59-2c53-4383-92d1-76f71c8c235b\",\"operationId\":\"78531ee1-436b-424c-b88c-16c611176d78\",\"runId\":\"1829855e-4924-45ea-9f65-632bbd1a8a70\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"actionDigest\":\"6dfc166edeaa4809e1a411e627a41713de15a43bea934ba52bcf9a8aab867d08\",\"outcome\":\"cancelled_before_dispatch\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "7da9fc59-2c53-4383-92d1-76f71c8c235b",
+        "operationId": "78531ee1-436b-424c-b88c-16c611176d78",
+        "runId": "1829855e-4924-45ea-9f65-632bbd1a8a70",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+        "actionDigest": "6dfc166edeaa4809e1a411e627a41713de15a43bea934ba52bcf9a8aab867d08",
+        "outcome": "cancelled_before_dispatch"
+      }
+    },
+    {
+      "run": "9e77223a-0753-4ac7-bcc4-ca6265d55f6a",
+      "type": "sdk:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"9bbf9b85-5e43-4923-b694-aa8e6b476cf2\",\"operationId\":\"ca99abb2-8901-44ec-b3d3-498c9a8d7e93\",\"runId\":\"9e77223a-0753-4ac7-bcc4-ca6265d55f6a\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"actionDigest\":\"5042144f5a18915633e1041306c396db34f31418a6554a4373664b5a1fb1e44a\",\"outcome\":\"cancelled_before_dispatch\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "9bbf9b85-5e43-4923-b694-aa8e6b476cf2",
+        "operationId": "ca99abb2-8901-44ec-b3d3-498c9a8d7e93",
+        "runId": "9e77223a-0753-4ac7-bcc4-ca6265d55f6a",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+        "actionDigest": "5042144f5a18915633e1041306c396db34f31418a6554a4373664b5a1fb1e44a",
+        "outcome": "cancelled_before_dispatch"
+      }
+    },
+    {
+      "run": "bec8b18f-7fb4-4f36-bff9-e60787b63b56",
+      "type": "sdk:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"31a09ed8-b51b-46bb-bebc-d8dbdaade2f6\",\"operationId\":\"7fe8583d-59c5-47d0-b334-bf431b253cab\",\"runId\":\"bec8b18f-7fb4-4f36-bff9-e60787b63b56\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"actionDigest\":\"f8c03f58271572be13d99ed40cc39058467b5348d1962754514abc45da7cbb4f\",\"outcome\":\"cancelled_before_dispatch\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "31a09ed8-b51b-46bb-bebc-d8dbdaade2f6",
+        "operationId": "7fe8583d-59c5-47d0-b334-bf431b253cab",
+        "runId": "bec8b18f-7fb4-4f36-bff9-e60787b63b56",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+        "actionDigest": "f8c03f58271572be13d99ed40cc39058467b5348d1962754514abc45da7cbb4f",
+        "outcome": "cancelled_before_dispatch"
+      }
+    },
+    {
+      "run": "d78c0b7d-2e7d-458b-9e8e-a2cdf8caaa5b",
+      "type": "sdk:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"a2d974b5-a47e-4991-b1c4-3bb5a2a96e33\",\"operationId\":\"f782e3b2-1add-4a5e-94de-b8175e462d4d\",\"runId\":\"d78c0b7d-2e7d-458b-9e8e-a2cdf8caaa5b\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"actionDigest\":\"96e19938ca7ce0b4820a31e31aed5e1ac384a6ed41a6940fe242c4342029764d\",\"outcome\":\"dispatched\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "a2d974b5-a47e-4991-b1c4-3bb5a2a96e33",
+        "operationId": "f782e3b2-1add-4a5e-94de-b8175e462d4d",
+        "runId": "d78c0b7d-2e7d-458b-9e8e-a2cdf8caaa5b",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+        "actionDigest": "96e19938ca7ce0b4820a31e31aed5e1ac384a6ed41a6940fe242c4342029764d",
+        "outcome": "dispatched"
+      }
+    },
+    {
+      "run": "9f514ad2-9157-4610-8b91-05f1a1bde20f",
+      "type": "sdk:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"3c76154c-0f52-4bd7-987c-b1bfe1cd5ce4\",\"operationId\":\"1fd86b8d-8e5a-45ec-9f91-f953d20a3326\",\"runId\":\"9f514ad2-9157-4610-8b91-05f1a1bde20f\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"actionDigest\":\"fa1b1834a956e20e6ac1c93d61f526f81b3bdd84240e744de7297f4210bd4a71\",\"outcome\":\"dispatched\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "3c76154c-0f52-4bd7-987c-b1bfe1cd5ce4",
+        "operationId": "1fd86b8d-8e5a-45ec-9f91-f953d20a3326",
+        "runId": "9f514ad2-9157-4610-8b91-05f1a1bde20f",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+        "actionDigest": "fa1b1834a956e20e6ac1c93d61f526f81b3bdd84240e744de7297f4210bd4a71",
+        "outcome": "dispatched"
+      }
+    },
+    {
+      "run": "48870fb3-a446-4b3c-8e2f-03c9a236f15c",
+      "type": "sdk:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"9ffd84de-f019-4bb2-a9df-af18378e75fb\",\"operationId\":\"a23d1fdd-39bc-4743-97cb-b82e8f58840a\",\"runId\":\"48870fb3-a446-4b3c-8e2f-03c9a236f15c\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"actionDigest\":\"60a948223ab004265f2d0251f539cc6820c85ec2eebcac26ea48f8f52c6b5077\",\"outcome\":\"dispatched\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "9ffd84de-f019-4bb2-a9df-af18378e75fb",
+        "operationId": "a23d1fdd-39bc-4743-97cb-b82e8f58840a",
+        "runId": "48870fb3-a446-4b3c-8e2f-03c9a236f15c",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+        "actionDigest": "60a948223ab004265f2d0251f539cc6820c85ec2eebcac26ea48f8f52c6b5077",
+        "outcome": "dispatched"
+      }
+    },
+    {
+      "run": "c766ba74-7617-4918-95a6-b8626fab73f5",
+      "type": "sdk:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"92862081-19c9-4ae6-bef5-7979ecec8000\",\"operationId\":\"f11832a3-d04c-4a68-b21e-4879b2d20388\",\"runId\":\"c766ba74-7617-4918-95a6-b8626fab73f5\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"actionDigest\":\"43c5b4ee86069ff47c4e351566186b5282e1e4a806e3cafe5e1126bcdbdacd18\",\"outcome\":\"succeeded\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "92862081-19c9-4ae6-bef5-7979ecec8000",
+        "operationId": "f11832a3-d04c-4a68-b21e-4879b2d20388",
+        "runId": "c766ba74-7617-4918-95a6-b8626fab73f5",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+        "actionDigest": "43c5b4ee86069ff47c4e351566186b5282e1e4a806e3cafe5e1126bcdbdacd18",
+        "outcome": "succeeded"
+      }
+    },
+    {
+      "run": "d78c0b7d-2e7d-458b-9e8e-a2cdf8caaa5b",
+      "type": "sdk:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"ccfdf8e6-9b7f-4fa3-9308-53e2e551cc99\",\"operationId\":\"f782e3b2-1add-4a5e-94de-b8175e462d4d\",\"runId\":\"d78c0b7d-2e7d-458b-9e8e-a2cdf8caaa5b\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"actionDigest\":\"96e19938ca7ce0b4820a31e31aed5e1ac384a6ed41a6940fe242c4342029764d\",\"outcome\":\"failed\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "ccfdf8e6-9b7f-4fa3-9308-53e2e551cc99",
+        "operationId": "f782e3b2-1add-4a5e-94de-b8175e462d4d",
+        "runId": "d78c0b7d-2e7d-458b-9e8e-a2cdf8caaa5b",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+        "actionDigest": "96e19938ca7ce0b4820a31e31aed5e1ac384a6ed41a6940fe242c4342029764d",
+        "outcome": "failed"
+      }
+    },
+    {
+      "run": "9f514ad2-9157-4610-8b91-05f1a1bde20f",
+      "type": "sdk:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"234d6b12-48da-42e6-8927-b1d91d34c563\",\"operationId\":\"1fd86b8d-8e5a-45ec-9f91-f953d20a3326\",\"runId\":\"9f514ad2-9157-4610-8b91-05f1a1bde20f\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"actionDigest\":\"fa1b1834a956e20e6ac1c93d61f526f81b3bdd84240e744de7297f4210bd4a71\",\"outcome\":\"failed\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "234d6b12-48da-42e6-8927-b1d91d34c563",
+        "operationId": "1fd86b8d-8e5a-45ec-9f91-f953d20a3326",
+        "runId": "9f514ad2-9157-4610-8b91-05f1a1bde20f",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+        "actionDigest": "fa1b1834a956e20e6ac1c93d61f526f81b3bdd84240e744de7297f4210bd4a71",
+        "outcome": "failed"
+      }
+    },
+    {
+      "run": "48870fb3-a446-4b3c-8e2f-03c9a236f15c",
+      "type": "sdk:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"3376f216-9720-4cd6-91dc-f8df7b4e2616\",\"operationId\":\"a23d1fdd-39bc-4743-97cb-b82e8f58840a\",\"runId\":\"48870fb3-a446-4b3c-8e2f-03c9a236f15c\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic\",\"moduleRevision\":\"346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2\",\"actionDigest\":\"60a948223ab004265f2d0251f539cc6820c85ec2eebcac26ea48f8f52c6b5077\",\"outcome\":\"succeeded\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "3376f216-9720-4cd6-91dc-f8df7b4e2616",
+        "operationId": "a23d1fdd-39bc-4743-97cb-b82e8f58840a",
+        "runId": "48870fb3-a446-4b3c-8e2f-03c9a236f15c",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b014-packaged-wEJxh6/Synthetic",
+        "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+        "actionDigest": "60a948223ab004265f2d0251f539cc6820c85ec2eebcac26ea48f8f52c6b5077",
+        "outcome": "succeeded"
+      }
+    }
+  ]
+}

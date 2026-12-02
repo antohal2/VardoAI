@@ -2,22 +2,24 @@ const {app,BrowserWindow,dialog,ipcMain,Menu,Tray,nativeImage,globalShortcut}=re
 const fs=require('node:fs');const path=require('node:path');const {pathToFileURL}=require('node:url');const {Store}=require('./store.cjs');
 const secrets=require('./secrets.cjs').initializeSecretService(require('electron').safeStorage);
 const page=pathToFileURL(path.join(__dirname,'index.html')).href;
-let store,main,panel,tray,active=null,models=[],shortcut=false,quitting=false;
+let store,main,panel,tray,textModule,active=null,models=[],shortcut=false,quitting=false,shutdownComplete=false;
 function win(compact){const w=new BrowserWindow({title:compact?'VardoAI · Быстрая панель':'VardoAI',width:compact?540:1000,height:compact?650:820,show:false,alwaysOnTop:compact,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}});w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault());w.on('close',e=>{if(!quitting){e.preventDefault();w.hide()}});w.loadURL(page+(compact?'#panel':''));return w}
 function show(w){w.show();w.focus()}
 function refresh(){for(const w of [main,panel])if(w&&!w.isDestroyed())w.webContents.send('v:changed')}
-function bind(k,f){ipcMain.handle('v:'+k,(e,...a)=>{if(![main?.webContents,panel?.webContents].includes(e.sender)||!e.senderFrame||e.senderFrame!==e.sender.mainFrame||e.senderFrame.url.split('#')[0]!==page)throw Error('Недоверенный источник');return f(e,...a)})}
+function bind(k,f){ipcMain.handle('v:'+k,(e,...a)=>{if(quitting||![main?.webContents,panel?.webContents].includes(e.sender)||!e.senderFrame||e.senderFrame!==e.sender.mainFrame||e.senderFrame.url.split('#')[0]!==page)throw Error('Недоверенный источник');return f(e,...a)})}
 function selected(project){if(typeof project!=='string'||store.state().folder!==project)throw Error('Проект изменился');return store.project(project)}
 function idle(){if(active)throw Error('Дождитесь завершения поручения')}
-app.on('before-quit',()=>{quitting=true;active?.ac.abort()});app.on('will-quit',()=>globalShortcut.unregisterAll());
+app.on('before-quit',e=>{if(shutdownComplete)return;e.preventDefault();if(quitting)return;quitting=true;active?.ac.abort();Promise.resolve(textModule?.shutdown()).catch(console.error).finally(()=>{shutdownComplete=true;app.quit()})});app.on('will-quit',()=>globalShortcut.unregisterAll());
 if(!app.requestSingleInstanceLock()){app.quit()}else{
  app.on('second-instance',()=>main&&show(main));
- app.whenReady().then(()=>{
+ app.whenReady().then(async()=>{
+  const {createTextModuleService}=await import('./text-module.mjs');textModule=createTextModuleService({packaged:app.isPackaged,resourcesPath:process.resourcesPath,appPath:app.getAppPath()});
+  textModule.ready().then(refresh,error=>{console.error('Text module startup:',error.code??error.message);refresh()});
   store=new Store(path.join(app.getPath('userData'),'vardo.sqlite'));main=win(false);panel=win(true);main.once('ready-to-show',()=>show(main));
   tray=new Tray(nativeImage.createEmpty());tray.setTitle('VA');tray.setToolTip('VardoAI');tray.setContextMenu(Menu.buildFromTemplate([{label:'Быстрая панель',click:()=>show(panel)},{label:'Основное окно',click:()=>show(main)},{role:'quit',label:'Завершить VardoAI'}]));
   shortcut=globalShortcut.register('CommandOrControl+Shift+Space',()=>show(panel));app.on('activate',()=>show(main));
   bind('panel',()=>show(panel));bind('main',()=>show(main));
-  bind('state',()=>{const state=store.state();return {...state,project:state.folder?store.project(state.folder):null,policy:state.folder?store.policy(state.folder):null,busy:!!active,shortcut,secrets:secrets.status()}});
+  bind('state',()=>{const state=store.state();return {...state,project:state.folder?store.project(state.folder):null,policy:state.folder?store.policy(state.folder):null,busy:!!active,shortcut,secrets:secrets.status(),textModule:textModule.status()}});
   bind('choose',async e=>{idle();const r=await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender),{properties:['openDirectory']});idle();if(!r.canceled){store.createProject(fs.realpathSync(r.filePaths[0]));refresh()}});
   bind('select',(_,folder)=>{idle();store.requireProject(folder);store.select(folder);refresh()});
   bind('addRoot',async(e,project)=>{idle();selected(project);const r=await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender),{properties:['openDirectory']});idle();selected(project);if(!r.canceled){store.addRoot(project,fs.realpathSync(r.filePaths[0]));refresh()}});
@@ -35,6 +37,21 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   bind('setPolicy',async(e,project,rule)=>{selected(project);require('../core/policy.cjs').validateRule(rule);if(rule.project!==null&&rule.project!==project)throw Error('Policy project mismatch');return confirmPolicy(e,project,JSON.stringify(rule,null,2),()=>store.setPolicy(project,rule))});
   bind('removePolicy',async(e,project,id)=>{selected(project);const rule=store.policy(project).rules.find(r=>r.id===id);if(!rule)throw Error('Unknown policy');return confirmPolicy(e,project,'Удалить правило: '+JSON.stringify(rule),()=>store.removePolicy(project,id))});
   bind('setMode',async(e,project,mode)=>{selected(project);if(!require('../core/policy.cjs').modes.includes(mode))throw Error('Invalid autonomy mode');return confirmPolicy(e,project,'Режим: '+mode,()=>store.setMode(project,mode))});
+  bind('text',async(e,request)=>{
+   idle();const {folder}=store.state();if(!folder)throw Error('Выберите проект');selected(folder);
+   // Only supplied text. Origin/project/run/approval fields are not accepted.
+   if(!request||typeof request!=='object'||Object.keys(request).join()!=='text'||typeof request.text!=='string'||request.text.length>100000)return {ok:false,code:'INVALID_INPUT'};
+   const args=Object.freeze({text:request.text}),id=store.begin('Text · statistics','Text SDK v1','supplied text'),ac=new AbortController();active={id,ac};refresh();
+   try{
+    const snapshot={runId:id,projectId:folder,...store.epochs(folder)};
+    const {createCoreModuleBroker}=await import('../core/module-broker.mjs'),worker=await textModule.ready();
+    const broker=createCoreModuleBroker({worker,installationId:textModule.installationId,snapshot,current:()=>({active:active?.id===id&&!quitting&&store.state().folder===folder,...store.epochs(folder)}),policy:()=>store.policy(folder),signal:ac.signal,journal:m=>store.record(id,'sdk:'+(m.kind??'Receipt'),JSON.stringify(m)),approve:async preview=>{
+     store.update(id,'Ожидает подтверждения',preview.resource);refresh();const answer=await dialog.showMessageBox(BrowserWindow.fromWebContents(e.sender),{type:'question',title:'Разрешение Text',message:preview.tool+' · '+preview.resource,detail:preview.summary+'\nAction digest: '+preview.actionDigest+'\n\n'+preview.text,buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal:ac.signal});return answer.response===1&&!ac.signal.aborted;
+    }});
+    const result=await broker.invoke(args);store.update(id,'Завершено',JSON.stringify(result.output));return {ok:true,...result};
+   }catch(error){store.update(id,['CANCELLED','STALE_SCOPE'].includes(error.code)?'Остановлено':['POLICY_DENIED','APPROVAL_DENIED'].includes(error.code)?'Отклонено':'Ошибка',[error.code,error.message].join(' · '));return {ok:false,code:error.code??'MODULE_FAILED'};}
+   finally{active=null;refresh()}
+  });
   const filesCursors=new Map();
   bind('files',async(e,request)=>{
    idle();const {folder}=store.state();if(!folder)throw Error('Выберите проект');selected(folder);

@@ -36,9 +36,10 @@ export async function inspectLocalModule(directory,inputManifest) {
 // Core-only class. Never expose instance or methods to renderer/model/module UI.
 // IPC-channel identity is created here; no payload field selects the sender.
 export class ModuleWorker {
- #descriptor;#trusted;#timeout;#child;#pending=new Map();#seen=new Set();#state='installed_disabled';#hello;#resolveHello;#rejectHello;
- constructor(descriptor,{trusted=false,timeoutMs=5000}={}) {
+ #descriptor;#trusted;#timeout;#transport;#child;#pending=new Map();#seen=new Set();#state='installed_disabled';#hello;#resolveHello;#rejectHello;
+ constructor(descriptor,{trusted=false,timeoutMs=5000,transport='node'}={}) {
   check(descriptors.has(descriptor),'UNBOUND_PACKAGE');check(Number.isSafeInteger(timeoutMs) && timeoutMs>0 && timeoutMs<=60000,'INVALID_TIMEOUT');
+  check(['node','electron'].includes(transport),'INVALID_TRANSPORT');this.#transport=transport;
   this.#descriptor=descriptors.get(descriptor);this.#trusted=trusted===true;this.#timeout=timeoutMs;
  }
  get state(){return this.#state;}
@@ -48,11 +49,12 @@ export class ModuleWorker {
  async start(settings={}) {
   check(this.#state==='installed_disabled','INVALID_STATE');check(this.#trusted,'TRUST_REQUIRED');
   check(await fingerprint(this.#descriptor.root,this.manifest)===this.revision,'REVISION_CHANGED');
+  const spawn=this.#transport==='electron'?(await import('./electron-transport.mjs')).forkUtility:fork;
   this.#state='starting';this.#seen.clear();
-  this.#hello=new Promise((resolve,reject)=>{this.#resolveHello=resolve;this.#rejectHello=reject;});
-  const child=fork(fileURLToPath(new URL('./bootstrap.mjs',import.meta.url)),[],{
+  let child;try{child=spawn(fileURLToPath(new URL('./bootstrap.mjs',import.meta.url)),[],{
    cwd:this.#descriptor.root,env:{},execArgv:[],serialization:'json',stdio:['ignore','ignore','ignore','ipc']
-  });
+  });}catch(error){this.#state='failed';throw error}
+  this.#hello=new Promise((resolve,reject)=>{this.#resolveHello=resolve;this.#rejectHello=reject;});
   this.#child=child;
   child.on('message',m=>this.#receive(m));
   child.on('error',()=>this.#fatal(fail('WORKER_ERROR')));

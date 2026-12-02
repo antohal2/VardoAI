@@ -5,14 +5,17 @@ let module,manifest,revision,stopping=false,initialized=false;
 const active=new Map(),seen=new Set();
 function send(type,payload,id) {
  const m=message(type,payload,id); validateMessage(m,'worker');
- if (process.connected) process.send(m);
+ if(process.parentPort)process.parentPort.postMessage(m);
+ else if (process.connected) process.send(m);
 }
 function error(e,id) {
  // Module errors are untrusted; do not leak stacks, filesystem paths or args.
  const code=/^[A-Z][A-Z0-9_]{0,63}$/.test(e?.code) ? e.code : 'MODULE_FAILED';
  send('error',{code,message:code,diagnosticRef:null},id);
 }
-process.on('message',m=>{handle(m).catch(e=>{if(m?.messageId)error(e,m.messageId);else process.exit(70);});});
+const receive=m=>{handle(m).catch(e=>{if(m?.messageId)error(e,m.messageId);else process.exit(70);});};
+if(process.parentPort)process.parentPort.on('message',event=>receive(event.data));
+else process.on('message',receive);
 async function handle(m) {
  validateMessage(m,'host');check(!seen.has(m.messageId),'MESSAGE_REPLAY');seen.add(m.messageId);
  check(seen.size <= 100000,'MESSAGE_LIMIT');
@@ -34,7 +37,7 @@ async function handle(m) {
  if (m.type==='shutdown') {
   stopping=true;for(const ac of active.values())ac.abort();await module.shutdown();
   send('result',{requestType:m.type,data:{stopped:true}},m.messageId);
-  process.disconnect();return;
+  if(process.parentPort)setImmediate(()=>process.exit(0));else process.disconnect();return;
  }
  const tool=manifest.tools.find(t=>t.name===p.tool);check(tool,'UNKNOWN_TOOL');
  validateValue(tool.inputSchema,p.args);check(p.context.moduleRevision===revision,'STALE_REVISION');
