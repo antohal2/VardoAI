@@ -1,0 +1,155 @@
+{
+  "format_version": 1,
+  "project": "VardoAI",
+  "documentation_version": "0.2",
+  "prepared_at_utc": "2026-12-02T05:44:33.576771+00:00",
+  "target_project": "/Users/apetrenko/dev/VardoAI",
+  "application_status": "NOT_STARTED",
+  "product_checks_status": "NOT_RUN",
+  "hash_algorithm": "SHA-256",
+  "excluded_paths": [
+    "MANIFEST.json"
+  ],
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "size_bytes": 6371,
+      "sha256": "47084ba87fc02e923547b0f694af60df0e7fdee502e722c4aa8343d1139cb683"
+    },
+    {
+      "path": "HERMES_START.md",
+      "size_bytes": 11222,
+      "sha256": "a8710e95f99094c30803a2493c305ae91c7b70e1dee32b0d41a6da26ae3eee64"
+    },
+    {
+      "path": "README.md",
+      "size_bytes": 9700,
+      "sha256": "1ca6091bd86b1bb8931b7dfb068cc92e920438a062f504651978852a96311d36"
+    },
+    {
+      "path": "docs/00_DECISIONS.md",
+      "size_bytes": 11789,
+      "sha256": "9da36df5bdc62046a41c0934c82d7de06e5f701128d92e040006c1cdf7cd1667"
+    },
+    {
+      "path": "docs/01_PRODUCT_AND_MVP.md",
+      "size_bytes": 10041,
+      "sha256": "8521580df99a03d0aa38e8ed3ade207416a0baaac0961ef05878c98b314f7511"
+    },
+    {
+      "path": "docs/02_ARCHITECTURE.md",
+      "size_bytes": 22780,
+      "sha256": "4e29185d396b03c654e6436b5bd0b7421b97e12eafc3c2ce4a3a3ea27cc61ad6"
+    },
+    {
+      "path": "docs/03_AI_CONNECTIONS.md",
+      "size_bytes": 18932,
+      "sha256": "b4ed09b16d440d3360545a85357cac7782cda517272497aa61226fe30dcdbb19"
+    },
+    {
+      "path": "docs/04_EXTENSIONS.md",
+      "size_bytes": 18668,
+      "sha256": "845a149f420e9f9770dbc030aec0e72c054a9918c9e9c13192fb7a3240fd7a37"
+    },
+    {
+      "path": "docs/05_PERMISSIONS.md",
+      "size_bytes": 13142,
+      "sha256": "7ed19c3f8eb0d2483e733bb685d0f5987e0fc6dc6ae023f2eec6e1fe2cc7061a"
+    },
+    {
+      "path": "docs/06_DATA_AND_MEMORY.md",
+      "size_bytes": 16228,
+      "sha256": "1a136e37ebefbe9393401b7eb35f8187c6c5ffce286cf9808c149566501bffd4"
+    },
+    {
+      "path": "docs/07_JOBS_AND_SCHEDULES.md",
+      "size_bytes": 18938,
+      "sha256": "ce1a04da4547f95c952eab859f7de70f973c5e04a5083372037862b2ec4b7d48"
+    },
+    {
+      "path": "docs/08_FILES_AND_TERMINAL.md",
+      "size_bytes": 16099,
+      "sha256": "d554aa57217400283827f3631104950c7c7387191fb9c1c00c7c763d1afe2016"
+    },
+    {
+      "path": "docs/09_UX.md",
+      "size_bytes": 10923,
+      "sha256": "471530e555a45edf73e335b5b3cb9c9bad7ae1aa25a30d5aa845a9f0566947aa"
+    },
+    {
+      "path": "docs/10_ROADMAP.md",
+      "size_bytes": 33834,
+      "sha256": "11ee615e5a0021943749763b83da350873dac454aebeaf8fe884aac160abeb4d"
+    },
+    {
+      "path": "docs/11_BACKLOG.md",
+      "size_bytes": 26671,
+      "sha256": "19911c9a380823d7d65674c3c8f1197f6176e4cfef633602b65dc6c8904db750"
+    },
+    {
+      "path": "docs/12_ACCEPTANCE.md",
+      "size_bytes": 58898,
+      "sha256": "eeb4f70dc13b501a30cebb7cf61fc76da44f17223cab2da9eee53f2fce1785a9"
+    },
+    {
+      "path": "docs/13_SOURCES_AND_DECISIONS.md",
+      "size_bytes": 12243,
+      "sha256": "358877343b08fd1c1224ab5066d9597514782a7d26af3aa1eb7c929f7eb36362"
+    },
+    {
+      "path": "docs/14_DEVELOPMENT_AND_RELEASE.md",
+      "size_bytes": 10392,
+      "sha256": "8de13c82b2a51767d20001717a99e542ce75df39bb10426953f62763804b9a66"
+    },
+    {
+      "path": "docs/15_FUTURE_MODULES.md",
+      "size_bytes": 5057,
+      "sha256": "8d7d5c1d2e115d0ce7bc686bf1c9ab10771f02bd9d4938956a39a8e9dfb50bb6"
+    },
+    {
+      "path": "docs/adr/001_DESKTOP_RUNTIME.md",
+      "size_bytes": 7154,
+      "sha256": "659e3554dbbd3de7775e475f3aa77acc517aabc978369c7ceae509642f412696"
+    },
+    {
+      "path": "docs/adr/002_CODEX_EXECUTION.md",
+      "size_bytes": 12057,
+      "sha256": "ebc8002d11ee9fd547cd3fd8dcca7d296ae491a4a79272091c0f32b6c791eab1"
+    },
+    {
+      "path": "docs/adr/003_TRUST_BOUNDARY.md",
+      "size_bytes": 3323,
+      "sha256": "6491c050e39c949ca4f50cdcac88d04a7766c17d6e02810799f892dfedbf7311"
+    },
+    {
+      "path": "docs/backlog.json",
+      "size_bytes": 39327,
+      "sha256": "d98a15a281350ddc764342ebea30f2a9d7c7f7f8dd71a8c6c51edf0b5eb9c4cb"
+    },
+    {
+      "path": "docs/reports/DOCUMENTATION_VALIDATION.md",
+      "size_bytes": 3204,
+      "sha256": "bd4f6c82e592bd4e75050be791d6d6e245d81d0d320fa92ef3485bc8c3b0849c"
+    },
+    {
+      "path": "docs/reports/IMPLEMENTATION_STATUS.md",
+      "size_bytes": 2917,
+      "sha256": "e6fde744adaaf2f6ceaeb26a603dab5c15c01ff0d40bfcf166851f84b20dd40b"
+    },
+    {
+      "path": "docs/templates/M0_REPORT.md",
+      "size_bytes": 34150,
+      "sha256": "c22bc3818b91135104085d3d7e78f163c09c0e9d21afc39440cdb9cd646cb8da"
+    },
+    {
+      "path": "docs/templates/MILESTONE_REPORT.md",
+      "size_bytes": 2871,
+      "sha256": "2541e15f237c9fd70b8f0f9f8af951fc71fa1aaf5d2e6bf3476bb7b7675e8b4e"
+    },
+    {
+      "path": "docs/templates/MODULE_CHECKLIST.md",
+      "size_bytes": 3378,
+      "sha256": "31fa9689df8f47b04e2927ec576db503d7552f7723199eb116c06d4b6a7f846c"
+    }
+  ]
+}

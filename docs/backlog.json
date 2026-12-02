@@ -1,0 +1,1500 @@
+{
+  "documentation_version": "0.2",
+  "date": "2026-12-02",
+  "timezone": "Asia/Novosibirsk",
+  "target_project": "/Users/apetrenko/dev/VardoAI",
+  "implementation_status": "IN_PROGRESS",
+  "requirements": [
+    {
+      "id": "FR-01",
+      "title": "Окно и быстрая панель с общей историей",
+      "origin": "user",
+      "source_decisions": [
+        "U05"
+      ],
+      "qa": [
+        "QA-01"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-02",
+      "title": "Локальное хранилище на одном Mac",
+      "origin": "user",
+      "source_decisions": [
+        "U12"
+      ],
+      "qa": [
+        "QA-26",
+        "QA-36"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-03",
+      "title": "Проекты и раздельный контекст",
+      "origin": "user",
+      "source_decisions": [
+        "U10",
+        "U14"
+      ],
+      "qa": [
+        "QA-21",
+        "QA-25"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-04",
+      "title": "Рабочий LM Studio с инструментами",
+      "origin": "user",
+      "source_decisions": [
+        "U06"
+      ],
+      "qa": [
+        "QA-02"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-05",
+      "title": "Codex с подпиской и проверенным контролем действий",
+      "origin": "user",
+      "source_decisions": [
+        "U06"
+      ],
+      "qa": [
+        "QA-03",
+        "QA-04"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-06",
+      "title": "Явный выбор AI без скрытого переключения",
+      "origin": "user",
+      "source_decisions": [
+        "U06"
+      ],
+      "qa": [
+        "QA-05"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-07",
+      "title": "Независимый подключаемый модуль",
+      "origin": "user",
+      "source_decisions": [
+        "U04",
+        "U07"
+      ],
+      "qa": [
+        "QA-09"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-08",
+      "title": "Локальная/GitHub установка, версии и жизненный цикл",
+      "origin": "user",
+      "source_decisions": [
+        "U07"
+      ],
+      "qa": [
+        "QA-10",
+        "QA-12"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-09",
+      "title": "Опциональный экран модуля",
+      "origin": "user",
+      "source_decisions": [
+        "U08"
+      ],
+      "qa": [
+        "QA-09",
+        "QA-11"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-10",
+      "title": "Внешние MCP-инструменты через ядро",
+      "origin": "user",
+      "source_decisions": [
+        "U20"
+      ],
+      "qa": [
+        "QA-13",
+        "QA-14"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-11",
+      "title": "Навыки с инструкциями, ресурсами и скриптами",
+      "origin": "user",
+      "source_decisions": [
+        "U21"
+      ],
+      "qa": [
+        "QA-15"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-12",
+      "title": "Настраиваемая самостоятельность и точные approvals",
+      "origin": "user",
+      "source_decisions": [
+        "U09"
+      ],
+      "qa": [
+        "QA-06",
+        "QA-07"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-13",
+      "title": "Проверяемые области доступа и честная граница Terminal",
+      "origin": "user",
+      "source_decisions": [
+        "U09",
+        "U22"
+      ],
+      "qa": [
+        "QA-08",
+        "QA-11",
+        "QA-14"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-14",
+      "title": "Три режима пополнения памяти",
+      "origin": "user",
+      "source_decisions": [
+        "U10"
+      ],
+      "qa": [
+        "QA-23"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-15",
+      "title": "Просмотр, исправление и удаление памяти",
+      "origin": "user",
+      "source_decisions": [
+        "U11"
+      ],
+      "qa": [
+        "QA-24"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-16",
+      "title": "Источники и исключение отозванного контекста",
+      "origin": "user",
+      "source_decisions": [
+        "U11",
+        "U14",
+        "U23"
+      ],
+      "qa": [
+        "QA-22",
+        "QA-25"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-17",
+      "title": "Параллельные поручения и настраиваемый лимит",
+      "origin": "user",
+      "source_decisions": [
+        "U13"
+      ],
+      "qa": [
+        "QA-27"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-18",
+      "title": "Последовательность конфликтующих действий",
+      "origin": "user",
+      "source_decisions": [
+        "U14"
+      ],
+      "qa": [
+        "QA-28"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-19",
+      "title": "Состояния, отмена и фактический итог поручений",
+      "origin": "user",
+      "source_decisions": [
+        "U13",
+        "U19"
+      ],
+      "qa": [
+        "QA-19",
+        "QA-20",
+        "QA-34"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-20",
+      "title": "Базовые расписания и ручной запуск",
+      "origin": "user",
+      "source_decisions": [
+        "U15"
+      ],
+      "qa": [
+        "QA-29"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-21",
+      "title": "Coalesce и 4 часа с индивидуальными настройками",
+      "origin": "user",
+      "source_decisions": [
+        "U16"
+      ],
+      "qa": [
+        "QA-30",
+        "QA-31",
+        "QA-32"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-22",
+      "title": "Уникальность планового исполнения",
+      "origin": "user",
+      "source_decisions": [
+        "U15",
+        "U16"
+      ],
+      "qa": [
+        "QA-33"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-23",
+      "title": "Восстановление и неизвестные результаты без слепого повтора",
+      "origin": "derived",
+      "source_decisions": [
+        "U09",
+        "U15"
+      ],
+      "qa": [
+        "QA-34",
+        "QA-35",
+        "QA-36"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-24",
+      "title": "Фон, уведомления и автозапуск",
+      "origin": "user",
+      "source_decisions": [
+        "U17"
+      ],
+      "qa": [
+        "QA-38"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-25",
+      "title": "Текстовые и файловые операции в выбранных папках",
+      "origin": "user",
+      "source_decisions": [
+        "U22"
+      ],
+      "qa": [
+        "QA-16"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-26",
+      "title": "Чтение PDF с текстом, DOCX и XLSX",
+      "origin": "user",
+      "source_decisions": [
+        "U23"
+      ],
+      "qa": [
+        "QA-17"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-27",
+      "title": "Неинтерактивные команды с выводом и остановкой",
+      "origin": "user",
+      "source_decisions": [
+        "U19"
+      ],
+      "qa": [
+        "QA-18",
+        "QA-19"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-28",
+      "title": "Секреты вне открытой БД, UI и общего environment",
+      "origin": "derived",
+      "source_decisions": [
+        "U06",
+        "U12",
+        "U20"
+      ],
+      "qa": [
+        "QA-26",
+        "QA-40"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-29",
+      "title": "Общий журнал и receipts реальных действий",
+      "origin": "derived",
+      "source_decisions": [
+        "U09",
+        "U14"
+      ],
+      "qa": [
+        "QA-04",
+        "QA-20",
+        "QA-35"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-30",
+      "title": "Результаты Markdown/TXT/CSV с происхождением",
+      "origin": "user",
+      "source_decisions": [
+        "U22",
+        "U23"
+      ],
+      "qa": [
+        "QA-22",
+        "QA-39"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-31",
+      "title": "Действующие права при фоновых запусках",
+      "origin": "user",
+      "source_decisions": [
+        "U09",
+        "U15"
+      ],
+      "qa": [
+        "QA-37"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-32",
+      "title": "Устанавливаемая и воспроизводимая macOS-сборка",
+      "origin": "derived",
+      "source_decisions": [
+        "U01",
+        "U12"
+      ],
+      "qa": [
+        "QA-40"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-33",
+      "title": "Явная совместимость версий и диагностика",
+      "origin": "derived",
+      "source_decisions": [
+        "U06",
+        "U07",
+        "U20"
+      ],
+      "qa": [
+        "QA-02",
+        "QA-03",
+        "QA-12",
+        "QA-13",
+        "QA-40"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-34",
+      "title": "Явный timezone и устойчивость расписаний к изменению времени",
+      "origin": "derived",
+      "source_decisions": [
+        "U15",
+        "U16"
+      ],
+      "qa": [
+        "QA-29",
+        "QA-33"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-35",
+      "title": "Единый механизм выполнения для модулей, MCP и навыков",
+      "origin": "user",
+      "source_decisions": [
+        "U04",
+        "U06",
+        "U20",
+        "U21"
+      ],
+      "qa": [
+        "QA-04",
+        "QA-39"
+      ],
+      "status": "PLANNED"
+    },
+    {
+      "id": "FR-36",
+      "title": "Полный итоговый MVP по согласованному составу",
+      "origin": "user",
+      "source_decisions": [
+        "U04",
+        "U06",
+        "U18"
+      ],
+      "qa": [
+        "QA-39",
+        "QA-40"
+      ],
+      "status": "PLANNED"
+    }
+  ],
+  "items": [
+    {
+      "id": "B001",
+      "milestone": "M0",
+      "title": "Проверить целевой каталог и среду",
+      "status": "PASS",
+      "owner": "Hermes",
+      "depends_on": [],
+      "requirements": [
+        "FR-02",
+        "FR-32",
+        "FR-33"
+      ],
+      "qa": [
+        "QA-02",
+        "QA-03",
+        "QA-12",
+        "QA-13",
+        "QA-26",
+        "QA-36",
+        "QA-40"
+      ],
+      "definition_of_done": "Записаны фактические версии Mac, runtime и инструментов; существующие пользовательские файлы сохранены; границы локальной сборки и подписи понятны."
+    },
+    {
+      "id": "B002",
+      "milestone": "M0",
+      "title": "Доказать LM Studio tool loop",
+      "status": "IN_PROGRESS",
+      "owner": "Hermes",
+      "depends_on": [
+        "B001"
+      ],
+      "requirements": [
+        "FR-04",
+        "FR-35"
+      ],
+      "qa": [
+        "QA-02",
+        "QA-04",
+        "QA-39"
+      ],
+      "definition_of_done": "Выбранная модель реально вызывает fixture tool, получает результат, обрабатывает отказ и прерывание; фиксируются версии и ограничения."
+    },
+    {
+      "id": "B003",
+      "milestone": "M0",
+      "title": "Доказать Codex с подпиской и отсутствие обходов",
+      "status": "IN_PROGRESS",
+      "owner": "Hermes",
+      "depends_on": [
+        "B001"
+      ],
+      "requirements": [
+        "FR-05",
+        "FR-12",
+        "FR-13",
+        "FR-16",
+        "FR-33"
+      ],
+      "qa": [
+        "QA-02",
+        "QA-03",
+        "QA-04",
+        "QA-06",
+        "QA-07",
+        "QA-08",
+        "QA-11",
+        "QA-12",
+        "QA-13",
+        "QA-14",
+        "QA-22",
+        "QA-25",
+        "QA-40"
+      ],
+      "definition_of_done": "Реальная авторизация и завершённый ход подтверждены; доступные пути действий инвентаризированы; запрещённые эффекты не происходят вне Core. На прототипе проверены отзыв источника, исключение его из следующего контекста и обновление provider session. При блокере результат остаётся BLOCKED/FAIL; полноценные продуктовые QA проверяются отдельно."
+    },
+    {
+      "id": "B004",
+      "milestone": "M0",
+      "title": "Проверить внешний модуль, экран и browser feasibility",
+      "status": "PARTIAL",
+      "owner": "Hermes",
+      "depends_on": [
+        "B001"
+      ],
+      "requirements": [
+        "FR-07",
+        "FR-09",
+        "FR-13"
+      ],
+      "qa": [
+        "QA-08",
+        "QA-09",
+        "QA-11",
+        "QA-14"
+      ],
+      "definition_of_done": "Модуль добавлен в собранный прототип без изменения ядра; UI boundary проверен; маленький embedded-browser spike подтверждает выбранную основу без выпуска браузерного модуля."
+    },
+    {
+      "id": "B005",
+      "milestone": "M0",
+      "title": "Проверить процессы, SQLite и упакованную оболочку",
+      "status": "PARTIAL",
+      "owner": "Hermes",
+      "depends_on": [
+        "B001"
+      ],
+      "requirements": [
+        "FR-19",
+        "FR-23",
+        "FR-24",
+        "FR-28",
+        "FR-32"
+      ],
+      "qa": [
+        "QA-19",
+        "QA-20",
+        "QA-26",
+        "QA-34",
+        "QA-35",
+        "QA-36",
+        "QA-38",
+        "QA-40"
+      ],
+      "definition_of_done": "Проверены отмена группы процессов и её пределы, SQLite version/recovery, хранение секрета, окно/меню и реальный статус автозапуска."
+    },
+    {
+      "id": "B006",
+      "milestone": "M1",
+      "title": "Создать версионируемые контракты ядра",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B002",
+        "B004"
+      ],
+      "requirements": [
+        "FR-07",
+        "FR-19",
+        "FR-29",
+        "FR-35"
+      ],
+      "qa": [
+        "QA-04",
+        "QA-09",
+        "QA-19",
+        "QA-20",
+        "QA-34",
+        "QA-35",
+        "QA-39"
+      ],
+      "definition_of_done": "Определены Run, ToolInvocation, Receipt, epochs и adapter events; неверные сообщения отвергаются до эффекта."
+    },
+    {
+      "id": "B007",
+      "milestone": "M1",
+      "title": "Реализовать хранилище и миграции",
+      "status": "PARTIAL",
+      "owner": "Hermes",
+      "depends_on": [
+        "B005",
+        "B006"
+      ],
+      "requirements": [
+        "FR-02",
+        "FR-23",
+        "FR-28"
+      ],
+      "qa": [
+        "QA-26",
+        "QA-34",
+        "QA-35",
+        "QA-36",
+        "QA-40"
+      ],
+      "definition_of_done": "Core — один writer; настройки, проекты и журнал переживают restart; проверена миграция и восстановление тестовой копии."
+    },
+    {
+      "id": "B008",
+      "milestone": "M1",
+      "title": "Реализовать проекты и источник контекста",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B006",
+        "B007"
+      ],
+      "requirements": [
+        "FR-03",
+        "FR-16"
+      ],
+      "qa": [
+        "QA-21",
+        "QA-22",
+        "QA-25"
+      ],
+      "definition_of_done": "Проект связывает папки, подключения и источники; сборка контекста фильтрует scope до ранжирования и сохраняет lineage."
+    },
+    {
+      "id": "B009",
+      "milestone": "M1",
+      "title": "Реализовать Tool Broker, grants и receipts",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B006",
+        "B007"
+      ],
+      "requirements": [
+        "FR-12",
+        "FR-13",
+        "FR-29",
+        "FR-35"
+      ],
+      "qa": [
+        "QA-04",
+        "QA-06",
+        "QA-07",
+        "QA-08",
+        "QA-11",
+        "QA-14",
+        "QA-20",
+        "QA-35",
+        "QA-39"
+      ],
+      "definition_of_done": "Работают allow/ask/deny, action digest, повторная проверка перед dispatch, отзыв прав и квитанции результата."
+    },
+    {
+      "id": "B010",
+      "milestone": "M1",
+      "title": "Реализовать LM Studio adapter и цикл",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B002",
+        "B008",
+        "B009"
+      ],
+      "requirements": [
+        "FR-04",
+        "FR-06",
+        "FR-19"
+      ],
+      "qa": [
+        "QA-02",
+        "QA-05",
+        "QA-19",
+        "QA-20",
+        "QA-34"
+      ],
+      "definition_of_done": "Core ведёт ограниченный tool loop; неполные аргументы не исполняются; нет прямого MCP через провайдера и скрытого fallback."
+    },
+    {
+      "id": "B011",
+      "milestone": "M1",
+      "title": "Собрать окно, панель и навигацию",
+      "status": "PARTIAL",
+      "owner": "Hermes",
+      "depends_on": [
+        "B006",
+        "B007"
+      ],
+      "requirements": [
+        "FR-01",
+        "FR-03",
+        "FR-06"
+      ],
+      "qa": [
+        "QA-01",
+        "QA-05",
+        "QA-21",
+        "QA-25"
+      ],
+      "definition_of_done": "Одно поручение видно в окне и панели; переходы сохраняют историю, проект и выбранное подключение."
+    },
+    {
+      "id": "B012",
+      "milestone": "M1",
+      "title": "Создать Files для текста и базовых операций",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B008",
+        "B009"
+      ],
+      "requirements": [
+        "FR-13",
+        "FR-25",
+        "FR-30"
+      ],
+      "qa": [
+        "QA-08",
+        "QA-11",
+        "QA-14",
+        "QA-16",
+        "QA-22",
+        "QA-39"
+      ],
+      "definition_of_done": "Чтение, поиск, запись и move используют разрешённые корни; проверяются revision, симлинки и конфликт назначения; результат подтверждён."
+    },
+    {
+      "id": "B013",
+      "milestone": "M1",
+      "title": "Показать ход поручения и базовую отмену",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B010",
+        "B011",
+        "B012"
+      ],
+      "requirements": [
+        "FR-19",
+        "FR-29",
+        "FR-30"
+      ],
+      "qa": [
+        "QA-04",
+        "QA-19",
+        "QA-20",
+        "QA-22",
+        "QA-34",
+        "QA-35",
+        "QA-39"
+      ],
+      "definition_of_done": "Работает сквозной сценарий с реальным tool; UI отличает частичный ответ, ошибку и завершённый результат."
+    },
+    {
+      "id": "B014",
+      "milestone": "M2",
+      "title": "Реализовать Module SDK и worker lifecycle",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B004",
+        "B006",
+        "B009"
+      ],
+      "requirements": [
+        "FR-07",
+        "FR-08",
+        "FR-33"
+      ],
+      "qa": [
+        "QA-02",
+        "QA-03",
+        "QA-09",
+        "QA-10",
+        "QA-12",
+        "QA-13",
+        "QA-40"
+      ],
+      "definition_of_done": "Есть initialize/invoke/cancel/health/shutdown; падение worker локализовано; builtin модуль использует тот же SDK."
+    },
+    {
+      "id": "B015",
+      "milestone": "M2",
+      "title": "Реализовать установку локально и из GitHub",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B014"
+      ],
+      "requirements": [
+        "FR-08",
+        "FR-33"
+      ],
+      "qa": [
+        "QA-02",
+        "QA-03",
+        "QA-10",
+        "QA-12",
+        "QA-13",
+        "QA-40"
+      ],
+      "definition_of_done": "Пакет проверяется в staging, фиксируется версия/hash, install hooks не исполняются загрузчиком, активный run сохраняет свою ревизию."
+    },
+    {
+      "id": "B016",
+      "milestone": "M2",
+      "title": "Реализовать optional module UI",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B011",
+        "B014"
+      ],
+      "requirements": [
+        "FR-09",
+        "FR-13"
+      ],
+      "qa": [
+        "QA-08",
+        "QA-09",
+        "QA-11",
+        "QA-14"
+      ],
+      "definition_of_done": "Экран отдельно установленного модуля работает через host bridge; подмена actor/project и произвольная навигация не повышают права."
+    },
+    {
+      "id": "B017",
+      "milestone": "M2",
+      "title": "Реализовать Terminal module",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B005",
+        "B009",
+        "B014"
+      ],
+      "requirements": [
+        "FR-13",
+        "FR-19",
+        "FR-27"
+      ],
+      "qa": [
+        "QA-08",
+        "QA-11",
+        "QA-14",
+        "QA-18",
+        "QA-19",
+        "QA-20",
+        "QA-34"
+      ],
+      "definition_of_done": "Команды выполняются с явными argv/cwd/env; поток вывода ограничен; stop/timeout подтверждаются наблюдением группы процессов."
+    },
+    {
+      "id": "B018",
+      "milestone": "M2",
+      "title": "Реализовать MCP client и сопоставление инструментов",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B009",
+        "B014"
+      ],
+      "requirements": [
+        "FR-10",
+        "FR-13",
+        "FR-33"
+      ],
+      "qa": [
+        "QA-02",
+        "QA-03",
+        "QA-08",
+        "QA-11",
+        "QA-12",
+        "QA-13",
+        "QA-14",
+        "QA-40"
+      ],
+      "definition_of_done": "Работают stdio и Streamable HTTP по проверенным revisions; авторизация, schemas, paging, errors и tool catalog отражены честно."
+    },
+    {
+      "id": "B019",
+      "milestone": "M2",
+      "title": "Реализовать пакеты навыков",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B015",
+        "B017",
+        "B018"
+      ],
+      "requirements": [
+        "FR-11",
+        "FR-35"
+      ],
+      "qa": [
+        "QA-04",
+        "QA-15",
+        "QA-39"
+      ],
+      "definition_of_done": "Импортируется SKILL.md с ресурсами; activation привязан к проекту; скрипт исполняется через Terminal; текст навыка не выдаёт права."
+    },
+    {
+      "id": "B020",
+      "milestone": "M3",
+      "title": "Реализовать Codex adapter lifecycle",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B003",
+        "B006",
+        "B009"
+      ],
+      "requirements": [
+        "FR-05",
+        "FR-06",
+        "FR-33"
+      ],
+      "qa": [
+        "QA-02",
+        "QA-03",
+        "QA-04",
+        "QA-05",
+        "QA-12",
+        "QA-13",
+        "QA-40"
+      ],
+      "definition_of_done": "Закреплённая версия поддерживает verified login/start/events/callback/cancel/resume; фактическое состояние авторизации отображается."
+    },
+    {
+      "id": "B021",
+      "milestone": "M3",
+      "title": "Подтвердить Codex policy и context parity",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B020",
+        "B018",
+        "B019"
+      ],
+      "requirements": [
+        "FR-05",
+        "FR-12",
+        "FR-13",
+        "FR-16",
+        "FR-35"
+      ],
+      "qa": [
+        "QA-03",
+        "QA-04",
+        "QA-06",
+        "QA-07",
+        "QA-08",
+        "QA-11",
+        "QA-14",
+        "QA-22",
+        "QA-25",
+        "QA-39"
+      ],
+      "definition_of_done": "Отключение, отзыв источника, stale epochs и поздний callback проверены; новые threads не наследуют запрещённый контекст/инструменты."
+    },
+    {
+      "id": "B022",
+      "milestone": "M3",
+      "title": "Добавить чтение PDF, DOCX и XLSX",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B012",
+        "B014"
+      ],
+      "requirements": [
+        "FR-26",
+        "FR-30"
+      ],
+      "qa": [
+        "QA-17",
+        "QA-22",
+        "QA-39"
+      ],
+      "definition_of_done": "Fixtures дают текст/ячейки с source references; отсутствие текста, защищённость, повреждение и лимиты не маскируются успехом."
+    },
+    {
+      "id": "B023",
+      "milestone": "M3",
+      "title": "Реализовать артефакты и границы изученного содержимого",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B022",
+        "B008",
+        "B013"
+      ],
+      "requirements": [
+        "FR-16",
+        "FR-30"
+      ],
+      "qa": [
+        "QA-22",
+        "QA-25",
+        "QA-39"
+      ],
+      "definition_of_done": "Markdown/TXT/CSV имеют creator run и lineage; частичность extraction видна; созданный файл открывается из нужного поручения."
+    },
+    {
+      "id": "B024",
+      "milestone": "M4",
+      "title": "Создать память, индекс и редактор",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B007",
+        "B008",
+        "B011"
+      ],
+      "requirements": [
+        "FR-15",
+        "FR-16"
+      ],
+      "qa": [
+        "QA-22",
+        "QA-24",
+        "QA-25"
+      ],
+      "definition_of_done": "Запись имеет scope/evidence/revision; edit/delete обновляют индекс и производные данные; пользователь видит источник."
+    },
+    {
+      "id": "B025",
+      "milestone": "M4",
+      "title": "Реализовать три режима памяти и правила",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B024",
+        "B009"
+      ],
+      "requirements": [
+        "FR-14",
+        "FR-15"
+      ],
+      "qa": [
+        "QA-23",
+        "QA-24"
+      ],
+      "definition_of_done": "Ручное сохранение работает всегда; предложение и auto применяют правила проекта/источника; конфликты не затирают ручную правку."
+    },
+    {
+      "id": "B026",
+      "milestone": "M4",
+      "title": "Реализовать отзыв источников и tombstones",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B021",
+        "B024",
+        "B023"
+      ],
+      "requirements": [
+        "FR-03",
+        "FR-16"
+      ],
+      "qa": [
+        "QA-21",
+        "QA-22",
+        "QA-25"
+      ],
+      "definition_of_done": "Отзыв удаляет фрагменты из будущего контекста/отчётов, меняет epoch; прежнее auto-основание не возвращает удалённую запись."
+    },
+    {
+      "id": "B027",
+      "milestone": "M4",
+      "title": "Реализовать общую параллельную очередь и locks",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B013",
+        "B017",
+        "B018"
+      ],
+      "requirements": [
+        "FR-17",
+        "FR-18"
+      ],
+      "qa": [
+        "QA-27",
+        "QA-28"
+      ],
+      "definition_of_done": "Лимиты 1/2/N соблюдаются; контексты раздельны; известные конфликтующие ресурсы сериализуются без бесконечной блокировки."
+    },
+    {
+      "id": "B028",
+      "milestone": "M4",
+      "title": "Реализовать crash recovery и неизвестный исход",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B027",
+        "B007",
+        "B021"
+      ],
+      "requirements": [
+        "FR-19",
+        "FR-23",
+        "FR-29"
+      ],
+      "qa": [
+        "QA-04",
+        "QA-19",
+        "QA-20",
+        "QA-34",
+        "QA-35",
+        "QA-36"
+      ],
+      "definition_of_done": "После потерянного ответа изменяющий вызов не повторяется; отмена и restart сохраняют определённые/неопределённые receipts."
+    },
+    {
+      "id": "B029",
+      "milestone": "M5",
+      "title": "Реализовать правила расписаний и timezone",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B007",
+        "B008"
+      ],
+      "requirements": [
+        "FR-20",
+        "FR-34"
+      ],
+      "qa": [
+        "QA-29",
+        "QA-33"
+      ],
+      "definition_of_done": "Есть once/daily/weekdays/selected weekdays; UI и nextDue соответствуют IANA timezone; определены DST и редактирование."
+    },
+    {
+      "id": "B030",
+      "milestone": "M5",
+      "title": "Реализовать occurrence и coalesce/deadline",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B027",
+        "B028",
+        "B029"
+      ],
+      "requirements": [
+        "FR-21",
+        "FR-22",
+        "FR-23"
+      ],
+      "qa": [
+        "QA-30",
+        "QA-31",
+        "QA-32",
+        "QA-33",
+        "QA-34",
+        "QA-35",
+        "QA-36"
+      ],
+      "definition_of_done": "Уникальность в БД исключает повторы; последний due объединяет пропуски; 4h проверяются при фактическом старте."
+    },
+    {
+      "id": "B031",
+      "milestone": "M5",
+      "title": "Добавить UI расписаний и историю",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B011",
+        "B029",
+        "B030"
+      ],
+      "requirements": [
+        "FR-20",
+        "FR-21",
+        "FR-24"
+      ],
+      "qa": [
+        "QA-29",
+        "QA-30",
+        "QA-31",
+        "QA-32",
+        "QA-38"
+      ],
+      "definition_of_done": "Можно включить/редактировать/запустить сейчас; видны результаты, coalesced и причины пропусков."
+    },
+    {
+      "id": "B032",
+      "milestone": "M5",
+      "title": "Реализовать фон, resume и автозапуск",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B005",
+        "B030"
+      ],
+      "requirements": [
+        "FR-24",
+        "FR-32"
+      ],
+      "qa": [
+        "QA-38",
+        "QA-40"
+      ],
+      "definition_of_done": "Закрытие окна сохраняет работу, Quit фиксирует прекращение; startup/resume пересчитывают сроки; toggle отражает реальное состояние ОС."
+    },
+    {
+      "id": "B033",
+      "milestone": "M5",
+      "title": "Проверить права и ожидания расписания",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B009",
+        "B019",
+        "B021",
+        "B030",
+        "B031"
+      ],
+      "requirements": [
+        "FR-31",
+        "FR-12"
+      ],
+      "qa": [
+        "QA-06",
+        "QA-07",
+        "QA-37"
+      ],
+      "definition_of_done": "Настроенный allow работает без лишних вопросов; ask сохраняет задачу и уведомляет; новые capabilities не разрешаются расписанием автоматически."
+    },
+    {
+      "id": "B034",
+      "milestone": "M6",
+      "title": "Подготовить macOS package и runtime dependencies",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B032",
+        "B033",
+        "B026"
+      ],
+      "requirements": [
+        "FR-28",
+        "FR-32",
+        "FR-33"
+      ],
+      "qa": [
+        "QA-02",
+        "QA-03",
+        "QA-12",
+        "QA-13",
+        "QA-26",
+        "QA-40"
+      ],
+      "definition_of_done": "Собран устанавливаемый пакет с зафиксированными версиями; состояние подписи/notarization описано точно; данные переживают обновление."
+    },
+    {
+      "id": "B035",
+      "milestone": "M6",
+      "title": "Завершить проверку инвариантов на fixtures",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B023",
+        "B025",
+        "B026",
+        "B028",
+        "B030",
+        "B033"
+      ],
+      "requirements": [
+        "FR-12",
+        "FR-13",
+        "FR-14",
+        "FR-16",
+        "FR-19",
+        "FR-21",
+        "FR-22",
+        "FR-23"
+      ],
+      "qa": [
+        "QA-06",
+        "QA-07",
+        "QA-08",
+        "QA-11",
+        "QA-14",
+        "QA-19",
+        "QA-20",
+        "QA-22",
+        "QA-23",
+        "QA-25",
+        "QA-30",
+        "QA-31",
+        "QA-32",
+        "QA-33",
+        "QA-34",
+        "QA-35",
+        "QA-36"
+      ],
+      "definition_of_done": "Проверены ошибки, неизвестные эффекты, deadline в очереди, источники, schema/identity и гонки отмены; результаты имеют доказательства."
+    },
+    {
+      "id": "B036",
+      "milestone": "M6",
+      "title": "Провести live E2E с обоими AI и MCP",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B021",
+        "B023",
+        "B025",
+        "B027",
+        "B033",
+        "B034"
+      ],
+      "requirements": [
+        "FR-04",
+        "FR-05",
+        "FR-10",
+        "FR-11",
+        "FR-35",
+        "FR-36"
+      ],
+      "qa": [
+        "QA-02",
+        "QA-03",
+        "QA-04",
+        "QA-13",
+        "QA-14",
+        "QA-15",
+        "QA-39",
+        "QA-40"
+      ],
+      "definition_of_done": "Работает реальное поручение через оба AI и внешнее MCP; модельные обещания сопоставлены с фактами и артефактами."
+    },
+    {
+      "id": "B037",
+      "milestone": "M6",
+      "title": "Проверить миграцию, backup и восстановление",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B028",
+        "B034"
+      ],
+      "requirements": [
+        "FR-02",
+        "FR-23",
+        "FR-28",
+        "FR-32"
+      ],
+      "qa": [
+        "QA-26",
+        "QA-34",
+        "QA-35",
+        "QA-36",
+        "QA-40"
+      ],
+      "definition_of_done": "Тестовый профиль восстанавливается после crash/upgrade; backup согласован с артефактами; ключи не экспортируются открыто."
+    },
+    {
+      "id": "B038",
+      "milestone": "M6",
+      "title": "Проверить основные UX-сценарии",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B031",
+        "B032",
+        "B034"
+      ],
+      "requirements": [
+        "FR-01",
+        "FR-06",
+        "FR-15",
+        "FR-24",
+        "FR-30"
+      ],
+      "qa": [
+        "QA-01",
+        "QA-05",
+        "QA-22",
+        "QA-24",
+        "QA-38",
+        "QA-39"
+      ],
+      "definition_of_done": "Проверены панель, окно, уведомление, ошибки, длинный вывод, клавиатура и возврат к нужному Run на Mac."
+    },
+    {
+      "id": "B039",
+      "milestone": "M6",
+      "title": "Обновить реальные инструкции и матрицу совместимости",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B034",
+        "B035",
+        "B036",
+        "B037",
+        "B038"
+      ],
+      "requirements": [
+        "FR-33",
+        "FR-36"
+      ],
+      "qa": [
+        "QA-02",
+        "QA-03",
+        "QA-12",
+        "QA-13",
+        "QA-39",
+        "QA-40"
+      ],
+      "definition_of_done": "Документация описывает созданные команды, версии, ограничения и воспроизводимый запуск; статусы согласованы с доказательствами."
+    },
+    {
+      "id": "B040",
+      "milestone": "M6",
+      "title": "Закрыть итоговую приёмку MVP",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B039"
+      ],
+      "requirements": [
+        "FR-36"
+      ],
+      "qa": [
+        "QA-39",
+        "QA-40"
+      ],
+      "definition_of_done": "Все обязательные QA имеют подтверждённый итог, нет скрытого BLOCKED; полный состав U01–U23 сопоставлен с работающим приложением."
+    }
+  ]
+}

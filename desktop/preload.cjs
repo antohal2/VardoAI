@@ -1,0 +1,1 @@
+const {contextBridge,ipcRenderer}=require('electron');const api={};for(const k of ['state','choose','select','models','send','cancel','panel','main'])api[k]=(...a)=>ipcRenderer.invoke('v:'+k,...a);api.changed=fn=>ipcRenderer.on('v:changed',()=>fn());contextBridge.exposeInMainWorld('vardo',api);
