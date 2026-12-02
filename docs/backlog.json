@@ -564,8 +564,8 @@
         "QA-40"
       ],
       "definition_of_done": "Реальная авторизация и завершённый ход подтверждены; доступные пути действий инвентаризированы; запрещённые эффекты не происходят вне Core. На прототипе проверены отзыв источника, исключение его из следующего контекста и обновление provider session. При блокере результат остаётся BLOCKED/FAIL; полноценные продуктовые QA проверяются отдельно.",
-      "verification_note": "Реальный HOME: credential lookup UNAUTHENTICATED; 18 личных skills и непроверенный реестр инструментов. OAuth запрещён.",
-      "evidence_report": "docs/reports/B003_HOME.md"
+      "verification_note": "Вход без задания готов (READY_USER_ACTION); выполнение заблокировано до проверки авторизации, действующего каталога и разрешений.",
+      "evidence_report": "docs/reports/B003_AUTH_ONLY.md"
     },
     {
       "id": "B004",
@@ -685,7 +685,7 @@
       "id": "B008",
       "milestone": "M1",
       "title": "Реализовать проекты и источник контекста",
-      "status": "PARTIAL",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B006",
@@ -700,7 +700,9 @@
         "QA-22",
         "QA-25"
       ],
-      "definition_of_done": "Проект связывает папки, подключения и источники; сборка контекста фильтрует scope до ранжирования и сохраняет lineage."
+      "definition_of_done": "Проект связывает папки, подключения и источники; сборка контекста фильтрует scope до ранжирования и сохраняет lineage.",
+      "verification_note": "Два проекта, отдельные привязки и lineage; 5 живых циклов, 10 фактических запросов без смешивания и без отозванного источника.",
+      "evidence_report": "docs/reports/B008.md"
     },
     {
       "id": "B009",
@@ -729,7 +731,9 @@
         "QA-35",
         "QA-39"
       ],
-      "definition_of_done": "Работают allow/ask/deny, action digest, повторная проверка перед dispatch, отзыв прав и квитанции результата."
+      "definition_of_done": "Работают allow/ask/deny, action digest, повторная проверка перед dispatch, отзыв прав и квитанции результата.",
+      "verification_note": "Действие записи получило одноразовый digest и срок 5 минут; общий broker и сохраняемые правила allow/ask/deny ещё не приняты.",
+      "evidence_report": "docs/reports/B009_TRACE.json"
     },
     {
       "id": "B010",

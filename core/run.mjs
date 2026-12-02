@@ -1,4 +1,5 @@
 import path from 'node:path';
+import {createActionGrant} from './action-grant.mjs';
 import {assembleContext} from './context.mjs';
 import {makeRun,channel} from './contracts.mjs';
 import {randomUUID,createHash} from 'node:crypto';
@@ -69,12 +70,12 @@ export async function run({folder,file,prompt,model,approve,signal,onEvent,runId
     const markdown = `${final.content.trim()}\n\n## Sources\n\n- [${label}](<${link}>) — sha256:${source.sha256}\n${provenance}`;
     const stem = path.basename(file,path.extname(file)).replace(/[^\p{L}\p{N}_-]/gu,'-').slice(0,60) || 'result';
     const preview = Object.freeze({name:`${stem}-result-${runId}.md`,markdown});
-    start('files_create_markdown',{name:preview.name,sha256:createHash('sha256').update(markdown).digest('hex')});emit('waiting_approval',preview);
+    start('files_create_markdown',{name:preview.name,sha256:createHash('sha256').update(markdown).digest('hex')});const grant=createActionGrant(pending);emit('waiting_approval',preview);
     // The callback cannot substitute different bytes or a different destination.
     const approved = await waitApproval(approve,preview,signal);
     checkCancelled(signal);
     if (approved !== true) throw fail('APPROVAL_DENIED','Exact preview was not approved');
-    ensureContext();receipt('authorized');emit('write_authorized',{name:preview.name});
+    ensureContext();grant.consume(pending);receipt('authorized',{sha256:grant.actionDigest});emit('write_authorized',{name:preview.name});
     checkCancelled(signal);
     const result=dispatch(()=>files.create(preview.name,preview.markdown,source,signal));committedPath=result.path;receipt('succeeded',{path:result.path,sha256:pending.args.sha256});pending=null;
     emit('write_succeeded',{path:result.path});
