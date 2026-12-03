@@ -1356,6 +1356,7 @@
     },
     {
       "id": "B034",
+      "local_upgrade_review": {"note": "Ручная замена установленной B044 → QA‑05 на том же Mac: схема 13 → 14, прежняя история и артефакт сохранены; подписи ad hoc.", "report": "docs/reports/HERMES_CODEX_LOCAL_UPGRADE_twFISj.md"},
       "milestone": "M6",
       "title": "Подготовить macOS package и runtime dependencies",
       "status": "PLANNED",
@@ -1461,6 +1462,7 @@
     },
     {
       "id": "B037",
+      "local_upgrade_review": {"note": "Возврат старой установленной сборки с предобновлённым database-only снимком в отдельный профиль прошёл; обновлённая БД не перезаписана, waiting/unknown не исполнены.", "report": "docs/reports/HERMES_CODEX_LOCAL_UPGRADE_twFISj.md"},
       "local_restore_review": {"note": "PASS_LOCAL_DB_ONLY: отдельный восстановленный профиль, неизменные receipts и привязки, внешние available/missing/changed, canary credential без plaintext; реальный upgrade и полная задача открыты.", "report": "docs/reports/HERMES_CODEX_LOCAL_RESTORE_VHhpVy.md"},
       "milestone": "M6",
       "title": "Проверить миграцию, backup и восстановление",
