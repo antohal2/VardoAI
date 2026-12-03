@@ -1167,6 +1167,7 @@
     },
     {
       "id": "B026",
+      "local_restore_review": {"note": "Локальный B042 принят; перенос сохранённых привязок не подменяет отзыв в Codex threads.", "report": "docs/reports/HERMES_CODEX_LOCAL_RESTORE_VHhpVy.md"},
       "milestone": "M4",
       "title": "Реализовать отзыв источников и tombstones",
       "status": "PLANNED",
@@ -1210,6 +1211,7 @@
     },
     {
       "id": "B028",
+      "local_restore_review": {"note": "Восстановление отдельного Core/LM-профиля сохранило unknown без повтора эффекта. B021 отдельно.", "report": "docs/reports/HERMES_CODEX_LOCAL_RESTORE_VHhpVy.md"},
       "milestone": "M4",
       "title": "Реализовать crash recovery и неизвестный исход",
       "status": "PLANNED",
@@ -1332,6 +1334,7 @@
     },
     {
       "id": "B033",
+      "local_restore_review": {"note": "В восстановленном Core/LM-профиле checkpoint сохраняет ожидание без grant или dispatch. B021 отдельно.", "report": "docs/reports/HERMES_CODEX_LOCAL_RESTORE_VHhpVy.md"},
       "milestone": "M5",
       "title": "Проверить права и ожидания расписания",
       "status": "PLANNED",
@@ -1458,6 +1461,7 @@
     },
     {
       "id": "B037",
+      "local_restore_review": {"note": "PASS_LOCAL_DB_ONLY: отдельный восстановленный профиль, неизменные receipts и привязки, внешние available/missing/changed, canary credential без plaintext; реальный upgrade и полная задача открыты.", "report": "docs/reports/HERMES_CODEX_LOCAL_RESTORE_VHhpVy.md"},
       "milestone": "M6",
       "title": "Проверить миграцию, backup и восстановление",
       "status": "PLANNED",
