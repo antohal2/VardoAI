@@ -6,6 +6,62 @@
 
 Это новый самостоятельный проект. Mac-Work-Center не используется как исходная кодовая база. Начальная версия приложения проверена на целевом Mac. Статусы проверок и границы прототипа — в [отчёте M0](docs/reports/M0_REPORT.md).
 
+## Общая очередь поручений (B027)
+
+В окне и панели **«Параллельные поручения»** задаёт сохраняемый общий лимит **1–16** (по умолчанию **2**). Следующие поручения становятся в общую очередь; контекст, модель и подтверждения закреплены за собственным Run, переключение проекта их не переназначает. Ожидающее подтверждение/ресурс не занимает execution slot. Стоп в строке очереди отменяет точный Run выбранного проекта; общий Стоп — все незавершённые Run этого проекта. При снижении лимита уже начатые операции завершаются, новые ждут освобождения мест.
+
+Очередь ограничена 128 незавершёнными Run; каждый этап ожидания слота/ресурса и native-согласия ограничен 30 секундами. Истечение срока завершает этот запуск без автоматического повтора. Files сериализует известные canonical targets, move захватывает оба ключа атомарно; Terminal — команды одного проекта. Это не анализ произвольных shell-effects и не OS sandbox. Права и exact consent не расширяются. После restart незавершённая очередь не воспроизводится автоматически. Измерения и точные границы: [B027_QUEUE](docs/reports/B027_QUEUE.md).
+
+```sh
+npm test
+npm run package
+node tests/queue-packaged.mjs
+node tests/verify-queue-evidence.mjs
+TMPDIR="$HOME/.hermes/cache/scratch" npm run smoke
+```
+
+## Артефакты и границы extraction (B023)
+
+После extraction в истории **именно этого поручения** доступны **«Сохранить extraction MD/TXT/CSV…»**. Это детерминированный экспорт выданных units, **не анализ моделью**; новый файл создаётся в той же разрешённой папке, без перезаписи, с отдельным creator run, source run, ревизией, per-unit refs, warnings/completeness/truncated. Лимит результата — 1 MiB; слишком большой экспорт отклоняется явно. Обычные текстовые сохранения и model result/proposal также получают Core-owned artifact metadata; введённому вручную тексту не приписывается выдуманный источник.
+
+В карточке creator run кнопка **«Открыть артефакт»** проверяет реальные write receipts, точный проект/run, inode и SHA-256 файла, текущие права и ревизии источников. Просмотр — только текст внутри приложения: HTML/Markdown links/формулы не исполняются, внешняя программа не открывается. Изменённый/перемещённый target, отозванный root/source или deny не обходятся историей; старые snapshots не используются автоматически как AI context. Политика или смена проекта очищает уже открытый просмотр.
+
+CSV — UTF-8, запятая, CRLF, все cells quoted; опасные formula/control prefixes дополнительно получают ведущий апостроф. Нативный preview и receipt относятся к фактически безопасно преобразованным bytes. Это политика представления данных, не гарантия поведения любого офисного приложения после внешнего редактирования/импорта. Подробности и выполненные проверки: [B023_ARTIFACTS](docs/reports/B023_ARTIFACTS.md).
+
+```sh
+npm test
+npm run package
+node tests/artifacts-packaged.mjs
+```
+
+## Документы — bounded read-only (B022)
+
+В **Files · текст и файлы** выберите разрешённую папку и **фактический относительный путь**, затем **«Извлечь PDF/DOCX/XLSX (read-only)»**. Необязательная revision закрепляет ожидаемый SHA-256; пустая означает текущий снимок, не другой файл. Результат — JSON с фрагментами и source refs (canonical locator + SHA-256 + page / paragraph / sheet+cell), warnings/completeness и явными состояниями no-text/empty/partial/limit. DOCX/XLSX не редактируются, формулы не вычисляются, hidden sheets включены и помечены. Содержимое не отправляется AI; каталог model tools не расширен.
+
+Лимиты: исходник 1 MiB, ZIP expansion 8 MiB / 512 entries, PDF 200 страниц, XLSX 64 листа, 2000 units / 512 KiB unit JSON до Core source refs, parser 15 s wall / 10 s CPU. PDFKit + локальный bounded OOXML parser работают в отдельном подписанном native процессе: **не OS sandbox и не hard RSS cap**. Защита/повреждение/unsupported/таймаут дают явные ошибки. Stop, revoke и изменение файла во время чтения не выдают устаревший результат за успех. Полная карта поддержки и доказательства: [B022_DOCUMENTS](docs/reports/B022_DOCUMENTS.md).
+
+```sh
+npm test
+npm run package
+node tests/documents-packaged.mjs
+TMPDIR="$HOME/.hermes/cache/scratch" npm run smoke
+```
+
+## Навыки — bounded local path (B019)
+
+В main/panel есть **«Навыки · локальные данные»**: локальный `SKILL.md` + ограниченные UTF-8 resources копируются отключёнными, с origin и SHA-256 ревизии. Отдельное native включение — только для выбранного проекта на текущий запуск. Инструкция и `allowed-tools` не являются правами; deny сильнее. Ресурсы доступны read-only в UI, активные инструкции входят в result/proposal context как недоверенные данные без расширения tools.
+
+Скрипты **только вручную** через существующий Terminal с новым точным native consent при каждом вызове, даже allow/autonomous. B019 поддерживает только `scripts/*.sh`: pinned text → canonical `/bin/sh`, literal argv, разрешённый cwd, фиксированный env без credentials. Это доверенный исполняемый код, **НЕ OS sandbox**. Revoke меняет epochs/отменяет run; после restart требуется новое включение. Автоматический выбор/исполнение, Node/Python mapping и full Agent Skills compatibility не заявлены.
+
+```sh
+npm test
+npm run package
+node tests/skills-packaged.mjs
+TMPDIR=/Users/apetrenko/.hermes/cache/scratch npm run smoke
+```
+
+[Точный формат, лимиты, 14 packaged checks и evidence](docs/reports/B019_SKILLS.md). Тесты используют только локально написанные harmless fixtures; native answers и provider responses синтетические, не live inference. Backlog и M0 этим изменением не переоценивались.
+
 ## MCP — bounded legacy path (B018)
 
 В main/panel есть **MCP · bounded legacy client**: stdio с отдельными executable/args/cwd либо явно доверенный numeric loopback HTTP endpoint, revisions `2025-11-25` / `2025-06-18`. Только **auth:none**; remote HTTPS, OAuth, credential refs и modern `2026-07-28` не реализованы. Каталог показывается только в выбранном проекте, соединения не сохраняются между запусками; доверие соединению и каждый точный вызов подтверждаются отдельно native-диалогами. Это доверенный исполняемый код/endpoint, не OS sandbox и не model-direct execution.
@@ -120,3 +176,9 @@ LM Studio подключается как модель, для которой ц
 **Остановить Terminal** останавливает управляемую группу (TERM → KILL) и журналирует наблюдение. `groupGone` не означает откат эффектов или гибель detached/setsid descendants; cancellation после dispatch остаётся `EFFECT_UNKNOWN`. Worker/host crash может оставить команду живой. Это **не OS sandbox**: cwd/env не ограничивают доступ доверенного кода к файлам, сети или ambient credentials. Не вводите секреты или неизвестные команды. Полные границы и наблюдённые survivor-тесты — [B017 Terminal](docs/reports/B017_TERMINAL.md).
 
 Проверки: `npm test`; `npm run package && node tests/terminal-packaged.mjs`; `TMPDIR="$HOME/.hermes/cache/scratch" npm run smoke`. Terminal acceptance выполняет только benign synthetic local fixtures, без сетевых/credential тестов или загруженных команд.
+
+### Правила расписаний (B029 · без исполнения)
+
+Выберите проект и откройте **«Расписания · правила и часовые пояса»**. Доступны once/daily/weekdays/selected weekdays, явная IANA zone (начальная `Asia/Novosibirsk`), create/edit и включение/выключение определения. Карточка показывает локальный следующий срок с zone, UTC/offset и revision. DST gap пропускается; fold берётся только первый. Каждое сохранение пересчитывает строго будущий срок без replay. Настройки сохраняются в SQLite и восстанавливаются после restart. Подключение/модель и tools пока только метаданные определения, не выдача прав.
+
+**Это только B029:** автоматический запуск, «Запустить сейчас», background/login tasks и уведомления не подключены. Даже включённое определение ничего не исполняет. Проверки в изолированных synthetic проектах: `npm test`; `npm run package && node tests/schedules-packaged.mjs`; `node tests/verify-schedules-evidence.mjs`. Actual packaged evidence, календарные границы и ограничения — [B029 Schedule Rules](docs/reports/B029_SCHEDULE_RULES.md).

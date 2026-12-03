@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {Store} from '../desktop/store.cjs';
+import {createMemory} from '../core/memory.mjs';
+import {createLiveMemory} from '../core/live-memory.mjs';
+import {createArtifacts} from '../core/artifacts.mjs';
+const base=fs.mkdtempSync(path.join(process.env.HOME,'.hermes/cache/scratch/b042-provenance-'));
+test('current and historical memory reports require current memory authority before disclosure; receipts remain unchanged',async()=>{
+ const project=path.join(base,crypto.randomUUID());fs.mkdirSync(project);const store=new Store(path.join(base,crypto.randomUUID()+'.sqlite'));store.select(project);
+ const m=createMemory({store,current:()=>true,approve:async()=>true}),a=await m.execute(project,{operation:'create',sourceId:null,scope:'project',text:'SYNTHETIC_MEMORY_REPORT'});
+ const runId=store.begin('synthetic report','fixture','',project),file=path.join(project,'report.md'),bytes='SYNTHETIC_MEMORY_REPORT',sha256=createHash('sha256').update(bytes).digest('hex');fs.writeFileSync(file,bytes);const stat=fs.statSync(file);
+ const events=[{kind:'ToolInvocation',runId,projectId:project,sessionId:'fixture',invocationId:'fixture',tool:'files_write_text',args:{rootId:project,path:'report.md',sha256}},{kind:'Receipt',runId,projectId:project,sessionId:'fixture',invocationId:'fixture',outcome:'succeeded',detail:{path:file,sha256}},{kind:'LiveMemoryReceipt',runId,projectId:project,outcome:'authorized',selection:[{id:a.id,revision:1}]}];
+ const api=createArtifacts({projectId:project,getRun:()=>({folder:project}),getEvents:()=>events,record:(_id,e)=>events.push(e),projectContext:()=>store.project(project),prepareMemory:async(ids,files)=>{const lease=await createLiveMemory({store,project,runId:crypto.randomUUID(),current:()=>true,approve:async()=>true,files}).authorize({ids,candidate:false});return lease.prepare('memory-derived artifact open')}});
+ const artifact=api.register(runId,{path:file,rootId:project,relativePath:'report.md',sha256,fileIdentity:`${stat.dev}:${stat.ino}`});let reads=0;
+ const files={execute:async()=>{reads++;return {text:bytes,sha256}},verifySources:async(s,use=()=>{})=>use(),readDerived:async()=>({text:bytes,sha256})};
+ try{assert.deepEqual(artifact.memoryLineage,[{id:a.id,revision:1}]);assert.equal((await api.open(runId,artifact.id,files)).text,bytes);delete artifact.memoryLineage;assert.equal((await api.open(runId,artifact.id,files)).text,bytes);const receipts=JSON.stringify(events);files.readDerived=async()=>{await m.execute(project,{operation:'delete',id:a.id,revision:1});return {text:bytes,sha256}};await assert.rejects(api.open(runId,artifact.id,files),/STALE_SCOPE|REVISION_CONFLICT/);const before=reads;await assert.rejects(api.open(runId,artifact.id,files),/MEMORY_SCOPE/);assert.equal(reads,before);assert.equal(JSON.stringify(events),receipts);assert.equal(fs.readFileSync(file,'utf8'),bytes)}finally{store.db.close()}
+});
+test('native memory report recovery revalidates source and memory, without mutating historical receipts',async t=>{
+ const {nativeHarness}=await import('./native-harness.mjs'),{pathToFileURL}=await import('node:url'),http=await import('node:http');
+ const native=nativeHarness({runtime:true});t.after(()=>native.cleanup());
+ const {runLiveMemory}=await import(pathToFileURL(path.join(native.directory,'core/live-memory-run.mjs')));
+ const {createFilesService}=await import('../core/files.mjs'),{createToolBroker}=await import('../core/broker.mjs'),{makeRun}=await import('../core/contracts.mjs');
+ const project=path.join(base,crypto.randomUUID());fs.mkdirSync(project);fs.writeFileSync(path.join(project,'source.txt'),'SYNTHETIC_PHYSICAL_SOURCE');const store=new Store(path.join(base,crypto.randomUUID()+'.sqlite'));store.select(project);store.addRoot(project,project);const source=store.addSource(project,project,'source.txt'),revision=createHash('sha256').update('SYNTHETIC_PHYSICAL_SOURCE').digest('hex');
+ t.after(()=>store.db.close());const memory=createMemory({store,current:()=>true,approve:async()=>true,readSource:async()=>({revision})}),a=await memory.execute(project,{operation:'create',sourceId:source.id,scope:'project',text:'SYNTHETIC_MEMORY_REPORT'});
+ let requests=0;const server=http.createServer(async(req,res)=>{for await(const chunk of req){}requests++;res.setHeader('content-type','application/json');res.end(JSON.stringify({choices:[{finish_reason:'stop',message:{role:'assistant',content:'# SYNTHETIC_MEMORY_REPORT'}}]}))});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{server.closeAllConnections();server.close()});
+ const run=store.begin('synthetic report','fixture','',project),journal=e=>store.record(run,'v1:'+e.kind,JSON.stringify(e));
+ const output=await runLiveMemory({store,folder:project,model:{id:'fixture',baseURL:`http://127.0.0.1:${server.address().port}/v1`},prompt:'synthetic report only',selection:{ids:[{id:a.id,revision:1}],candidate:false},runId:run,signal:new AbortController().signal,current:()=>true,onContract:journal,approve:async()=>true});
+ const getEvents=id=>store.db.prepare('select detail from events where run=? order by seq').all(id).map(r=>JSON.parse(r.detail));
+ const api=createArtifacts({projectId:project,getRun:id=>store.db.prepare('select * from runs where id=?').get(id),getEvents,record:(id,e)=>store.record(id,'artifact:'+e.kind,JSON.stringify(e)),projectContext:()=>store.project(project),prepareMemory:async(ids,files)=>{const lease=await createLiveMemory({store,project,runId:crypto.randomUUID(),current:()=>true,approve:async()=>true,files}).authorize({ids,candidate:false});return lease.prepare('memory-derived artifact open')}});
+ const artifact=api.register(run,output,output.document),historical=JSON.stringify(getEvents(run));
+ const opening=()=>{const snapshot=makeRun({projectId:project,model:'fixture',...store.epochs(project)}),broker=createToolBroker({snapshot,currentEpochs:()=>store.epochs(project),policy:()=>store.policy(project),approve:async()=>true,journal:()=>{}});return createFilesService({broker,projectId:project,projectContext:()=>store.project(project),nativeHelper:native.files,documentHelper:native.documents})};
+ assert.equal((await api.open(run,artifact.id,opening())).text,output.markdown);
+ store.revokeSource(project,source.id);await assert.rejects(api.open(run,artifact.id,opening()),/SOURCE_REVOKED/);
+ store.restoreSource(project,source.id);assert.equal((await api.open(run,artifact.id,opening())).text,output.markdown);
+ await memory.execute(project,{operation:'delete',id:a.id,revision:1});await assert.rejects(api.open(run,artifact.id,opening()),/MEMORY_SCOPE/);
+ assert.equal(JSON.stringify(getEvents(run)),historical);assert.equal(fs.readFileSync(output.path,'utf8'),output.markdown);assert.equal(requests,1);
+});

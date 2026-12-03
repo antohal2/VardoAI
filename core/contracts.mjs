@@ -14,7 +14,7 @@ const shapes={text_delta:{text:x=>typeof x==='string'&&x.length<=1048576},tool_c
 const conforms=(x,s)=>exact(x,Object.keys(s))&&Object.entries(s).every(([k,test])=>test(x[k]));
 const relative=x=>text(x)&&x.length<=1024&&!x.startsWith('/')&&!x.includes('\\')&&!x.includes('\0')&&!x.split('/').some(p=>!p||p==='.'||p==='..');
 const revision=x=>x===null||hash(x),cursor=x=>x===null||id(x),limit=x=>pos(x)&&x<=100;
-const filesShapes={files_read_text:{rootId:text,path:relative},files_write_text:{rootId:text,path:relative,sha256:hash,expectedRevision:revision},files_move:{rootId:text,path:relative,destinationRootId:text,destination:relative,expectedRevision:hash},files_list:{rootId:text,path:x=>x===''||relative(x),limit,cursor},files_search_paths:{rootId:text,query:text,limit,cursor},files_search_text:{rootId:text,query:text,limit,cursor}};
+const filesShapes={files_extract_document:{rootId:text,path:relative,expectedRevision:revision},files_read_text:{rootId:text,path:relative},files_write_text:{rootId:text,path:relative,sha256:hash,expectedRevision:revision},files_move:{rootId:text,path:relative,destinationRootId:text,destination:relative,expectedRevision:hash},files_list:{rootId:text,path:x=>x===''||relative(x),limit,cursor},files_search_paths:{rootId:text,query:text,limit,cursor},files_search_text:{rootId:text,query:text,limit,cursor}};
 function filesInvocation(tool,args){return Object.hasOwn(filesShapes,tool)&&conforms(args,filesShapes[tool])}
 export function validateFilesRequest(request){
  check(obj(request)&&typeof request.operation==='string','INVALID_INPUT');

@@ -1,11 +1,13 @@
-import test from 'node:test';
+import test,{after} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import {createHash} from 'node:crypto';
-import {run} from '../core/run.mjs';
+import {nativeHarness} from './native-harness.mjs';
 import {Store} from '../desktop/store.cjs';
+const native=nativeHarness({runtime:true});after(native.cleanup);
+const {run}=await import(native.runURL);
 const sha=s=>createHash('sha256').update(s).digest('hex');
 async function fixture(fn,{incomplete=false}={}){
  const folder=fs.realpathSync(fs.mkdtempSync(path.join(process.env.HOME,'.hermes/cache/scratch','proposal-'))),source=path.join(folder,'brief.txt'),original='OLD_SNAPSHOT_731975\n';fs.writeFileSync(source,original);const store=new Store(path.join(folder,'db'));store.createProject(folder);store.setConnection(folder,'fixture');store.addSource(folder,folder,'brief.txt');const bodies=[],contracts=[],events=[];

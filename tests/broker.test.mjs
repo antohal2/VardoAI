@@ -10,7 +10,11 @@ test('deny dominates narrow allow; specific ask overrides broad allow; unrelated
  assert.equal(effectivePermission({...action,policy:{mode:'rules',rules:[rule('deny','global',{project:null}),rule('allow','resource')]}}),'deny');
  assert.equal(effectivePermission({...action,policy:{mode:'rules',rules:[rule('allow'),rule('ask','resource')]}}),'ask');
  assert.equal(effectivePermission({...action,policy:{mode:'rules',rules:[rule('deny','root',{resource:'/proj'}),rule('deny','project',{project:'/other'})]}}),'allow');
- assert.equal(effectivePermission({...action,policy:{mode:'confirm',rules:[rule('allow')]}}),'ask');
+ assert.equal(effectivePermission({...action,policy:{mode:'confirm',rules:[rule('allow')]}}),'allow');
+ const write={...action,tool:'files_create_markdown'};
+ assert.equal(effectivePermission({...write,policy:{mode:'confirm',rules:[]}}),'ask');
+ assert.equal(effectivePermission({...write,policy:{mode:'confirm',rules:[rule('allow','resource',{tool:write.tool})]}}),'allow');
+ assert.equal(effectivePermission({...write,resource:'/project/other.md',policy:{mode:'confirm',rules:[rule('allow','resource',{tool:write.tool})]}}),'ask');
  assert.equal(effectivePermission({...action,tool:'files_create_markdown',policy:{mode:'autonomous',rules:[]}}),'allow');
 });
 test('ask grant is exact, private, expires and dispatches once; deny does not call approval or effect',async()=>{

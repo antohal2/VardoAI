@@ -5,6 +5,14 @@ const {DatabaseSync}=require('node:sqlite');
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const baseline={projects:'folder TEXT PRIMARY KEY',selection:'id INTEGER PRIMARY KEY,folder TEXT',runs:'id TEXT PRIMARY KEY,folder TEXT,prompt TEXT,model TEXT,file TEXT,status TEXT,result TEXT,created INTEGER',events:'run TEXT NOT NULL,seq INTEGER NOT NULL,type TEXT NOT NULL,detail TEXT NOT NULL,PRIMARY KEY(run,seq)',epochs:'folder TEXT PRIMARY KEY,contextEpoch INTEGER NOT NULL,capabilityEpoch INTEGER NOT NULL'};
 const migrations=[Object.entries(baseline).map(([name,cols])=>`CREATE TABLE IF NOT EXISTS ${name}(${cols});`).join('\n'),'CREATE TABLE preferences(key TEXT PRIMARY KEY,value INTEGER NOT NULL);', `CREATE TABLE project_connections(project TEXT PRIMARY KEY REFERENCES projects(folder), model TEXT NOT NULL);\nCREATE TABLE project_roots(project TEXT NOT NULL REFERENCES projects(folder), folder TEXT NOT NULL, dev TEXT NOT NULL, ino TEXT NOT NULL, enabled INTEGER NOT NULL CHECK(enabled IN (0,1)), PRIMARY KEY(project,folder));\nCREATE TABLE project_sources(id TEXT PRIMARY KEY, project TEXT NOT NULL, root TEXT NOT NULL, file TEXT NOT NULL, enabled INTEGER NOT NULL CHECK(enabled IN (0,1)), UNIQUE(project,root,file), FOREIGN KEY(project,root) REFERENCES project_roots(project,folder));`, `CREATE TABLE tool_policies(id TEXT PRIMARY KEY, project TEXT REFERENCES projects(folder), tool TEXT NOT NULL, scope TEXT NOT NULL, resource TEXT NOT NULL, decision TEXT NOT NULL CHECK(decision IN ('allow','ask','deny')));\nCREATE TABLE autonomy(project TEXT PRIMARY KEY REFERENCES projects(folder), mode TEXT NOT NULL CHECK(mode IN ('rules','confirm','autonomous')));`, `CREATE TABLE proposal_receipts(run TEXT PRIMARY KEY REFERENCES runs(id),project TEXT NOT NULL REFERENCES projects(folder),payload TEXT NOT NULL);`];
+migrations.push(require('./memory-schema.cjs'));
+migrations.push(require('./memory-modes-schema.cjs'));
+migrations.push(require('./schedules-schema.cjs'));
+migrations.push('CREATE TABLE policy_action_scopes(id TEXT PRIMARY KEY REFERENCES tool_policies(id) ON DELETE CASCADE, payload TEXT NOT NULL);');
+migrations.push(require('./occurrences-schema.cjs'));
+migrations.push(require('./background-approval-schema.cjs'));
+migrations.push(require('./revocation-schema.cjs'));
+migrations.push(require('./background-lifecycle-schema.cjs'));
 function requireThat(ok,message){if(!ok)throw Error(message)}
 function integrity(db){requireThat(db.prepare('pragma quick_check').get().quick_check==='ok','SQLite quick_check failed')}
 function version(db){return db.prepare('pragma user_version').get().user_version}

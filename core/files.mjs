@@ -5,6 +5,8 @@ import childProcess from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import bindings from './bindings.cjs';
 import {validateFilesRequest} from './contracts.mjs';
+import {safeCSV} from './artifacts.mjs';
+import {parseDocument,DOCUMENT_LIMITS,documentHelperPath} from './documents.mjs';
 
 export const MAX_BYTES = 1024 * 1024;
 export const fail = (code, message) => Object.assign(new Error(message), {code});
@@ -91,7 +93,7 @@ export function scopedFiles(folder, file) {
       fs.closeSync(fd); fd = undefined;
       const directory=fs.openSync(folder,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);
       try{fs.fsyncSync(directory)}finally{fs.closeSync(directory)}
-      return {path:destination, markdown};
+      return {path:destination, markdown, fileIdentity:`${created.dev}:${created.ino}`};
     } catch (e) {
       throw Object.assign(fail('WRITE_UNKNOWN','Create dispatched but persistence/read-back not confirmed; inspect path before retry'), {path:destination, cause:e});
     } finally { if (fd !== undefined) fs.closeSync(fd); }
@@ -102,7 +104,7 @@ export function scopedFiles(folder, file) {
 // Files v1 adapter: all effects share the same broker as provider/extension tools.
 // A native helper supplies descriptor-relative no-follow opens and RENAME_EXCL.
 // There is deliberately no unsafe check-hash + ordinary-rename update fallback.
-export function createFilesService({broker,projectId,projectContext,signal,nativeHelper=fileURLToPath(new URL('./files-helper',import.meta.url)).replace('/app.asar/','/app.asar.unpacked/'),cursors=new Map(),currentEpochs=()=>({})}){
+export function createFilesService({broker,projectId,projectContext,signal,documentHelper=documentHelperPath,nativeHelper=fileURLToPath(new URL('./files-helper',import.meta.url)).replace('/app.asar/','/app.asar.unpacked/'),cursors=new Map(),currentEpochs=()=>({})}){
  const textExtensions=new Set(['.txt','.md','.markdown','.csv','.json','.log','.yaml','.yml','.js','.mjs','.cjs','.ts','.tsx','.jsx','.py','.swift','.c','.h','.css','.html','.xml','.sh']);
  const rootFor=id=>{broker.fresh();const p=projectContext();if(p?.projectId!==projectId)throw fail('SCOPE_DENIED','Project binding changed');const r=p.roots.find(r=>r.project===projectId&&r.folder===id&&r.enabled);if(!r)throw fail('SCOPE_DENIED','Root is not enabled for this project');try{bindings.verifyRoot(r)}catch{throw fail('SCOPE_DENIED','Root identity changed or unavailable')}return structuredClone(r)};
  const canonicalResource=(root,relative='')=>{
@@ -123,8 +125,9 @@ export function createFilesService({broker,projectId,projectContext,signal,nativ
      if(!Array.isArray(value.items)||value.items.length>512||typeof value.truncated!=='boolean'||value.items.some(e=>!e||typeof e.name!=='string'||!e.name||['.','..'].includes(e.name)||e.name.includes('/')||e.name.includes('\0')||!['file','directory','symlink','other'].includes(e.type)))throw Error('Invalid listing response');
     }else{
      if(value.completeness!=='complete'||!validHash(value.sha256)||value.revision!==value.sha256)throw Error('Missing verified revision');
+     if(request.operation==='read_document'&&(typeof value.base64!=='string'||value.base64.length>Math.ceil(MAX_BYTES/3)*4||typeof value.identity!=='string'||!/^\d+:\d+:\d+:\d+:\d+:\d+:\d+$/.test(value.identity)||Buffer.from(value.base64,'base64').toString('base64')!==value.base64||hash(Buffer.from(value.base64,'base64'))!==value.sha256))throw Error('Invalid document snapshot');
      if(request.operation==='read_text'&&(typeof value.text!=='string'||Buffer.byteLength(value.text)>MAX_BYTES||hash(Buffer.from(value.text,'utf8'))!==value.sha256))throw Error('Invalid read response');
-     if(request.operation==='write_text'&&value.sha256!==hash(Buffer.from(request.text,'utf8')))throw Error('Create readback mismatch');
+     if(request.operation==='write_text'&&(value.sha256!==hash(Buffer.from(request.text,'utf8'))||typeof value.fileIdentity!=='string'||!/^\d+:\d+$/.test(value.fileIdentity)))throw Error('Create readback mismatch');
      if(request.operation==='move'&&(value.sha256!==request.expectedRevision||value.sourceAbsent!==true))throw Error('Move readback/source absence unconfirmed');
     }
    }
@@ -143,15 +146,26 @@ export function createFilesService({broker,projectId,projectContext,signal,nativ
   return {items:selected,warnings,continuation,truncated,completeness:truncated||warnings.length?'partial':'complete',snapshot:true};
  }
  function binding(request){const {cursor,limit,...scope}=request;return JSON.stringify({projectId,scope,root:rootFor(request.rootId),epochs:currentEpochs()})}
- async function execute(input,nested=false){
-  const request=structuredClone(input);validateFilesRequest(request);broker.fresh();const root=rootFor(request.rootId),resource=canonicalResource(root,request.path??'');
+ async function execute(input,nested=false,beforeMutation=()=>{}){
+  const request=structuredClone(input);validateFilesRequest(request);if(request.operation==='write_text'&&path.extname(request.path).toLowerCase()==='.csv'){request.text=safeCSV(request.text);validateFilesRequest(request)}broker.fresh();const root=rootFor(request.rootId),resource=canonicalResource(root,request.path??'');
   const readonly=['read_text','list','search_paths','search_text'].includes(request.operation);
   if(['read_text','write_text'].includes(request.operation)&&!textExtensions.has(path.extname(request.path).toLowerCase()))throw fail('UNSUPPORTED_FILE','Only bounded UTF-8 text formats supported');
   try{
+   if(request.operation==='extract_document'){
+    const format=path.extname(request.path).slice(1).toLowerCase();if(!['pdf','docx','xlsx'].includes(format))throw fail('UNSUPPORTED_DOCUMENT','Only bounded read-only PDF/DOCX/XLSX supported');
+    const {operation,...args}=request,action=broker.prepare('files_extract_document',args,resource),grant=await broker.authorize(action,{purpose:'read-only document extraction',summary:JSON.stringify(request)});
+    return await broker.dispatchRead(grant,async guard=>{
+     const snapshot=()=>{const currentRoot=rootFor(request.rootId);canonicalResource(currentRoot,request.path);guard();return native({operation:'read_document',root:currentRoot,path:request.path,expectedRevision:request.expectedRevision})};
+     const source=snapshot(),parsed=await parseDocument({base64:source.base64,format,signal,helper:documentHelper});
+     // Do not publish a result for a revoked, replaced or modified source.
+     guard();const after=snapshot();if(after.identity!==source.identity||after.sha256!==source.sha256)throw fail('STALE_SOURCE','Selected source changed while parsing; retry explicitly');guard();
+     return {...parsed,path:resource,sha256:source.sha256,revision:source.revision,units:parsed.units.map(unit=>({...unit,source:{...unit.source,locator:resource,rootId:request.rootId,path:request.path,revision:source.revision}}))};
+    });
+   }
    if(request.operation==='read_text'||request.operation==='write_text'||request.operation==='move'){
     const destinationRoot=request.operation==='move'?rootFor(request.destinationRootId):null;
     const destination=destinationRoot?canonicalResource(destinationRoot,request.destination):resource;
-    return await invoke(request,()=>{try{return {...native({...request,root,...(destinationRoot?{destinationRoot}:{})},!readonly),path:destination}}catch(error){if(error.code==='WRITE_UNKNOWN')error.path=destination;throw error}},destinationRoot?[resource,destination]:[resource],{purpose:request.operation,summary:request.operation==='write_text'?`UTF-8 bytes: ${Buffer.byteLength(request.text)}; expected revision: ${request.expectedRevision??'absent'}`:JSON.stringify(request),...(request.operation==='write_text'?{text:request.text}:{})});
+    return await invoke(request,guard=>{try{beforeMutation();guard();return {...native({...request,root,...(destinationRoot?{destinationRoot}:{})},!readonly),path:destination}}catch(error){if(error.code==='WRITE_UNKNOWN')error.path=destination;throw error}},destinationRoot?[resource,destination]:[resource],{purpose:request.operation,summary:request.operation==='write_text'?`UTF-8 bytes: ${Buffer.byteLength(request.text)}; expected revision: ${request.expectedRevision??'absent'}`:JSON.stringify(request),...(request.operation==='write_text'?{text:request.text}:{})});
    }
    if(request.cursor){
     const saved=cursors.get(request.cursor);if(!saved||saved.expires<Date.now()||saved.binding!==binding(request))throw fail('INVALID_CURSOR','Expired or mismatched snapshot cursor');
@@ -180,5 +194,23 @@ export function createFilesService({broker,projectId,projectContext,signal,nativ
    await walk('',0);return broker.dispatch(grant,()=>page(request,items,warnings,truncated));
   }catch(e){if(!nested)broker.cancelPending(e);throw e}
  }
- return Object.freeze({execute,capabilities:Object.freeze({version:1,maxBytes:MAX_BYTES,encoding:'UTF-8',create:'staged_atomic_no_replace',update:'unsupported_atomic_replace',move:'same_device_atomic_no_replace',crossDeviceMove:false,osSandbox:false})});
+ const sourceAction=async s=>{const root=rootFor(s.rootId),resource=canonicalResource(root,s.path),tool=s.document?'files_extract_document':s.readTool==='files_read'?'files_read':'files_read_text',args=s.document?{rootId:s.rootId,path:s.path,expectedRevision:s.revision}:tool==='files_read'?{path:s.path}:{rootId:s.rootId,path:s.path};return {s,grant:await broker.authorize(broker.prepare(tool,args,resource),{purpose:'Source revision validation for derived artifact'})}};
+ const sourceSnapshot=({s,grant})=>broker.dispatch(grant,guard=>{const root=rootFor(s.rootId);canonicalResource(root,s.path);if(projectContext().sources?.some(x=>x.root===s.rootId&&x.file===s.path&&!x.enabled))throw fail('SOURCE_REVOKED','Source revoked');guard();return native({operation:'read_document',root,path:s.path,expectedRevision:s.revision})});
+ // Trusted Core-only continuation runs immediately after the final synchronous
+ // source snapshots, before any async caller continuation can invalidate them.
+ async function prepareSources(sources){
+  const checks=[];for(const s of sources)checks.push(await sourceAction(s));
+  return use=>{for(const entry of checks)sourceSnapshot(entry);broker.fresh();
+   // Recheck after journaling, synchronously adjacent to the trusted use.
+   for(const s of sources){const root=rootFor(s.rootId);canonicalResource(root,s.path);if(s.sourceId&&!projectContext().sources.some(x=>x.id===s.sourceId&&x.enabled&&x.root===s.rootId&&x.file===s.path))throw fail('SOURCE_REVOKED','Source revoked');native({operation:'read_document',root,path:s.path,expectedRevision:s.revision})}
+   broker.fresh();return use()};
+ }
+ async function verifySources(sources,use=()=>{}){for(const s of sources)sourceSnapshot(await sourceAction(s));broker.fresh();return use()}
+ async function createDerived(request,sources){
+  validateFilesRequest(request);if(request.operation!=='write_text'||request.expectedRevision!==null)throw fail('INVALID_INPUT','Derived artifacts require a new destination');
+  const checks=[];for(const s of sources)checks.push(await sourceAction(s));
+  return execute(request,false,()=>{for(const entry of checks)sourceSnapshot(entry);broker.fresh()});
+ }
+ async function readDerived(request,sources){validateFilesRequest(request);if(request.operation!=='read_text')throw fail('INVALID_INPUT','Read-only target required');const checks=[];for(const s of sources)checks.push(await sourceAction(s));return execute(request,false,()=>{for(const entry of checks)sourceSnapshot(entry);broker.fresh()})}
+ return Object.freeze({execute,createDerived,readDerived,verifySources,prepareSources,capabilities:Object.freeze({version:1,documents:DOCUMENT_LIMITS,maxBytes:MAX_BYTES,encoding:'UTF-8',create:'staged_atomic_no_replace',update:'unsupported_atomic_replace',move:'same_device_atomic_no_replace',crossDeviceMove:false,osSandbox:false})});
 }

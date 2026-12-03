@@ -9,7 +9,7 @@ function rootIdentity(folder){
 function verifyRoot(root){const identity=rootIdentity(root.folder);if(identity.dev!==root.dev||identity.ino!==root.ino)throw Error('Root identity changed');}
 function sourcePath(root,file){
  if(typeof file!=='string'||!file||file.length>1024||path.isAbsolute(file)||file.includes('\\')||file.includes('\0')||file.split('/').some(x=>!x||x==='.'||x==='..'))throw Error('Invalid relative source');
- if(!['.txt','.md','.markdown','.csv','.json','.log','.yaml','.yml'].includes(path.extname(file).toLowerCase()))throw Error('Unsupported source');
+ if(!['.txt','.md','.markdown','.csv','.json','.log','.yaml','.yml','.pdf','.docx','.xlsx'].includes(path.extname(file).toLowerCase()))throw Error('Unsupported source');
  verifyRoot(root);let current=root.folder;const parts=file.split('/');for(let i=0;i<parts.length;i++){current=path.join(current,parts[i]);const st=fs.lstatSync(current);if(st.isSymbolicLink()||(i===parts.length-1?(!st.isFile()||st.nlink!==1):!st.isDirectory()))throw Error('Linked or invalid source denied')}
  return current;
 }

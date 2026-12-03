@@ -1,0 +1,21 @@
+import {createBackgroundApproval} from '../core/background-approval.mjs';
+const fail=code=>Object.assign(Error(code),{code});
+// Only binds response/list for existing Core checkpoints. No prepare, scheduler
+// tick, clock, prompt or provider endpoint is exposed to the renderer.
+export function registerBackgroundApproval({bind,store,queue,selected,refresh,dialog,windowFor,Notification,showMain,isQuitting=()=>false}){
+ const service=createBackgroundApproval({store,queue,changed:refresh,notify:message=>{
+  if(!Notification?.isSupported())return;
+  const notification=new Notification({title:message.title,body:message.body,silent:true});
+  notification.on('click',()=>showMain());notification.show();
+ }});
+ bind('backgroundApprovals',(_,...args)=>{if(args.length!==1)throw fail('INVALID_BACKGROUND_REQUEST');selected(args[0]);return service.list(args[0])});
+ bind('backgroundReview',async(e,...args)=>{
+  if(args.length!==2)throw fail('INVALID_BACKGROUND_REQUEST');const [project,request]=args;selected(project);
+  if(!request||Object.keys(request).sort().join()!=='digest,id'||typeof request.id!=='string'||typeof request.digest!=='string')throw fail('INVALID_BACKGROUND_REQUEST');
+  const row=service.list(project).find(r=>r.id===request.id);if(!row||row.digest!==request.digest)throw fail('PREVIEW_MISMATCH');
+  const answer=await dialog.showMessageBox(windowFor(e),{type:'question',title:'Фоновое действие · точное подтверждение',message:row.preview.tool+' · '+row.preview.resource,detail:JSON.stringify({occurrenceId:row.occurrenceId,scheduledForUTC:row.scheduledForUTC,deadline:row.deadline,definitionRevision:row.definitionRevision,digest:row.digest,...row.preview},null,2),buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0});
+  if(isQuitting())throw fail('CANCELLED');selected(project);
+  return service.respond(project,{id:row.id,digest:row.digest,accept:answer.response===1});
+ });
+ service.notifyWaiting();return service;
+}

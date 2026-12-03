@@ -224,3 +224,19 @@ test('event observers cannot mutate preview or retroactively turn committed succ
   assert.equal(await fs.readFile(result.path,'utf8'), result.markdown);
 });
 for(const key of ['contextEpoch','capabilityEpoch'])test(`B006 ${key} changed while approving: no file, unsuccessful receipt`,async t=>{const f=await fixture(t,normal),{run}=await load();let epochs={contextEpoch:1,capabilityEpoch:1},wire=[];await assert.rejects(run({...f,file:'source.txt',prompt:'summarize',currentEpochs:()=>epochs,onContract:m=>wire.push(m),approve:()=>{epochs[key]++;return true}}),{code:'STALE_EPOCH'});assert.deepEqual(await fs.readdir(f.folder),['source.txt']);assert.ok(wire.some(m=>m.kind==='Receipt'&&m.outcome==='cancelled_before_dispatch'));assert.ok(!wire.some(m=>m.tool==='files_create_markdown'&&wire.some(r=>r.invocationId===m.invocationId&&r.outcome==='dispatched')))});
+test('active skill revision is untrusted context, never a new tool; changes block next request',async t=>{
+ const f=await fixture(t,normal),{run}=await load();let context=[{id:'local',revision:'fixed',instruction:'HARMLESS_SKILL_DATA',authority:'data-only'}];
+ await run({...f,file:'source.txt',prompt:'Summarize',skillContext:()=>context,approve:async()=>true});
+ assert.ok(f.requests[0].messages.some(m=>m.role==='user'&&m.content?.includes('HARMLESS_SKILL_DATA')));
+ assert.deepEqual(f.requests[0].tools.map(t=>t.function.name),['files_read']);
+ const g=await fixture(t,async(data,n)=>{context=[];return normal(data)});context=[{id:'local',revision:'fixed',instruction:'HARMLESS_SKILL_DATA',authority:'data-only'}];
+ await assert.rejects(run({...g,file:'source.txt',prompt:'Summarize',skillContext:()=>context,approve:async()=>true}),{code:'STALE_SKILL'});assert.equal(g.requests.length,1);
+});
+test('skill recheck survives an async context boundary before first provider send',async t=>{
+ const f=await fixture(t,normal),{run}=await load();let context=[{id:'local',revision:'fixed',instruction:'data-only'}];
+ await assert.rejects(run({...f,file:'source.txt',prompt:'Summarize',skillContext:()=>context,approve:async()=>true,onEvent:e=>{if(e.type==='running')queueMicrotask(()=>context=[])} }),{code:'STALE_SKILL'});assert.equal(f.requests.length,0);
+});
+test('skill changed by final write journal cannot slip into a filesystem effect',async t=>{
+ const f=await fixture(t,normal),{run}=await load();let context=[{id:'local',revision:'fixed',instruction:'data-only'}],write;
+ await assert.rejects(run({...f,file:'source.txt',prompt:'Summarize',skillContext:()=>context,approve:async()=>true,onContract:m=>{if(m.kind==='ToolInvocation'&&m.tool==='files_create_markdown')write=m.invocationId;if(m.kind==='Receipt'&&m.invocationId===write&&m.outcome==='dispatched')context=[]}}),{code:'STALE_SKILL'});assert.deepEqual(await fs.readdir(f.folder),['source.txt']);
+});

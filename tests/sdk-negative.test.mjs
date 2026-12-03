@@ -14,7 +14,7 @@ test('schema subset rejects invalid dialect and non-string required names; enum 
  validateSchema(s);assert.deepEqual(validateValue(s,{b:'y',a:'x'}),{b:'y',a:'x'});
 });
 const schema={type:'object',properties:{text:{type:'string'}},required:['text'],additionalProperties:false};
-async function fixture(t,body,{effect='read',timeoutMs=500,initialize='async initialize(){}',health='async health(){return {ok:true}}'}={}) {
+async function fixture(t,body,{effect='read',timeoutMs=5000,initialize='async initialize(){}',health='async health(){return {ok:true}}'}={}) {
  const dir=await mkdtemp(path.join(os.tmpdir(),'vardo-sdk-negative-'));t.after(()=>rm(dir,{recursive:true,force:true}));
  await writeFile(path.join(dir,'entry.mjs'),`export default {${initialize},async invoke(name,args,context){${body}},${health},async shutdown(){}}`);
  const manifest={schemaVersion:1,id:'dev.vardo.negative',name:'Negative',version:'0.1.0',coreApi:'^1.0.0',runtime:{kind:'node-worker',entry:'entry.mjs'},tools:[{name:'echo',title:'Echo',inputSchema:schema,outputSchema:schema,effect,capabilities:[],idempotency:'unsupported',cancellation:'cooperative'}]};
@@ -36,8 +36,9 @@ test('malformed worker IPC is rejected and worker is failed, not host',async t=>
  await assert.rejects(worker.invoke('echo',{text:'ok'},ctx(worker)),{code:'INVALID_MESSAGE'});assert.equal(worker.state,'failed');
 });
 test('uncooperative invoke is killed by bounded timeout and outstanding health settles',async t=>{
- const {worker}=await fixture(t,'await new Promise(()=>{});',{timeoutMs:150});await worker.start();
- const invoke=worker.invoke('echo',{text:'ok'},ctx(worker));
+ const {worker}=await fixture(t,'await new Promise(()=>{});');await worker.start();
+ // Bound the invocation, not OS process startup under parallel native builds.
+ const invoke=worker.invoke('echo',{text:'ok'},{...ctx(worker),deadline:Date.now()+150});
  const rejected=assert.rejects(invoke,{code:'WORKER_TIMEOUT'});
  assert.deepEqual(await worker.health(),{ok:true});await rejected;assert.equal(worker.state,'failed');
 });

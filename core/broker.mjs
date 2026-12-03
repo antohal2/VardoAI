@@ -42,7 +42,21 @@ export function createToolBroker({snapshot,currentEpochs,policy=()=>({mode:'rule
    pending.delete(a);return result;
   }catch(error){pending.delete(a);try{receipt(a,!dispatched?'cancelled_before_dispatch':error.code==='WRITE_UNKNOWN'?'unknown':'failed',{code:error.code||'BROKER_FAILED',...(error.path?{path:error.path}:{})})}catch{}throw error}
  }
+ // Async dispatch is deliberately limited to the read-only document action.
+ // It retains the original policy/epoch guard through parsing and records success
+ // only after the verified result, never merely after a subprocess was started.
+ async function dispatchRead(token,effect){
+  const g=grants.get(token);if(!g)throw fail('UNBOUND_GRANT','Grant not issued by this broker');
+  const {a,exact,asked}=g;if(a.invocation.tool!=='files_extract_document')throw fail('ASYNC_EFFECT','Only registered read-only document extraction supports async dispatch');
+  if(!pending.has(a))throw fail('GRANT_MISMATCH','Action already settled or cancelled');let dispatched=false;
+  const guard=()=>{fresh();const last=decision(a);if(last==='deny')throw fail('POLICY_DENIED','Permission revoked before read/result');if(last==='ask'&&!asked)throw fail('APPROVAL_REQUIRED','Policy now requires confirmation')};
+  try{
+   guard();receipt(a,'authorized',{sha256:exact.actionDigest});receipt(a,'dispatched');guard();exact.consume(a.invocation);
+   const promise=gate.dispatch(a.invocation,()=>{dispatched=true;return effect(guard)}),result=await promise;guard();
+   receipt(a,'succeeded',{sha256:result.sha256});pending.delete(a);return result;
+  }catch(error){pending.delete(a);try{receipt(a,!dispatched?'cancelled_before_dispatch':'failed',{code:error.code||'DOCUMENT_FAILED'})}catch{}throw error}
+ }
  async function execute(tool,args,resource,effect,preview){return dispatch(await authorize(prepare(tool,args,resource),preview),effect)}
- return Object.freeze({prepare,authorize,dispatch,execute,cancelPending,fresh,event:gate.event});
+ return Object.freeze({prepare,authorize,dispatch,dispatchRead,execute,cancelPending,fresh,event:gate.event});
 }
 function waitApproval(approve,signal){checkCancelled(signal);return new Promise((resolve,reject)=>{const abort=()=>reject(fail('CANCELLED','Approval wait cancelled'));signal?.addEventListener('abort',abort,{once:true});Promise.resolve().then(()=>{checkCancelled(signal);return approve()}).then(resolve,reject).finally(()=>signal?.removeEventListener('abort',abort))})}

@@ -35,8 +35,9 @@ export async function listModels({baseURL=DEFAULT_BASE_URL,signal} = {}) {
   if (!Array.isArray(data.data) || data.data.some(m => typeof m.id !== 'string')) throw fail('PROTOCOL_ERROR','Invalid LM Studio model catalogue');
   return data.data.map(m => m.id);
 }
-export async function complete(config,messages,tools,signal,onIncomplete) {
-  const data = await requestJSON(`${config.baseURL}/chat/completions`, {signal,body:{model:config.id,messages,stream:false,temperature:0,max_tokens:2048,tools,tool_choice:tools.length ? 'auto':'none'}});
+export async function complete(config,messages,tools,signal,onIncomplete,{maxTokens=2048}={}) {
+  if(!Number.isInteger(maxTokens)||maxTokens<1||maxTokens>8192)throw fail('INVALID_INPUT','Completion budget must be 1..8192 tokens');
+  const data = await requestJSON(`${config.baseURL}/chat/completions`, {signal,body:{model:config.id,messages,stream:false,temperature:0,max_tokens:maxTokens,tools,tool_choice:tools.length ? 'auto':'none'}});
   if (!Array.isArray(data.choices) || data.choices.length !== 1 || data.choices[0].message?.role !== 'assistant') throw fail('PROTOCOL_ERROR','Expected exactly one assistant completion');
   const choice = data.choices[0];
   if (!['stop','tool_calls'].includes(choice.finish_reason)) {if(typeof choice.message?.content==='string')onIncomplete?.(choice.message.content);throw fail('STREAM_INCOMPLETE',`Provider completion not finished (${choice.finish_reason})`);}
