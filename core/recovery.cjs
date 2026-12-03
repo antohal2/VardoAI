@@ -1,7 +1,7 @@
 // Startup-only reconciliation of the trusted Core v1 durable journal.
 // This module never executes tools, restores grants, opens result paths, or replays
 // provider requests. Single Store owner is required, as for the existing Store.
-const {randomUUID}=require('node:crypto');
+const {randomUUID,createHash}=require('node:crypto');
 const active=new Set(['В очереди','Ожидает ресурс','Выполняется','Ожидает подтверждения','Останавливается']);
 const terminal=new Set(['succeeded','failed','unknown','cancelled_before_dispatch']);
 const outcomes=new Set(['prepared','authorized','dispatched',...terminal]);
@@ -49,6 +49,48 @@ function analyze(row,events){
  requireThat(run);
  return {run,actions:[...invocations.values()]};
 }
+// Closed reader for Core-owned MCP records, NOT provider content or failure text.
+// This only recognizes durable unknown evidence; it does not settle unfinished
+// calls, infer reads from server hints, mint MCP receipts or revive connections.
+function mcpUnknown(row,events,run){
+ const actions=new Map();let unknown=false;
+ const epoch=x=>Number.isSafeInteger(x)&&x>0;
+ const scope=m=>m.runId===row.id&&m.projectId===row.folder;
+ for(const event of events){
+  if(!['mcp:MCPInvocation','mcp:MCPReceipt'].includes(event.type))continue;
+  let m;try{m=JSON.parse(event.detail)}catch{continue}
+  if(!object(m))continue;
+  if(event.type==='mcp:MCPInvocation'){
+   const a=m.action;
+   if(!conforms(m,{kind:x=>x==='MCPInvocation',runId:uuid,projectId:text,action:object,actionDigest:hash})||!scope(m)||!conforms(a,{
+    providerKind:x=>x==='mcp',connectionId:uuid,configurationDigest:hash,
+    protocolVersion:x=>['2025-11-25','2025-06-18'].includes(x),
+    serverInfo:x=>conforms(x,{name:text,version:text}),catalogueRevision:hash,
+    projectId:text,runId:uuid,operationId:uuid,tool:x=>typeof x==='string'&&/^[A-Za-z0-9_.-]{1,128}$/.test(x),
+    args:object,contextEpoch:epoch,capabilityEpoch:epoch,effect:x=>x==='external'
+   })||!scope(a)||m.actionDigest!==createHash('sha256').update(JSON.stringify(a)).digest('hex')||
+    run&&['contextEpoch','capabilityEpoch'].some(k=>a[k]!==run[k]))continue;
+   // Ambiguous duplicate operation identity cannot establish a trusted chain.
+   if(actions.has(a.operationId)){actions.set(a.operationId,null);continue}
+   actions.set(a.operationId,{action:a,digest:m.actionDigest,last:null});
+  }else{
+   if(!conforms(m,{kind:x=>x==='MCPReceipt',runId:uuid,projectId:text,connectionId:uuid,operationId:uuid,actionDigest:hash,outcome:x=>['prepared','dispatched','succeeded','tool_error','protocol_error','cancelled_before_dispatch','unknown'].includes(x)})||!scope(m))continue;
+   const entry=actions.get(m.operationId);
+   if(!entry||m.connectionId!==entry.action.connectionId||m.actionDigest!==entry.digest)continue;
+   const previous=entry.last;
+   if(m.outcome==='prepared'&&previous===null)entry.last='prepared';
+   else if(m.outcome==='dispatched'&&previous==='prepared')entry.last='dispatched';
+   // MCPService can journal success before a post-result guard fails and then
+   // journal unknown. That uncertainty must not be hidden by the earlier success.
+   else if(m.outcome==='unknown'&&['dispatched','succeeded','tool_error','protocol_error','unknown'].includes(previous)){
+    unknown=true;entry.last='unknown';
+   }else if(['succeeded','tool_error','protocol_error'].includes(m.outcome)&&previous==='dispatched')entry.last=m.outcome;
+   else if(m.outcome==='cancelled_before_dispatch'&&[null,'prepared','dispatched'].includes(previous))entry.last=m.outcome;
+   else actions.set(m.operationId,null);
+  }
+ }
+ return unknown;
+}
 function reconcile(db){
  db.exec('BEGIN IMMEDIATE');
  try{
@@ -57,8 +99,8 @@ function reconcile(db){
   for(const row of db.prepare('select * from runs').all()){
    const events=db.prepare('select type,detail from events where run=? order by seq').all(row.id);
    let analysis,invalid=false;try{analysis=analyze(row,events)}catch{invalid=true}
-   const isActive=active.has(row.status);
-   let unknown=invalid,changed=false;
+   const isActive=active.has(row.status),hasMCPUnknown=mcpUnknown(row,events,analysis?.run);
+   let unknown=invalid||hasMCPUnknown,changed=false;
    if(analysis){
     for(const action of analysis.actions){
      let outcome=action.last?.outcome;
@@ -79,9 +121,9 @@ function reconcile(db){
    else if(isActive)status=analysis&&!otherAdapter?'Прервано':['В очереди','Ожидает ресурс'].includes(row.status)?'Прервано':'Нужна проверка результата';
    if(status!==row.status||changed){
     db.prepare('update runs set status=? where id=?').run(status,row.id);
-    // Preserve the legacy event-free fallback; no Core journal means there is
-    // no bound v1 recovery receipt/diagnostic to introduce for other adapters.
-    if(analysis||invalid)append(row.id,'recovery:Run',{version:1,runId:row.id,previousStatus:row.status,status,replay:false,code:invalid?'INVALID_RECOVERY_JOURNAL':'CORE_RESTART_RECONCILED'});
+    // Preserve the event-free fallback unless a bound trusted journal supplied
+    // recovery evidence. Keep original results and all adapter records intact.
+    if(analysis||invalid||hasMCPUnknown)append(row.id,'recovery:Run',{version:1,runId:row.id,previousStatus:row.status,status,replay:false,code:invalid?'INVALID_RECOVERY_JOURNAL':hasMCPUnknown?'CORE_RESTART_MCP_EFFECT_UNKNOWN':'CORE_RESTART_RECONCILED'});
    }
   }
   db.exec('COMMIT');

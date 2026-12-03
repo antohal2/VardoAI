@@ -18,7 +18,7 @@ export async function run({folder,file,prompt,model,approve,signal,onEvent,runId
   if(mode==='proposal'){const {runProposal}=await import('./proposal.mjs');return runProposal({folder,file,prompt,model,approve,signal,onEvent,runId,currentEpochs,initialEpochs,projectContext,policy,onContract,destination,skillContext})}
   if(mode!=='result')throw fail('INVALID_INPUT','Unknown run mode');
   if(typeof file==='string'&&['.pdf','.docx','.xlsx'].includes(path.extname(file).toLowerCase())){const {runDocument}=await import('./document-run.mjs');return runDocument({folder,file,prompt,model,approve,signal,onEvent,runId,currentEpochs,initialEpochs,projectContext,policy,onContract})}
-  let seq=0, gate, providerActive=false;
+  let seq=0, gate, registered, providerActive=false;
   const journal=m=>{const ret=onContract(m);if(ret&&typeof ret.then==='function')throw fail('ASYNC_JOURNAL','Contract journal must be synchronous');};
   const emit = (type,fields={}) => {
     const event = Object.freeze({type,runId,seq:++seq,at:new Date().toISOString(),...fields});
@@ -29,7 +29,7 @@ export async function run({folder,file,prompt,model,approve,signal,onEvent,runId
     if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 32000 || typeof approve !== 'function') throw fail('INVALID_INPUT','Non-empty bounded prompt and approval callback required');
     const config = connection(model);
     const snapshot=makeRun({runId,projectId:folder,model:config.id,...(initialEpochs??currentEpochs())});journal(snapshot);gate=createToolBroker({snapshot,currentEpochs,policy,signal,journal,approve:async preview=>{emit('waiting_approval',preview);return approve(preview)}});
-    const registered=boundModelTools(modelTools,snapshot),sequential=registered?.requiredTool==='skill_selected_diagnostic',boundedRounds=registered?.boundedRounds;
+    registered=boundModelTools(modelTools,snapshot);const sequential=registered?.requiredTool==='skill_selected_diagnostic',boundedRounds=registered?.boundedRounds;
     if(boundedRounds!==undefined&&(!Number.isInteger(boundedRounds)||boundedRounds<1||boundedRounds>3))throw fail('INVALID_TOOL_REGISTRY','Invalid Core round budget');
     const project=projectContext?.();
     if(project&&project.connection?.id!==config.id)throw fail('MODEL_REQUIRED','Model must match the explicit project connection');
@@ -137,7 +137,8 @@ export async function run({folder,file,prompt,model,approve,signal,onEvent,runId
     const e=error instanceof Error?error:fail('RUN_FAILED','Run failed');
     gate?.cancelPending(e);
     try{if(providerActive)journal(gate.event(['CANCELLED','STREAM_INCOMPLETE'].includes(e.code)?'provider_interrupted':'provider_failed',{code:e.code||'RUN_FAILED'}))}catch{/* preserve original outcome */}
-    emit(e.code === 'CANCELLED' ? 'cancelled' : e.code === 'WRITE_UNKNOWN' ? 'needs_reconciliation' : 'failed',{code:e.code || 'RUN_FAILED',...(e.path ? {path:e.path} : {})});
+    const unknown=registered?.needsReconciliation()===true||e.code==='WRITE_UNKNOWN';
+    emit(unknown?'needs_reconciliation':e.code==='CANCELLED'?'cancelled':'failed',{code:e.code || 'RUN_FAILED',...(e.path ? {path:e.path} : {})});
     throw e;
   }
 }

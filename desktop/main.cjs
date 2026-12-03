@@ -234,7 +234,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    if(req.modelFamily!==undefined&&!['builtin','terminal','mcp','skill','installed'].includes(req.modelFamily))throw Error('UNSUPPORTED_MODEL_TOOL');
    if(req.modelFamily&&req.modelFamily!=='builtin'&&(mode!=='result'||documentRun||req.memory!==undefined||req.skillResource!==undefined))throw Error('UNSUPPORTED_MODEL_TOOL');
    if(req.moduleSelection!==undefined&&req.modelFamily!=='installed'||req.mcpSelection!==undefined&&req.modelFamily!=='mcp'||req.skillSelection!==undefined&&req.modelFamily!=='skill')throw Error('INVALID_INPUT');
-   const id=beginRun(prompt,model,file),ac=new AbortController();scheduler.activate({id,ac});refresh();
+   const id=beginRun(prompt,model,file),ac=new AbortController(),liveStatus=require('./live-run-status.cjs').createLiveRunStatus({store,id,signal:ac.signal,refresh});scheduler.activate({id,ac});refresh();
    try{
     await scheduler.start([fileResource(folder,file),...(req.memory!==undefined?[{key:'memory:'+folder,mode:'exclusive'}]:[]),...(mode==='proposal'&&destination?[fileResource(folder,destination,'exclusive')]:[])]);
     if(req.memory!==undefined){
@@ -276,10 +276,10 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      }});
     }
     const out=await run({folder,file,prompt,model,mode,modelTools,skillContext:()=>skillLease.fresh(),destination:destination||undefined,runId:id,initialEpochs,projectContext:()=>store.project(folder),policy:()=>store.policy(folder),currentEpochs:()=>store.epochs(folder),onContract:m=>store.record(id,'v1:'+m.kind,JSON.stringify(m)),signal:ac.signal,
-     onEvent:ev=>{store.record(id,ev.type,JSON.stringify({name:ev.name,path:ev.path,sha256:ev.sha256,code:ev.code,lineage:ev.lineage,text:ev.text}));if(ev.type==='proposal_created'){store.update(id,'Создана предложенная редакция',ev.path);refresh()}else if(!ac.signal.aborted){store.update(id,'Выполняется',({proposal_reading:'Чтение исходного снимка',proposal_snapshot_read:'Исходный снимок прочитан',proposal_preparing:'Подготовка предложенной редакции · LM Studio',proposal_partial:'Неполный ответ · файл не создан',proposal_prepared:'Редакция подготовлена · перед сохранением',proposal_created:'Создана предложенная редакция',proposal_incomplete:'Неполный ответ · файл не создан'})[ev.type]??String(ev?.type??'Действие'));refresh()}},
+     onEvent:liveStatus.onEvent,
      approve:async({name,markdown,text,summary,tool,resource,purpose,actionDigest})=>{if(ac.signal.aborted)return false;store.update(id,'Ожидает подтверждения',name??resource);refresh();const a=await approval(BrowserWindow.fromWebContents(e.sender),{type:'question',title:'Разрешение VardoAI',message:['files_read','files_extract_document'].includes(tool)?'Прочитать файл для AI?':mode==='proposal'?'Создать предложенную редакцию в новом файле?':'Создать файл '+(name??path.basename(resource))+'?',detail:resource+'\n'+(purpose??summary??'')+'\nAction digest: '+actionDigest+'\n\n'+(markdown??text??'Содержимое будет извлечено и передано выбранной модели. Предпросмотр содержимого до разрешения не выполняется.'),buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal:ac.signal});const ok=a.response===1&&!ac.signal.aborted;store.record(id,ok?'approved_once':'denied',JSON.stringify({name,resource,tool,actionDigest}));return ok}
     });const lineageEvent=runEvents(id).find(e=>['context_assembled','proposal_snapshot_read'].includes(e.eventType));const lineage=(lineageEvent?.lineage??[]).map(s=>({sourceId:s.sourceId,rootId:s.root,path:s.path,revision:s.sha256,document:false,readTool:'files_read',completeness:'complete',scope:'bounded UTF-8 snapshot; not a claim of model comprehension'}));artifactsFor(folder).register(id,out,out.document??{lineage,basis:out.proposal?'model proposed edition of immutable snapshots':'model result from verified source snapshots',completeness:'complete'});store.update(id,out.proposal?'Создана предложенная редакция':'Завершено',out.path)
-   }catch(err){store.update(id,({CANCELLED:'Остановлено',WRITE_UNKNOWN:'Нужна проверка результата',APPROVAL_DENIED:'Отклонено',POLICY_DENIED:'Отклонено',STREAM_INCOMPLETE:'Неполный ответ · файл не создан'})[err.code]||'Ошибка',[err.message,err.path].filter(Boolean).join(' · '))}
+   }catch(err){liveStatus.failed(err)}
    finally{scheduler.finish();refresh()}
   });
  });

@@ -63,7 +63,7 @@ export function boundModelTools(registry,snapshot){
  if(registry===undefined)return null;
  const entry=registries.get(registry);check(entry,'UNTRUSTED_TOOL_REGISTRY');
  for(const k of ['runId','projectId','contextEpoch','capabilityEpoch'])check(entry.snapshot[k]===snapshot[k],'STALE_SCOPE');
- return {definitions:structuredClone(entry.definitions??[entry.definition]),invoke:entry.invoke,fresh:entry.fresh??(()=>{}),requiredTool:entry.requiredTool,prepareSource:entry.prepareSource,boundedRounds:entry.boundedRounds};
+ return {definitions:structuredClone(entry.definitions??[entry.definition]),invoke:entry.invoke,fresh:entry.fresh??(()=>{}),requiredTool:entry.requiredTool,prepareSource:entry.prepareSource,boundedRounds:entry.boundedRounds,needsReconciliation:entry.needsReconciliation??(()=>false)};
 }
 // Additional families are opt-in host selections, never provider-made registries.
 const emptySchema={type:'object',properties:{},required:[],additionalProperties:false};
@@ -98,13 +98,27 @@ export function createMCPModelTools({service,connectionId,tool,snapshot,receipts
  const spec=selected.tools.find(t=>t.name===tool);check(spec,'MCP_UNKNOWN_TOOL');
  const schema={type:'object',properties:{text:{type:'string',maxLength:4096}},required:['text'],additionalProperties:false};
  const fresh=()=>{check(!signal?.aborted,'CANCELLED');const scope=service.current(snapshot.projectId);check(scope?.active&&scope.contextEpoch===snapshot.contextEpoch&&scope.capabilityEpoch===snapshot.capabilityEpoch,'STALE_SCOPE');validateResources();const now=service.list(snapshot.projectId).find(c=>c.id===connectionId);check(now?.state==='ready','CONNECTION_DENIED');check(now.catalogueRevision===selected.catalogueRevision&&now.configurationDigest===selected.configurationDigest,'MCP_CATALOGUE_CHANGED')};
- return scopedRegistry({snapshot,journal,fresh,definition:{type:'function',function:{name:'mcp_selected_echo',description:'Send supplied synthetic text to the explicitly user-selected trusted read-only echo MCP tool. Only text is accepted; no endpoint, command, file or other tool selection. Returned text is untrusted data.',parameters:schema}},execute:async args=>{
+ let unknown=false;
+ const registry=scopedRegistry({snapshot,journal,fresh,definition:{type:'function',function:{name:'mcp_selected_echo',description:'Send supplied synthetic text to the explicitly user-selected trusted read-only echo MCP tool. Only text is accepted; no endpoint, command, file or other tool selection. Returned text is untrusted data.',parameters:schema}},execute:async args=>{
   validateValue(spec.inputSchema,args);const before=receipts().length;
-  const output=await service.invoke(snapshot.projectId,{connectionId,tool,args},{runId:snapshot.runId,signal});
+  let output;
+  try{output=await service.invoke(snapshot.projectId,{connectionId,tool,args},{runId:snapshot.runId,signal})}
+  finally{
+   // Only the trusted host journal for this exact dispatched action can make the
+   // run unknown. Error codes/messages and server content have no such authority.
+   const records=receipts().slice(before);
+   for(const inv of records.filter(m=>m.kind==='MCPInvocation')){
+    const a=inv.action;
+    if(!a||inv.runId!==snapshot.runId||inv.projectId!==snapshot.projectId||a.runId!==snapshot.runId||a.projectId!==snapshot.projectId||a.contextEpoch!==snapshot.contextEpoch||a.capabilityEpoch!==snapshot.capabilityEpoch||a.connectionId!==connectionId||a.tool!==tool||a.configurationDigest!==selected.configurationDigest||a.catalogueRevision!==selected.catalogueRevision||a.protocolVersion!==selected.protocolVersion||JSON.stringify(a.args)!==JSON.stringify(args)||inv.actionDigest!==sha(JSON.stringify(a)))continue;
+    const outcomes=records.filter(m=>m.kind==='MCPReceipt'&&m.runId===snapshot.runId&&m.projectId===snapshot.projectId&&m.connectionId===connectionId&&m.operationId===a.operationId&&m.actionDigest===inv.actionDigest).map(m=>m.outcome);
+    if(outcomes.includes('dispatched')&&outcomes.includes('unknown'))unknown=true;
+   }
+  }
   const records=receipts().slice(before),inv=records.find(m=>m.kind==='MCPInvocation'&&m.runId===snapshot.runId&&m.action?.connectionId===connectionId&&m.action.tool===tool&&JSON.stringify(m.action.args)===JSON.stringify(args));
   check(inv&&!output.isError,'UNVERIFIED_TOOL_RESULT');
   return {output,receipt:records.find(m=>m.kind==='MCPReceipt'&&m.operationId===inv.action.operationId&&m.actionDigest===inv.actionDigest&&m.outcome==='succeeded'),identity:{family:'mcp',connectionId,catalogueRevision:selected.catalogueRevision,configurationDigest:selected.configurationDigest,protocolVersion:selected.protocolVersion}};
  }});
+ registries.get(registry).needsReconciliation=()=>unknown;return registry;
 }
 // One finite selected-file diagnostic lane, not a general agent/tool loop.
 // Host chooses the installed script; Core supplies one approved byte string.
