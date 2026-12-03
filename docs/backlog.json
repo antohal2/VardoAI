@@ -1785,7 +1785,8 @@
       "id": "B050",
       "milestone": "M2",
       "title": "GitHub: установка совместимого пакета",
-      "status": "PLANNED",
+      "status": "PASS",
+      "evidence_report": "docs/reports/HERMES_CODEX_B050_GITHUB_4rEyDz.md",
       "owner": "Hermes",
       "depends_on": [
         "B015"

@@ -48,13 +48,14 @@ async function submit(label,expected='Завершено'){
 try{
  assert.deepEqual(oldRuns(),moduleEvidence.durable);assert.deepEqual(oldJournal(),moduleEvidence.journal);
  await start();let s=await state();assert.equal(s.folder,project);assert.equal(s.project.connection.id,model);
- const installed=s.modules.find(x=>x.id===installation.id);assert.equal(installed.revision,installation.revision);assert.equal(installed.installationId,installation.installationId);assert.equal(installed.state,'installed_disabled');assert.deepEqual(s.moduleModel,[]);
+ const installed=s.modules.find(x=>x.id===installation.id);assert.deepEqual(installed.origin,installation.origin);assert.equal(installed.revision,installation.revision);assert.equal(installed.installationId,installation.installationId);assert.equal(installed.state,'installed_disabled');assert.deepEqual(s.moduleModel,[]);
  for(const a of moduleEvidence.runs){const restored=s.runs.find(x=>x.id===a.run.id);assert.equal(restored?.status,'Завершено');assert.equal(restored.result,a.run.result);assert.equal(restored.artifacts[0].sha256,a.artifact.sha256);assert.equal(sha(await fs.readFile(restored.result)),a.artifact.sha256)}
  assert.deepEqual(await collect(),[]);assert.deepEqual(oldRuns(),moduleEvidence.durable);assert.deepEqual(oldJournal(),moduleEvidence.journal);
  checks.push({label:'module-installation-results-runs-and-receipts-persist-after-restart',revision:installed.revision,runIds:moduleEvidence.runs.map(r=>r.run.id)});
  await w.locator('#installPanel summary').click();await w.locator('#installedModules button').filter({hasText:'Активировать для модели'}).click();await wait(async()=>(await state()).moduleModel.some(x=>x.id===installed.id&&x.state==='ready'),'fresh activation');
  await close();await start();s=await state();assert.equal(s.modules.find(x=>x.id===installed.id).state,'installed_disabled');assert.deepEqual(s.moduleModel,[]);assert.deepEqual(await collect(),[]);
  checks.push({label:'active-module-does-not-regain-activation-after-second-restart',revision:installed.revision});
+ if(process.argv[4]!=='--restart-only'){
  const folders=['A','B'].map(x=>path.join(root,'Isolation-'+x)),markers=folders.map(()=>`SYNTHETIC_OWN_${randomUUID().replaceAll('-','')}`);
  for(const [i,folder] of folders.entries()){
   await fs.mkdir(folder);await fs.writeFile(path.join(folder,'source.txt'),markers[i]+'\n');
@@ -75,6 +76,7 @@ try{
  const off=await submit('Synthetic offline probe; do not write without a completed response.','Ошибка');
  assert.match(off.result,/LM Studio unavailable/);const attempted=await collect();assert.equal(attempted.length,1);assert.equal(attempted[0].target,'http://127.0.0.1:1234/v1/chat/completions');assert.equal(attempted[0].error,'ECONNREFUSED');assert.ok(!events(off.id).some(x=>x.tool==='files_create_markdown'||x.kind==='Artifact'));assert.ok(!(await fs.readdir(folders[1])).some(n=>n.includes(off.id)));
  checks.push({label:'local-transport-fault-no-fallback-attempt-and-no-write',id:off.id,actualSocketFailure:attempted[0].error,uiResult:off.result});
+ }
  assert.deepEqual(oldRuns(),moduleEvidence.durable);assert.deepEqual(oldJournal(),moduleEvidence.journal);assert.equal(dbRead(db=>db.prepare('pragma quick_check').get().quick_check),'ok');
 }catch(e){error=e.stack;process.exitCode=1;console.error(e)}finally{
  if(app){await collect().catch(()=>{});await close()}
