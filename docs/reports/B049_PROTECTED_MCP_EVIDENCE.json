@@ -1,0 +1,89 @@
+{
+  "observedAt": "2026-12-02T20:41:38.027Z",
+  "status": "PASS",
+  "keychainCleanup": "PASS",
+  "secretScans": {
+    "renderer": true,
+    "dialogs": true,
+    "state": true,
+    "requestMetadata": true,
+    "durableEventsAndRuns": true,
+    "processOutput": true
+  },
+  "kind": "private-packaged-host-real-os-secret-service-authored-protected-loopback",
+  "synthetic": [
+    "credential",
+    "loopback server",
+    "native picker/consent answers",
+    "isolated app Keychain namespace"
+  ],
+  "build": {
+    "root": "/Users/apetrenko/.hermes/cache/scratch/b049-build-SfN6cO",
+    "executablePath": "/Users/apetrenko/.hermes/cache/scratch/b049-build-SfN6cO/dist/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+    "namespace": "VardoAI B049 Synthetic 679d9e8c-74f4-403c-8620-44cbf081cef8",
+    "hashes": {
+      "desktop/main.cjs": "2ad047d9f6e71feb7329920c7410cdf41c10fe2ccb3d563a5256608eea101aaa",
+      "core/mcp.mjs": "108bcf7d6fd28caffca5a32778e58818184c9023ee4733d2fdfb31c6d08babbf",
+      "core/mcp-client.mjs": "ecdf0fee7b7cd4168d321a4774a35e8d691acb169f2e4776b40b3a2a1f09341c",
+      "desktop/b049-host.cjs": "8d8ffcda70eef7a0b11f7c000ad84a6d6291ae4b7e5cdf89ec2c9f59607b58ee",
+      "desktop/mcp-credentials.cjs": "597b15894553238d9f469e06c1aec0dd07cc7e060c697fa0b95ddd32e8d3307d",
+      "desktop/mcp-auth.mjs": "f6ad3966684f37328526bc82ac60ead37bad069bb5dc3bce2f74fdfd9abe1a28",
+      "desktop/preload.cjs": "fc7307cf188ed0c1339b7d3f4568affbbdb11cd09b384d0028a4df59a5d56faf",
+      "desktop/ui.js": "a3e693895894315945e78ef76963878bdbef7619e99f165c17865e024e22bc33",
+      "desktop/index.html": "d49c50bc2692bcbc96ebdfda28aec6fe86e071590042f493388d6d31a510fcbd",
+      "desktop/secrets.cjs": "595585c27111c28d09d9dadf51a209363b7dfb89ec54e755524cdf84e9a920bb"
+    },
+    "sharedArchiveUnchanged": true
+  },
+  "root": "/Users/apetrenko/.hermes/cache/scratch/b049-test-7GitwB",
+  "cases": [
+    "forged-authority-fields-rejected",
+    "foreign-webcontents-credential-import-denied",
+    "native-picker-import-real-async-os-backed-secret",
+    "host-trust-denied-no-transport",
+    "actual-form-protected-discovery-call",
+    "exact-approval-and-core-policy-deny-no-dispatch",
+    "foreign-project-connection-and-credential-binding-denied",
+    "fresh-epochs-do-not-reuse-old-approval-or-break-valid-connection",
+    "credential-revoke-pending-consent-no-dispatch-or-reconnect",
+    "renderer-dialog-state-request-metadata-secret-scan-clean",
+    "durable-events-runs-and-process-output-secret-scan-clean",
+    "restart-no-credentials-connections-or-automatic-replay"
+  ],
+  "secretStatus": {
+    "readiness": "READY",
+    "readinessMs": 18.474750000000085
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "rpc": "initialize",
+      "authenticated": true,
+      "url": "/mcp"
+    },
+    {
+      "method": "POST",
+      "rpc": "notifications/initialized",
+      "authenticated": true,
+      "url": "/mcp"
+    },
+    {
+      "method": "POST",
+      "rpc": "tools/list",
+      "authenticated": true,
+      "url": "/mcp"
+    },
+    {
+      "method": "POST",
+      "rpc": "tools/call",
+      "authenticated": true,
+      "url": "/mcp"
+    },
+    {
+      "method": "POST",
+      "rpc": "tools/call",
+      "authenticated": true,
+      "url": "/mcp"
+    }
+  ]
+}

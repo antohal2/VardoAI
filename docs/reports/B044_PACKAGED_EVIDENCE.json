@@ -1,0 +1,160 @@
+{
+  "status": "PASS_BOUNDED",
+  "root": "/Users/apetrenko/.hermes/cache/scratch/b044-packaged-cDURam",
+  "build": {
+    "root": "/Users/apetrenko/.hermes/cache/scratch/b044-build-LRtIRn",
+    "executablePath": "/Users/apetrenko/.hermes/cache/scratch/b044-build-LRtIRn/dist/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+    "sharedArchive": "/Users/apetrenko/dev/VardoAI/dist/VardoAI-darwin-arm64/VardoAI.app/Contents/Resources/app.asar",
+    "sharedArchiveBefore": "1fe3408de90bb9579323a8b488087d88428327a79cbebea17f66c6e1597f4d5c",
+    "sharedArchiveAfter": "1fe3408de90bb9579323a8b488087d88428327a79cbebea17f66c6e1597f4d5c"
+  },
+  "archiveHash": "68c7e3841b2ed176ceb0d328ff6210add6cad7cd5476f9b0c10864cb4dd614f2",
+  "packaged": {
+    "core/background-approval.mjs": "3e6e1b19bf16777ced43035615f73d69f29621a4aabede012f03304fab3e416d",
+    "core/background-lm.mjs": "cb3c4b6a855651f56fd73d881635ee8a7acdd1e2d152b1a6aedd785b9ea1ad13",
+    "core/occurrences.mjs": "43bc559ca2ec7440db599feb87adb30ad82403b826375a2deff48620f0c661c9",
+    "desktop/background-approval.mjs": "df3432f905562ca663a006eae9a60644494c3379503ffcf71a034df82e8ea402",
+    "desktop/background-approval-ui.js": "6e3ad1cece886f38c864ffb945f6a4a25272a8a550542f9b2c18318585eb72f2",
+    "desktop/background-approval-schema.cjs": "c75110e428183adf6736334a3b13621a1f6f217ad70541267eb6b476ad59703a",
+    "desktop/storage-schema.cjs": "a354fc1d4ff5ee214bdb9298a0227e59f93c181ca75a7bf449f58ecc9b78a282",
+    "desktop/main.cjs": "7ceeccbb3b193591a44d845a9e627b7b8325cf63b5de5db35a00badbffffa80f",
+    "desktop/preload.cjs": "955ae42475215528734258920483569970c096f17991ee850a555210822fc68e",
+    "desktop/index.html": "2af1b58ccd4e5139a580a1f3e590023b958d4884772fdc6994d6555f96197f26"
+  },
+  "cases": [
+    {
+      "label": "existing-exact-checkpoints-only-no-autostart-expiry-unknown-and-forged-authority",
+      "startup": [
+        {
+          "state": "unknown",
+          "reason": "RESTART_NO_REPLAY",
+          "occurrenceState": "needs_reconciliation"
+        },
+        {
+          "state": "invalidated",
+          "reason": "DEADLINE_EXPIRED",
+          "occurrenceState": "skipped_expired"
+        }
+      ]
+    },
+    {
+      "label": "packaged-UI-native-exact-preview-current-Core-write-and-independent-receipt",
+      "receipt": {
+        "version": 1,
+        "runId": "6039e35d-7c45-45a3-9b37-5d7e61278c11",
+        "sessionId": "fabd4b3a-f8be-4dd4-a972-ffc72d563165",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b044-packaged-cDURam/A",
+        "contextEpoch": 3,
+        "capabilityEpoch": 2,
+        "kind": "Receipt",
+        "receiptId": "dda5a764-4918-46c6-bb48-68b8b876df5c",
+        "invocationId": "1736852b-37e3-40cb-a16d-8010078dbd29",
+        "outcome": "succeeded",
+        "detail": {
+          "path": "/Users/apetrenko/.hermes/cache/scratch/b044-packaged-cDURam/A/accept.md",
+          "sha256": "3d008f71700b9e4b1923ffa162d365af0cae18221b2488c399631eae7636b268"
+        }
+      },
+      "preview": {
+        "occurrenceId": "41811e4c-8630-4915-9dc1-1d1baebad2f5",
+        "scheduledForUTC": "2026-12-02T19:48:00.000Z",
+        "deadline": 1796255280000,
+        "definitionRevision": 1,
+        "digest": "17af0839a0a7a87a4e1a3f178ae697f7fd738e6f3ed124be79c521d31b6baf66",
+        "tool": "files_create_markdown",
+        "resource": "/Users/apetrenko/.hermes/cache/scratch/b044-packaged-cDURam/A/accept.md",
+        "name": "accept.md",
+        "markdown": "# Synthetic B044 accept exact bytes\n",
+        "sha256": "3d008f71700b9e4b1923ffa162d365af0cae18221b2488c399631eae7636b268"
+      }
+    },
+    {
+      "label": "native-decline-durable-zero-effect"
+    },
+    {
+      "label": "held-native-response-source-revocation-wins-no-late-effect"
+    },
+    {
+      "label": "project-and-sender-isolation",
+      "foreign": false,
+      "forbidden": true
+    },
+    {
+      "label": "packaged-restart-durable-no-repeat",
+      "durable": {
+        "integrity": "ok",
+        "actions": [
+          {
+            "id": "191a6ae5-f5a2-4ddd-ba2e-3bcf26988d66",
+            "state": "unknown",
+            "reason": "RESTART_NO_REPLAY"
+          },
+          {
+            "id": "ab5afd6b-4192-462a-8886-f83bcc52dc57",
+            "state": "invalidated",
+            "reason": "STALE_SCOPE"
+          },
+          {
+            "id": "cc44fb68-349a-44de-b71c-87c15c52e2ea",
+            "state": "denied",
+            "reason": "APPROVAL_DENIED"
+          },
+          {
+            "id": "dfe21ab6-bac6-456c-8578-a17491a3c7b9",
+            "state": "invalidated",
+            "reason": "DEADLINE_EXPIRED"
+          },
+          {
+            "id": "f95a416d-4695-460b-ae95-361ed9cd9394",
+            "state": "succeeded",
+            "reason": ""
+          }
+        ],
+        "occurrences": [
+          {
+            "id": "1f08bda9-b56a-4b48-819d-333bdf516498",
+            "state": "skipped_expired",
+            "reason": "DEADLINE_EXPIRED"
+          },
+          {
+            "id": "41811e4c-8630-4915-9dc1-1d1baebad2f5",
+            "state": "succeeded",
+            "reason": ""
+          },
+          {
+            "id": "6914445b-c100-40f6-82ed-28a44ac1dd00",
+            "state": "blocked_stale",
+            "reason": "STALE_SCOPE"
+          },
+          {
+            "id": "727c73aa-5f3d-4f5b-966b-fcbc1fa7b968",
+            "state": "denied",
+            "reason": "APPROVAL_DENIED"
+          },
+          {
+            "id": "dfafa814-16c9-494a-bfd3-b9f91b4fe349",
+            "state": "needs_reconciliation",
+            "reason": "RESTART_NO_REPLAY"
+          }
+        ]
+      }
+    }
+  ],
+  "caseCount": 6,
+  "notificationSupported": true,
+  "errors": [],
+  "synthetic": [
+    "isolated profile/projects",
+    "explicit prelaunch occurrence tick and Core-only clock",
+    "pre-authored harmless output checkpoint (LM loop separately tested)",
+    "native dialog answers and held response",
+    "persisted dispatched marker"
+  ],
+  "notRun": [
+    "live LM Studio/Codex",
+    "OS notification delivery or click",
+    "sleep/wake/reboot/login/logout/window-close lifecycle",
+    "automatic scheduler/timers or user schedules",
+    "read-ask continuation and arbitrary tool background continuations"
+  ]
+}

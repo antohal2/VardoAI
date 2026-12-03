@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "npm",
+    "run",
+    "test"
+  ],
+  "status": "EXITED",
+  "returncode": 0,
+  "seconds": 32.556,
+  "counts": {
+    "tests": 436,
+    "suites": 0,
+    "pass": 436,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "log_sha256": "05d171339b3afbf8b7e00a0b301082f2fb85355fdf89d488804b6fba7c28606d",
+  "host_executed": false,
+  "prior_attempt_retained": true
+}

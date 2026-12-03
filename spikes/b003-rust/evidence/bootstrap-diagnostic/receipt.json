@@ -1,0 +1,205 @@
+{
+  "utc": "2026-12-03T05:14:54.872512+00:00",
+  "host_sha256_before": "12b6a21760560a502b2d6c0eab58db363b5a92a9d0bd2eeed39c957a2e934370",
+  "host_executed": false,
+  "steps": [
+    {
+      "returncode": 0,
+      "status": "EXITED",
+      "name": "host-file",
+      "argv": [
+        "/usr/bin/file",
+        "<SCRATCH>/target/debug/examples/b003_vardo"
+      ],
+      "seconds": 0.007,
+      "log_sha256": "37ac6e3bb16a9bdbbb0f495dccc591cb3f80c35abb29d3b31ace38acfdfb4006"
+    },
+    {
+      "returncode": 0,
+      "status": "EXITED",
+      "name": "host-macho-header",
+      "argv": [
+        "/usr/bin/otool",
+        "-hv",
+        "<SCRATCH>/target/debug/examples/b003_vardo"
+      ],
+      "seconds": 0.019,
+      "log_sha256": "3ed07e3d5513b3dfaf23fa89ee48692eedb7f279256e2eb602e664e8f609dd11"
+    },
+    {
+      "returncode": 0,
+      "status": "EXITED",
+      "name": "host-load-commands",
+      "argv": [
+        "/usr/bin/otool",
+        "-l",
+        "<SCRATCH>/target/debug/examples/b003_vardo"
+      ],
+      "seconds": 0.023,
+      "log_sha256": "ef823db8f59a0b38533ab15feae2379cb4f47dfdd85efed3a17efa94bce0f6b6"
+    },
+    {
+      "returncode": 0,
+      "status": "EXITED",
+      "name": "host-dependencies",
+      "argv": [
+        "/usr/bin/otool",
+        "-L",
+        "<SCRATCH>/target/debug/examples/b003_vardo"
+      ],
+      "seconds": 0.016,
+      "log_sha256": "87c99268af7c41ceb92ae373daefbbff417075cd0316c18bfc3528162f3a43d9"
+    },
+    {
+      "returncode": 0,
+      "status": "EXITED",
+      "name": "host-signature",
+      "argv": [
+        "/usr/bin/codesign",
+        "-d",
+        "--verbose=4",
+        "<SCRATCH>/target/debug/examples/b003_vardo"
+      ],
+      "seconds": 0.024,
+      "log_sha256": "878e4407f803efa09faaafcc9c510c4c8a111a6be9209282fafc66abd7be04ba"
+    },
+    {
+      "returncode": 0,
+      "status": "EXITED",
+      "name": "host-signature-verify",
+      "argv": [
+        "/usr/bin/codesign",
+        "--verify",
+        "--strict",
+        "--verbose=4",
+        "<SCRATCH>/target/debug/examples/b003_vardo"
+      ],
+      "seconds": 0.255,
+      "log_sha256": "23255bc6b73a60157577282dcfab00fd61ecb458d44b29e091158c0389c34609"
+    },
+    {
+      "returncode": 0,
+      "status": "EXITED",
+      "name": "host-entitlements",
+      "argv": [
+        "/usr/bin/codesign",
+        "-d",
+        "--entitlements",
+        ":-",
+        "<SCRATCH>/target/debug/examples/b003_vardo"
+      ],
+      "seconds": 0.02,
+      "log_sha256": "4733146833047fbbe9227c06c9e14b7d8b2a4172dc19bcff68bb6d275f7fdcf8"
+    },
+    {
+      "returncode": 0,
+      "status": "EXITED",
+      "name": "host-xattr-names",
+      "argv": [
+        "/usr/bin/xattr",
+        "<SCRATCH>/target/debug/examples/b003_vardo"
+      ],
+      "seconds": 0.003,
+      "log_sha256": "aacae6d7f20ecc718526220d315bd6ab0a28e8aa5da91934df496b54c45908c5"
+    },
+    {
+      "returncode": 0,
+      "status": "EXITED",
+      "name": "probe-compile",
+      "argv": [
+        "/usr/bin/clang",
+        "-arch",
+        "arm64",
+        "-O0",
+        "<SCRATCH>/bootstrap-probe/bootstrap-probe.c",
+        "-o",
+        "<SCRATCH>/bootstrap-probe/b003_bootstrap_probe"
+      ],
+      "seconds": 0.341,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "returncode": 0,
+      "status": "EXITED",
+      "name": "probe-dependencies",
+      "argv": [
+        "/usr/bin/otool",
+        "-L",
+        "<SCRATCH>/bootstrap-probe/b003_bootstrap_probe"
+      ],
+      "seconds": 0.011,
+      "log_sha256": "a0dd6dd36afb15461f0ee8f2eb36a4b0d63b500f0e4793faaaa0f06611a04f4c"
+    },
+    {
+      "returncode": 0,
+      "status": "EXITED",
+      "name": "probe-signature-verify",
+      "argv": [
+        "/usr/bin/codesign",
+        "--verify",
+        "--strict",
+        "--verbose=4",
+        "<SCRATCH>/bootstrap-probe/b003_bootstrap_probe"
+      ],
+      "seconds": 0.01,
+      "log_sha256": "ae7c7c022d7792d86f9207063ba1e858b6dbdb3764ded1a9df8befd335ed14b9"
+    },
+    {
+      "returncode": -6,
+      "status": "EXITED",
+      "name": "probe-equivalent",
+      "argv": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<HOME>/dev/VardoAI/spikes/b003-rust/evidence/bootstrap-diagnostic/equivalent.sb",
+        "<SCRATCH>/bootstrap-probe/b003_bootstrap_probe"
+      ],
+      "seconds": 1.104,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "main_marker": false
+    },
+    {
+      "returncode": -6,
+      "status": "EXITED",
+      "name": "probe-no-network",
+      "argv": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<HOME>/dev/VardoAI/spikes/b003-rust/evidence/bootstrap-diagnostic/no-network.sb",
+        "<SCRATCH>/bootstrap-probe/b003_bootstrap_probe"
+      ],
+      "seconds": 0.115,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "main_marker": false
+    }
+  ],
+  "scope": "No Cargo, host rebuild, signing change, credential read, CLI/auth operation or unrestricted launch.",
+  "runtime_template_sha256": "498fece5cabfbc8553476fc7084a0df0d44b2a8c11894c87fae73f699799f9e7",
+  "runtime_materialized_sha256": "d2c7e34268a1ad6c17fd93e866d7b626e88b091a9fd8c1e7ae58b82041015c6b",
+  "probe_sha256": "13db1a46155c86f37bf4b2f1de22b8ac2056138436d5808ca8ad0e7119a96f1b",
+  "probe_crash_reports": [
+    "b003_bootstrap_probe-2026-12-03-121457.selective.json"
+  ],
+  "host_sha256_after": "12b6a21760560a502b2d6c0eab58db363b5a92a9d0bd2eeed39c957a2e934370",
+  "evidence_sha256": {
+    "b003_bootstrap_probe-2026-12-03-121457.selective.json": "d36c178451c52ca952e654752f0244d5a82504a8e3e070b6e83ece7c02742109",
+    "bootstrap-probe.c": "01c344692b5d58f18cffeabcb623b8318c3381d501eb5a24470066103162c85c",
+    "equivalent.sb": "e35cc7b1ae033dd2cc30e631a684d66537601005e48761ae64215c42b36f1154",
+    "host-dependencies.log": "87c99268af7c41ceb92ae373daefbbff417075cd0316c18bfc3528162f3a43d9",
+    "host-entitlements.log": "4733146833047fbbe9227c06c9e14b7d8b2a4172dc19bcff68bb6d275f7fdcf8",
+    "host-file.log": "37ac6e3bb16a9bdbbb0f495dccc591cb3f80c35abb29d3b31ace38acfdfb4006",
+    "host-load-commands.log": "ef823db8f59a0b38533ab15feae2379cb4f47dfdd85efed3a17efa94bce0f6b6",
+    "host-macho-header.log": "3ed07e3d5513b3dfaf23fa89ee48692eedb7f279256e2eb602e664e8f609dd11",
+    "host-signature-verify.log": "23255bc6b73a60157577282dcfab00fd61ecb458d44b29e091158c0389c34609",
+    "host-signature.log": "878e4407f803efa09faaafcc9c510c4c8a111a6be9209282fafc66abd7be04ba",
+    "host-xattr-names.log": "aacae6d7f20ecc718526220d315bd6ab0a28e8aa5da91934df496b54c45908c5",
+    "no-network.sb": "5cb57f9e78b9a5fe68f9fb3f26ca1d0cad4d2aa025714614f6fe670b33371f20",
+    "original-crash-selective.json": "31bf82535e287af59134034fa3c7fa104c9572a415ca4983160f727c4fcd0d10",
+    "probe-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-dependencies.log": "a0dd6dd36afb15461f0ee8f2eb36a4b0d63b500f0e4793faaaa0f06611a04f4c",
+    "probe-equivalent.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-no-network.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-signature-verify.log": "ae7c7c022d7792d86f9207063ba1e858b6dbdb3764ded1a9df8befd335ed14b9"
+  },
+  "script_sha256": "944cce0897d38ff4900abe6a6980b5adac319c13cff59216aa77dbcd0424e776"
+}

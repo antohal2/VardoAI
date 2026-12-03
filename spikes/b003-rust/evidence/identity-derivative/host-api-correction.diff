@@ -1,0 +1,20 @@
+--- initial-host.rs
++++ host.rs
+@@ -256,7 +256,7 @@
+     ));
+     let state_db = codex_core::init_state_db(&config).await;
+     let store = ThreadStoreBuilder::from_config(&config, state_db).build();
+-    let manager = ThreadManager::new(
++    let manager = Arc::new(ThreadManager::new(
+         &config,
+         startup,
+         Default::default(),
+@@ -270,7 +270,7 @@
+         None,
+         None,
+         None,
+-    );
++    ));
+     let names = if allow_callback {
+         vec![ToolName::plain(CALLBACK)]
+     } else {

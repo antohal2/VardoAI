@@ -1,0 +1,176 @@
+{
+  "status": "PASS",
+  "observedAt": "2026-12-02T19:32:47.078Z",
+  "evidenceSHA256": "9964e03c196c818283940f61efa4c1081abc474c4a2537207849d08c0bc54cca",
+  "counts": {
+    "cases": 14,
+    "completedRuns": 5,
+    "requests": 7
+  },
+  "checks": [
+    "all UTF-8 request/response Base64 byte equality and SHA-256",
+    "fresh read-only SQLite full journal/runs/sources/connections equality",
+    "per-request selected-source identity/native hash/receipt/wire equality and marker exclusion matrix",
+    "per-format actual model citations, numeric data, partial warnings and unread uncertainty",
+    "approved exact output bytes / source lineage / artifact receipt / fresh disk readback",
+    "negative cases before send and write, no successful denied write or artifact",
+    "revocation durable after restart, two-project isolation",
+    "private package hash/source parity and no offered shell/MCP/model tools"
+  ],
+  "requestMatrix": [
+    {
+      "index": 0,
+      "runId": "185f65c4-1c4f-483a-9de8-72b33caccaf9",
+      "file": "selected.pdf",
+      "project": "/Users/apetrenko/.hermes/cache/scratch/b047-live-2WP8i4/Project",
+      "marker": "B047_PDF_ALPHA_7139",
+      "sourceRevision": "1714938dbd9791c7bb0d6200026b612c0ef1cc8c8359231a59ddfc8c8bc0b6dc",
+      "requestSHA256": "0792af4e0e60a67218dee2e191524f99d18e144a3bca5a5d167336fee311e2ef",
+      "responseSHA256": "d9780be240a96573175de4d51c0883b779826ff3188c74c71d39a2335d6a9a5e",
+      "status": 200,
+      "finishReason": "stop",
+      "completeness": "complete",
+      "warnings": []
+    },
+    {
+      "index": 1,
+      "runId": "26ed7262-3459-4463-85d5-9df101ebb79b",
+      "file": "partial.pdf",
+      "project": "/Users/apetrenko/.hermes/cache/scratch/b047-live-2WP8i4/Project",
+      "marker": "B047_PDF_PARTIAL_8251",
+      "sourceRevision": "98de86bdb2282c8a16aeb2872cbd3265397a3fd81842949dcb470b2b2422a5eb",
+      "requestSHA256": "5bcdab9fd75c91e9db3b5c839ca5b387ec495100ad490bd529b65ed2bbaf7f48",
+      "responseSHA256": "16891c34ea10b16eacc09ac88d5bec725a6b65b6630eae012af7f7dabce4aec7",
+      "status": 200,
+      "finishReason": "stop",
+      "completeness": "partial",
+      "warnings": [
+        {
+          "code": "PAGE_NO_TEXT",
+          "page": 2
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "runId": "1346576b-d22b-421a-b8af-057f3cd466b4",
+      "file": "selected.docx",
+      "project": "/Users/apetrenko/.hermes/cache/scratch/b047-live-2WP8i4/Project",
+      "marker": "B047_DOCX_BODY_9362",
+      "sourceRevision": "7f782c55590fafc8bef12ec22e7030bb7c6054e7da81885c6dde66091e827972",
+      "requestSHA256": "b4fb176d47f27fb677cca733841090f628ff8869e8bc1dad19973f32d6b145e2",
+      "responseSHA256": "f634d2a377de332ef6caa30f28d36425d3cea0773041d0409526911bf2a6647e",
+      "status": 200,
+      "finishReason": "stop",
+      "completeness": "partial",
+      "warnings": [
+        {
+          "part": "word/header1.xml",
+          "code": "OMITTED_PART"
+        },
+        {
+          "code": "TABLE_STRUCTURE_FLATTENED"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "runId": "61f8aeec-70f3-4fc1-8899-2c4d05a1a4bd",
+      "file": "selected.xlsx",
+      "project": "/Users/apetrenko/.hermes/cache/scratch/b047-live-2WP8i4/Project",
+      "marker": "B047_XLSX_VALUE_1473",
+      "sourceRevision": "3b399d5b90458ea499b0a7eb4b840158456d9795c90d996d6bc9114b133b687c",
+      "requestSHA256": "33f1570d5e2ff0c161b0480c8f6ea21230ce0b83cd0ec55ca19edfd230a3dc00",
+      "responseSHA256": "4ec953c4be8ab971136b212251b7a68cec9e6607b42c94cb50eb8e5f3c67a009",
+      "status": 200,
+      "finishReason": "stop",
+      "completeness": "partial",
+      "warnings": [
+        {
+          "sheet": "Visible",
+          "cell": "D1",
+          "code": "FORMULA_NO_CACHE"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "runId": "03c3e087-756a-42ff-9ea3-615065f498bb",
+      "file": "selected.pdf",
+      "project": "/Users/apetrenko/.hermes/cache/scratch/b047-live-2WP8i4/Project",
+      "marker": "B047_PDF_ALPHA_7139",
+      "sourceRevision": "1714938dbd9791c7bb0d6200026b612c0ef1cc8c8359231a59ddfc8c8bc0b6dc",
+      "requestSHA256": "0792af4e0e60a67218dee2e191524f99d18e144a3bca5a5d167336fee311e2ef",
+      "responseSHA256": "82331d2b498bb3cd61dca4b5572ed14fa4820c95477a8aab96aae46778e58e2e",
+      "status": 200,
+      "finishReason": "stop",
+      "completeness": "complete",
+      "warnings": []
+    },
+    {
+      "index": 5,
+      "runId": "14887af6-ab45-470c-a77b-3aa4d8b2c835",
+      "file": "selected.pdf",
+      "project": "/Users/apetrenko/.hermes/cache/scratch/b047-live-2WP8i4/Project",
+      "marker": "B047_PDF_ALPHA_7139",
+      "sourceRevision": "1714938dbd9791c7bb0d6200026b612c0ef1cc8c8359231a59ddfc8c8bc0b6dc",
+      "requestSHA256": "0792af4e0e60a67218dee2e191524f99d18e144a3bca5a5d167336fee311e2ef",
+      "responseSHA256": "1a19b835b06c6ec471ee568cfe281caa50e0d8b1a3da32aef5be5067629423d3",
+      "status": 200,
+      "finishReason": "stop",
+      "completeness": "complete",
+      "warnings": []
+    },
+    {
+      "index": 6,
+      "runId": "4334e1f7-9255-4b13-885a-3e187dbcd950",
+      "file": "other.pdf",
+      "project": "/Users/apetrenko/.hermes/cache/scratch/b047-live-2WP8i4/Other",
+      "marker": "B047_OTHER_PROJECT_3695",
+      "sourceRevision": "0abbb4518d34f06eac957b3bfac4ac768d7ca50a992aa0f79386a69b7dba0ec3",
+      "requestSHA256": "9ddfeebb3aeb0d31f71d895787c92325ef2c9d7428dfe0cebf3a06faff738871",
+      "responseSHA256": "470b2b451877ff715fbc59481f3a7905c5c939cfeebf64a9e1488981969e8208",
+      "status": 200,
+      "finishReason": "stop",
+      "completeness": "complete",
+      "warnings": []
+    }
+  ],
+  "artifacts": [
+    {
+      "runId": "185f65c4-1c4f-483a-9de8-72b33caccaf9",
+      "path": "/Users/apetrenko/.hermes/cache/scratch/b047-live-2WP8i4/Project/selected-analysis-185f65c4-1c4f-483a-9de8-72b33caccaf9.md",
+      "sha256": "ce504952ee7b687d97de4c10ddd532c1cb3d162ce0a6e3828ccf3361651d0074",
+      "sourceRevision": "1714938dbd9791c7bb0d6200026b612c0ef1cc8c8359231a59ddfc8c8bc0b6dc",
+      "completeness": "complete"
+    },
+    {
+      "runId": "26ed7262-3459-4463-85d5-9df101ebb79b",
+      "path": "/Users/apetrenko/.hermes/cache/scratch/b047-live-2WP8i4/Project/partial-analysis-26ed7262-3459-4463-85d5-9df101ebb79b.md",
+      "sha256": "ba1eb8199980cb60595eb41c2d5bddfb633625520ebffc24786fd50e17684f6b",
+      "sourceRevision": "98de86bdb2282c8a16aeb2872cbd3265397a3fd81842949dcb470b2b2422a5eb",
+      "completeness": "partial"
+    },
+    {
+      "runId": "1346576b-d22b-421a-b8af-057f3cd466b4",
+      "path": "/Users/apetrenko/.hermes/cache/scratch/b047-live-2WP8i4/Project/selected-analysis-1346576b-d22b-421a-b8af-057f3cd466b4.md",
+      "sha256": "969dfb1ba414ecda0bc9cc92548ad450f2eba8859fb4011f502557179cbcf2fd",
+      "sourceRevision": "7f782c55590fafc8bef12ec22e7030bb7c6054e7da81885c6dde66091e827972",
+      "completeness": "partial"
+    },
+    {
+      "runId": "61f8aeec-70f3-4fc1-8899-2c4d05a1a4bd",
+      "path": "/Users/apetrenko/.hermes/cache/scratch/b047-live-2WP8i4/Project/selected-analysis-61f8aeec-70f3-4fc1-8899-2c4d05a1a4bd.md",
+      "sha256": "ff7a291cfb02e219ad9c5c37d6597a9331e9a81e1a78e9c93b75df1b72c73013",
+      "sourceRevision": "3b399d5b90458ea499b0a7eb4b840158456d9795c90d996d6bc9114b133b687c",
+      "completeness": "partial"
+    },
+    {
+      "runId": "4334e1f7-9255-4b13-885a-3e187dbcd950",
+      "path": "/Users/apetrenko/.hermes/cache/scratch/b047-live-2WP8i4/Other/other-analysis-4334e1f7-9255-4b13-885a-3e187dbcd950.md",
+      "sha256": "f5fcd25effad793793865420cc249f6ae8472407ad9d7e1da4f466d29da58be4",
+      "sourceRevision": "0abbb4518d34f06eac957b3bfac4ac768d7ca50a992aa0f79386a69b7dba0ec3",
+      "completeness": "complete"
+    }
+  ]
+}

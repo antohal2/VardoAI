@@ -1,0 +1,54 @@
+{
+  "root": "/Users/apetrenko/.hermes/cache/scratch/background-live-OuRBUl",
+  "model": "qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive",
+  "archive": "f6cb00324537a155561d2b7344e73da04a93256bb23aa363f56c643bc04398a8",
+  "nativeAnswers": "synthetic; only opt-in and exact review",
+  "cases": [
+    {
+      "mode": "accept",
+      "occ": {
+        "runId": "f2d11218-081d-4ccb-896e-4f5bb1fa5dd4",
+        "state": "succeeded",
+        "deadline": 1796281860000,
+        "startedAt": 1796267601234
+      },
+      "actionDeadline": 1796282001234,
+      "path": "/Users/apetrenko/.hermes/cache/scratch/background-live-OuRBUl/accept/source-result-f2d11218-081d-4ccb-896e-4f5bb1fa5dd4.md",
+      "sha256": "220155fe8a372601b49e703fc1ddbc500b54711cf5244b94712f7c12fb57dc7b",
+      "verifiedWrites": 1,
+      "notifications": [
+        {
+          "called": true,
+          "shown": true
+        }
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "mode": "revoke",
+      "occ": {
+        "runId": "4ad87941-5672-4f46-88bc-46ef645c43df",
+        "state": "blocked_stale",
+        "deadline": 1796281920000,
+        "startedAt": 1796267640677
+      },
+      "actionDeadline": 1796282040677,
+      "path": "/Users/apetrenko/.hermes/cache/scratch/background-live-OuRBUl/revoke/source-result-4ad87941-5672-4f46-88bc-46ef645c43df.md",
+      "sha256": "7fb477a8119e4f5dd3447a89ce70c766a3c6d7fd38e98ecab17cdde025bcfb5f",
+      "verifiedWrites": 0,
+      "notifications": [
+        {
+          "called": true,
+          "shown": true
+        }
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    }
+  ]
+}

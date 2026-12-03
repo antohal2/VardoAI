@@ -1,0 +1,39 @@
+{
+  "status": "PASS_INDEPENDENT_BYTES_SQLITE_DISK_PACKAGE",
+  "evidence": "docs/reports/B048_LIVE_MEMORY_EVIDENCE.json",
+  "evidenceSHA256": "a0b7d155a213ae445565e57f3806f9cc76fef75d716f7a8f9990842dd904b328",
+  "archiveSHA256": "25a30467094556127bc4f375c1b66b98896f8734cf0346a244c1ea65668a9886",
+  "root": "/Users/apetrenko/.hermes/cache/scratch/b048-live-tKCrbd",
+  "counts": {
+    "cases": 15,
+    "liveRequests": 5,
+    "createdArtifacts": 4
+  },
+  "saved": [
+    {
+      "runId": "9a5f8a4c-b568-42f9-8060-835fe29ebee9",
+      "path": "/Users/apetrenko/.hermes/cache/scratch/b048-live-tKCrbd/Project/memory-result-9a5f8a4c-b568-42f9-8060-835fe29ebee9.md",
+      "sha256": "66138ec836874a97c8ae2e608f0772664beb7a7d56047893f83f70938f48a162"
+    },
+    {
+      "runId": "dbbb8e98-16a3-457a-802d-ec44d3b3880f",
+      "path": "/Users/apetrenko/.hermes/cache/scratch/b048-live-tKCrbd/Project/memory-result-dbbb8e98-16a3-457a-802d-ec44d3b3880f.md",
+      "sha256": "8d5a8ddef1ccfefa5b8858f64afa1432e246d48371e199b7c02b104463cd255a"
+    },
+    {
+      "runId": "a92e952d-2e9f-4aa7-9470-8370b0200e26",
+      "path": "/Users/apetrenko/.hermes/cache/scratch/b048-live-tKCrbd/Project/memory-result-a92e952d-2e9f-4aa7-9470-8370b0200e26.md",
+      "sha256": "8d5a8ddef1ccfefa5b8858f64afa1432e246d48371e199b7c02b104463cd255a"
+    },
+    {
+      "runId": "25ef9f43-ef16-454b-9d97-fd9d6101e086",
+      "path": "/Users/apetrenko/.hermes/cache/scratch/b048-live-tKCrbd/Project/memory-result-25ef9f43-ef16-454b-9d97-fd9d6101e086.md",
+      "sha256": "8d5a8ddef1ccfefa5b8858f64afa1432e246d48371e199b7c02b104463cd255a"
+    }
+  ],
+  "records": 6,
+  "candidates": 2,
+  "edges": 1,
+  "indexed": 5,
+  "newProviderRequests": 0
+}

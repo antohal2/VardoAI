@@ -1,0 +1,57 @@
+{
+  "root": "/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd",
+  "model": "qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive",
+  "primaryReadback": "RELEASE_BACKGROUND_PRIMARY.json",
+  "wireAvailability": "Original fetch observer retained HTTP statuses only, not request or response bytes. No rerun or reconstruction.",
+  "notificationClick": "NOT_RUN",
+  "archive": "908b8626066bcbe1940f348fabd0b441f548a64eb0a30e49e9b61edd3b74cde2",
+  "nativeAnswers": "synthetic; only opt-in and exact review",
+  "cases": [
+    {
+      "mode": "accept",
+      "occ": {
+        "runId": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+        "state": "succeeded",
+        "deadline": 1796285100000,
+        "startedAt": 1796270835806
+      },
+      "actionDeadline": 1796285235806,
+      "path": "/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source-result-f2f470ad-d078-4b25-bfc9-4b833c6ebe83.md",
+      "sha256": "363b5b9049aeb1485f454b14ffa218747f3720f4021a473561a8fabe51d4afd9",
+      "verifiedWrites": 1,
+      "notifications": [
+        {
+          "called": true,
+          "shown": true
+        }
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "mode": "revoke",
+      "occ": {
+        "runId": "78397d16-dd60-4816-8145-69612a66a905",
+        "state": "blocked_stale",
+        "deadline": 1796285160000,
+        "startedAt": 1796270873622
+      },
+      "actionDeadline": 1796285273622,
+      "path": "/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source-result-78397d16-dd60-4816-8145-69612a66a905.md",
+      "sha256": "8c25941b6775da1c343d2f35444cef0fcbd4a3f470a2f29bfaf1072b1856468c",
+      "verifiedWrites": 0,
+      "notifications": [
+        {
+          "called": true,
+          "shown": true
+        }
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    }
+  ]
+}

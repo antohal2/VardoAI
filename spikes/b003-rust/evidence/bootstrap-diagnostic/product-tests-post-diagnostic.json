@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "npm",
+    "run",
+    "test"
+  ],
+  "status": "TIMEOUT",
+  "timeout_seconds": 240,
+  "returncode": null,
+  "isolated_home": "/Users/apetrenko/.hermes/cache/scratch/b003-verification-py5_q7s8/home",
+  "log": "/Users/apetrenko/dev/VardoAI/spikes/b003-rust/evidence/bootstrap-diagnostic/product-tests-post-diagnostic.log",
+  "log_sha256": "9ea587fe2717a4042be3520005a113648b5f62094d8fe72d6302bba92ed067e9",
+  "observed_failed_case": "B022 in-flight source replacement, revoke and policy deny cannot publish stale parser results",
+  "interrupted_pending_test_file": "tests/live-documents.test.mjs",
+  "counts_final": {"tests": 428, "pass": 426, "fail": 1, "cancelled": 1, "skipped": 0},
+  "final_report_duration_ms": 317534.888041,
+  "failure_detail": "documents.test.mjs:23 expected SCOPE_DENIED, got DOCUMENT_TIMEOUT; live-documents.test.mjs cancelled after interruption with pending Promise",
+  "host_executed": false,
+  "cleanup": "SIGTERM only PIDs 9623 and 9603 after exact stdout/stderr log ownership checked with lsof"
+}

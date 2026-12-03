@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/Users/apetrenko/dev/VardoAI/spikes/b003-rust/identity_derivative.py", line 17, in <module>
+    import tomllib
+ModuleNotFoundError: No module named 'tomllib'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/apetrenko/dev/VardoAI/spikes/b003-rust/test_identity.py", line 5, in <module>
+    import identity_derivative as d
+  File "/Users/apetrenko/dev/VardoAI/spikes/b003-rust/identity_derivative.py", line 19, in <module>
+    import tomli as tomllib
+ModuleNotFoundError: No module named 'tomli'

@@ -1,0 +1,918 @@
+{
+  "status": "PASS",
+  "observedAt": "2026-12-02T15:31:19.744Z",
+  "kind": "real-packaged-memory-modes",
+  "root": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb",
+  "executablePath": "/Users/apetrenko/dev/VardoAI/dist/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+  "archiveHash": "0d1728bf5ced155a9c0960ba3ab3f1378835ee75d17fd43f3c263d113605f38d",
+  "packaged": {
+    "core/files.mjs": "a6796f678e19eead51bc3dd0667974f6e87ee158ab718d2120e5e97e03bad4d4",
+    "core/broker.mjs": "22a6da87f35206d0423fc8a462084ab58ca32d6d8a035399947b28171a99b205",
+    "core/contracts.mjs": "be6d5c3ba6abdf2777c8c2e3d1fcd4e5a4351af36a23014305bdf85d98daee9f",
+    "core/action-grant.mjs": "e39a741eda7c92553f557ae0a6fdf155bf0897ead7f929a6e090c09c5eeef0bd",
+    "core/bindings.cjs": "b54251ae674dc98693c58f1001a1f671a1297ab009755a7b045336eec8958cf3",
+    "desktop/store.cjs": "252350e3afe2ca5761974d03acd2c061edc86345c5abfbd472074343b829bc54",
+    "core/memory-modes.mjs": "b5ae9c8cec5f0fa84d6d2371e3c6c2ce7ee5cbc763d81220cfe5eeed4e7eaca8",
+    "core/memory.mjs": "965413df9b003885db4328ddbf639e57a911e9c1558129d5b5f2f207b507076f",
+    "core/policy.cjs": "44e144a4489478b7a14e9b3a3c04d05221a03ab307df7737d2f4748944a0ceb5",
+    "desktop/memory-modes-schema.cjs": "fab19644c905944e0226938e0f414a4d3a1c0950876729b8e3c729ad3917200e",
+    "desktop/memory-schema.cjs": "c66d005b853cb4926113b25aaaa14b1a1ba88092b6fe97ae61fd1698a036c2aa",
+    "desktop/storage-schema.cjs": "d63fd3c057ba99d5f3ecad08721704ef67dbd8c0aa4cdcf8394ed9f758a90c98",
+    "desktop/main.cjs": "1c200332515d4410adf4deb41b8212061ce4ed029c73dead9fb27ad2122b840e",
+    "desktop/preload.cjs": "5f9fa30ea443c01c2b5014fde60c6a9599125c568a17988684982d9ca1df8290",
+    "desktop/ui.js": "dbe1cbffe424dfda02bf0d035cd8cc504e936019467ff4e605e574419e385050",
+    "desktop/index.html": "0c7bd97fe59e7f5efbdcac8ce806af50d36afdb5461f469581052a2457d23bbf"
+  },
+  "synthetic": [
+    "locally authored text and two projects",
+    "native picker/consent, held consent, source changes and SQLite fault"
+  ],
+  "modelRequests": 0,
+  "liveInference": "NOT_RUN",
+  "cases": [
+    {
+      "label": "actual-UI-default-separate-candidate-edit-accept-inert-text",
+      "pendingId": "a335cbc4-4666-47e4-ae28-31c4cbc9471b",
+      "accepted": {
+        "id": "fda7688f-209b-4a13-b5f5-0654c1234ca7",
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+        "scope": "project",
+        "text": "reviewed synthetic statement",
+        "evidence": {
+          "kind": "manual",
+          "label": "User-reviewed candidate; saved as separate version, never overwrites target",
+          "sha256": "3fcf1e9a5d0531efd7a628147651d8a8379e5e151ab1d2222a62090bf85cdda8",
+          "assertion": "inference",
+          "entailment": "not independently verified",
+          "candidateId": "a335cbc4-4666-47e4-ae28-31c4cbc9471b",
+          "editedBy": "user"
+        },
+        "revision": 1,
+        "mode": "suggestion",
+        "status": "active",
+        "created": 1796225477327,
+        "updated": 1796225477327,
+        "acquisition": "suggestion"
+      }
+    },
+    {
+      "label": "actual-UI-reject-never-indexed",
+      "id": "47f9d4d8-fdf4-434e-952b-bc882fc6750c"
+    },
+    {
+      "label": "actual-UI-rule-and-manual-save-available-in-all-modes",
+      "skip": {
+        "status": "skipped",
+        "reason": "MANUAL_MODE"
+      },
+      "ids": [
+        "6a0532aa-4d0f-4197-88a3-04d279b26b5a",
+        "ebe0c342-ebbf-4239-9634-ae9af98656b8",
+        "bfbd1e58-45b2-440b-8981-95461f376e81"
+      ]
+    },
+    {
+      "label": "native-opt-in-required-auto-persists-without-record-review-only-under-Core-allow",
+      "declinedRule": {
+        "ok": false,
+        "code": "APPROVAL_DENIED"
+      },
+      "auto": {
+        "id": "54a25408-3960-4d1d-b46a-7f17ccbf2478",
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+        "scope": "project",
+        "text": "automatic synthetic fact",
+        "evidence": {
+          "kind": "manual",
+          "label": "Explicitly submitted candidate bytes; no ambient collection",
+          "sha256": "2860b0b1cf86136cc8061318b6074d6595fcac02e02cd24cdf6952b5a1373b57",
+          "assertion": "inference",
+          "entailment": "not independently verified"
+        },
+        "revision": 1,
+        "mode": "auto",
+        "status": "active",
+        "created": 1796225477573,
+        "updated": 1796225477573,
+        "acquisition": "auto"
+      }
+    },
+    {
+      "label": "auto-never-bypasses-Core-ask"
+    },
+    {
+      "label": "manual-edit-wins-auto-conflict-separate-explicit-version",
+      "edit": {
+        "id": "54a25408-3960-4d1d-b46a-7f17ccbf2478",
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+        "scope": "project",
+        "text": "manually corrected priority",
+        "evidence": {
+          "kind": "manual",
+          "label": "Explicitly submitted candidate bytes; no ambient collection",
+          "sha256": "2860b0b1cf86136cc8061318b6074d6595fcac02e02cd24cdf6952b5a1373b57",
+          "assertion": "inference",
+          "entailment": "not independently verified",
+          "editedBy": "user",
+          "editedTextSha256": "3e963aca943451fe6f0cb42d9fbe5df791cbd70a18ab33aaee1f59207bf4210e"
+        },
+        "revision": 2,
+        "mode": "manual",
+        "status": "active",
+        "created": 1796225477573,
+        "updated": 1796225477605,
+        "acquisition": null
+      },
+      "conflict": {
+        "id": "6c2736be-417d-4118-9376-1b60e65dbed3",
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+        "text": "contradicting automatic fact",
+        "evidence": {
+          "kind": "manual",
+          "label": "Explicitly submitted candidate bytes; no ambient collection",
+          "sha256": "d1a8b98ec5998decf2b256b1db19f2f22b3546af18da14dfe9437040a786e058",
+          "assertion": "inference",
+          "entailment": "not independently verified"
+        },
+        "target": "54a25408-3960-4d1d-b46a-7f17ccbf2478",
+        "target_revision": 2,
+        "assertion": "inference",
+        "status": "conflict",
+        "created": 1796225477616,
+        "resolved": null,
+        "record": null
+      },
+      "version": {
+        "id": "a08072fa-6c4d-4185-97ac-2d854e3f91b9",
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+        "scope": "project",
+        "text": "resolved separate version",
+        "evidence": {
+          "kind": "manual",
+          "label": "User-reviewed candidate; saved as separate version, never overwrites target",
+          "sha256": "d1a8b98ec5998decf2b256b1db19f2f22b3546af18da14dfe9437040a786e058",
+          "assertion": "inference",
+          "entailment": "not independently verified",
+          "candidateId": "6c2736be-417d-4118-9376-1b60e65dbed3",
+          "editedBy": "user"
+        },
+        "revision": 1,
+        "mode": "suggestion",
+        "status": "active",
+        "created": 1796225477635,
+        "updated": 1796225477635,
+        "acquisition": "suggestion"
+      }
+    },
+    {
+      "label": "opt-in-idle-does-not-collect-or-open-source"
+    },
+    {
+      "label": "source-over-project-over-default-inherit-manual-suppresses-reads-source-revision-pinned",
+      "source": {
+        "id": "8f6e2df3-d2ab-4ec4-902f-f1735fab91fb",
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+        "root": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+        "file": "source.txt",
+        "enabled": 1
+      },
+      "from": {
+        "id": "aa29e901-4c58-488c-9561-a198406d6d58",
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+        "scope": "project",
+        "text": "source automatic inference",
+        "evidence": {
+          "kind": "source",
+          "sourceId": "8f6e2df3-d2ab-4ec4-902f-f1735fab91fb",
+          "root": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+          "path": "source.txt",
+          "sourceRevision": "aed78bd39451167ce4a9c1ea57af875553b45d9f9c50e320bbfde5f6b47569b4",
+          "assertion": "inference",
+          "entailment": "not independently verified"
+        },
+        "revision": 1,
+        "mode": "auto",
+        "status": "active",
+        "created": 1796225477866,
+        "updated": 1796225477866,
+        "acquisition": "auto"
+      },
+      "queued": {
+        "id": "219e207a-9ee3-42b2-b4fd-666ed3222e08",
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+        "text": "queued source inference",
+        "evidence": {
+          "kind": "source",
+          "sourceId": "8f6e2df3-d2ab-4ec4-902f-f1735fab91fb",
+          "root": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+          "path": "source.txt",
+          "sourceRevision": "aed78bd39451167ce4a9c1ea57af875553b45d9f9c50e320bbfde5f6b47569b4",
+          "assertion": "inference",
+          "entailment": "not independently verified"
+        },
+        "target": null,
+        "target_revision": null,
+        "assertion": "inference",
+        "status": "pending",
+        "created": 1796225477911,
+        "resolved": null,
+        "record": null
+      }
+    },
+    {
+      "label": "source-policy-deny-zero-native-source-reads-candidates-not-disclosed",
+      "sourceDenied": {
+        "ok": false,
+        "code": "POLICY_DENIED"
+      }
+    },
+    {
+      "label": "candidate-accept-revalidates-current-source-hash",
+      "stale": {
+        "ok": false,
+        "code": "REVISION_CONFLICT"
+      }
+    },
+    {
+      "label": "revocation-held-accept-blocks-commit-clears-candidate-and-active-source-memory",
+      "revoked": {
+        "ok": false,
+        "code": "APPROVAL_DENIED"
+      }
+    },
+    {
+      "label": "actual-UI-Stop-during-accept-no-memory-or-index-write",
+      "cancelled": {
+        "ok": false,
+        "code": "APPROVAL_DENIED"
+      }
+    },
+    {
+      "label": "policy-revocation-held-rule-cannot-change-rule-and-blocks-auto",
+      "policyRace": {
+        "ok": false,
+        "code": "APPROVAL_DENIED"
+      },
+      "deny": {
+        "ok": false,
+        "code": "POLICY_DENIED"
+      }
+    },
+    {
+      "label": "strict-schema-forged-authority-global-promotion-unknown-source-refused",
+      "forged": {
+        "ok": false,
+        "code": "INVALID_INPUT"
+      },
+      "globalPromotion": {
+        "ok": false,
+        "code": "INVALID_INPUT"
+      },
+      "wrongSource": {
+        "ok": false,
+        "code": "SOURCE_REVOKED"
+      }
+    },
+    {
+      "label": "project-isolation-settings-candidates-targets-sources-index",
+      "theft": {
+        "ok": false,
+        "code": "MEMORY_SCOPE"
+      },
+      "foreignSource": {
+        "ok": false,
+        "code": "SOURCE_REVOKED"
+      },
+      "crossTarget": {
+        "ok": false,
+        "code": "MEMORY_SCOPE"
+      }
+    },
+    {
+      "label": "foreign-renderer-rule-change-rejected",
+      "foreign": false
+    },
+    {
+      "label": "real-SQLite-auto-fault-rolls-back-record-index-epoch",
+      "rollback": {
+        "ok": false,
+        "code": "ERR_SQLITE_ERROR"
+      }
+    },
+    {
+      "label": "actual-panel-candidate-view-cleared-on-revocation"
+    },
+    {
+      "label": "auto-off-retains-history-and-manual-save",
+      "finalManual": {
+        "id": "371bae79-e5ee-4ce8-a458-4bb20c483462",
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+        "scope": "project",
+        "text": "final manual retained",
+        "evidence": {
+          "kind": "manual",
+          "label": "Explicit user-authored memory",
+          "assertion": "user statement; not independently verified",
+          "sha256": "9a4e2e5d7400c276ad282e311b4f09ccb8dffd3c4a0a349d0d3aa8aef8aff3a7"
+        },
+        "revision": 1,
+        "mode": "manual",
+        "status": "active",
+        "created": 1796225478650,
+        "updated": 1796225478650,
+        "acquisition": null
+      },
+      "persistentPending": {
+        "id": "091950ad-4f8a-4550-a35d-5bea6b5d0e04",
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+        "text": "restart pending",
+        "evidence": {
+          "kind": "manual",
+          "label": "Explicitly submitted candidate bytes; no ambient collection",
+          "sha256": "6267260b0362f93bd6b1e29e00cc3526389b97bd40a4d5837ffe6059de51d54d",
+          "assertion": "inference",
+          "entailment": "not independently verified"
+        },
+        "target": null,
+        "target_revision": null,
+        "assertion": "inference",
+        "status": "pending",
+        "created": 1796225478674,
+        "resolved": null,
+        "record": null
+      }
+    },
+    {
+      "label": "independent-SQLite-records-provenance-candidate-statuses-FTS-FK-integrity",
+      "records": 9,
+      "candidates": 5
+    },
+    {
+      "label": "restart-persists-rules-opt-out-source-revocation-candidates-manual-priority"
+    }
+  ],
+  "counts": {
+    "cases": 21,
+    "records": 9,
+    "index": 9,
+    "candidates": 5,
+    "rules": 3
+  },
+  "records": [
+    {
+      "id": "fda7688f-209b-4a13-b5f5-0654c1234ca7",
+      "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+      "scope": "project",
+      "text": "reviewed synthetic statement",
+      "evidence": "{\"kind\":\"manual\",\"label\":\"User-reviewed candidate; saved as separate version, never overwrites target\",\"sha256\":\"3fcf1e9a5d0531efd7a628147651d8a8379e5e151ab1d2222a62090bf85cdda8\",\"assertion\":\"inference\",\"entailment\":\"not independently verified\",\"candidateId\":\"a335cbc4-4666-47e4-ae28-31c4cbc9471b\",\"editedBy\":\"user\"}",
+      "revision": 1,
+      "mode": "manual",
+      "status": "active",
+      "created": 1796225477327,
+      "updated": 1796225477327,
+      "acquisition": "suggestion"
+    },
+    {
+      "id": "6a0532aa-4d0f-4197-88a3-04d279b26b5a",
+      "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+      "scope": "project",
+      "text": "manual in manual",
+      "evidence": "{\"kind\":\"manual\",\"label\":\"Explicit user-authored memory\",\"assertion\":\"user statement; not independently verified\",\"sha256\":\"4b784305e28b078338348792dad1dffc6398603e482bc1f9acb07e1259514eac\"}",
+      "revision": 1,
+      "mode": "manual",
+      "status": "active",
+      "created": 1796225477493,
+      "updated": 1796225477493,
+      "acquisition": null
+    },
+    {
+      "id": "ebe0c342-ebbf-4239-9634-ae9af98656b8",
+      "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+      "scope": "project",
+      "text": "manual in suggestions",
+      "evidence": "{\"kind\":\"manual\",\"label\":\"Explicit user-authored memory\",\"assertion\":\"user statement; not independently verified\",\"sha256\":\"a0c2e5aa929b7d8f840ac62758071fa69c8998bf4735051786d8493eb40c72e6\"}",
+      "revision": 1,
+      "mode": "manual",
+      "status": "active",
+      "created": 1796225477509,
+      "updated": 1796225477509,
+      "acquisition": null
+    },
+    {
+      "id": "bfbd1e58-45b2-440b-8981-95461f376e81",
+      "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+      "scope": "project",
+      "text": "manual in auto",
+      "evidence": "{\"kind\":\"manual\",\"label\":\"Explicit user-authored memory\",\"assertion\":\"user statement; not independently verified\",\"sha256\":\"b1bf7c2a5e551bf36b6a67a06343433f583dce623decf10b896da51c1a51f087\"}",
+      "revision": 1,
+      "mode": "manual",
+      "status": "active",
+      "created": 1796225477525,
+      "updated": 1796225477525,
+      "acquisition": null
+    },
+    {
+      "id": "54a25408-3960-4d1d-b46a-7f17ccbf2478",
+      "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+      "scope": "project",
+      "text": "manually corrected priority",
+      "evidence": "{\"kind\":\"manual\",\"label\":\"Explicitly submitted candidate bytes; no ambient collection\",\"sha256\":\"2860b0b1cf86136cc8061318b6074d6595fcac02e02cd24cdf6952b5a1373b57\",\"assertion\":\"inference\",\"entailment\":\"not independently verified\",\"editedBy\":\"user\",\"editedTextSha256\":\"3e963aca943451fe6f0cb42d9fbe5df791cbd70a18ab33aaee1f59207bf4210e\"}",
+      "revision": 2,
+      "mode": "manual",
+      "status": "active",
+      "created": 1796225477573,
+      "updated": 1796225477605,
+      "acquisition": null
+    },
+    {
+      "id": "083aa956-5183-4e3b-b492-152c3664d584",
+      "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+      "scope": "project",
+      "text": "automatic with permission ask",
+      "evidence": "{\"kind\":\"manual\",\"label\":\"Explicitly submitted candidate bytes; no ambient collection\",\"sha256\":\"23657cb56d831fe77307efcedf01ae1b97f7c21f1d094e39e8743cbbce3dc3d2\",\"assertion\":\"inference\",\"entailment\":\"not independently verified\"}",
+      "revision": 1,
+      "mode": "manual",
+      "status": "active",
+      "created": 1796225477588,
+      "updated": 1796225477588,
+      "acquisition": "auto"
+    },
+    {
+      "id": "a08072fa-6c4d-4185-97ac-2d854e3f91b9",
+      "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+      "scope": "project",
+      "text": "resolved separate version",
+      "evidence": "{\"kind\":\"manual\",\"label\":\"User-reviewed candidate; saved as separate version, never overwrites target\",\"sha256\":\"d1a8b98ec5998decf2b256b1db19f2f22b3546af18da14dfe9437040a786e058\",\"assertion\":\"inference\",\"entailment\":\"not independently verified\",\"candidateId\":\"6c2736be-417d-4118-9376-1b60e65dbed3\",\"editedBy\":\"user\"}",
+      "revision": 1,
+      "mode": "manual",
+      "status": "active",
+      "created": 1796225477635,
+      "updated": 1796225477635,
+      "acquisition": "suggestion"
+    },
+    {
+      "id": "aa29e901-4c58-488c-9561-a198406d6d58",
+      "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+      "scope": "project",
+      "text": "source automatic inference",
+      "evidence": "{\"kind\":\"source\",\"sourceId\":\"8f6e2df3-d2ab-4ec4-902f-f1735fab91fb\",\"root\":\"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\"path\":\"source.txt\",\"sourceRevision\":\"aed78bd39451167ce4a9c1ea57af875553b45d9f9c50e320bbfde5f6b47569b4\",\"assertion\":\"inference\",\"entailment\":\"not independently verified\"}",
+      "revision": 1,
+      "mode": "manual",
+      "status": "active",
+      "created": 1796225477866,
+      "updated": 1796225477866,
+      "acquisition": "auto"
+    },
+    {
+      "id": "371bae79-e5ee-4ce8-a458-4bb20c483462",
+      "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+      "scope": "project",
+      "text": "final manual retained",
+      "evidence": "{\"kind\":\"manual\",\"label\":\"Explicit user-authored memory\",\"assertion\":\"user statement; not independently verified\",\"sha256\":\"9a4e2e5d7400c276ad282e311b4f09ccb8dffd3c4a0a349d0d3aa8aef8aff3a7\"}",
+      "revision": 1,
+      "mode": "manual",
+      "status": "active",
+      "created": 1796225478650,
+      "updated": 1796225478650,
+      "acquisition": null
+    }
+  ],
+  "index": [
+    {
+      "id": "fda7688f-209b-4a13-b5f5-0654c1234ca7",
+      "text": "reviewed synthetic statement"
+    },
+    {
+      "id": "6a0532aa-4d0f-4197-88a3-04d279b26b5a",
+      "text": "manual in manual"
+    },
+    {
+      "id": "ebe0c342-ebbf-4239-9634-ae9af98656b8",
+      "text": "manual in suggestions"
+    },
+    {
+      "id": "bfbd1e58-45b2-440b-8981-95461f376e81",
+      "text": "manual in auto"
+    },
+    {
+      "id": "083aa956-5183-4e3b-b492-152c3664d584",
+      "text": "automatic with permission ask"
+    },
+    {
+      "id": "54a25408-3960-4d1d-b46a-7f17ccbf2478",
+      "text": "manually corrected priority"
+    },
+    {
+      "id": "a08072fa-6c4d-4185-97ac-2d854e3f91b9",
+      "text": "resolved separate version"
+    },
+    {
+      "id": "aa29e901-4c58-488c-9561-a198406d6d58",
+      "text": "source automatic inference"
+    },
+    {
+      "id": "371bae79-e5ee-4ce8-a458-4bb20c483462",
+      "text": "final manual retained"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "a335cbc4-4666-47e4-ae28-31c4cbc9471b",
+      "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+      "text": "benign <b>synthetic</b> inference",
+      "evidence": "{\"kind\":\"manual\",\"label\":\"Explicitly submitted candidate bytes; no ambient collection\",\"sha256\":\"3fcf1e9a5d0531efd7a628147651d8a8379e5e151ab1d2222a62090bf85cdda8\",\"assertion\":\"inference\",\"entailment\":\"not independently verified\"}",
+      "target": null,
+      "target_revision": null,
+      "assertion": "inference",
+      "status": "accepted",
+      "created": 1796225477226,
+      "resolved": 1796225477327,
+      "record": "fda7688f-209b-4a13-b5f5-0654c1234ca7"
+    },
+    {
+      "id": "47f9d4d8-fdf4-434e-952b-bc882fc6750c",
+      "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+      "text": "rejected synthetic",
+      "evidence": "{\"kind\":\"manual\",\"label\":\"Explicitly submitted candidate bytes; no ambient collection\",\"sha256\":\"dcc8451c2e6b66b1f33aee38345f786adb8351f98ef022bc1e99e765eb141855\",\"assertion\":\"inference\",\"entailment\":\"not independently verified\"}",
+      "target": null,
+      "target_revision": null,
+      "assertion": "inference",
+      "status": "rejected",
+      "created": 1796225477345,
+      "resolved": 1796225477410,
+      "record": null
+    },
+    {
+      "id": "6c2736be-417d-4118-9376-1b60e65dbed3",
+      "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+      "text": "contradicting automatic fact",
+      "evidence": "{\"kind\":\"manual\",\"label\":\"Explicitly submitted candidate bytes; no ambient collection\",\"sha256\":\"d1a8b98ec5998decf2b256b1db19f2f22b3546af18da14dfe9437040a786e058\",\"assertion\":\"inference\",\"entailment\":\"not independently verified\"}",
+      "target": "54a25408-3960-4d1d-b46a-7f17ccbf2478",
+      "target_revision": 2,
+      "assertion": "inference",
+      "status": "accepted",
+      "created": 1796225477616,
+      "resolved": 1796225477636,
+      "record": "a08072fa-6c4d-4185-97ac-2d854e3f91b9"
+    },
+    {
+      "id": "219e207a-9ee3-42b2-b4fd-666ed3222e08",
+      "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+      "text": "queued source inference",
+      "evidence": "{\"kind\":\"source\",\"sourceId\":\"8f6e2df3-d2ab-4ec4-902f-f1735fab91fb\",\"root\":\"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\"path\":\"source.txt\",\"sourceRevision\":\"aed78bd39451167ce4a9c1ea57af875553b45d9f9c50e320bbfde5f6b47569b4\",\"assertion\":\"inference\",\"entailment\":\"not independently verified\"}",
+      "target": null,
+      "target_revision": null,
+      "assertion": "inference",
+      "status": "pending",
+      "created": 1796225477911,
+      "resolved": null,
+      "record": null
+    },
+    {
+      "id": "091950ad-4f8a-4550-a35d-5bea6b5d0e04",
+      "project": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+      "text": "restart pending",
+      "evidence": "{\"kind\":\"manual\",\"label\":\"Explicitly submitted candidate bytes; no ambient collection\",\"sha256\":\"6267260b0362f93bd6b1e29e00cc3526389b97bd40a4d5837ffe6059de51d54d\",\"assertion\":\"inference\",\"entailment\":\"not independently verified\"}",
+      "target": null,
+      "target_revision": null,
+      "assertion": "inference",
+      "status": "pending",
+      "created": 1796225478674,
+      "resolved": null,
+      "record": null
+    }
+  ],
+  "rules": [
+    {
+      "level": "default",
+      "owner": "",
+      "source": "",
+      "mode": "suggestions",
+      "updated": 1796225477653
+    },
+    {
+      "level": "source",
+      "owner": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+      "source": "8f6e2df3-d2ab-4ec4-902f-f1735fab91fb",
+      "mode": "suggestions",
+      "updated": 1796225477984
+    },
+    {
+      "level": "project",
+      "owner": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA",
+      "source": "",
+      "mode": "manual",
+      "updated": 1796225478686
+    }
+  ],
+  "observed": {
+    "pick": "/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticB",
+    "deny": false,
+    "hold": false,
+    "dialogs": [
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"settings\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_read\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"candidate\",\n    \"text\": \"benign <b>synthetic</b> inference\",\n    \"sourceId\": null,\n    \"assertion\": \"inference\",\n    \"targetId\": null,\n    \"targetRevision\": null\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"search\",\n    \"query\": \"synthetic\"\n  },\n  \"evidence\": null,\n  \"revision\": null,\n  \"scope\": \"project\",\n  \"tool\": \"memory_read\"\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"candidates\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_read\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"resolve\",\n    \"id\": \"a335cbc4-4666-47e4-ae28-31c4cbc9471b\",\n    \"decision\": \"accept\",\n    \"text\": \"reviewed synthetic statement\"\n  },\n  \"candidate\": {\n    \"id\": \"a335cbc4-4666-47e4-ae28-31c4cbc9471b\",\n    \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n    \"text\": \"benign <b>synthetic</b> inference\",\n    \"evidence\": {\n      \"kind\": \"manual\",\n      \"label\": \"Explicitly submitted candidate bytes; no ambient collection\",\n      \"sha256\": \"3fcf1e9a5d0531efd7a628147651d8a8379e5e151ab1d2222a62090bf85cdda8\",\n      \"assertion\": \"inference\",\n      \"entailment\": \"not independently verified\"\n    },\n    \"target\": null,\n    \"target_revision\": null,\n    \"assertion\": \"inference\",\n    \"status\": \"pending\",\n    \"created\": 1796225477226,\n    \"resolved\": null,\n    \"record\": null\n  },\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"search\",\n    \"query\": \"reviewed\"\n  },\n  \"evidence\": null,\n  \"revision\": null,\n  \"scope\": \"project\",\n  \"tool\": \"memory_read\"\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"candidate\",\n    \"text\": \"rejected synthetic\",\n    \"sourceId\": null,\n    \"targetId\": null,\n    \"targetRevision\": null,\n    \"assertion\": \"inference\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"candidates\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_read\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"resolve\",\n    \"id\": \"47f9d4d8-fdf4-434e-952b-bc882fc6750c\",\n    \"decision\": \"reject\",\n    \"text\": null\n  },\n  \"candidate\": {\n    \"id\": \"47f9d4d8-fdf4-434e-952b-bc882fc6750c\",\n    \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n    \"text\": \"rejected synthetic\",\n    \"evidence\": {\n      \"kind\": \"manual\",\n      \"label\": \"Explicitly submitted candidate bytes; no ambient collection\",\n      \"sha256\": \"dcc8451c2e6b66b1f33aee38345f786adb8351f98ef022bc1e99e765eb141855\",\n      \"assertion\": \"inference\",\n      \"entailment\": \"not independently verified\"\n    },\n    \"target\": null,\n    \"target_revision\": null,\n    \"assertion\": \"inference\",\n    \"status\": \"pending\",\n    \"created\": 1796225477345,\n    \"resolved\": null,\n    \"record\": null\n  },\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"candidates\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_read\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"rule\",\n    \"level\": \"project\",\n    \"mode\": \"manual\",\n    \"sourceId\": null\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nПостоянное правило памяти. При auto явно отправленные кандидаты этой области сохраняются без проверки предложения, только если Core разрешает memory_write; ask/deny и права источника остаются обязательными. default влияет на все проекты; source имеет приоритет над project и default. Никакого фонового сбора.\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"candidate\",\n    \"text\": \"must not collect\",\n    \"sourceId\": null,\n    \"targetId\": null,\n    \"targetRevision\": null,\n    \"assertion\": \"inference\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"rule\",\n    \"mode\": \"manual\",\n    \"level\": \"project\",\n    \"sourceId\": null\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nПостоянное правило памяти. При auto явно отправленные кандидаты этой области сохраняются без проверки предложения, только если Core разрешает memory_write; ask/deny и права источника остаются обязательными. default влияет на все проекты; source имеет приоритет над project и default. Никакого фонового сбора.\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"create\",\n    \"text\": \"manual in manual\",\n    \"scope\": \"project\",\n    \"sourceId\": null\n  },\n  \"evidence\": null,\n  \"revision\": null,\n  \"scope\": \"project\",\n  \"tool\": \"memory_write\"\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"rule\",\n    \"mode\": \"suggestions\",\n    \"level\": \"project\",\n    \"sourceId\": null\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nПостоянное правило памяти. При auto явно отправленные кандидаты этой области сохраняются без проверки предложения, только если Core разрешает memory_write; ask/deny и права источника остаются обязательными. default влияет на все проекты; source имеет приоритет над project и default. Никакого фонового сбора.\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"create\",\n    \"text\": \"manual in suggestions\",\n    \"scope\": \"project\",\n    \"sourceId\": null\n  },\n  \"evidence\": null,\n  \"revision\": null,\n  \"scope\": \"project\",\n  \"tool\": \"memory_write\"\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"rule\",\n    \"mode\": \"auto\",\n    \"level\": \"project\",\n    \"sourceId\": null\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nПостоянное правило памяти. При auto явно отправленные кандидаты этой области сохраняются без проверки предложения, только если Core разрешает memory_write; ask/deny и права источника остаются обязательными. default влияет на все проекты; source имеет приоритет над project и default. Никакого фонового сбора.\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"create\",\n    \"text\": \"manual in auto\",\n    \"scope\": \"project\",\n    \"sourceId\": null\n  },\n  \"evidence\": null,\n  \"revision\": null,\n  \"scope\": \"project\",\n  \"tool\": \"memory_write\"\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"rule\",\n    \"mode\": \"suggestions\",\n    \"level\": \"project\",\n    \"sourceId\": null\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nПостоянное правило памяти. При auto явно отправленные кандидаты этой области сохраняются без проверки предложения, только если Core разрешает memory_write; ask/deny и права источника остаются обязательными. default влияет на все проекты; source имеет приоритет над project и default. Никакого фонового сбора.\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"rule\",\n    \"mode\": \"auto\",\n    \"level\": \"project\",\n    \"sourceId\": null\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nПостоянное правило памяти. При auto явно отправленные кандидаты этой области сохраняются без проверки предложения, только если Core разрешает memory_write; ask/deny и права источника остаются обязательными. default влияет на все проекты; source имеет приоритет над project и default. Никакого фонового сбора.\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"settings\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_read\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"rule\",\n    \"mode\": \"auto\",\n    \"level\": \"project\",\n    \"sourceId\": null\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nПостоянное правило памяти. При auto явно отправленные кандидаты этой области сохраняются без проверки предложения, только если Core разрешает memory_write; ask/deny и права источника остаются обязательными. default влияет на все проекты; source имеет приоритет над project и default. Никакого фонового сбора.\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Права VardoAI",
+        "detail": "{\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"tool\": \"memory_write\",\n  \"resource\": \"\",\n  \"scope\": \"project\",\n  \"decision\": \"allow\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+      },
+      {
+        "title": "Права VardoAI",
+        "detail": "{\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"tool\": \"memory_write\",\n  \"resource\": \"\",\n  \"scope\": \"project\",\n  \"decision\": \"ask\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"candidate\",\n    \"text\": \"automatic with permission ask\",\n    \"sourceId\": null,\n    \"targetId\": null,\n    \"targetRevision\": null,\n    \"assertion\": \"inference\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Права VardoAI",
+        "detail": "{\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"tool\": \"memory_write\",\n  \"resource\": \"\",\n  \"scope\": \"project\",\n  \"decision\": \"allow\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"edit\",\n    \"id\": \"54a25408-3960-4d1d-b46a-7f17ccbf2478\",\n    \"revision\": 1,\n    \"text\": \"manually corrected priority\"\n  },\n  \"evidence\": {\n    \"kind\": \"manual\",\n    \"label\": \"Explicitly submitted candidate bytes; no ambient collection\",\n    \"sha256\": \"2860b0b1cf86136cc8061318b6074d6595fcac02e02cd24cdf6952b5a1373b57\",\n    \"assertion\": \"inference\",\n    \"entailment\": \"not independently verified\"\n  },\n  \"revision\": 1,\n  \"scope\": \"project\",\n  \"tool\": \"memory_write\"\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"search\",\n    \"query\": \"contradicting\"\n  },\n  \"evidence\": null,\n  \"revision\": null,\n  \"scope\": \"project\",\n  \"tool\": \"memory_read\"\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"resolve\",\n    \"id\": \"6c2736be-417d-4118-9376-1b60e65dbed3\",\n    \"decision\": \"accept\",\n    \"text\": \"resolved separate version\"\n  },\n  \"candidate\": {\n    \"id\": \"6c2736be-417d-4118-9376-1b60e65dbed3\",\n    \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n    \"text\": \"contradicting automatic fact\",\n    \"evidence\": {\n      \"kind\": \"manual\",\n      \"label\": \"Explicitly submitted candidate bytes; no ambient collection\",\n      \"sha256\": \"d1a8b98ec5998decf2b256b1db19f2f22b3546af18da14dfe9437040a786e058\",\n      \"assertion\": \"inference\",\n      \"entailment\": \"not independently verified\"\n    },\n    \"target\": \"54a25408-3960-4d1d-b46a-7f17ccbf2478\",\n    \"target_revision\": 2,\n    \"assertion\": \"inference\",\n    \"status\": \"conflict\",\n    \"created\": 1796225477616,\n    \"resolved\": null,\n    \"record\": null\n  },\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"search\",\n    \"query\": \"corrected\"\n  },\n  \"evidence\": null,\n  \"revision\": null,\n  \"scope\": \"project\",\n  \"tool\": \"memory_read\"\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"rule\",\n    \"mode\": \"suggestions\",\n    \"level\": \"default\",\n    \"sourceId\": null\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nПостоянное правило памяти. При auto явно отправленные кандидаты этой области сохраняются без проверки предложения, только если Core разрешает memory_write; ask/deny и права источника остаются обязательными. default влияет на все проекты; source имеет приоритет над project и default. Никакого фонового сбора.\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"rule\",\n    \"mode\": \"manual\",\n    \"level\": \"project\",\n    \"sourceId\": null\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nПостоянное правило памяти. При auto явно отправленные кандидаты этой области сохраняются без проверки предложения, только если Core разрешает memory_write; ask/deny и права источника остаются обязательными. default влияет на все проекты; source имеет приоритет над project и default. Никакого фонового сбора.\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"rule\",\n    \"mode\": \"auto\",\n    \"level\": \"source\",\n    \"sourceId\": \"8f6e2df3-d2ab-4ec4-902f-f1735fab91fb\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nПостоянное правило памяти. При auto явно отправленные кандидаты этой области сохраняются без проверки предложения, только если Core разрешает memory_write; ask/deny и права источника остаются обязательными. default влияет на все проекты; source имеет приоритет над project и default. Никакого фонового сбора.\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"purpose\": \"read_text\",\n  \"summary\": \"{\\\"operation\\\":\\\"read_text\\\",\\\"rootId\\\":\\\"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\\\",\\\"path\\\":\\\"source.txt\\\"}\",\n  \"tool\": \"files_read_text\",\n  \"resource\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA/source.txt\",\n  \"actionDigest\": \"b995124b93abdeebddaf38a2c1508b5ce9b9efe2551b10c8555ea937d4c933bd\"\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"rule\",\n    \"mode\": \"suggestions\",\n    \"level\": \"source\",\n    \"sourceId\": \"8f6e2df3-d2ab-4ec4-902f-f1735fab91fb\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nПостоянное правило памяти. При auto явно отправленные кандидаты этой области сохраняются без проверки предложения, только если Core разрешает memory_write; ask/deny и права источника остаются обязательными. default влияет на все проекты; source имеет приоритет над project и default. Никакого фонового сбора.\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"candidate\",\n    \"text\": \"queued source inference\",\n    \"sourceId\": \"8f6e2df3-d2ab-4ec4-902f-f1735fab91fb\",\n    \"targetId\": null,\n    \"targetRevision\": null,\n    \"assertion\": \"inference\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"purpose\": \"read_text\",\n  \"summary\": \"{\\\"operation\\\":\\\"read_text\\\",\\\"rootId\\\":\\\"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\\\",\\\"path\\\":\\\"source.txt\\\"}\",\n  \"tool\": \"files_read_text\",\n  \"resource\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA/source.txt\",\n  \"actionDigest\": \"0892898ae91e229048277001599a4ad399b47ab26629e7546aa785d3d364a857\"\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"rule\",\n    \"mode\": \"manual\",\n    \"level\": \"source\",\n    \"sourceId\": \"8f6e2df3-d2ab-4ec4-902f-f1735fab91fb\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nПостоянное правило памяти. При auto явно отправленные кандидаты этой области сохраняются без проверки предложения, только если Core разрешает memory_write; ask/deny и права источника остаются обязательными. default влияет на все проекты; source имеет приоритет над project и default. Никакого фонового сбора.\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"candidate\",\n    \"text\": \"source disabled\",\n    \"sourceId\": \"8f6e2df3-d2ab-4ec4-902f-f1735fab91fb\",\n    \"targetId\": null,\n    \"targetRevision\": null,\n    \"assertion\": \"inference\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"rule\",\n    \"mode\": \"inherit\",\n    \"level\": \"source\",\n    \"sourceId\": \"8f6e2df3-d2ab-4ec4-902f-f1735fab91fb\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nПостоянное правило памяти. При auto явно отправленные кандидаты этой области сохраняются без проверки предложения, только если Core разрешает memory_write; ask/deny и права источника остаются обязательными. default влияет на все проекты; source имеет приоритет над project и default. Никакого фонового сбора.\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"candidate\",\n    \"text\": \"inherits project manual\",\n    \"sourceId\": \"8f6e2df3-d2ab-4ec4-902f-f1735fab91fb\",\n    \"targetId\": null,\n    \"targetRevision\": null,\n    \"assertion\": \"inference\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"rule\",\n    \"mode\": \"auto\",\n    \"level\": \"project\",\n    \"sourceId\": null\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nПостоянное правило памяти. При auto явно отправленные кандидаты этой области сохраняются без проверки предложения, только если Core разрешает memory_write; ask/deny и права источника остаются обязательными. default влияет на все проекты; source имеет приоритет над project и default. Никакого фонового сбора.\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"rule\",\n    \"mode\": \"suggestions\",\n    \"level\": \"source\",\n    \"sourceId\": \"8f6e2df3-d2ab-4ec4-902f-f1735fab91fb\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nПостоянное правило памяти. При auto явно отправленные кандидаты этой области сохраняются без проверки предложения, только если Core разрешает memory_write; ask/deny и права источника остаются обязательными. default влияет на все проекты; source имеет приоритет над project и default. Никакого фонового сбора.\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Права VardoAI",
+        "detail": "{\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"tool\": \"files_read\",\n  \"resource\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA/source.txt\",\n  \"scope\": \"resource\",\n  \"decision\": \"deny\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"candidate\",\n    \"text\": \"denied source\",\n    \"sourceId\": \"8f6e2df3-d2ab-4ec4-902f-f1735fab91fb\",\n    \"targetId\": null,\n    \"targetRevision\": null,\n    \"assertion\": \"inference\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"candidates\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_read\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Права VardoAI",
+        "detail": "{\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"tool\": \"files_read\",\n  \"resource\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA/source.txt\",\n  \"scope\": \"resource\",\n  \"decision\": \"ask\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"resolve\",\n    \"id\": \"219e207a-9ee3-42b2-b4fd-666ed3222e08\",\n    \"decision\": \"accept\",\n    \"text\": \"stale source candidate\"\n  },\n  \"candidate\": {\n    \"id\": \"219e207a-9ee3-42b2-b4fd-666ed3222e08\",\n    \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n    \"text\": \"queued source inference\",\n    \"evidence\": {\n      \"kind\": \"source\",\n      \"sourceId\": \"8f6e2df3-d2ab-4ec4-902f-f1735fab91fb\",\n      \"root\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n      \"path\": \"source.txt\",\n      \"sourceRevision\": \"aed78bd39451167ce4a9c1ea57af875553b45d9f9c50e320bbfde5f6b47569b4\",\n      \"assertion\": \"inference\",\n      \"entailment\": \"not independently verified\"\n    },\n    \"target\": null,\n    \"target_revision\": null,\n    \"assertion\": \"inference\",\n    \"status\": \"pending\",\n    \"created\": 1796225477911,\n    \"resolved\": null,\n    \"record\": null\n  },\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"purpose\": \"read_text\",\n  \"summary\": \"{\\\"operation\\\":\\\"read_text\\\",\\\"rootId\\\":\\\"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\\\",\\\"path\\\":\\\"source.txt\\\"}\",\n  \"tool\": \"files_read_text\",\n  \"resource\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA/source.txt\",\n  \"actionDigest\": \"cfc77a55c22096e0804ad2972371b661abe8d7ababd714319b03adbf1a520876\"\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"resolve\",\n    \"id\": \"219e207a-9ee3-42b2-b4fd-666ed3222e08\",\n    \"decision\": \"accept\",\n    \"text\": \"revoked must not save\"\n  },\n  \"candidate\": {\n    \"id\": \"219e207a-9ee3-42b2-b4fd-666ed3222e08\",\n    \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n    \"text\": \"queued source inference\",\n    \"evidence\": {\n      \"kind\": \"source\",\n      \"sourceId\": \"8f6e2df3-d2ab-4ec4-902f-f1735fab91fb\",\n      \"root\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n      \"path\": \"source.txt\",\n      \"sourceRevision\": \"aed78bd39451167ce4a9c1ea57af875553b45d9f9c50e320bbfde5f6b47569b4\",\n      \"assertion\": \"inference\",\n      \"entailment\": \"not independently verified\"\n    },\n    \"target\": null,\n    \"target_revision\": null,\n    \"assertion\": \"inference\",\n    \"status\": \"pending\",\n    \"created\": 1796225477911,\n    \"resolved\": null,\n    \"record\": null\n  },\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"candidates\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_read\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"search\",\n    \"query\": \"source automatic\"\n  },\n  \"evidence\": null,\n  \"revision\": null,\n  \"scope\": \"project\",\n  \"tool\": \"memory_read\"\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"resolve\",\n    \"id\": \"219e207a-9ee3-42b2-b4fd-666ed3222e08\",\n    \"decision\": \"accept\",\n    \"text\": \"cancelled must not save\"\n  },\n  \"candidate\": {\n    \"id\": \"219e207a-9ee3-42b2-b4fd-666ed3222e08\",\n    \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n    \"text\": \"queued source inference\",\n    \"evidence\": {\n      \"kind\": \"source\",\n      \"sourceId\": \"8f6e2df3-d2ab-4ec4-902f-f1735fab91fb\",\n      \"root\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n      \"path\": \"source.txt\",\n      \"sourceRevision\": \"aed78bd39451167ce4a9c1ea57af875553b45d9f9c50e320bbfde5f6b47569b4\",\n      \"assertion\": \"inference\",\n      \"entailment\": \"not independently verified\"\n    },\n    \"target\": null,\n    \"target_revision\": null,\n    \"assertion\": \"inference\",\n    \"status\": \"pending\",\n    \"created\": 1796225477911,\n    \"resolved\": null,\n    \"record\": null\n  },\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"search\",\n    \"query\": \"cancelled\"\n  },\n  \"evidence\": null,\n  \"revision\": null,\n  \"scope\": \"project\",\n  \"tool\": \"memory_read\"\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"rule\",\n    \"mode\": \"manual\",\n    \"level\": \"project\",\n    \"sourceId\": null\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nПостоянное правило памяти. При auto явно отправленные кандидаты этой области сохраняются без проверки предложения, только если Core разрешает memory_write; ask/deny и права источника остаются обязательными. default влияет на все проекты; source имеет приоритет над project и default. Никакого фонового сбора.\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Права VardoAI",
+        "detail": "{\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"tool\": \"memory_write\",\n  \"resource\": \"\",\n  \"scope\": \"project\",\n  \"decision\": \"deny\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+      },
+      {
+        "title": "Права VardoAI",
+        "detail": "{\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"tool\": \"memory_write\",\n  \"resource\": \"\",\n  \"scope\": \"project\",\n  \"decision\": \"allow\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"settings\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_read\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticB\",\n  \"request\": {\n    \"operation\": \"settings\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_read\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticB\",\n  \"request\": {\n    \"operation\": \"candidates\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_read\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticB\",\n  \"request\": {\n    \"operation\": \"search\",\n    \"query\": \"automatic\"\n  },\n  \"evidence\": null,\n  \"revision\": null,\n  \"scope\": \"project\",\n  \"tool\": \"memory_read\"\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"search\",\n    \"query\": \"rollback\"\n  },\n  \"evidence\": null,\n  \"revision\": null,\n  \"scope\": \"project\",\n  \"tool\": \"memory_read\"\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"candidates\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_read\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"purpose\": \"read_text\",\n  \"summary\": \"{\\\"operation\\\":\\\"read_text\\\",\\\"rootId\\\":\\\"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\\\",\\\"path\\\":\\\"source.txt\\\"}\",\n  \"tool\": \"files_read_text\",\n  \"resource\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA/source.txt\",\n  \"actionDigest\": \"71305068bcf22f7dc4ea85c9a42c7dd15c63d3dd8200481e2ab141044c8e9be9\"\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"rule\",\n    \"mode\": \"manual\",\n    \"level\": \"project\",\n    \"sourceId\": null\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nПостоянное правило памяти. При auto явно отправленные кандидаты этой области сохраняются без проверки предложения, только если Core разрешает memory_write; ask/deny и права источника остаются обязательными. default влияет на все проекты; source имеет приоритет над project и default. Никакого фонового сбора.\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"candidate\",\n    \"text\": \"after opt-out\",\n    \"sourceId\": null,\n    \"targetId\": null,\n    \"targetRevision\": null,\n    \"assertion\": \"inference\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"search\",\n    \"query\": \"corrected\"\n  },\n  \"evidence\": null,\n  \"revision\": null,\n  \"scope\": \"project\",\n  \"tool\": \"memory_read\"\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"create\",\n    \"text\": \"final manual retained\",\n    \"scope\": \"project\",\n    \"sourceId\": null\n  },\n  \"evidence\": null,\n  \"revision\": null,\n  \"scope\": \"project\",\n  \"tool\": \"memory_write\"\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"rule\",\n    \"mode\": \"suggestions\",\n    \"level\": \"project\",\n    \"sourceId\": null\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nПостоянное правило памяти. При auto явно отправленные кандидаты этой области сохраняются без проверки предложения, только если Core разрешает memory_write; ask/deny и права источника остаются обязательными. default влияет на все проекты; source имеет приоритет над project и default. Никакого фонового сбора.\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"candidate\",\n    \"text\": \"restart pending\",\n    \"sourceId\": null,\n    \"targetId\": null,\n    \"targetRevision\": null,\n    \"assertion\": \"inference\"\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      },
+      {
+        "title": "Память · точное согласие",
+        "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b025-packaged-6LdqZb/SyntheticA\",\n  \"request\": {\n    \"operation\": \"rule\",\n    \"mode\": \"manual\",\n    \"level\": \"project\",\n    \"sourceId\": null\n  },\n  \"candidate\": null,\n  \"tool\": \"memory_write\",\n  \"localOnly\": true\n}\n\nПостоянное правило памяти. При auto явно отправленные кандидаты этой области сохраняются без проверки предложения, только если Core разрешает memory_write; ask/deny и права источника остаются обязательными. default влияет на все проекты; source имеет приоритет над project и default. Никакого фонового сбора.\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+      }
+    ],
+    "native": [
+      {
+        "operation": "read_text",
+        "path": "source.txt"
+      },
+      {
+        "operation": "read_text",
+        "path": "source.txt"
+      },
+      {
+        "operation": "read_text",
+        "path": "source.txt"
+      },
+      {
+        "operation": "read_text",
+        "path": "source.txt"
+      }
+    ],
+    "requests": []
+  }
+}

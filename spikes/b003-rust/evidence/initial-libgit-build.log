@@ -1,0 +1,12 @@
+info: syncing channel updates for 1.99.1-aarch64-apple-darwin
+info: latest update on 2026-10-15 for version 1.99.1 (58cf8f9c3 2026-10-13)
+info: downloading 3 components
+    Updating git repository `https://github.com/openai-oss-forks/crossterm`
+    Updating git repository `https://github.com/transact-rs/sqlx`
+    Updating git repository `https://github.com/openai-oss-forks/tokio-tungstenite`
+    Updating git repository `https://github.com/openai-oss-forks/tungstenite-rs`
+    Updating git repository `https://github.com/openai-oss-forks/rusty_v8.git`
+    Updating git submodule `https://github.com/denoland/chromium_build.git`
+    Updating git submodule `https://chromium.googlesource.com/chromium/src/buildtools.git`
+    Updating git submodule `https://chromium.googlesource.com/chromium/src/third_party/abseil-cpp.git`
+warning: spurious network error (3 tries remaining): SecureTransport error: connection closed via error; class=Net (12)

@@ -1,0 +1,39 @@
+✔ B022 in-flight source replacement, revoke and policy deny cannot publish stale parser results (6634.305875ms)
+✔ B022 in-flight cancellation kills the owned parser and settles without successful receipt (572.975542ms)
+✔ B022 worksheet prefixes are namespace-independent and unsupported Word math is disclosed (552.141667ms)
+✔ B022 zero emitted units after output limit or unsupported-only content is not called empty (413.20675ms)
+✔ B022 bounded parser timeout reaps stopped owned process; malformed worker output is never success (16114.123875ms)
+✔ B022 rejects malformed ZIP/local headers, archive entry limits and external sheets without fetch (528.562917ms)
+✔ B022 rich strings do not misrepresent phonetic annotations as cell values (753.503375ms)
+✔ B022 actual selected PDF pages carry exact resource/revision source refs; no source writes (393.949583ms)
+✔ B022 no-text PDF and mixed PDF do not masquerade as fully read text (562.653625ms)
+✔ B022 DOCX main paragraphs and table text have extraction ordinals and omission warnings (326.167ms)
+✔ B022 XLSX all sheets, hidden flag, cell types, formula and cached/missing values; never evaluates (305.929959ms)
+✔ B022 corrupt, protected, entity and archive bombs have explicit fail-closed errors (1172.724333ms)
+✔ B022 stale revision, wrong format, links, path aliases and forged arguments cannot select another resource (291.818917ms)
+✔ B022 policy denial and revoke/cancel while approval pending prevent source dispatch (1212.428791ms)
+✔ B022 bounded input, output units and XML structure explicitly disclose limits (400.913167ms)
+✔ selected text.pdf uses actual extraction, bounded model data and sourced artifact (3813.30375ms)
+✔ selected mixed.pdf uses actual extraction, bounded model data and sourced artifact (627.177458ms)
+✔ selected table.docx uses actual extraction, bounded model data and sourced artifact (477.958834ms)
+✔ selected text.xlsx uses actual extraction, bounded model data and sourced artifact (479.390584ms)
+✔ no supported text refuses inference and artifact rather than claiming unread contents (432.620625ms)
+✔ extraction-stale denies before provider or write (444.396375ms)
+✔ extraction-revoke denies before provider or write (496.150209ms)
+✔ extraction-cross denies before provider or write (444.895334ms)
+✔ provider-stale denies before provider or write (509.013125ms)
+✔ write-stale denies before provider or write (375.051792ms)
+✔ write-revoke denies before provider or write (480.22575ms)
+✔ write-cross denies before provider or write (498.270333ms)
+✔ revocation queued across final async verification boundary prevents first provider send (619.607125ms)
+✔ source revision queued across final async verification boundary prevents first provider send (495.397083ms)
+✔ document sources can be explicitly bound without enabling unsupported executable formats (323.0125ms)
+✔ cross-project selected source is not inferred even when root exists (562.378834ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30340.993667

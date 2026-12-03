@@ -536,6 +536,7 @@
       "id": "B003",
       "milestone": "M0",
       "title": "Доказать Codex с подпиской и отсутствие обходов",
+      "latest_review": "На том же host проверены Mach-O/подпись; минимальный C-контроль при эквивалентной изоляции также получает dyld SIGABRT до main. Точная причина UNKNOWN, ToolPolicy runtime NOT_RUN. См. reports/B003_RUST_SPIKE.md.",
       "status": "BLOCKED",
       "owner": "Hermes",
       "depends_on": [
@@ -564,8 +565,9 @@
         "QA-40"
       ],
       "definition_of_done": "Реальная авторизация и завершённый ход подтверждены; доступные пути действий инвентаризированы; запрещённые эффекты не происходят вне Core. На прототипе проверены отзыв источника, исключение его из следующего контекста и обновление provider session. При блокере результат остаётся BLOCKED/FAIL; полноценные продуктовые QA проверяются отдельно.",
-      "verification_note": "CHATGPT_LOGGED_IN; view_image имеет собственный путь чтения вне callback Core; публичный общий allowlist для 0.173.0 не подтверждён. Live turn NOT_RUN.",
+      "verification_note": "CHATGPT_LOGGED_IN подтверждён ранее. В 0.173.0 проверено отключение view_image/shell_tool для отдельного запуска, но публичный способ ограничить все инструменты только вызовами Core не подтверждён. Live turn NOT_RUN. См. docs/reports/B003_REASSESSMENT.md.",
       "evidence_report": "docs/reports/B003_SIGNED_IN.md"
+      ,"rust_spike": {"status":"BLOCKED_BASELINE_BUILD","runtime":"NOT_RUN","report":"docs/reports/B003_RUST_SPIKE.md"}
     },
     {
       "id": "B004",
@@ -989,7 +991,7 @@
       "id": "B019",
       "milestone": "M2",
       "title": "Реализовать пакеты навыков",
-      "status": "IN_PROGRESS",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B015",
@@ -1006,7 +1008,8 @@
         "QA-39"
       ],
       "definition_of_done": "Импортируется SKILL.md с ресурсами; activation привязан к проекту; скрипт исполняется через Terminal; текст навыка не выдаёт права.",
-      "verification_note": "В работе: импорт SKILL.md с ресурсами, активация в проекте и отдельное согласие на скрипты через Terminal."
+      "verification_note": "Локальный импорт отключён до активации в проекте; ручной запуск закреплённого shell-скрипта требует отдельного согласия. После перезапуска активация сбрасывается.",
+      "evidence_report": "docs/reports/B019_SKILLS.md"
     },
     {
       "id": "B020",
@@ -1071,7 +1074,8 @@
       "id": "B022",
       "milestone": "M3",
       "title": "Добавить чтение PDF, DOCX и XLSX",
-      "status": "PLANNED",
+      "status": "PASS",
+      "evidence_report": "docs/reports/B022_DOCUMENTS.md",
       "owner": "Hermes",
       "depends_on": [
         "B012",
@@ -1092,7 +1096,8 @@
       "id": "B023",
       "milestone": "M3",
       "title": "Реализовать артефакты и границы изученного содержимого",
-      "status": "PLANNED",
+      "status": "PASS",
+      "evidence_report": "docs/reports/B023_ARTIFACTS.md",
       "owner": "Hermes",
       "depends_on": [
         "B022",
@@ -1114,7 +1119,8 @@
       "id": "B024",
       "milestone": "M4",
       "title": "Создать память, индекс и редактор",
-      "status": "PLANNED",
+      "status": "PASS",
+      "evidence_report": "docs/reports/B024_MEMORY.md",
       "owner": "Hermes",
       "depends_on": [
         "B007",
@@ -1136,7 +1142,8 @@
       "id": "B025",
       "milestone": "M4",
       "title": "Реализовать три режима памяти и правила",
-      "status": "PLANNED",
+      "status": "PASS",
+      "evidence_report": "docs/reports/B025_MEMORY_MODES.md",
       "owner": "Hermes",
       "depends_on": [
         "B024",
@@ -1160,8 +1167,7 @@
       "owner": "Hermes",
       "depends_on": [
         "B021",
-        "B024",
-        "B023"
+        "B042"
       ],
       "requirements": [
         "FR-03",
@@ -1178,7 +1184,8 @@
       "id": "B027",
       "milestone": "M4",
       "title": "Реализовать общую параллельную очередь и locks",
-      "status": "PLANNED",
+      "status": "PASS",
+      "evidence_report": "docs/reports/B027_QUEUE.md",
       "owner": "Hermes",
       "depends_on": [
         "B013",
@@ -1202,9 +1209,8 @@
       "status": "PLANNED",
       "owner": "Hermes",
       "depends_on": [
-        "B027",
-        "B007",
-        "B021"
+        "B021",
+        "B043"
       ],
       "requirements": [
         "FR-19",
@@ -1225,7 +1231,8 @@
       "id": "B029",
       "milestone": "M5",
       "title": "Реализовать правила расписаний и timezone",
-      "status": "PLANNED",
+      "status": "PASS",
+      "evidence_report": "docs/reports/B029_SCHEDULE_RULES.md",
       "owner": "Hermes",
       "depends_on": [
         "B007",
@@ -1245,11 +1252,12 @@
       "id": "B030",
       "milestone": "M5",
       "title": "Реализовать occurrence и coalesce/deadline",
-      "status": "PLANNED",
+      "status": "PASS",
+      "evidence_report": "docs/reports/B030_OCCURRENCES.md",
       "owner": "Hermes",
       "depends_on": [
         "B027",
-        "B028",
+        "B043",
         "B029"
       ],
       "requirements": [
@@ -1272,7 +1280,8 @@
       "id": "B031",
       "milestone": "M5",
       "title": "Добавить UI расписаний и историю",
-      "status": "PLANNED",
+      "status": "PASS",
+      "evidence_report": "docs/reports/B031_SCHEDULE_UI.md",
       "owner": "Hermes",
       "depends_on": [
         "B011",
@@ -1297,7 +1306,9 @@
       "id": "B032",
       "milestone": "M5",
       "title": "Реализовать фон, resume и автозапуск",
-      "status": "PLANNED",
+      "status": "IN_PROGRESS",
+      "verification_note": "Проверены таймер при скрытых окнах, запись, Quit и повторное открытие; системный сон и реальный запуск при входе NOT_RUN.",
+      "evidence_report": "docs/reports/B032_BACKGROUND_LIFECYCLE.md",
       "owner": "Hermes",
       "depends_on": [
         "B005",
@@ -1320,11 +1331,8 @@
       "status": "PLANNED",
       "owner": "Hermes",
       "depends_on": [
-        "B009",
-        "B019",
         "B021",
-        "B030",
-        "B031"
+        "B044"
       ],
       "requirements": [
         "FR-31",
@@ -1529,7 +1537,14 @@
       "status": "PLANNED",
       "owner": "Hermes",
       "depends_on": [
-        "B039"
+        "B039",
+        "B045",
+        "B046",
+        "B047",
+        "B048",
+        "B049",
+        "B050",
+        "B051"
       ],
       "requirements": [
         "FR-36"
@@ -1556,6 +1571,265 @@
       "qa": [],
       "definition_of_done": "До замены проверены ожидаемая ревизия, конкурирующая запись, метаданные и права; подтверждены отсутствие потери чужой правки, исходы при сбое и восстановление. Без доказательства операция остаётся запрещённой.",
       "scope_decision": "docs/adr/005_PROPOSED_EDITION.md"
+    },
+    {
+      "id": "B042",
+      "milestone": "M4",
+      "title": "Core/LM: отзыв и tombstones",
+      "status": "IN_PROGRESS",
+      "verification_note": "Подтверждена защита удалённой памяти от автосоздания по тому же основанию, включая restart, и повторная проверка доступа к отчётам. Отдельная packaged/live проверка B042 не проводилась.",
+      "evidence_report": "docs/reports/B042_REVOCATION.md",
+      "owner": "Hermes",
+      "depends_on": [
+        "B023",
+        "B024",
+        "B025"
+      ],
+      "requirements": [
+        "FR-03",
+        "FR-16"
+      ],
+      "qa": [
+        "QA-21",
+        "QA-22",
+        "QA-25"
+      ],
+      "definition_of_done": "После отзыва старые источники отсутствуют во всех новых запросах и отчётах; tombstone исключает повторное auto-создание и после рестарта."
+    },
+    {
+      "id": "B043",
+      "milestone": "M4",
+      "title": "Core/LM: восстановление",
+      "status": "PASS",
+      "evidence_report": "docs/reports/B043_CORE_RECOVERY.md",
+      "owner": "Hermes",
+      "depends_on": [
+        "B007",
+        "B027"
+      ],
+      "requirements": [
+        "FR-19",
+        "FR-23",
+        "FR-29"
+      ],
+      "qa": [
+        "QA-04",
+        "QA-19",
+        "QA-20",
+        "QA-34",
+        "QA-35",
+        "QA-36"
+      ],
+      "definition_of_done": "Сбой до и после dispatch, потеря ответа, отмена и restart проверены; неизвестный эффект не повторяется."
+    },
+    {
+      "id": "B044",
+      "milestone": "M5",
+      "title": "Core/LM: фоновые разрешения",
+      "status": "IN_PROGRESS",
+      "verification_note": "FINAL_BACKGROUND.json: таймер, реальная LM, событие show, тестовое подтверждение и проверенная запись; отзыв во время ожидания блокирует запись. Ручной клик по уведомлению и ask входного чтения NOT_RUN.",
+      "evidence_report": "docs/reports/B044_BACKGROUND_APPROVAL.md",
+      "owner": "Hermes",
+      "depends_on": [
+        "B009",
+        "B019",
+        "B030",
+        "B031"
+      ],
+      "requirements": [
+        "FR-31",
+        "FR-12"
+      ],
+      "qa": [
+        "QA-06",
+        "QA-07",
+        "QA-37"
+      ],
+      "definition_of_done": "Сохранённое ожидание ask, allow без повторного согласия, deny, дедлайн и отзыв проверены по ADR 007."
+    },
+    {
+      "id": "B045",
+      "milestone": "M1",
+      "title": "LM: инструменты общего Broker",
+      "latest_review": "COMMIT_MODULE_CHECK.json (6926147): независимо установленный после сборки модуль, каталог manifest, 8 сценариев, 3 фактических вызова, 2 файла. Приёмка ограничена read tools без объявленных capabilities, до 3 вызовов.",
+      "status": "IN_PROGRESS",
+      "verification_note": "Сценарий skill/Terminal принят ранее. Независимый модуль и защищённый локальный MCP проверены на одной сборке commit 6926147.",
+      "evidence_report": "docs/reports/LM_BROKER_VERTICAL.md",
+      "owner": "Hermes",
+      "depends_on": [
+        "B009",
+        "B010",
+        "B014",
+        "B017",
+        "B018"
+      ],
+      "requirements": [
+        "FR-04",
+        "FR-06",
+        "FR-19"
+      ],
+      "qa": [
+        "QA-02",
+        "QA-05",
+        "QA-19",
+        "QA-20",
+        "QA-34"
+      ],
+      "definition_of_done": "Реальная модель выбирает инструменты Terminal, MCP и модулей в разрешённой области, получает ответы; UI сохраняет артефакт с подтверждённым происхождением. Проверить каждое семейство отдельно."
+    },
+    {
+      "id": "B046",
+      "milestone": "M2",
+      "title": "LM: навыки и ресурсы",
+      "latest_review": "RELEASE_SEQUENTIAL_CHECK.json: два последовательных model tool_calls в одном Run, files_read затем skill_selected_diagnostic → Core Terminal → результат → Markdown. 9 сценариев, два подтверждённых файла.",
+      "status": "IN_PROGRESS",
+      "verification_note": "Пройден живой сценарий с выбранным ресурсом и встроенным текстовым модулем. Полная зависимость B045 открыта.",
+      "evidence_report": "docs/reports/B046_LIVE_SKILLS.md",
+      "owner": "Hermes",
+      "depends_on": [
+        "B019",
+        "B045"
+      ],
+      "requirements": [
+        "FR-11",
+        "FR-35"
+      ],
+      "qa": [
+        "QA-04",
+        "QA-15",
+        "QA-39"
+      ],
+      "definition_of_done": "Живое поручение использует закреплённый ресурс навыка и разрешённый инструмент; текст навыка не расширяет права."
+    },
+    {
+      "id": "B047",
+      "milestone": "M3",
+      "title": "LM: анализ документов",
+      "status": "IN_PROGRESS",
+      "verification_note": "Живой сценарий PDF/DOCX/XLSX принят: 5 сохранённых результатов. Полная зависимость B045 остаётся открытой.",
+      "evidence_report": "docs/reports/B047_LIVE_DOCUMENTS.md",
+      "owner": "Hermes",
+      "depends_on": [
+        "B022",
+        "B023",
+        "B045"
+      ],
+      "requirements": [
+        "FR-26",
+        "FR-30"
+      ],
+      "qa": [
+        "QA-17",
+        "QA-22",
+        "QA-39"
+      ],
+      "definition_of_done": "Живой анализ PDF/DOCX/XLSX с ограничениями извлечения, ссылками и сохранённым проверенным результатом."
+    },
+    {
+      "id": "B048",
+      "milestone": "M4",
+      "title": "LM: память и кандидаты",
+      "status": "IN_PROGRESS",
+      "verification_note": "Принят живой сценарий явно выбранной проектной памяти и отдельного кандидата из ответа; полная зависимость B045 открыта.",
+      "evidence_report": "docs/reports/B048_LIVE_MEMORY.md",
+      "owner": "Hermes",
+      "depends_on": [
+        "B024",
+        "B025",
+        "B045"
+      ],
+      "requirements": [
+        "FR-14",
+        "FR-15"
+      ],
+      "qa": [
+        "QA-23",
+        "QA-24"
+      ],
+      "definition_of_done": "Актуальная разрешённая память видна на проводе, чужая и отозванная исключены; из реального поручения возникает кандидат по правилам проекта."
+    },
+    {
+      "id": "B049",
+      "milestone": "M2",
+      "title": "MCP: защищённый HTTP и предусмотренные подключения",
+      "latest_review": "Защищённый Bearer echo прошёл на неизменном review-sequential и на сборке 6926147. Причина старого отказа UNKNOWN; конкретное состояние READY, этапы и native errors зафиксированы в новом прогоне. Mail MCP, remote HTTPS/OAuth и остальная внешняя матрица не приняты.",
+      "status": "IN_PROGRESS",
+      "owner": "Hermes",
+      "depends_on": [
+        "B018"
+      ],
+      "requirements": [
+        "FR-10",
+        "FR-13",
+        "FR-33"
+      ],
+      "qa": [
+        "QA-02",
+        "QA-03",
+        "QA-08",
+        "QA-11",
+        "QA-12",
+        "QA-13",
+        "QA-14",
+        "QA-40"
+      ],
+      "definition_of_done": "Подтвердить предусмотренную документацией матрицу подключений, авторизацию защищённого HTTP, отзыв и реальный вызов; не логировать секреты."
+    },
+    {
+      "id": "B050",
+      "milestone": "M2",
+      "title": "GitHub: установка совместимого пакета",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [
+        "B015"
+      ],
+      "requirements": [
+        "FR-08",
+        "FR-33"
+      ],
+      "qa": [
+        "QA-02",
+        "QA-03",
+        "QA-10",
+        "QA-12",
+        "QA-13",
+        "QA-40"
+      ],
+      "definition_of_done": "Подтвердить получение реального совместимого пакета на закреплённом commit, проверку, отдельное доверие, установку и безопасный вызов."
+    },
+    {
+      "id": "B051",
+      "milestone": "M1",
+      "title": "Terminal, Skills, Memory: единая политика",
+      "latest_review": "UI точного Terminal rule и allow/ask/deny/revoke проверены на живом диагностическом сценарии; соответствующий MCP allow не запрашивает повторного согласия.",
+      "status": "PASS",
+      "evidence_report": "docs/reports/B051_POLICY_ALIGNMENT.md",
+      "owner": "Hermes",
+      "depends_on": [
+        "B009",
+        "B017",
+        "B019",
+        "B025"
+      ],
+      "requirements": [
+        "FR-12",
+        "FR-13",
+        "FR-29",
+        "FR-35"
+      ],
+      "qa": [
+        "QA-04",
+        "QA-06",
+        "QA-07",
+        "QA-08",
+        "QA-11",
+        "QA-14",
+        "QA-20",
+        "QA-35",
+        "QA-39"
+      ],
+      "definition_of_done": "Для каждой поверхности проверить scoped allow без повторного ask, ask с согласием, deny без dispatch, отзыв/отмену/ревизию, отдельно от доверия к пакету и подключению."
     }
   ]
 }

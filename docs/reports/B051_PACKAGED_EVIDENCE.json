@@ -1,0 +1,816 @@
+{
+  "status": "PASS",
+  "observedAt": "2026-12-02T18:19:29.256Z",
+  "kind": "real-packaged-policy-alignment",
+  "synthetic": [
+    "local harmless commands and script/text",
+    "native picker and consent answers"
+  ],
+  "liveInference": "NOT_RUN",
+  "modelTerminalExposure": false,
+  "root": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv",
+  "cases": [
+    {
+      "label": "broad-allow-still-prompts-no-worker-dispatch",
+      "result": {
+        "ok": false,
+        "code": "APPROVAL_DENIED"
+      }
+    },
+    {
+      "label": "exact-allow-zero-action-prompts-real-stdout",
+      "result": {
+        "ok": true,
+        "status": "succeeded",
+        "output": {
+          "stdout": "B051 bounded command",
+          "stderr": "",
+          "stdoutTruncated": false,
+          "stderrTruncated": false,
+          "exitCode": 0,
+          "signal": "",
+          "reason": "exited",
+          "pid": 47870,
+          "groupGone": true,
+          "spawnError": ""
+        },
+        "artifacts": [],
+        "sources": [],
+        "warnings": [],
+        "complete": true
+      }
+    },
+    {
+      "label": "changed-argv-asks-decline-and-accept",
+      "changed": {
+        "ok": false,
+        "code": "APPROVAL_DENIED"
+      },
+      "accepted": {
+        "ok": true,
+        "status": "succeeded",
+        "output": {
+          "stdout": "B051 changed",
+          "stderr": "",
+          "stdoutTruncated": false,
+          "stderrTruncated": false,
+          "exitCode": 0,
+          "signal": "",
+          "reason": "exited",
+          "pid": 47871,
+          "groupGone": true,
+          "spawnError": ""
+        },
+        "artifacts": [],
+        "sources": [],
+        "warnings": [],
+        "complete": true
+      }
+    },
+    {
+      "label": "deny-over-exact-allow-no-prompt",
+      "result": {
+        "ok": false,
+        "code": "POLICY_DENIED"
+      }
+    },
+    {
+      "label": "installation-disabled-activation-trust-separate-from-allow",
+      "id": "c9d30d8a-2e41-4d28-b54d-009d8b97d297"
+    },
+    {
+      "label": "skills-read-allow-zero-asks-ask-decline-and-accept"
+    },
+    {
+      "label": "skills-read-cancel-held-consent-late-answer-no-disclosure",
+      "result": {
+        "ok": false,
+        "error": "Error invoking remote method 'v:skillsRead': Error: CANCELLED"
+      }
+    },
+    {
+      "label": "exact-script-revision-bytes-allow-zero-asks-real-worker",
+      "result": {
+        "ok": true,
+        "status": "succeeded",
+        "output": {
+          "stdout": "B051 bounded script",
+          "stderr": "",
+          "stdoutTruncated": false,
+          "stderrTruncated": false,
+          "exitCode": 0,
+          "signal": "",
+          "reason": "exited",
+          "pid": 47872,
+          "groupGone": true,
+          "spawnError": ""
+        },
+        "artifacts": [],
+        "sources": [],
+        "warnings": [],
+        "complete": true
+      }
+    },
+    {
+      "label": "script-read-deny-blocks-before-terminal",
+      "result": {
+        "ok": false,
+        "code": "POLICY_DENIED"
+      }
+    },
+    {
+      "label": "script-trust-revoked-no-execution",
+      "result": {
+        "ok": false,
+        "code": "SKILL_INACTIVE"
+      }
+    },
+    {
+      "label": "memory-create-search-settings-allow-zero-asks-real-SQLite",
+      "id": "e0742e3b-2071-473f-9fff-33d9698857b0"
+    },
+    {
+      "label": "memory-ask-decline-accept-and-deny-no-delete",
+      "declined": {
+        "ok": false,
+        "code": "APPROVAL_DENIED"
+      },
+      "edited": {
+        "ok": true,
+        "result": {
+          "id": "e0742e3b-2071-473f-9fff-33d9698857b0",
+          "project": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+          "scope": "project",
+          "text": "B051 approved memory",
+          "evidence": {
+            "kind": "manual",
+            "label": "Explicit user-authored memory",
+            "assertion": "user statement; not independently verified",
+            "sha256": "152bf332da9edfb8ea4a4a75238a1b42cf92efc91c9598f95b24b582c37755d8",
+            "editedBy": "user",
+            "editedTextSha256": "c02ddcbac4a6f19d9f9d0b6b27bcc936774a63c314828cf6d58b61e7e6cb968a"
+          },
+          "revision": 2,
+          "mode": "manual",
+          "status": "active",
+          "created": 1796235568978,
+          "updated": 1796235569061,
+          "acquisition": null
+        },
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+        "epochs": {
+          "contextEpoch": 19,
+          "capabilityEpoch": 18
+        }
+      },
+      "deletion": {
+        "ok": false,
+        "code": "POLICY_DENIED"
+      }
+    }
+  ],
+  "caseCount": 12,
+  "hashes": {
+    "core/policy.cjs": "142d9a49fc56a9c6fd7d1bf128d7ff31f1eaebb3a85c398196c2b4c8f0b1839d",
+    "core/terminal.mjs": "a601e8abcc39712bc5154b914b623cce6d73bc5900cd224d2fba0f1ac771841c",
+    "core/skills.mjs": "8ee9e9398d78ad90919c38035147f62bc89008dc78b377c0c40e3f040559cb95",
+    "core/memory.mjs": "402e2beca393a703b58e3ddce3707b1a1a272a2c58225de1b7685c2de8c53faa",
+    "core/memory-modes.mjs": "e9ab15549f52e1cd648597f2fed20cd59781d6129fdcc1af192e7c1c30d91a78",
+    "desktop/main.cjs": "60289db9ab2f2ba4bb0940191c953307e0a2fad3607d06cc3f2c5e7658a9cdb4",
+    "desktop/store.cjs": "c05d0acfc1b968adfd439773ac84ae680d697a26b8a351a90461feb709624d93",
+    "desktop/storage-schema.cjs": "e76df9e844ad4cdb1d4392b89e3f2805052251662c4a675c4f0bdd3c77f9db36"
+  },
+  "dialogs": [
+    {
+      "title": "Права VardoAI",
+      "detail": "{\n  \"scope\": \"project\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"resource\": \"\",\n  \"tool\": \"terminal_execute\",\n  \"decision\": \"allow\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+    },
+    {
+      "title": "Разрешение Terminal",
+      "detail": "{\n  \"tool\": \"terminal_execute\",\n  \"resource\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"actionDigest\": \"e981c9890a2571e0d670c57b116072b041e15b571bf55f3a1dbd6cf9426a2f23\",\n  \"args\": {\n    \"executable\": \"/usr/bin/printf\",\n    \"argv\": [\n      \"B051 bounded command\"\n    ],\n    \"cwd\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n    \"env\": {\n      \"LANG\": \"C\"\n    },\n    \"timeoutMs\": 1000,\n    \"maxOutputBytes\": 4096\n  },\n  \"moduleRevision\": \"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\n  \"skill\": null\n}\n\nstdin закрыт; shell:false; env не наследуется. Это доверенный исполняемый код с правами пользователя, НЕ OS sandbox. cwd не ограничивает доступ. Команда и её argv могут читать/менять файлы или сеть. Не вводите секреты. Остановка охватывает только управляемую группу; detached/setsid процессы могут выйти из неё. Уже совершённые эффекты не откатываются."
+    },
+    {
+      "title": "Права VardoAI",
+      "detail": "{\n  \"scope\": \"resource\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"resource\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"tool\": \"terminal_execute\",\n  \"decision\": \"allow\",\n  \"action\": {\n    \"command\": {\n      \"executable\": \"/usr/bin/printf\",\n      \"argv\": [\n        \"B051 bounded command\"\n      ],\n      \"cwd\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n      \"env\": {\n        \"LANG\": \"C\"\n      },\n      \"timeoutMs\": 1000,\n      \"maxOutputBytes\": 4096\n    },\n    \"skill\": null\n  }\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+    },
+    {
+      "title": "Разрешение Terminal",
+      "detail": "{\n  \"tool\": \"terminal_execute\",\n  \"resource\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"actionDigest\": \"25ee1ca2c678246fb85e5f10942931c74fab522fe74384480f7435056ccbe9e5\",\n  \"args\": {\n    \"executable\": \"/usr/bin/printf\",\n    \"argv\": [\n      \"B051 changed\"\n    ],\n    \"cwd\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n    \"env\": {\n      \"LANG\": \"C\"\n    },\n    \"timeoutMs\": 1000,\n    \"maxOutputBytes\": 4096\n  },\n  \"moduleRevision\": \"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\n  \"skill\": null\n}\n\nstdin закрыт; shell:false; env не наследуется. Это доверенный исполняемый код с правами пользователя, НЕ OS sandbox. cwd не ограничивает доступ. Команда и её argv могут читать/менять файлы или сеть. Не вводите секреты. Остановка охватывает только управляемую группу; detached/setsid процессы могут выйти из неё. Уже совершённые эффекты не откатываются."
+    },
+    {
+      "title": "Разрешение Terminal",
+      "detail": "{\n  \"tool\": \"terminal_execute\",\n  \"resource\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"actionDigest\": \"fad210e0c3e96241804a57622ab10d2d6e1f810314ad8a45698d6939f3b72599\",\n  \"args\": {\n    \"executable\": \"/usr/bin/printf\",\n    \"argv\": [\n      \"B051 changed\"\n    ],\n    \"cwd\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n    \"env\": {\n      \"LANG\": \"C\"\n    },\n    \"timeoutMs\": 1000,\n    \"maxOutputBytes\": 4096\n  },\n  \"moduleRevision\": \"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\n  \"skill\": null\n}\n\nstdin закрыт; shell:false; env не наследуется. Это доверенный исполняемый код с правами пользователя, НЕ OS sandbox. cwd не ограничивает доступ. Команда и её argv могут читать/менять файлы или сеть. Не вводите секреты. Остановка охватывает только управляемую группу; detached/setsid процессы могут выйти из неё. Уже совершённые эффекты не откатываются."
+    },
+    {
+      "title": "Права VardoAI",
+      "detail": "{\n  \"scope\": \"project\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"resource\": \"\",\n  \"tool\": \"terminal_execute\",\n  \"decision\": \"deny\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+    },
+    {
+      "title": "Права VardoAI",
+      "detail": "{\n  \"scope\": \"project\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"resource\": \"\",\n  \"tool\": \"terminal_execute\",\n  \"decision\": \"allow\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+    },
+    {
+      "title": "Права VardoAI",
+      "detail": "{\n  \"scope\": \"project\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"resource\": \"\",\n  \"tool\": \"skills_read\",\n  \"decision\": \"allow\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+    },
+    {
+      "title": "Активация навыка",
+      "detail": "{\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"id\": \"c9d30d8a-2e41-4d28-b54d-009d8b97d297\",\n  \"origin\": {\n    \"kind\": \"local\",\n    \"path\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/skill\"\n  },\n  \"revision\": \"c139422483cb503b546a9c71c0ce4379dbe1658cd8981c759343f8287c8288fb\",\n  \"info\": {\n    \"name\": \"bounded-policy\",\n    \"description\": \"Harmless policy fixture\"\n  },\n  \"manifest\": [\n    {\n      \"path\": \"SKILL.md\",\n      \"sha256\": \"a8e35b51e231074396cf515afe0023f519e20f2d798b366f52a47cada666a5d3\",\n      \"bytes\": 88\n    },\n    {\n      \"path\": \"scripts/hello.sh\",\n      \"sha256\": \"41b6520f82b04ab2bebc9ce47fa5b813d33f7db1d54baf77478169a2c70e1747\",\n      \"bytes\": 29\n    }\n  ],\n  \"bytes\": 117,\n  \"installedAt\": \"2026-12-02T18:19:28.745Z\",\n  \"instruction\": \"---\\nname: bounded-policy\\ndescription: Harmless policy fixture\\n---\\nSynthetic skill data.\\n\",\n  \"authority\": \"data-only\"\n}\n\nИнструкция и allowed-tools — данные, не права. Активация — доверие к точной ревизии, не разрешение действия. Для чтения policy allow/ask/deny проверяется отдельно. Никакой код не запускается. Скрипты только вручную через Terminal с точным scope команды и ревизии. Не импортируйте секреты."
+    },
+    {
+      "title": "Права VardoAI",
+      "detail": "{\n  \"scope\": \"project\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"resource\": \"\",\n  \"tool\": \"skills_read\",\n  \"decision\": \"ask\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+    },
+    {
+      "title": "Навык · чтение данных",
+      "detail": "{\n  \"kind\": \"SkillReadConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"id\": \"c9d30d8a-2e41-4d28-b54d-009d8b97d297\",\n  \"resource\": \"SKILL.md\",\n  \"revision\": \"c139422483cb503b546a9c71c0ce4379dbe1658cd8981c759343f8287c8288fb\",\n  \"sha256\": \"a8e35b51e231074396cf515afe0023f519e20f2d798b366f52a47cada666a5d3\",\n  \"handle\": \"skill:c9d30d8a-2e41-4d28-b54d-009d8b97d297:c139422483cb503b546a9c71c0ce4379dbe1658cd8981c759343f8287c8288fb:SKILL.md\"\n}"
+    },
+    {
+      "title": "Навык · чтение данных",
+      "detail": "{\n  \"kind\": \"SkillReadConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"id\": \"c9d30d8a-2e41-4d28-b54d-009d8b97d297\",\n  \"resource\": \"SKILL.md\",\n  \"revision\": \"c139422483cb503b546a9c71c0ce4379dbe1658cd8981c759343f8287c8288fb\",\n  \"sha256\": \"a8e35b51e231074396cf515afe0023f519e20f2d798b366f52a47cada666a5d3\",\n  \"handle\": \"skill:c9d30d8a-2e41-4d28-b54d-009d8b97d297:c139422483cb503b546a9c71c0ce4379dbe1658cd8981c759343f8287c8288fb:SKILL.md\"\n}"
+    },
+    {
+      "title": "Навык · чтение данных",
+      "detail": "{\n  \"kind\": \"SkillReadConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"id\": \"c9d30d8a-2e41-4d28-b54d-009d8b97d297\",\n  \"resource\": \"SKILL.md\",\n  \"revision\": \"c139422483cb503b546a9c71c0ce4379dbe1658cd8981c759343f8287c8288fb\",\n  \"sha256\": \"a8e35b51e231074396cf515afe0023f519e20f2d798b366f52a47cada666a5d3\",\n  \"handle\": \"skill:c9d30d8a-2e41-4d28-b54d-009d8b97d297:c139422483cb503b546a9c71c0ce4379dbe1658cd8981c759343f8287c8288fb:SKILL.md\"\n}"
+    },
+    {
+      "title": "Права VardoAI",
+      "detail": "{\n  \"scope\": \"project\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"resource\": \"\",\n  \"tool\": \"skills_read\",\n  \"decision\": \"allow\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+    },
+    {
+      "title": "Права VardoAI",
+      "detail": "{\n  \"scope\": \"resource\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"resource\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"tool\": \"terminal_execute\",\n  \"decision\": \"allow\",\n  \"action\": {\n    \"command\": {\n      \"executable\": \"/bin/sh\",\n      \"argv\": [\n        \"-c\",\n        \"printf \\\"B051 bounded script\\\"\\n\",\n        \"skill:scripts/hello.sh\"\n      ],\n      \"cwd\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n      \"env\": {\n        \"LANG\": \"C\"\n      },\n      \"timeoutMs\": 5000,\n      \"maxOutputBytes\": 4096\n    },\n    \"skill\": {\n      \"handle\": \"skill:c9d30d8a-2e41-4d28-b54d-009d8b97d297:c139422483cb503b546a9c71c0ce4379dbe1658cd8981c759343f8287c8288fb:scripts/hello.sh\",\n      \"revision\": \"c139422483cb503b546a9c71c0ce4379dbe1658cd8981c759343f8287c8288fb\",\n      \"sha256\": \"41b6520f82b04ab2bebc9ce47fa5b813d33f7db1d54baf77478169a2c70e1747\"\n    }\n  }\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+    },
+    {
+      "title": "Права VardoAI",
+      "detail": "{\n  \"scope\": \"project\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"resource\": \"\",\n  \"tool\": \"skills_read\",\n  \"decision\": \"deny\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+    },
+    {
+      "title": "Права VardoAI",
+      "detail": "{\n  \"scope\": \"project\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"resource\": \"\",\n  \"tool\": \"skills_read\",\n  \"decision\": \"allow\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+    },
+    {
+      "title": "Права VardoAI",
+      "detail": "{\n  \"scope\": \"project\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"resource\": \"\",\n  \"tool\": \"memory_write\",\n  \"decision\": \"allow\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+    },
+    {
+      "title": "Права VardoAI",
+      "detail": "{\n  \"scope\": \"project\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"resource\": \"\",\n  \"tool\": \"memory_read\",\n  \"decision\": \"allow\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+    },
+    {
+      "title": "Права VardoAI",
+      "detail": "{\n  \"scope\": \"resource\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"resource\": \"/\",\n  \"tool\": \"memory_read\",\n  \"decision\": \"allow\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+    },
+    {
+      "title": "Права VardoAI",
+      "detail": "{\n  \"scope\": \"project\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"resource\": \"\",\n  \"tool\": \"memory_write\",\n  \"decision\": \"ask\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+    },
+    {
+      "title": "Память · точное согласие",
+      "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"request\": {\n    \"operation\": \"edit\",\n    \"id\": \"e0742e3b-2071-473f-9fff-33d9698857b0\",\n    \"revision\": 1,\n    \"text\": \"B051 approved memory\"\n  },\n  \"evidence\": {\n    \"kind\": \"manual\",\n    \"label\": \"Explicit user-authored memory\",\n    \"assertion\": \"user statement; not independently verified\",\n    \"sha256\": \"152bf332da9edfb8ea4a4a75238a1b42cf92efc91c9598f95b24b582c37755d8\"\n  },\n  \"revision\": 1,\n  \"scope\": \"project\",\n  \"tool\": \"memory_write\"\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+    },
+    {
+      "title": "Память · точное согласие",
+      "detail": "{\n  \"kind\": \"MemoryConsent\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"request\": {\n    \"operation\": \"edit\",\n    \"id\": \"e0742e3b-2071-473f-9fff-33d9698857b0\",\n    \"revision\": 1,\n    \"text\": \"B051 approved memory\"\n  },\n  \"evidence\": {\n    \"kind\": \"manual\",\n    \"label\": \"Explicit user-authored memory\",\n    \"assertion\": \"user statement; not independently verified\",\n    \"sha256\": \"152bf332da9edfb8ea4a4a75238a1b42cf92efc91c9598f95b24b582c37755d8\"\n  },\n  \"revision\": 1,\n  \"scope\": \"project\",\n  \"tool\": \"memory_write\"\n}\n\nТолько локальная операция. Модель не вызывается. Сохранение не подтверждает истинность факта. Общее предпочтение будет доступно другим проектам после нового согласия. Источник проверяется отдельно с текущими правами."
+    },
+    {
+      "title": "Права VardoAI",
+      "detail": "{\n  \"scope\": \"project\",\n  \"project\": \"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\n  \"resource\": \"\",\n  \"tool\": \"memory_write\",\n  \"decision\": \"deny\"\n}\n\nЗапрет всегда сильнее разрешения. Правила не расширяют список разрешённых папок и источников."
+    }
+  ],
+  "records": [
+    {
+      "run": "48b7d0c0-1ec0-4231-8499-f126922c5ec6",
+      "type": "terminal:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"c50a3e80-36d3-4e13-9959-9acd061cd94f\",\"operationId\":\"63b82e07-5883-4f95-af0a-193798deb9a1\",\"runId\":\"48b7d0c0-1ec0-4231-8499-f126922c5ec6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"moduleRevision\":\"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\"actionDigest\":\"e981c9890a2571e0d670c57b116072b041e15b571bf55f3a1dbd6cf9426a2f23\",\"outcome\":\"prepared\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "c50a3e80-36d3-4e13-9959-9acd061cd94f",
+        "operationId": "63b82e07-5883-4f95-af0a-193798deb9a1",
+        "runId": "48b7d0c0-1ec0-4231-8499-f126922c5ec6",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+        "moduleRevision": "57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da",
+        "actionDigest": "e981c9890a2571e0d670c57b116072b041e15b571bf55f3a1dbd6cf9426a2f23",
+        "outcome": "prepared"
+      }
+    },
+    {
+      "run": "48b7d0c0-1ec0-4231-8499-f126922c5ec6",
+      "type": "terminal:ModuleInvocation",
+      "detail": "{\"kind\":\"ModuleInvocation\",\"actionDigest\":\"e981c9890a2571e0d670c57b116072b041e15b571bf55f3a1dbd6cf9426a2f23\",\"action\":{\"providerKind\":\"module\",\"installationId\":\"1ef12fc2-d167-49a6-a7e7-218d4d566d5e\",\"schemaRevision\":\"ff30c826f74425168d5d04fd4495bc072d06946eb98bbeb7448c45f4afbec0af\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"tool\":\"execute_command\",\"args\":{\"executable\":\"/usr/bin/printf\",\"argv\":[\"B051 bounded command\"],\"cwd\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"env\":{\"LANG\":\"C\"},\"timeoutMs\":1000,\"maxOutputBytes\":4096},\"context\":{\"runId\":\"48b7d0c0-1ec0-4231-8499-f126922c5ec6\",\"operationId\":\"63b82e07-5883-4f95-af0a-193798deb9a1\",\"deadline\":1796235609502,\"resourceHandles\":[],\"moduleRevision\":\"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\"settings\":{\"skill\":null},\"contextEpoch\":2,\"capabilityEpoch\":3,\"operationKey\":null},\"effect\":\"execute\",\"capabilities\":[\"process.local\"]}}",
+      "payload": {
+        "kind": "ModuleInvocation",
+        "actionDigest": "e981c9890a2571e0d670c57b116072b041e15b571bf55f3a1dbd6cf9426a2f23",
+        "action": {
+          "providerKind": "module",
+          "installationId": "1ef12fc2-d167-49a6-a7e7-218d4d566d5e",
+          "schemaRevision": "ff30c826f74425168d5d04fd4495bc072d06946eb98bbeb7448c45f4afbec0af",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+          "tool": "execute_command",
+          "args": {
+            "executable": "/usr/bin/printf",
+            "argv": [
+              "B051 bounded command"
+            ],
+            "cwd": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+            "env": {
+              "LANG": "C"
+            },
+            "timeoutMs": 1000,
+            "maxOutputBytes": 4096
+          },
+          "context": {
+            "runId": "48b7d0c0-1ec0-4231-8499-f126922c5ec6",
+            "operationId": "63b82e07-5883-4f95-af0a-193798deb9a1",
+            "deadline": 1796235609502,
+            "resourceHandles": [],
+            "moduleRevision": "57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da",
+            "settings": {
+              "skill": null
+            },
+            "contextEpoch": 2,
+            "capabilityEpoch": 3,
+            "operationKey": null
+          },
+          "effect": "execute",
+          "capabilities": [
+            "process.local"
+          ]
+        }
+      }
+    },
+    {
+      "run": "48b7d0c0-1ec0-4231-8499-f126922c5ec6",
+      "type": "terminal:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"3604bfc0-1dbc-4be1-8e24-af16f66e781c\",\"operationId\":\"63b82e07-5883-4f95-af0a-193798deb9a1\",\"runId\":\"48b7d0c0-1ec0-4231-8499-f126922c5ec6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"moduleRevision\":\"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\"actionDigest\":\"e981c9890a2571e0d670c57b116072b041e15b571bf55f3a1dbd6cf9426a2f23\",\"outcome\":\"cancelled_before_dispatch\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "3604bfc0-1dbc-4be1-8e24-af16f66e781c",
+        "operationId": "63b82e07-5883-4f95-af0a-193798deb9a1",
+        "runId": "48b7d0c0-1ec0-4231-8499-f126922c5ec6",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+        "moduleRevision": "57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da",
+        "actionDigest": "e981c9890a2571e0d670c57b116072b041e15b571bf55f3a1dbd6cf9426a2f23",
+        "outcome": "cancelled_before_dispatch"
+      }
+    },
+    {
+      "run": "8edd2ebe-7282-4598-9e65-7ee34051c3e4",
+      "type": "terminal:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"9d24d7e7-32dc-492f-a6ca-14e3c55a3429\",\"operationId\":\"e28deb89-3385-4c9c-8f2c-aa045ee1864a\",\"runId\":\"8edd2ebe-7282-4598-9e65-7ee34051c3e4\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"moduleRevision\":\"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\"actionDigest\":\"5b281249d02875b3a7f55975614e82c35b52bfde7ea2fadf057ee58000968927\",\"outcome\":\"prepared\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "9d24d7e7-32dc-492f-a6ca-14e3c55a3429",
+        "operationId": "e28deb89-3385-4c9c-8f2c-aa045ee1864a",
+        "runId": "8edd2ebe-7282-4598-9e65-7ee34051c3e4",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+        "moduleRevision": "57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da",
+        "actionDigest": "5b281249d02875b3a7f55975614e82c35b52bfde7ea2fadf057ee58000968927",
+        "outcome": "prepared"
+      }
+    },
+    {
+      "run": "8edd2ebe-7282-4598-9e65-7ee34051c3e4",
+      "type": "terminal:ModuleInvocation",
+      "detail": "{\"kind\":\"ModuleInvocation\",\"actionDigest\":\"5b281249d02875b3a7f55975614e82c35b52bfde7ea2fadf057ee58000968927\",\"action\":{\"providerKind\":\"module\",\"installationId\":\"1ef12fc2-d167-49a6-a7e7-218d4d566d5e\",\"schemaRevision\":\"ff30c826f74425168d5d04fd4495bc072d06946eb98bbeb7448c45f4afbec0af\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"tool\":\"execute_command\",\"args\":{\"executable\":\"/usr/bin/printf\",\"argv\":[\"B051 bounded command\"],\"cwd\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"env\":{\"LANG\":\"C\"},\"timeoutMs\":1000,\"maxOutputBytes\":4096},\"context\":{\"runId\":\"8edd2ebe-7282-4598-9e65-7ee34051c3e4\",\"operationId\":\"e28deb89-3385-4c9c-8f2c-aa045ee1864a\",\"deadline\":1796235609525,\"resourceHandles\":[],\"moduleRevision\":\"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\"settings\":{\"skill\":null},\"contextEpoch\":3,\"capabilityEpoch\":4,\"operationKey\":null},\"effect\":\"execute\",\"capabilities\":[\"process.local\"]}}",
+      "payload": {
+        "kind": "ModuleInvocation",
+        "actionDigest": "5b281249d02875b3a7f55975614e82c35b52bfde7ea2fadf057ee58000968927",
+        "action": {
+          "providerKind": "module",
+          "installationId": "1ef12fc2-d167-49a6-a7e7-218d4d566d5e",
+          "schemaRevision": "ff30c826f74425168d5d04fd4495bc072d06946eb98bbeb7448c45f4afbec0af",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+          "tool": "execute_command",
+          "args": {
+            "executable": "/usr/bin/printf",
+            "argv": [
+              "B051 bounded command"
+            ],
+            "cwd": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+            "env": {
+              "LANG": "C"
+            },
+            "timeoutMs": 1000,
+            "maxOutputBytes": 4096
+          },
+          "context": {
+            "runId": "8edd2ebe-7282-4598-9e65-7ee34051c3e4",
+            "operationId": "e28deb89-3385-4c9c-8f2c-aa045ee1864a",
+            "deadline": 1796235609525,
+            "resourceHandles": [],
+            "moduleRevision": "57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da",
+            "settings": {
+              "skill": null
+            },
+            "contextEpoch": 3,
+            "capabilityEpoch": 4,
+            "operationKey": null
+          },
+          "effect": "execute",
+          "capabilities": [
+            "process.local"
+          ]
+        }
+      }
+    },
+    {
+      "run": "8edd2ebe-7282-4598-9e65-7ee34051c3e4",
+      "type": "terminal:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"f95ce0a6-4274-41c4-8170-22fca738104d\",\"operationId\":\"e28deb89-3385-4c9c-8f2c-aa045ee1864a\",\"runId\":\"8edd2ebe-7282-4598-9e65-7ee34051c3e4\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"moduleRevision\":\"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\"actionDigest\":\"5b281249d02875b3a7f55975614e82c35b52bfde7ea2fadf057ee58000968927\",\"outcome\":\"dispatched\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "f95ce0a6-4274-41c4-8170-22fca738104d",
+        "operationId": "e28deb89-3385-4c9c-8f2c-aa045ee1864a",
+        "runId": "8edd2ebe-7282-4598-9e65-7ee34051c3e4",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+        "moduleRevision": "57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da",
+        "actionDigest": "5b281249d02875b3a7f55975614e82c35b52bfde7ea2fadf057ee58000968927",
+        "outcome": "dispatched"
+      }
+    },
+    {
+      "run": "8edd2ebe-7282-4598-9e65-7ee34051c3e4",
+      "type": "terminal:TerminalObservation",
+      "detail": "{\"kind\":\"TerminalObservation\",\"runId\":\"8edd2ebe-7282-4598-9e65-7ee34051c3e4\",\"operationId\":\"e28deb89-3385-4c9c-8f2c-aa045ee1864a\",\"output\":{\"stdout\":\"B051 bounded command\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false,\"exitCode\":0,\"signal\":\"\",\"reason\":\"exited\",\"pid\":47870,\"groupGone\":true,\"spawnError\":\"\"},\"externalEffects\":\"unknown-no-rollback\"}",
+      "payload": {
+        "kind": "TerminalObservation",
+        "runId": "8edd2ebe-7282-4598-9e65-7ee34051c3e4",
+        "operationId": "e28deb89-3385-4c9c-8f2c-aa045ee1864a",
+        "output": {
+          "stdout": "B051 bounded command",
+          "stderr": "",
+          "stdoutTruncated": false,
+          "stderrTruncated": false,
+          "exitCode": 0,
+          "signal": "",
+          "reason": "exited",
+          "pid": 47870,
+          "groupGone": true,
+          "spawnError": ""
+        },
+        "externalEffects": "unknown-no-rollback"
+      }
+    },
+    {
+      "run": "8edd2ebe-7282-4598-9e65-7ee34051c3e4",
+      "type": "terminal:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"9e973d51-f89a-41d7-9dbb-f5f9d9670f2a\",\"operationId\":\"e28deb89-3385-4c9c-8f2c-aa045ee1864a\",\"runId\":\"8edd2ebe-7282-4598-9e65-7ee34051c3e4\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"moduleRevision\":\"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\"actionDigest\":\"5b281249d02875b3a7f55975614e82c35b52bfde7ea2fadf057ee58000968927\",\"outcome\":\"succeeded\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "9e973d51-f89a-41d7-9dbb-f5f9d9670f2a",
+        "operationId": "e28deb89-3385-4c9c-8f2c-aa045ee1864a",
+        "runId": "8edd2ebe-7282-4598-9e65-7ee34051c3e4",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+        "moduleRevision": "57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da",
+        "actionDigest": "5b281249d02875b3a7f55975614e82c35b52bfde7ea2fadf057ee58000968927",
+        "outcome": "succeeded"
+      }
+    },
+    {
+      "run": "e45c120f-5bcd-42f8-886a-36e8e1fbd951",
+      "type": "terminal:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"0a6b9234-a94e-418f-a3fd-351dbf2e8a3b\",\"operationId\":\"cc5e767b-a33a-416e-88f9-5ec999021170\",\"runId\":\"e45c120f-5bcd-42f8-886a-36e8e1fbd951\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"moduleRevision\":\"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\"actionDigest\":\"25ee1ca2c678246fb85e5f10942931c74fab522fe74384480f7435056ccbe9e5\",\"outcome\":\"prepared\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "0a6b9234-a94e-418f-a3fd-351dbf2e8a3b",
+        "operationId": "cc5e767b-a33a-416e-88f9-5ec999021170",
+        "runId": "e45c120f-5bcd-42f8-886a-36e8e1fbd951",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+        "moduleRevision": "57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da",
+        "actionDigest": "25ee1ca2c678246fb85e5f10942931c74fab522fe74384480f7435056ccbe9e5",
+        "outcome": "prepared"
+      }
+    },
+    {
+      "run": "e45c120f-5bcd-42f8-886a-36e8e1fbd951",
+      "type": "terminal:ModuleInvocation",
+      "detail": "{\"kind\":\"ModuleInvocation\",\"actionDigest\":\"25ee1ca2c678246fb85e5f10942931c74fab522fe74384480f7435056ccbe9e5\",\"action\":{\"providerKind\":\"module\",\"installationId\":\"1ef12fc2-d167-49a6-a7e7-218d4d566d5e\",\"schemaRevision\":\"ff30c826f74425168d5d04fd4495bc072d06946eb98bbeb7448c45f4afbec0af\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"tool\":\"execute_command\",\"args\":{\"executable\":\"/usr/bin/printf\",\"argv\":[\"B051 changed\"],\"cwd\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"env\":{\"LANG\":\"C\"},\"timeoutMs\":1000,\"maxOutputBytes\":4096},\"context\":{\"runId\":\"e45c120f-5bcd-42f8-886a-36e8e1fbd951\",\"operationId\":\"cc5e767b-a33a-416e-88f9-5ec999021170\",\"deadline\":1796235609569,\"resourceHandles\":[],\"moduleRevision\":\"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\"settings\":{\"skill\":null},\"contextEpoch\":3,\"capabilityEpoch\":4,\"operationKey\":null},\"effect\":\"execute\",\"capabilities\":[\"process.local\"]}}",
+      "payload": {
+        "kind": "ModuleInvocation",
+        "actionDigest": "25ee1ca2c678246fb85e5f10942931c74fab522fe74384480f7435056ccbe9e5",
+        "action": {
+          "providerKind": "module",
+          "installationId": "1ef12fc2-d167-49a6-a7e7-218d4d566d5e",
+          "schemaRevision": "ff30c826f74425168d5d04fd4495bc072d06946eb98bbeb7448c45f4afbec0af",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+          "tool": "execute_command",
+          "args": {
+            "executable": "/usr/bin/printf",
+            "argv": [
+              "B051 changed"
+            ],
+            "cwd": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+            "env": {
+              "LANG": "C"
+            },
+            "timeoutMs": 1000,
+            "maxOutputBytes": 4096
+          },
+          "context": {
+            "runId": "e45c120f-5bcd-42f8-886a-36e8e1fbd951",
+            "operationId": "cc5e767b-a33a-416e-88f9-5ec999021170",
+            "deadline": 1796235609569,
+            "resourceHandles": [],
+            "moduleRevision": "57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da",
+            "settings": {
+              "skill": null
+            },
+            "contextEpoch": 3,
+            "capabilityEpoch": 4,
+            "operationKey": null
+          },
+          "effect": "execute",
+          "capabilities": [
+            "process.local"
+          ]
+        }
+      }
+    },
+    {
+      "run": "e45c120f-5bcd-42f8-886a-36e8e1fbd951",
+      "type": "terminal:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"8849c21e-1589-43da-9803-9a750a5728a4\",\"operationId\":\"cc5e767b-a33a-416e-88f9-5ec999021170\",\"runId\":\"e45c120f-5bcd-42f8-886a-36e8e1fbd951\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"moduleRevision\":\"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\"actionDigest\":\"25ee1ca2c678246fb85e5f10942931c74fab522fe74384480f7435056ccbe9e5\",\"outcome\":\"cancelled_before_dispatch\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "8849c21e-1589-43da-9803-9a750a5728a4",
+        "operationId": "cc5e767b-a33a-416e-88f9-5ec999021170",
+        "runId": "e45c120f-5bcd-42f8-886a-36e8e1fbd951",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+        "moduleRevision": "57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da",
+        "actionDigest": "25ee1ca2c678246fb85e5f10942931c74fab522fe74384480f7435056ccbe9e5",
+        "outcome": "cancelled_before_dispatch"
+      }
+    },
+    {
+      "run": "9d818dfd-7e4c-44d7-9676-890339c801d0",
+      "type": "terminal:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"2077511f-7c25-434d-9ef7-06533de49a3e\",\"operationId\":\"6c798a7a-316b-4d63-86bf-d23db58c5ed1\",\"runId\":\"9d818dfd-7e4c-44d7-9676-890339c801d0\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"moduleRevision\":\"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\"actionDigest\":\"fad210e0c3e96241804a57622ab10d2d6e1f810314ad8a45698d6939f3b72599\",\"outcome\":\"prepared\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "2077511f-7c25-434d-9ef7-06533de49a3e",
+        "operationId": "6c798a7a-316b-4d63-86bf-d23db58c5ed1",
+        "runId": "9d818dfd-7e4c-44d7-9676-890339c801d0",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+        "moduleRevision": "57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da",
+        "actionDigest": "fad210e0c3e96241804a57622ab10d2d6e1f810314ad8a45698d6939f3b72599",
+        "outcome": "prepared"
+      }
+    },
+    {
+      "run": "9d818dfd-7e4c-44d7-9676-890339c801d0",
+      "type": "terminal:ModuleInvocation",
+      "detail": "{\"kind\":\"ModuleInvocation\",\"actionDigest\":\"fad210e0c3e96241804a57622ab10d2d6e1f810314ad8a45698d6939f3b72599\",\"action\":{\"providerKind\":\"module\",\"installationId\":\"1ef12fc2-d167-49a6-a7e7-218d4d566d5e\",\"schemaRevision\":\"ff30c826f74425168d5d04fd4495bc072d06946eb98bbeb7448c45f4afbec0af\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"tool\":\"execute_command\",\"args\":{\"executable\":\"/usr/bin/printf\",\"argv\":[\"B051 changed\"],\"cwd\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"env\":{\"LANG\":\"C\"},\"timeoutMs\":1000,\"maxOutputBytes\":4096},\"context\":{\"runId\":\"9d818dfd-7e4c-44d7-9676-890339c801d0\",\"operationId\":\"6c798a7a-316b-4d63-86bf-d23db58c5ed1\",\"deadline\":1796235609589,\"resourceHandles\":[],\"moduleRevision\":\"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\"settings\":{\"skill\":null},\"contextEpoch\":3,\"capabilityEpoch\":4,\"operationKey\":null},\"effect\":\"execute\",\"capabilities\":[\"process.local\"]}}",
+      "payload": {
+        "kind": "ModuleInvocation",
+        "actionDigest": "fad210e0c3e96241804a57622ab10d2d6e1f810314ad8a45698d6939f3b72599",
+        "action": {
+          "providerKind": "module",
+          "installationId": "1ef12fc2-d167-49a6-a7e7-218d4d566d5e",
+          "schemaRevision": "ff30c826f74425168d5d04fd4495bc072d06946eb98bbeb7448c45f4afbec0af",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+          "tool": "execute_command",
+          "args": {
+            "executable": "/usr/bin/printf",
+            "argv": [
+              "B051 changed"
+            ],
+            "cwd": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+            "env": {
+              "LANG": "C"
+            },
+            "timeoutMs": 1000,
+            "maxOutputBytes": 4096
+          },
+          "context": {
+            "runId": "9d818dfd-7e4c-44d7-9676-890339c801d0",
+            "operationId": "6c798a7a-316b-4d63-86bf-d23db58c5ed1",
+            "deadline": 1796235609589,
+            "resourceHandles": [],
+            "moduleRevision": "57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da",
+            "settings": {
+              "skill": null
+            },
+            "contextEpoch": 3,
+            "capabilityEpoch": 4,
+            "operationKey": null
+          },
+          "effect": "execute",
+          "capabilities": [
+            "process.local"
+          ]
+        }
+      }
+    },
+    {
+      "run": "9d818dfd-7e4c-44d7-9676-890339c801d0",
+      "type": "terminal:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"54b602c9-801d-4684-b238-807bce36ec02\",\"operationId\":\"6c798a7a-316b-4d63-86bf-d23db58c5ed1\",\"runId\":\"9d818dfd-7e4c-44d7-9676-890339c801d0\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"moduleRevision\":\"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\"actionDigest\":\"fad210e0c3e96241804a57622ab10d2d6e1f810314ad8a45698d6939f3b72599\",\"outcome\":\"dispatched\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "54b602c9-801d-4684-b238-807bce36ec02",
+        "operationId": "6c798a7a-316b-4d63-86bf-d23db58c5ed1",
+        "runId": "9d818dfd-7e4c-44d7-9676-890339c801d0",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+        "moduleRevision": "57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da",
+        "actionDigest": "fad210e0c3e96241804a57622ab10d2d6e1f810314ad8a45698d6939f3b72599",
+        "outcome": "dispatched"
+      }
+    },
+    {
+      "run": "9d818dfd-7e4c-44d7-9676-890339c801d0",
+      "type": "terminal:TerminalObservation",
+      "detail": "{\"kind\":\"TerminalObservation\",\"runId\":\"9d818dfd-7e4c-44d7-9676-890339c801d0\",\"operationId\":\"6c798a7a-316b-4d63-86bf-d23db58c5ed1\",\"output\":{\"stdout\":\"B051 changed\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false,\"exitCode\":0,\"signal\":\"\",\"reason\":\"exited\",\"pid\":47871,\"groupGone\":true,\"spawnError\":\"\"},\"externalEffects\":\"unknown-no-rollback\"}",
+      "payload": {
+        "kind": "TerminalObservation",
+        "runId": "9d818dfd-7e4c-44d7-9676-890339c801d0",
+        "operationId": "6c798a7a-316b-4d63-86bf-d23db58c5ed1",
+        "output": {
+          "stdout": "B051 changed",
+          "stderr": "",
+          "stdoutTruncated": false,
+          "stderrTruncated": false,
+          "exitCode": 0,
+          "signal": "",
+          "reason": "exited",
+          "pid": 47871,
+          "groupGone": true,
+          "spawnError": ""
+        },
+        "externalEffects": "unknown-no-rollback"
+      }
+    },
+    {
+      "run": "9d818dfd-7e4c-44d7-9676-890339c801d0",
+      "type": "terminal:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"13723696-1f0b-4d8c-9ac3-c5ba08b00e0a\",\"operationId\":\"6c798a7a-316b-4d63-86bf-d23db58c5ed1\",\"runId\":\"9d818dfd-7e4c-44d7-9676-890339c801d0\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"moduleRevision\":\"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\"actionDigest\":\"fad210e0c3e96241804a57622ab10d2d6e1f810314ad8a45698d6939f3b72599\",\"outcome\":\"succeeded\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "13723696-1f0b-4d8c-9ac3-c5ba08b00e0a",
+        "operationId": "6c798a7a-316b-4d63-86bf-d23db58c5ed1",
+        "runId": "9d818dfd-7e4c-44d7-9676-890339c801d0",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+        "moduleRevision": "57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da",
+        "actionDigest": "fad210e0c3e96241804a57622ab10d2d6e1f810314ad8a45698d6939f3b72599",
+        "outcome": "succeeded"
+      }
+    },
+    {
+      "run": "e1f2eece-8a66-4adc-aa2a-49a9c7979dd6",
+      "type": "terminal:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"0109ce8d-a196-47d0-a844-2ca01e13b1a2\",\"operationId\":\"b385d272-da15-4895-9c78-14b9d24eb7ea\",\"runId\":\"e1f2eece-8a66-4adc-aa2a-49a9c7979dd6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"moduleRevision\":\"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\"actionDigest\":\"8c46d13ceba5d1aa5af32b8256d92471deabdb3a526de630395391274b4effd1\",\"outcome\":\"prepared\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "0109ce8d-a196-47d0-a844-2ca01e13b1a2",
+        "operationId": "b385d272-da15-4895-9c78-14b9d24eb7ea",
+        "runId": "e1f2eece-8a66-4adc-aa2a-49a9c7979dd6",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+        "moduleRevision": "57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da",
+        "actionDigest": "8c46d13ceba5d1aa5af32b8256d92471deabdb3a526de630395391274b4effd1",
+        "outcome": "prepared"
+      }
+    },
+    {
+      "run": "e1f2eece-8a66-4adc-aa2a-49a9c7979dd6",
+      "type": "terminal:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"bb0b1738-abb1-4fd3-99fc-17e42a8299e9\",\"operationId\":\"b385d272-da15-4895-9c78-14b9d24eb7ea\",\"runId\":\"e1f2eece-8a66-4adc-aa2a-49a9c7979dd6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"moduleRevision\":\"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\"actionDigest\":\"8c46d13ceba5d1aa5af32b8256d92471deabdb3a526de630395391274b4effd1\",\"outcome\":\"cancelled_before_dispatch\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "bb0b1738-abb1-4fd3-99fc-17e42a8299e9",
+        "operationId": "b385d272-da15-4895-9c78-14b9d24eb7ea",
+        "runId": "e1f2eece-8a66-4adc-aa2a-49a9c7979dd6",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+        "moduleRevision": "57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da",
+        "actionDigest": "8c46d13ceba5d1aa5af32b8256d92471deabdb3a526de630395391274b4effd1",
+        "outcome": "cancelled_before_dispatch"
+      }
+    },
+    {
+      "run": "736c8cfa-f8c8-4354-868c-fb271f65a64d",
+      "type": "terminal:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"86e2f2b3-cc94-4df0-baa5-c73ab08d8724\",\"operationId\":\"1911df0d-dcd4-4987-a57a-27e909fbc4e7\",\"runId\":\"736c8cfa-f8c8-4354-868c-fb271f65a64d\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"moduleRevision\":\"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\"actionDigest\":\"7ab380b4f214296237fdde73ee557fc6dbe7798477f9d6c4234d60c39b26f78c\",\"outcome\":\"prepared\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "86e2f2b3-cc94-4df0-baa5-c73ab08d8724",
+        "operationId": "1911df0d-dcd4-4987-a57a-27e909fbc4e7",
+        "runId": "736c8cfa-f8c8-4354-868c-fb271f65a64d",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+        "moduleRevision": "57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da",
+        "actionDigest": "7ab380b4f214296237fdde73ee557fc6dbe7798477f9d6c4234d60c39b26f78c",
+        "outcome": "prepared"
+      }
+    },
+    {
+      "run": "736c8cfa-f8c8-4354-868c-fb271f65a64d",
+      "type": "terminal:ModuleInvocation",
+      "detail": "{\"kind\":\"ModuleInvocation\",\"actionDigest\":\"7ab380b4f214296237fdde73ee557fc6dbe7798477f9d6c4234d60c39b26f78c\",\"action\":{\"providerKind\":\"module\",\"installationId\":\"1ef12fc2-d167-49a6-a7e7-218d4d566d5e\",\"schemaRevision\":\"ff30c826f74425168d5d04fd4495bc072d06946eb98bbeb7448c45f4afbec0af\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"tool\":\"execute_command\",\"args\":{\"executable\":\"/bin/sh\",\"argv\":[\"-c\",\"printf \\\"B051 bounded script\\\"\\n\",\"skill:scripts/hello.sh\"],\"cwd\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"env\":{\"LANG\":\"C\"},\"timeoutMs\":5000,\"maxOutputBytes\":4096},\"context\":{\"runId\":\"736c8cfa-f8c8-4354-868c-fb271f65a64d\",\"operationId\":\"1911df0d-dcd4-4987-a57a-27e909fbc4e7\",\"deadline\":1796235613860,\"resourceHandles\":[],\"moduleRevision\":\"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\"settings\":{\"skill\":{\"handle\":\"skill:c9d30d8a-2e41-4d28-b54d-009d8b97d297:c139422483cb503b546a9c71c0ce4379dbe1658cd8981c759343f8287c8288fb:scripts/hello.sh\",\"revision\":\"c139422483cb503b546a9c71c0ce4379dbe1658cd8981c759343f8287c8288fb\",\"sha256\":\"41b6520f82b04ab2bebc9ce47fa5b813d33f7db1d54baf77478169a2c70e1747\"}},\"contextEpoch\":10,\"capabilityEpoch\":11,\"operationKey\":null},\"effect\":\"execute\",\"capabilities\":[\"process.local\"]}}",
+      "payload": {
+        "kind": "ModuleInvocation",
+        "actionDigest": "7ab380b4f214296237fdde73ee557fc6dbe7798477f9d6c4234d60c39b26f78c",
+        "action": {
+          "providerKind": "module",
+          "installationId": "1ef12fc2-d167-49a6-a7e7-218d4d566d5e",
+          "schemaRevision": "ff30c826f74425168d5d04fd4495bc072d06946eb98bbeb7448c45f4afbec0af",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+          "tool": "execute_command",
+          "args": {
+            "executable": "/bin/sh",
+            "argv": [
+              "-c",
+              "printf \"B051 bounded script\"\n",
+              "skill:scripts/hello.sh"
+            ],
+            "cwd": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+            "env": {
+              "LANG": "C"
+            },
+            "timeoutMs": 5000,
+            "maxOutputBytes": 4096
+          },
+          "context": {
+            "runId": "736c8cfa-f8c8-4354-868c-fb271f65a64d",
+            "operationId": "1911df0d-dcd4-4987-a57a-27e909fbc4e7",
+            "deadline": 1796235613860,
+            "resourceHandles": [],
+            "moduleRevision": "57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da",
+            "settings": {
+              "skill": {
+                "handle": "skill:c9d30d8a-2e41-4d28-b54d-009d8b97d297:c139422483cb503b546a9c71c0ce4379dbe1658cd8981c759343f8287c8288fb:scripts/hello.sh",
+                "revision": "c139422483cb503b546a9c71c0ce4379dbe1658cd8981c759343f8287c8288fb",
+                "sha256": "41b6520f82b04ab2bebc9ce47fa5b813d33f7db1d54baf77478169a2c70e1747"
+              }
+            },
+            "contextEpoch": 10,
+            "capabilityEpoch": 11,
+            "operationKey": null
+          },
+          "effect": "execute",
+          "capabilities": [
+            "process.local"
+          ]
+        }
+      }
+    },
+    {
+      "run": "736c8cfa-f8c8-4354-868c-fb271f65a64d",
+      "type": "terminal:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"5feec895-8361-4044-89b8-6d4b891ddd5b\",\"operationId\":\"1911df0d-dcd4-4987-a57a-27e909fbc4e7\",\"runId\":\"736c8cfa-f8c8-4354-868c-fb271f65a64d\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"moduleRevision\":\"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\"actionDigest\":\"7ab380b4f214296237fdde73ee557fc6dbe7798477f9d6c4234d60c39b26f78c\",\"outcome\":\"dispatched\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "5feec895-8361-4044-89b8-6d4b891ddd5b",
+        "operationId": "1911df0d-dcd4-4987-a57a-27e909fbc4e7",
+        "runId": "736c8cfa-f8c8-4354-868c-fb271f65a64d",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+        "moduleRevision": "57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da",
+        "actionDigest": "7ab380b4f214296237fdde73ee557fc6dbe7798477f9d6c4234d60c39b26f78c",
+        "outcome": "dispatched"
+      }
+    },
+    {
+      "run": "736c8cfa-f8c8-4354-868c-fb271f65a64d",
+      "type": "terminal:TerminalObservation",
+      "detail": "{\"kind\":\"TerminalObservation\",\"runId\":\"736c8cfa-f8c8-4354-868c-fb271f65a64d\",\"operationId\":\"1911df0d-dcd4-4987-a57a-27e909fbc4e7\",\"output\":{\"stdout\":\"B051 bounded script\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false,\"exitCode\":0,\"signal\":\"\",\"reason\":\"exited\",\"pid\":47872,\"groupGone\":true,\"spawnError\":\"\"},\"externalEffects\":\"unknown-no-rollback\"}",
+      "payload": {
+        "kind": "TerminalObservation",
+        "runId": "736c8cfa-f8c8-4354-868c-fb271f65a64d",
+        "operationId": "1911df0d-dcd4-4987-a57a-27e909fbc4e7",
+        "output": {
+          "stdout": "B051 bounded script",
+          "stderr": "",
+          "stdoutTruncated": false,
+          "stderrTruncated": false,
+          "exitCode": 0,
+          "signal": "",
+          "reason": "exited",
+          "pid": 47872,
+          "groupGone": true,
+          "spawnError": ""
+        },
+        "externalEffects": "unknown-no-rollback"
+      }
+    },
+    {
+      "run": "736c8cfa-f8c8-4354-868c-fb271f65a64d",
+      "type": "terminal:Receipt",
+      "detail": "{\"protocolVersion\":1,\"receiptId\":\"324ce66b-2dc4-42a5-a2de-6cf37a0b1866\",\"operationId\":\"1911df0d-dcd4-4987-a57a-27e909fbc4e7\",\"runId\":\"736c8cfa-f8c8-4354-868c-fb271f65a64d\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic\",\"moduleRevision\":\"57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da\",\"actionDigest\":\"7ab380b4f214296237fdde73ee557fc6dbe7798477f9d6c4234d60c39b26f78c\",\"outcome\":\"succeeded\"}",
+      "payload": {
+        "protocolVersion": 1,
+        "receiptId": "324ce66b-2dc4-42a5-a2de-6cf37a0b1866",
+        "operationId": "1911df0d-dcd4-4987-a57a-27e909fbc4e7",
+        "runId": "736c8cfa-f8c8-4354-868c-fb271f65a64d",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b051-packaged-cQ8pVv/Synthetic",
+        "moduleRevision": "57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da",
+        "actionDigest": "7ab380b4f214296237fdde73ee557fc6dbe7798477f9d6c4234d60c39b26f78c",
+        "outcome": "succeeded"
+      }
+    }
+  ],
+  "memoryRows": [
+    {
+      "id": "e0742e3b-2071-473f-9fff-33d9698857b0",
+      "text": "B051 approved memory",
+      "status": "active",
+      "revision": 2
+    }
+  ]
+}

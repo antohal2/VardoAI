@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "cases": 12,
+  "sourceAndArchiveHashes": 10,
+  "signature": "ad-hoc-verified",
+  "secretScans": {
+    "renderer": true,
+    "dialogs": true,
+    "state": true,
+    "requestMetadata": true,
+    "durableEventsAndRuns": true,
+    "processOutput": true
+  },
+  "keychainSyntheticItemAbsent": true
+}

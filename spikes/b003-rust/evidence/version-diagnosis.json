@@ -1,0 +1,24 @@
+{
+  "workspace_version": "0.173.0",
+  "source_less_locked_versions": {
+    "0.0.0": 178
+  },
+  "examples": [
+    {
+      "name": "codex-cli",
+      "version": "0.0.0"
+    },
+    {
+      "name": "codex-core",
+      "version": "0.0.0"
+    },
+    {
+      "name": "codex-extension-api",
+      "version": "0.0.0"
+    },
+    {
+      "name": "core_test_support",
+      "version": "0.0.0"
+    }
+  ]
+}

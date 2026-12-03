@@ -1,0 +1,113 @@
+{
+  "procName": "b003_bootstrap_probe",
+  "cpuType": "ARM-64",
+  "osVersion": {
+    "train": "macOS 27.2.1",
+    "build": "26B131",
+    "releaseType": "User"
+  },
+  "exception": {
+    "codes": "0x0000000000000000, 0x0000000000000000",
+    "rawCodes": [
+      0,
+      0
+    ],
+    "type": "EXC_CRASH",
+    "signal": "SIGABRT"
+  },
+  "termination": {
+    "namespace": "<0x23>",
+    "flags": 582,
+    "code": 2
+  },
+  "faultingThread": 0,
+  "codeSigningFlags": 570556929,
+  "codeSigningValidationCategory": 10,
+  "codeSigningTrustLevel": 4294967295,
+  "sip": "enabled",
+  "threads": [
+    {
+      "triggered": true,
+      "frames": [
+        {
+          "symbol": "__abort_with_payload",
+          "symbolLocation": 8,
+          "imageIndex": 1
+        },
+        {
+          "symbol": "abort_with_payload_wrapper_internal",
+          "symbolLocation": 104,
+          "imageIndex": 1
+        },
+        {
+          "symbol": "abort_with_reason",
+          "symbolLocation": 32,
+          "imageIndex": 1
+        },
+        {
+          "symbol": "ignition_halt",
+          "symbolLocation": 220,
+          "imageIndex": 1
+        },
+        {
+          "symbol": "boot_boot",
+          "symbolLocation": 228,
+          "imageIndex": 1
+        },
+        {
+          "symbol": "ignite",
+          "symbolLocation": 704,
+          "imageIndex": 1
+        },
+        {
+          "symbol": "dyld4::CacheFinder::CacheFinder(dyld4::ProcessConfig::Process const&, dyld4::ProcessConfig::Logging const&, dyld4::SyscallDelegate&)",
+          "symbolLocation": 236,
+          "imageIndex": 1
+        },
+        {
+          "symbol": "dyld4::ProcessConfig::DyldCache::DyldCache(dyld4::ProcessConfig::Process&, dyld4::ProcessConfig::Security const&, dyld4::ProcessConfig::Logging const&, dyld4::SyscallDelegate&, lsl::Allocator&, dyld4::ProcessConfig const&)",
+          "symbolLocation": 128,
+          "imageIndex": 1
+        },
+        {
+          "symbol": "dyld4::ProcessConfig::ProcessConfig(dyld4::KernelArgs const*, dyld4::SyscallDelegate&, lsl::Allocator&)",
+          "symbolLocation": 112,
+          "imageIndex": 1
+        },
+        {
+          "symbol": "dyld4::start(dyld4::KernelArgs*, void*, void*, unsigned long long)::$_1::operator()() const",
+          "symbolLocation": 80,
+          "imageIndex": 1
+        },
+        {
+          "symbol": "start",
+          "symbolLocation": 6560,
+          "imageIndex": 1
+        }
+      ]
+    }
+  ],
+  "usedImages": [
+    {
+      "name": "b003_bootstrap_probe",
+      "path": "/Users/USER/*/b003_bootstrap_probe",
+      "arch": "arm64",
+      "size": 16384,
+      "source": "P"
+    },
+    {
+      "name": "dyld",
+      "path": "/usr/lib/dyld",
+      "arch": "arm64e",
+      "size": 785540,
+      "source": "P"
+    },
+    {
+      "size": 0,
+      "source": "A"
+    }
+  ],
+  "source_sha256": "257ba36ea5b865b4dc72951421ef47e4ac3ae1d0b21367416ada7b9f03c770f6",
+  "source_filename": "b003_bootstrap_probe-2026-12-03-121457.ips",
+  "omitted": "All other fields, user IDs, machine IDs, addresses, registers, environment and unrelated reports."
+}

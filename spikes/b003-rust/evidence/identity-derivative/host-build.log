@@ -1,0 +1,160 @@
+   Compiling hyper v1.11.1
+   Compiling similar v2.7.0
+   Compiling env_logger v0.11.9
+   Compiling predicates-core v1.0.9
+   Compiling quickcheck v1.1.0
+   Compiling float-cmp v0.10.0
+   Compiling num_cpus v1.17.0
+   Compiling difflib v0.4.0
+   Compiling termtree v0.5.1
+   Compiling sorted_vector_map v0.2.1
+   Compiling normalize-line-endings v0.3.0
+   Compiling pagable v0.4.1
+   Compiling deadpool-runtime v0.1.4
+   Compiling predicates v3.1.3
+   Compiling deadpool v0.12.3
+   Compiling hyper-util v0.1.20
+   Compiling predicates-tree v1.0.12
+   Compiling codex-linux-sandbox v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/linux-sandbox)
+   Compiling assert-json-diff v2.0.2
+   Compiling wait-timeout v0.2.1
+   Compiling dtor v0.1.1
+   Compiling assert_cmd v2.1.2
+   Compiling runfiles v0.1.0 (https://github.com/dzbarsky/rules_rust?rev=b56cbaa8465e74127f1ea216f813cd377295ad81#b56cbaa8)
+   Compiling starlark_map v0.14.2
+   Compiling sdd v3.0.10
+   Compiling scc v2.4.0
+   Compiling ctor v0.6.3
+   Compiling hyper-rustls v0.27.7
+   Compiling hyper-tls v0.6.0
+   Compiling hyper-timeout v0.5.2
+   Compiling axum v0.8.8
+   Compiling reqwest v0.12.28
+   Compiling tonic v0.14.3
+   Compiling aws-smithy-http-client v1.1.12
+   Compiling codex-http-client v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/http-client)
+   Compiling tonic-prost v0.14.3
+   Compiling opentelemetry-http v0.31.0
+   Compiling opentelemetry-proto v0.31.0
+   Compiling oauth2 v5.0.0
+   Compiling spiffe v0.18.0
+   Compiling codex-protocol v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/protocol)
+   Compiling codex-client v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/codex-client)
+   Compiling codex-websocket-client v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/websocket-client)
+   Compiling opentelemetry-otlp v0.31.0
+   Compiling codex-workload-identity v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/workload-identity)
+   Compiling aws-smithy-runtime v1.9.5
+   Compiling reqwest v0.13.4
+   Compiling starlark_syntax v0.14.2
+   Compiling aws-runtime v1.5.17
+   Compiling rmcp v3.6.0 (https://github.com/modelcontextprotocol/rust-sdk?rev=b11a40d889e022087d7f2b8cd23aa28e19ceaf5b#b11a40d8)
+   Compiling starlark v0.14.2
+   Compiling aws-sdk-signin v1.2.0
+   Compiling aws-sdk-sts v1.95.0
+   Compiling aws-sdk-sso v1.91.0
+   Compiling aws-sdk-ssooidc v1.93.0
+   Compiling aws-config v1.8.12
+   Compiling codex-aws-auth v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/aws-auth)
+   Compiling codex-execpolicy v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/execpolicy)
+   Compiling wiremock v0.6.5
+   Compiling codex-utils-cargo-bin v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/utils/cargo-bin)
+   Compiling codex-backend-openapi-models v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/codex-backend-openapi-models)
+   Compiling console v0.15.11
+   Compiling diff v0.1.13
+   Compiling yansi v1.0.1
+   Compiling pretty_assertions v1.4.1
+   Compiling test-log v0.2.19
+   Compiling tracing-test v0.2.5
+   Compiling serial_test v3.3.1
+   Compiling codex-file-system v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/file-system)
+   Compiling codex-api v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/codex-api)
+   Compiling codex-git-utils v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/git-utils)
+   Compiling codex-otel v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/otel)
+   Compiling codex-features v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/features)
+   Compiling codex-model-provider-info v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/model-provider-info)
+   Compiling codex-shell-command v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/shell-command)
+   Compiling codex-config v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/config)
+   Compiling codex-windows-sandbox v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/windows-sandbox-rs)
+   Compiling codex-thread-context-ids v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/thread-context-ids)
+   Compiling codex-mxc-sandbox v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/mxc-sandbox)
+   Compiling codex-skills v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/skills)
+   Compiling codex-sandboxing v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/sandboxing)
+   Compiling codex-exec-server-protocol v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/exec-server-protocol)
+   Compiling codex-history v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/history)
+   Compiling codex-secrets v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/secrets)
+   Compiling codex-utils-output-truncation v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/utils/output-truncation)
+   Compiling codex-agent-identity v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/agent-identity)
+   Compiling codex-state v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/state)
+   Compiling codex-context-fragments v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/context-fragments)
+   Compiling codex-guardian-context v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/guardian-context)
+   Compiling codex-code-mode-protocol v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/code-mode-protocol)
+   Compiling codex-prompts v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/prompts)
+   Compiling codex-rollout v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/rollout)
+   Compiling codex-code-mode v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/code-mode)
+   Compiling codex-response-debug-context v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/response-debug-context)
+   Compiling codex-rollout-trace v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/rollout-trace)
+   Compiling codex-exec-server v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/exec-server)
+   Compiling codex-login v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/login)
+   Compiling codex-runtime-agent-instance v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/runtime-agent-instance)
+   Compiling codex-feedback v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/feedback)
+   Compiling codex-models-manager v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/models-manager)
+   Compiling codex-utils-plugins v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/utils/plugins)
+   Compiling codex-plugin v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/plugin)
+   Compiling codex-model-provider v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/model-provider)
+   Compiling codex-connectors v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/connectors)
+   Compiling codex-tools v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/tools)
+   Compiling codex-rmcp-client v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/rmcp-client)
+   Compiling codex-app-server-protocol v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/app-server-protocol)
+   Compiling codex-hooks v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/hooks)
+   Compiling codex-apply-patch v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/apply-patch)
+   Compiling codex-agent-roles v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/agent-roles)
+   Compiling codex-agent-graph-store v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/agent-graph-store)
+   Compiling codex-memories-read v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/memories/read)
+   Compiling codex-utils-git-discovery v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/utils/git-discovery)
+   Compiling codex-mcp v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/codex-mcp)
+   Compiling codex-user-input v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/user-input)
+   Compiling codex-utils-audio v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/utils/audio)
+   Compiling codex-message-board v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/message-board)
+   Compiling codex-arg0 v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/arg0)
+   Compiling codex-test-binary-support v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/test-binary-support)
+   Compiling codex-backend-client v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/backend-client)
+   Compiling codex-message-board-mcp v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/message-board-mcp)
+   Compiling codex-exec-server-test-support v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/exec-server/tests/support)
+   Compiling codex-thread-context-ids-test-support v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/thread-context-ids/tests/support)
+   Compiling codex-protocol-test-support v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/protocol/tests/support)
+   Compiling insta v1.46.3
+   Compiling test-case v3.3.1
+   Compiling codex-windows-sandbox-test-support v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/windows-sandbox-rs/tests/support)
+   Compiling assert_matches v1.5.0
+   Compiling codex-extension-api v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/ext/extension-api)
+   Compiling codex-agent-message-board-client v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/agent-message-board-client)
+   Compiling codex-home v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/codex-home)
+   Compiling codex-agent-message-board-extension v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/ext/agent-message-board)
+   Compiling codex-analytics v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/analytics)
+   Compiling codex-thread-store v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/thread-store)
+   Compiling codex-core-plugins v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/core-plugins)
+   Compiling codex-guardian-reviewer v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/ext/guardian-reviewer)
+   Compiling codex-skills-extension v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/ext/skills)
+   Compiling codex-connectors-extension v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/ext/connectors)
+   Compiling codex-core v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/core)
+warning: unused variable: `include_internal`
+   --> core/src/responses_metadata.rs:361:42
+    |
+361 |     pub(crate) fn client_metadata(&self, include_internal: bool) -> HashMap<String, String> {
+    |                                          ^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_include_internal`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling codex-agent-message-board-host v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/agent-message-board-host)
+   Compiling codex-guardian-v2 v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/ext/guardian-v2)
+   Compiling codex-web-search-extension v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/ext/web-search)
+   Compiling codex-mcp-extension v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/ext/mcp)
+   Compiling codex-image-generation-extension v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/ext/image-generation)
+   Compiling core_test_support v0.173.0 (/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/core/tests/common)
+warning: `codex-core` (lib) generated 1 warning (run `cargo fix --lib -p codex-core` to apply 1 suggestion)
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `codex-core` (example "b003_vardo") generated 1 warning
+    Finished `dev` profile [unoptimized] target(s) in 4m 05s

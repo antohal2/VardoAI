@@ -1,0 +1,41 @@
+{
+  "runner_tests": {
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/Users/apetrenko/dev/VardoAI/spikes/b003-rust/test_runner.py"
+    ],
+    "status": "EXITED",
+    "returncode": 0,
+    "seconds": 0.281,
+    "log": "/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/runner-tests.log",
+    "log_sha256": "41d12405e467720a6976611d921d88d5cba6d3b4623f7bdd8dd6afbd30bea611"
+  },
+  "rustfmt_check": {
+    "argv": [
+      "/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/cargo/bin/rustfmt",
+      "--edition",
+      "2024",
+      "--check",
+      "/Users/apetrenko/dev/VardoAI/spikes/b003-rust/host.rs"
+    ],
+    "status": "EXITED",
+    "returncode": 0,
+    "seconds": 0.272,
+    "log": "/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/rustfmt-check.log",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "runtime": "NOT_RUN",
+  "host_typecheck": "NOT_RUN",
+  "B003": "OPEN",
+  "product_suite": {
+    "command": "npm run test",
+    "exit_code": 0,
+    "tests": 257,
+    "pass": 257,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "scope": "product Node tests, not Rust embedding verification"
+  }
+}

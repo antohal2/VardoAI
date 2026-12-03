@@ -1,0 +1,18 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-03 10:28:34.292 Df syspolicyd[524:191bcfa] [com.apple.syspolicy.exec:default] GK evaluateScanResult: 2, PST: (path: 60b1fbc9a5118c61), (team: (null)), (id: b003_vardo-bf4fdbe83c766ad5), (bundle_id: NOT_A_BUNDLE), 0, 0, 1, 0, 0, 0, 0
+2026-12-03 10:28:34.292 Df syspolicyd[524:191bcfa] [com.apple.syspolicy.exec:default] Found provenance data on target: TA(1520a94b9bca172f, 2), PST: (path: 60b1fbc9a5118c61), (team: (null)), (id: b003_vardo-bf4fdbe83c766ad5), (bundle_id: NOT_A_BUNDLE)
+2026-12-03 10:28:34.293 Df syspolicyd[524:191bcfa] [com.apple.syspolicy.exec:default] Created provenance data for target: TA(1520a94b9bca172f, 2), PST: (path: 60b1fbc9a5118c61), (team: (null)), (id: b003_vardo-bf4fdbe83c766ad5), (bundle_id: NOT_A_BUNDLE)
+2026-12-03 10:28:39.050 Df osanalyticshelper[58555:1900369] (OSAnalytics) creating type 309 as /Users/apetrenko/Library/Logs/DiagnosticReports/.b003_vardo-2026-12-03-102839.ips
+2026-12-03 10:28:39.063 Df osanalyticshelper[58555:1900369] (OSAnalytics) Saved type '309(<private>)' report (1 of max 25) at /Users/apetrenko/Library/Logs/DiagnosticReports/b003_vardo-2026-12-03-102839.ips
+2026-12-03 10:28:39.063 Df osanalyticshelper[58555:1900369] xpc log creation type 309 result success: /Users/apetrenko/Library/Logs/DiagnosticReports/b003_vardo-2026-12-03-102839.ips
+2026-12-03 10:28:39.063 Df ReportCrashService[84059:191bdcf] (OSAnalytics) client log create type 309 result success: /Users/apetrenko/Library/Logs/DiagnosticReports/b003_vardo-2026-12-03-102839.ips
+2026-12-03 10:28:39.063 Df ReportCrashService[84059:191bdcf] no MetricKit for process b003_vardo type 309 bundleId (null)
+2026-12-03 10:28:39.063 Df ReportCrashService[84059:191bdcf] logGenerationTiming: RCS elapsedTime=4.663 for b003_vardo[309]
+2026-12-03 10:28:39.089 Df ReportCrash[81504:1914e24] [com.apple.ReportCrash:postReportOps] recordCrashEvent; isBeta false, log: '/Users/apetrenko/Library/Logs/DiagnosticReports/b003_vardo-2026-12-03-102839.ips'
+2026-12-03 10:28:39.089 Df ReportCrash[81504:1914e24] [com.apple.ReportCrash:postReportOps] logGenerationTiming: sending CA event for b003_vardo[309] elapsedTime=4.663
+2026-12-03 10:28:39.089 Df ReportCrash[81504:1914e24] [com.apple.ReportCrash:postReportOps] logGenerationTiming: payload builder invoked, payload={
+    bugType = 309;
+    elapsedTime = "4.663281917572021";
+    procName = "b003_vardo";
+}
+2026-12-03 10:29:25.391 Df log[84214:191c555] [com.apple.log:] log run noninteractively, parent: 84213 (Python), args: '/usr/bin/log' 'show' '--last' '10m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS "b003_vardo"'

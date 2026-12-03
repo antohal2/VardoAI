@@ -1,0 +1,31 @@
+info: downloading installer
+error: $HOME differs from euid-obtained home directory: you may be using sudo
+error: $HOME directory: /Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/home
+error: euid-obtained home directory: /Users/apetrenko
+info: profile set to minimal
+info: default host tuple is aarch64-apple-darwin
+info: syncing channel updates for 1.99.1-aarch64-apple-darwin
+info: latest update on 2026-10-15 for version 1.99.1 (58cf8f9c3 2026-10-13)
+info: downloading 3 components
+info: default toolchain set to 1.99.1-aarch64-apple-darwin
+
+  1.99.1-aarch64-apple-darwin installed - rustc 1.99.1 (58cf8f9c3 2026-10-13)
+
+
+Rust is installed now. Great!
+
+To get started you need Cargo's bin directory 
+(/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/cargo/bin) in your 
+PATH
+environment variable. This has not been done automatically.
+
+To configure your current shell, you need to source
+the corresponding env file under 
+/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/cargo.
+
+Consider running the right command for your shell (note the leading DOT):
+. "/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/cargo/env"        
+# For sh/ash/dash/pdksh/zsh
+source 
+"/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/cargo/env.tcsh" # 
+For tcsh

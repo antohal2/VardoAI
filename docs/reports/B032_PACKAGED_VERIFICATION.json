@@ -1,0 +1,10 @@
+{
+  "status": "PASS_BOUNDED",
+  "evidence": "docs/reports/B032_PACKAGED_EVIDENCE.json",
+  "evidenceSha256": "564ea8a09788e5e51a76c93e33e9b927992887114b8d27620d554e50149e46b7",
+  "archiveHash": "04ee0577cd828f169b3149a668430efefbfa046d16a8e37de7efe20ed6057ae2",
+  "caseCount": 7,
+  "verifiedWrites": 1,
+  "newProviderRequests": 0,
+  "quickCheck": "ok"
+}

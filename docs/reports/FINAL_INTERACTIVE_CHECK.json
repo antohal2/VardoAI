@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "input": "/Users/apetrenko/dev/VardoAI/docs/reports/FINAL_INTERACTIVE.json",
+  "inputSHA256": "51b36cecbc06345bf9595f291865e4d5bbb51d4355f6ec6df111dd342efca7c3",
+  "archiveHash": "0ca29f7fdd78ee970a81a98db813a9e1466328212516624dae1e1c564099d52e",
+  "counts": {
+    "cases": 13,
+    "completedRuns": 4,
+    "requests": 14,
+    "terminalEffects": 2,
+    "mcpCalls": 2
+  },
+  "independentReadback": {
+    "SQLite": true,
+    "artifactHashesAndIdentities": true,
+    "providerWireAndToolResults": true,
+    "successReceipts": true,
+    "packagedSourcesAndPhysicalWorkers": true
+  },
+  "newProviderRequests": 0,
+  "observedAt": "2026-12-03T03:37:12.026Z"
+}

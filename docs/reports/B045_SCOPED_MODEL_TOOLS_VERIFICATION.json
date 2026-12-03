@@ -1,0 +1,57 @@
+{
+  "status": "PASS_INDEPENDENT_BYTES_SQLITE_DISK_PACKAGE",
+  "evidence": "docs/reports/B045_SCOPED_MODEL_TOOLS_EVIDENCE.json",
+  "evidenceSHA256": "fa0060a1a848c8752030a7380b96eb974e0c22abcc5a15b969f6df7c2dbf3fec",
+  "archiveSHA256": "c2a788f92cb9149cbb70ca6d2ae56c2200c674bff074bd7557ce9faf135a804a",
+  "counts": {
+    "cases": 13,
+    "completedRuns": 4,
+    "requests": 14,
+    "workerDispatches": 3,
+    "mcpCalls": 2
+  },
+  "revisions": {
+    "text": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+    "terminal": "57edded414c9267173db7569cd2db5ddfde85b5c796ecd24a3c6dbdacd2fd3da"
+  },
+  "physical": {
+    "modules/text/index.mjs": "9c2f32df0fa0820b1f3093156b815df84ed6867f2ee7f19caa1cdee936d6fe0b",
+    "modules/text/worker.mjs": "ff00b87818dae2c85190474ce5398ed6b254c5c35f01b29eac98182dad8390ba",
+    "modules/terminal/contract.mjs": "74aca7525ef5347ceed7d9242b24821fe3192d15183a9c1c02b63dfef3f04a6d",
+    "modules/terminal/index.mjs": "eacebc1dc50f0cbde380c58bd2ce4d92b52755dcf1ce36bf95746592aec6a901",
+    "modules/terminal/worker.mjs": "fab26258be7466aec669f005457a846814ba5796694966e583b5932d3a522daa",
+    "sdk/host.mjs": "36bb603bf1b289da313fd36d4d64e1ec581e176ccf0f45be230183426731f256",
+    "sdk/protocol.mjs": "efd0738e446c5a27068b3e480c1fd3430f7ad9a2ba5dba838ba4f93d09f08f7c",
+    "sdk/broker.mjs": "a59fb06fb95ea5a64d166e749f725f89c67c8ae957cf5d324bfd79300e6d1f34",
+    "sdk/bootstrap.mjs": "43893d53b3bc1ad188688fd7d24072339331d70859a00b3d364685f5fc8de576",
+    "sdk/electron-transport.mjs": "ab7894c6d3c23bfd8dd736f192665bc22de41aed47abc7c80a897223c7da265c"
+  },
+  "checked": [
+    {
+      "runId": "b1f8fe46-c5d9-4a4e-8b06-19a58ff54cc0",
+      "family": "mcp",
+      "path": "/Users/apetrenko/.hermes/cache/scratch/b045-live-endwIt/Project/source-result-b1f8fe46-c5d9-4a4e-8b06-19a58ff54cc0.md",
+      "sha256": "fbb73cd1a4ce77e29ad4ce9176efa7733518c02bca634b32dcddf8fcb60cfca0"
+    },
+    {
+      "runId": "c9bcf46d-a683-4ec4-9c73-8f9549fb0f59",
+      "family": "terminal",
+      "path": "/Users/apetrenko/.hermes/cache/scratch/b045-live-endwIt/Project/source-result-c9bcf46d-a683-4ec4-9c73-8f9549fb0f59.md",
+      "sha256": "c3e3046732381bd06ebd93cb3ec20e403b7887e3b300708e8c2e29503ab833b8"
+    },
+    {
+      "runId": "04b6b1eb-1692-4f42-9c49-b8c04edbc4f1",
+      "family": "text",
+      "path": "/Users/apetrenko/.hermes/cache/scratch/b045-live-endwIt/Project/source-result-04b6b1eb-1692-4f42-9c49-b8c04edbc4f1.md",
+      "sha256": "489068a3582d1bc4316fa7b0321a0b80694f9b1605290294470ad6296e2eb45f"
+    },
+    {
+      "runId": "687897cf-33c4-4a86-9f03-dbe67bea2f4e",
+      "family": "files",
+      "path": "/Users/apetrenko/.hermes/cache/scratch/b045-live-endwIt/Project/source-result-687897cf-33c4-4a86-9f03-dbe67bea2f4e.md",
+      "sha256": "5737857812889a48c0456287949fbe07e29cbcf3cec18d8269e39aabbed08916"
+    }
+  ],
+  "sourceDrift": {},
+  "newModelRequests": 0
+}

@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "fullSuite": {
+    "command": "npm test",
+    "processSession": "proc_053a61ea97de",
+    "exitCode": 0,
+    "tests": 447,
+    "passed": 447,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 31754.880375
+  },
+  "focused": {
+    "command": "node --test tests/installed-model-tools.test.mjs tests/installed-model-loop.test.mjs",
+    "exitCode": 0,
+    "tests": 11,
+    "passed": 11,
+    "failed": 0
+  },
+  "liveEvidence": "INSTALLED_MODULE_MODEL_EVIDENCE.json",
+  "independentReadback": "INSTALLED_MODULE_MODEL_VERIFICATION.json",
+  "acceptedScriptLiveScenariosRerun": false
+}

@@ -1,0 +1,66 @@
+{
+  "status": "PASS_INDEPENDENT_SAVED_WIRE_SQLITE_PACKAGE_DISK",
+  "evidence": "docs/reports/LM_BROKER_EVIDENCE.json",
+  "evidenceSHA256": "343611b602816b075d7b82481ffcd2de59936fa07b3c1fd366013562db8c65fd",
+  "archiveSHA256": "8c76b0a5f72cce296a850d4ae617fcad001cd2933e86f0e7f6497cea2abc568a",
+  "revision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+  "counts": {
+    "cases": 9,
+    "runs": 4,
+    "requests": 11,
+    "workerDispatches": 4
+  },
+  "physical": {
+    "sdk/host.mjs": "36bb603bf1b289da313fd36d4d64e1ec581e176ccf0f45be230183426731f256",
+    "sdk/protocol.mjs": "efd0738e446c5a27068b3e480c1fd3430f7ad9a2ba5dba838ba4f93d09f08f7c",
+    "sdk/bootstrap.mjs": "43893d53b3bc1ad188688fd7d24072339331d70859a00b3d364685f5fc8de576",
+    "sdk/electron-transport.mjs": "ab7894c6d3c23bfd8dd736f192665bc22de41aed47abc7c80a897223c7da265c",
+    "sdk/ui.mjs": "1757295f1248bba050f5ab3006c0a9495ee8a6062b4b0a7239de77463935a3d3",
+    "sdk/broker.mjs": "a59fb06fb95ea5a64d166e749f725f89c67c8ae957cf5d324bfd79300e6d1f34",
+    "modules/text/index.mjs": "9c2f32df0fa0820b1f3093156b815df84ed6867f2ee7f19caa1cdee936d6fe0b",
+    "modules/text/worker.mjs": "ff00b87818dae2c85190474ce5398ed6b254c5c35f01b29eac98182dad8390ba"
+  },
+  "checked": [
+    {
+      "runId": "b752fd9e-a34d-4894-a253-0f31e04d1222",
+      "path": "/Users/apetrenko/.hermes/cache/scratch/lm-broker-packaged-GEgtHs/A/source-result-b752fd9e-a34d-4894-a253-0f31e04d1222.md",
+      "sha256": "b05e03584d98ec7b8608e5efd6b9de5c31d6335d9b06b3c5bf11ae6a096422ed",
+      "operationId": "70b3f04d-589e-4c05-886b-41acafc06ee0",
+      "toolOutput": {
+        "characters": 24,
+        "lines": 2
+      }
+    },
+    {
+      "runId": "a8daa063-4b2e-45a8-903d-23b47a689d5a",
+      "path": "/Users/apetrenko/.hermes/cache/scratch/lm-broker-packaged-GEgtHs/B/source-result-a8daa063-4b2e-45a8-903d-23b47a689d5a.md",
+      "sha256": "8b9fbf0cb63226bdaf61b61a263865756dd5cdd45cc89990789723da950bc644",
+      "operationId": "cb90d4ed-a446-4a39-b12f-f2e27c58c242",
+      "toolOutput": {
+        "characters": 23,
+        "lines": 2
+      }
+    },
+    {
+      "runId": "4e8ea29b-1566-40e7-a607-35da9887f8b4",
+      "path": "/Users/apetrenko/.hermes/cache/scratch/lm-broker-packaged-GEgtHs/A/source-result-4e8ea29b-1566-40e7-a607-35da9887f8b4.md",
+      "sha256": "3ea3090bdff7809f7f2b9621953b12ccd44bbedd5261dc220c6621c1cc45fd9d",
+      "operationId": "f2dedc72-b2ee-47fa-bce9-acda88278ae0",
+      "toolOutput": {
+        "characters": 24,
+        "lines": 2
+      }
+    },
+    {
+      "runId": "52d75d8b-dd99-4634-8f42-efe6adb05986",
+      "path": "/Users/apetrenko/.hermes/cache/scratch/lm-broker-packaged-GEgtHs/A/source-result-52d75d8b-dd99-4634-8f42-efe6adb05986.md",
+      "sha256": "345606558c2ab88f98ec941640f5d4f05f975a34636e50be507afb39c88aa132",
+      "operationId": "f5612e5b-7419-42dd-8306-6a350d5c8184",
+      "toolOutput": {
+        "characters": 24,
+        "lines": 2
+      }
+    }
+  ],
+  "newModelRequests": 0
+}

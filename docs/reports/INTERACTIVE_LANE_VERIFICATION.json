@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "input": "/Users/apetrenko/dev/VardoAI/docs/reports/INTERACTIVE_LANE_EVIDENCE.json",
+  "inputSHA256": "c84fa9915e68e2c31d3df56065f65a7ab4b6f47ee154edc7a52fde42e78cf501",
+  "archiveHash": "0ca29f7fdd78ee970a81a98db813a9e1466328212516624dae1e1c564099d52e",
+  "counts": {
+    "cases": 13,
+    "completedRuns": 4,
+    "requests": 14,
+    "terminalEffects": 2,
+    "mcpCalls": 2
+  },
+  "independentReadback": {
+    "SQLite": true,
+    "artifactHashesAndIdentities": true,
+    "providerWireAndToolResults": true,
+    "successReceipts": true,
+    "packagedSourcesAndPhysicalWorkers": true
+  },
+  "newProviderRequests": 0,
+  "observedAt": "2026-12-03T03:25:17.118Z"
+}

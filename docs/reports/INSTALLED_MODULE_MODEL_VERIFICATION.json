@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "evidence": "/Users/apetrenko/dev/VardoAI/docs/reports/INSTALLED_MODULE_MODEL_EVIDENCE.json",
+  "evidenceSHA256": "07d55801a63336aefadaa48a1cff6fa5d49a9dbaab8f63dfac2e96b25a5290ec",
+  "archiveHash": "a7f709984a9ef39c9fc2de54c5588d71e37f11e3c2b4b393205c04306bc0b219",
+  "executablePath": "/Users/apetrenko/.hermes/cache/scratch/vardo-installed-model-review/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+  "counts": {
+    "cases": 8,
+    "completedRuns": 2,
+    "requests": 9,
+    "moduleCalls": 3,
+    "terminalEffects": 0
+  },
+  "currentSources": {
+    "core/run.mjs": "fc823508e796ff3b587f29a2bf990df1f4547300303934bd67f6b3ed1eb2f14d",
+    "core/model-tools.mjs": "6b0127a14d81cffbe0d36b554d79c31ec8593f68431aced7c5295b6eb0275813",
+    "core/policy.cjs": "817c47d9e19ccdbb002e306c0e54b0ba701ea4c1ab14246de8179d9f41be317b",
+    "desktop/installed-model-host.mjs": "5d240227cfd69ddfbbb4c4ba8bfb55d2ff411aaf9ba94fcb7ca7c38c31206a43",
+    "desktop/installed-model-modules.mjs": "56c5f70b27ebfc6f7ffd814886937dfa79183dd3965dfc3c9b1d490b816cc1a2",
+    "desktop/main.cjs": "a90cb9d526d93e3d9847368f23989b98faa26817522034c0dc39dc4cd6b8a5c3",
+    "desktop/preload.cjs": "7403ba084c201f307166ae38cd1157f6e687958e4d5a29ae7e5527050af9e4b4",
+    "desktop/ui.js": "4bd4defeb9b186b90223019be4585e66406e5ff77f82e61553065c073821859a",
+    "desktop/index.html": "67c2936dc7e1f2168283600f55bb05b01f223eb903fcb8c42db1627481216655"
+  },
+  "newProviderRequests": 0,
+  "independentSQLiteReadback": true,
+  "independentArtifactReadback": true,
+  "actualProviderCallIdsAndResultBodies": true
+}

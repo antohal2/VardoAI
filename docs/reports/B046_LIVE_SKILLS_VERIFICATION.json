@@ -1,0 +1,52 @@
+{
+  "status": "PASS_INDEPENDENT_BYTES_SQLITE_DISK_PACKAGE",
+  "evidence": "docs/reports/B046_LIVE_SKILLS_EVIDENCE.json",
+  "evidenceSHA256": "eebeea9292f2085c22a9fbe4e5c5b0539ecfbec837c6f3d011b2246394ce5f98",
+  "archiveSHA256": "1fe3408de90bb9579323a8b488087d88428327a79cbebea17f66c6e1597f4d5c",
+  "moduleRevision": "346d7729b53a1218da4943cd5829497b18b475666902f5aa1b6368995af240d2",
+  "counts": {
+    "cases": 11,
+    "completedRuns": 1,
+    "requests": 6,
+    "workerDispatches": 2
+  },
+  "physical": {
+    "sdk/host.mjs": "36bb603bf1b289da313fd36d4d64e1ec581e176ccf0f45be230183426731f256",
+    "sdk/protocol.mjs": "efd0738e446c5a27068b3e480c1fd3430f7ad9a2ba5dba838ba4f93d09f08f7c",
+    "sdk/bootstrap.mjs": "43893d53b3bc1ad188688fd7d24072339331d70859a00b3d364685f5fc8de576",
+    "sdk/electron-transport.mjs": "ab7894c6d3c23bfd8dd736f192665bc22de41aed47abc7c80a897223c7da265c",
+    "sdk/broker.mjs": "a59fb06fb95ea5a64d166e749f725f89c67c8ae957cf5d324bfd79300e6d1f34",
+    "modules/text/index.mjs": "9c2f32df0fa0820b1f3093156b815df84ed6867f2ee7f19caa1cdee936d6fe0b",
+    "modules/text/worker.mjs": "ff00b87818dae2c85190474ce5398ed6b254c5c35f01b29eac98182dad8390ba"
+  },
+  "dispatched": [
+    {
+      "runId": "a7590e13-7b10-4b71-b266-0f63de06f17d",
+      "operationId": "a3084a64-eeb3-488a-92e3-f5bd5309af77",
+      "actionDigest": "891f2a5d77121c32c9faed074c6456bd38db03209e6f1e0d4b9c67cc6104f427",
+      "toolOutput": {
+        "characters": 30,
+        "lines": 2
+      }
+    },
+    {
+      "runId": "fd7eea8a-4aa4-47c1-a317-28f171eeceec",
+      "operationId": "f30c810c-f14b-4bb9-84b4-8c0861288e2f",
+      "actionDigest": "4ac6e12aebfa4cb9e881286eba1873964c2d686559dbc361f105ca25eab8391b",
+      "toolOutput": {
+        "characters": 30,
+        "lines": 2
+      }
+    }
+  ],
+  "saved": [
+    {
+      "runId": "a7590e13-7b10-4b71-b266-0f63de06f17d",
+      "path": "/Users/apetrenko/.hermes/cache/scratch/b046-live-4xhABY/Project/source-result-a7590e13-7b10-4b71-b266-0f63de06f17d.md",
+      "sha256": "bd3875a280618997737e71d5883046c895925e8d24cd1cb35a7efd16a8abdf75",
+      "skillRevision": "f7f91b11425486e73406fe5cdcc4f536ff4537f421f0b81f5406fc5f3575c5cc",
+      "referenceSHA256": "763baaee53c2d2b736748d072f90ed61575975ac71ff18a8071df96eb30dfb97"
+    }
+  ],
+  "newModelRequests": 0
+}

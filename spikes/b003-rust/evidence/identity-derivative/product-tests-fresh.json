@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "/opt/homebrew/bin/npm",
+    "run",
+    "test"
+  ],
+  "status": "EXITED",
+  "returncode": 0,
+  "seconds": 30.587,
+  "log": "/Users/apetrenko/dev/VardoAI/spikes/b003-rust/evidence/identity-derivative/product-tests-fresh.log",
+  "log_sha256": "9389cb75261e414614eb034eed3a63dbfd21a08d6193826a1d4eeed2da917557"
+}

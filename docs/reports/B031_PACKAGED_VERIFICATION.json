@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "observedAt": "2026-12-02T19:33:21.744Z",
+  "artifact": "docs/reports/B031_PACKAGED_EVIDENCE.json",
+  "evidenceHash": "a8811a24465fc95d3cf46678759decce45c42eb9f1791bbe932b8b1b9674fd21",
+  "archiveHash": "d905157cd075d5eab112a16eac3c516f8524aaecd6b0139847f398a1ce3554c0",
+  "sourceFilesChecked": 14,
+  "native": {
+    "files-helper": "41111a2ac1a26cd8fdd1421342942157ee8a175499823f447a0ce723b77da179",
+    "documents-helper": "187b5b32409cb954f5a5d7566064f67117b236271e5bf43b05526afd1d3144a6"
+  },
+  "caseCount": 13,
+  "manualRuns": 8,
+  "recordedSyntheticProviderRequests": 6,
+  "newProviderRequests": 0,
+  "verifiedFiles": [
+    {
+      "path": "/Users/apetrenko/.hermes/cache/scratch/b031-packaged-ZOJTUm/A/source-result-b54d7b6b-4194-4c72-8fb6-730e0335c703.md",
+      "sha256": "aff7e1e85d0ca93cf4e11bee6366fdaf386748017698a96da85eec0a152296ae",
+      "outcome": "succeeded"
+    },
+    {
+      "path": "/Users/apetrenko/.hermes/cache/scratch/b031-packaged-ZOJTUm/A/source-result-c314aacb-0275-43fa-b66a-1b696ca5fdb9.md",
+      "sha256": "aff7e1e85d0ca93cf4e11bee6366fdaf386748017698a96da85eec0a152296ae",
+      "outcome": "unknown despite existing local file; no inferred success"
+    }
+  ],
+  "sharedArchiveUnchanged": true
+}

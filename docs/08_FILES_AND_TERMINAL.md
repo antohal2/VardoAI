@@ -68,6 +68,12 @@ CSV сохраняет корректное экранирование разд�
 - Mammoth для raw text DOCX: [документация проекта](https://github.com/mwilliamson/mammoth.js). Использовать извлечение текста; HTML-конвертация сама по себе не является sanitization.
 - XLSX parser на Node, например ExcelJS, после проверки актуального API, зависимостей и сохранённых значений на fixtures: [репозиторий проекта](https://github.com/exceljs/exceljs). Конкретная библиотека остаётся техническим выбором до испытания.
 
+### Текущий bounded increment B022 (2 декабря 2026)
+
+В существующем Files UI доступен `extract_document` с точными `rootId`, относительным `path` и `expectedRevision` (SHA-256 либо `null`). Авторизованный descriptor-relative helper снимает реальные bytes выбранного файла; отдельный native PDFKit / bounded ZIP32+Foundation XML parser получает только bytes, не пути/права. После parsing Core повторно проверяет policy/epochs/root и identity/hash источника до возврата source refs. Это дополнение текущего Files broker, не расширение model tools или автоматическая передача документа AI.
+
+Поддержаны PDF page text, DOCX main-body paragraph/table text и XLSX all-sheet raw typed values/formulas/caches. Для пропусков — warnings; no-text, empty, unsupported-only и нулевой output по лимиту различаются. Шифрование/защита, повреждение, unsafe XML/ZIP, таймаут и worker loss не маскируются пустым успехом. В частности, OLE-контейнер не объявляется заведомо зашифрованным без доказательства. Нет OCR/office editing/password unlock, вычисления формул или network fetch. Исходник до 1 MiB, expansion до 8 MiB / 512 entries, 200 PDF pages / 64 XLSX sheets, 2000 units / 512 KiB unit JSON до Core refs, 15 s wall. Continuation отсутствует; **hard RSS cap / OS sandbox не заявлены**. Полная карта поддержки, исполняемые команды и final-package evidence — [B022_DOCUMENTS](reports/B022_DOCUMENTS.md).
+
 Фиксировать ограничения в capabilities. Начальные лимиты подобрать на реальных fixtures и Mac пользователя; числа производительности в документации до измерений не выдаются за результат.
 
 Инструмент возвращает extracted units, warnings, completeness, truncated и continuation. Если в модель передана только часть документа, итог должен отражать границы изученного материала.
@@ -77,6 +83,14 @@ CSV сохраняет корректное экранирование разд�
 Пользовательские отчёты сохраняются в Markdown/TXT/CSV через Files.write. Артефакт содержит ссылку на run, источники и признаки неполноты. Имена файлов предлагаются агентом, а путь нормализуется и проверяется ядром.
 
 Markdown показывается безопасным renderer без исполнения встроенного HTML/JS. DOCX/XLSX в первом MVP служат входными документами; создание и редактирование офисных файлов остаётся следующим расширением.
+
+### Текущий increment B023
+
+Core сохраняет versioned `ExtractionSnapshot`/`Artifact` в доверенном журнале run: creator run/project, output root/path/hash/inode, source run и lineage с revision/per-unit refs, basis и полнотой. Metadata модели/renderer не регистрирует артефакт. Экспорт из extraction-карточки создаёт MD/TXT/CSV детерминированно, не объявляя это inference; provenance и bounds входят также в bytes экспорта. Обычному supplied-text сохранению явно соответствует пустая lineage / `not_applicable`, не «прочитанный документ».
+
+Кнопка открытия принадлежит конкретной artifact/run паре. Core ищет её в выбранном проекте, сопоставляет durable write invocation/receipt с точными path/hash, затем отдельно авторизует чтение output и проверку каждого source по исходному типу read policy. Повторная descriptor-relative сверка source revision выполняется после ожидания target-consent непосредственно перед финальным read/create. Изменённые inode/hash, исчезнувшие targets, symlinks, roots/source revocation и deny не превращаются в открытие соседнего файла. Уже отображённый текст очищается при смене project/permission/context epochs. Файл показывается через `textContent`, без HTML/Markdown navigation, OS open или spreadsheet dispatch.
+
+CSV writer использует fixed comma + UTF-8 + CRLF, quoted cells и ведущий апостроф для formula-like (`= + - @`, в том числе после whitespace) и leading tab/CR/LF data. Формулы extraction сохраняются как inert JSON metadata; не вычисляются. Metadata фиксирует delimiter/encoding/escape policy; consent/hash относятся к сохранённым bytes. Malformed CSV и превышение 1 MiB отклоняются. Офисные файлы по-прежнему только входные. Полные доказательства и ограничения: [B023_ARTIFACTS](reports/B023_ARTIFACTS.md).
 
 ## 7. Terminal: контракт команды
 

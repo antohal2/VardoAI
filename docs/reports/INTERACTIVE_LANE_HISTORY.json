@@ -1,0 +1,13 @@
+{
+  "historicalVerification": "INTERACTIVE_LANE_VERIFICATION.json",
+  "historicalVerificationSHA256": "32b46a071da30426703154907fed5b4cfc0502618e16e3ee44095210b0966d6a",
+  "expectedOriginalInputSHA256": "c84fa9915e68e2c31d3df56065f65a7ab4b6f47ee154edc7a52fde42e78cf501",
+  "originalInput": "NOT_RECOVERED",
+  "laterInputAtSamePath": "INTERACTIVE_LANE_EVIDENCE.json",
+  "actualInputSHA256": "d3ccc9795fe7ba26ec7c5107ee435b6371ded3240724b6e8aaac07e740dfbfa1",
+  "identicalLaterAttempt": "INTERACTIVE_LANE_SEQUENTIAL_FORMAT_ATTEMPT.json",
+  "historicalPairStatus": "MISMATCH_DO_NOT_USE_AS_VERIFIED",
+  "independentHistoricalPair": ["FINAL_INTERACTIVE.json", "FINAL_INTERACTIVE_CHECK.json"],
+  "independentHistoricalInputSHA256": "51b36cecbc06345bf9595f291865e4d5bbb51d4355f6ec6df111dd342efca7c3",
+  "note": "The alternative pair is a different observed run, not a reconstruction. Neither the old verifier nor the failed input was changed."
+}

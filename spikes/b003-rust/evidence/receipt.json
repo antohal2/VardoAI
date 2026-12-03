@@ -1,0 +1,98 @@
+{
+  "tag": "rust-v0.173.0",
+  "tag_object": "1920a2494b8717bb64337a9b49a3fac4af586109",
+  "commit": "fcff6f6317b59220fa4a928b10c8f75cc706960d",
+  "scratch": "/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf",
+  "runtime_status": "BLOCKED_BASELINE_BUILD",
+  "steps": [
+    {
+      "argv": [
+        "/usr/bin/git",
+        "ls-remote",
+        "https://github.com/openai/codex.git",
+        "refs/tags/rust-v0.173.0",
+        "refs/tags/rust-v0.173.0^{}"
+      ],
+      "status": "EXITED",
+      "returncode": 0,
+      "seconds": 2.039,
+      "log": "/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/evidence/tag.log",
+      "log_sha256": "75bf48a26dd3358b51a2e64da8d088e9a8fd6b882434f2c6bfdcf7d081c6d363"
+    },
+    {
+      "argv": [
+        "/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/cargo/bin/rustc",
+        "--version",
+        "--verbose"
+      ],
+      "status": "EXITED",
+      "returncode": 0,
+      "seconds": 0.233,
+      "log": "/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/evidence/rust-version.log",
+      "log_sha256": "e003fd3d385fcd0de16bc6b049124efb20207831dd810fd4ab39ff079bbb12a5"
+    },
+    {
+      "argv": [
+        "/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/cargo/bin/cargo",
+        "check",
+        "--locked",
+        "-p",
+        "codex-core",
+        "--lib"
+      ],
+      "status": "EXITED",
+      "returncode": 101,
+      "seconds": 5.902,
+      "log": "/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/evidence/baseline-build.log",
+      "log_sha256": "0eef980c6722a663c2686a03b16f0e53ff57aa80f080200a6b5545299a5ce4b3"
+    }
+  ],
+  "archive_sha256": "3547775bd9c766d6526bcfb506248b1deadbbde79dc456028825e77c75f80f52",
+  "cargo_lock_sha256_before": "c21a4090190f1c6f104374338d2d680066c66ef60e8aa5fdad395b441f71274d",
+  "cargo_lock_sha256_after": "c21a4090190f1c6f104374338d2d680066c66ef60e8aa5fdad395b441f71274d",
+  "original_source_files_unchanged": 10512,
+  "driver_sha256": "05777e080b6094a3ac0f09ebc1c12e477b4a9e4f6e8785c670c171980d3a3ef7",
+  "host_sha256": "5a7cdc3f65b98a92d295503e1ebb074ef7a20ca1cf5a38b11e2bdd47aa7810d5",
+  "source_manifest_sha256": "b812c61ff7446a2c21658f33c4e9b91fd7c105ca8095b00392265e4e2a5bc6eb",
+  "generated_at_utc": "2026-12-02T18:01:01.636528+00:00",
+  "version_diagnosis": {
+    "workspace_version": "0.173.0",
+    "source_less_locked_versions": {
+      "0.0.0": 178
+    },
+    "examples": [
+      {
+        "name": "codex-cli",
+        "version": "0.0.0"
+      },
+      {
+        "name": "codex-core",
+        "version": "0.0.0"
+      },
+      {
+        "name": "codex-extension-api",
+        "version": "0.0.0"
+      },
+      {
+        "name": "core_test_support",
+        "version": "0.0.0"
+      }
+    ]
+  },
+  "official_raw_matches_archive": {
+    "Cargo.lock": true,
+    "Cargo.toml": true
+  },
+  "resolver_metadata": {
+    "argv": [
+      "cargo",
+      "metadata",
+      "--locked",
+      "--offline",
+      "--format-version",
+      "1"
+    ],
+    "exit_code": 101,
+    "trace_sha256": "7ec9bdc0b40c525674d3f6d04fba038c4d989a94f61e8f11a83fa1886469917c"
+  }
+}

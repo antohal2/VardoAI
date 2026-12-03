@@ -1,0 +1,13 @@
+(version 1)
+(deny default)
+; Runtime only. Cargo/rustup networking is not a model turn.
+(allow process-exec (literal "@SCRATCH@/target/debug/examples/b003_vardo"))
+(allow signal (target self))
+(allow sysctl-read)
+(allow file-read-metadata)
+(allow file-read* (subpath "@SCRATCH@") (subpath "/System") (subpath "/usr/lib") (subpath "/usr/share") (subpath "/Library/Apple") (subpath "/dev"))
+(allow file-write* (subpath "@SCRATCH@") (literal "/dev/null"))
+(allow network-bind (local ip "localhost:*"))
+(allow network-inbound (local ip "localhost:*"))
+(allow network-outbound (remote ip "localhost:*"))
+; No Mach service/Keychain access, process-fork, or arbitrary child exec grant.

@@ -1,0 +1,650 @@
+{
+  "archive": "908b8626066bcbe1940f348fabd0b441f548a64eb0a30e49e9b61edd3b74cde2",
+  "method": "read-only SQLite and file readback; no new run",
+  "exactProviderWire": "NOT_CAPTURED; original observer retained only HTTP statuses",
+  "notificationClick": "NOT_RUN",
+  "cases": [
+    {
+      "mode": "accept",
+      "runId": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+      "checkpoint": {
+        "id": "ab6f37a3-99c5-4fe0-8509-880d545ea342",
+        "occurrenceId": "76d0e64b-50be-46d1-8b45-534c67443c63",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept",
+        "digest": "bfe062fc727439f105796f0baf09f40fd07c988c570182fe4680f0de007cbe95",
+        "payload": "{\"version\":2,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"model\":\"qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive\",\"definitionRevision\":1,\"scheduledForUTC\":\"2026-12-03T04:05:00.000Z\",\"deadline\":1796285235806,\"epochs\":{\"contextEpoch\":4,\"capabilityEpoch\":3},\"sources\":[{\"sourceId\":\"56c89ae8-46de-4e23-99b9-f051be3833ec\",\"rootId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"path\":\"source.txt\",\"sha256\":\"f9a817f29f3a3931d1164af638f7f45bd82db91bbf7fb2ed130c7f86315a11d6\",\"dev\":\"16777233\",\"ino\":\"126070818\"}],\"preview\":{\"tool\":\"files_create_markdown\",\"resource\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source-result-f2f470ad-d078-4b25-bfc9-4b833c6ebe83.md\",\"name\":\"source-result-f2f470ad-d078-4b25-bfc9-4b833c6ebe83.md\",\"markdown\":\"The exact synthetic marker found in `source.txt` is:\\n\\n```text\\nSYNTHETIC_LANTERN_ACCEPT\\n```\\n\\n## Sources\\n\\n- [source.txt](<source.txt>) — sha256:f9a817f29f3a3931d1164af638f7f45bd82db91bbf7fb2ed130c7f86315a11d6\\n\\n## Project context lineage\\n\\n- {\\\"sourceId\\\":\\\"56c89ae8-46de-4e23-99b9-f051be3833ec\\\",\\\"projectId\\\":\\\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\\\",\\\"root\\\":\\\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\\\",\\\"path\\\":\\\"source.txt\\\",\\\"sha256\\\":\\\"f9a817f29f3a3931d1164af638f7f45bd82db91bbf7fb2ed130c7f86315a11d6\\\"}\\n\",\"sha256\":\"363b5b9049aeb1485f454b14ffa218747f3720f4021a473561a8fabe51d4afd9\"}}",
+        "state": "succeeded",
+        "reason": ""
+      },
+      "events": [
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 1,
+          "type": "schedule:origin",
+          "detail": "{\"occurrenceId\":\"76d0e64b-50be-46d1-8b45-534c67443c63\",\"scheduleId\":\"54be1db5-060c-44e3-8cb4-070894d0bdeb\",\"scheduledForUTC\":\"2026-12-03T04:05:00.000Z\",\"definitionRevision\":1,\"deadline\":1796285100000,\"missedCount\":0,\"timezone\":\"UTC\",\"localDate\":\"2026-12-03\",\"localTime\":\"04:05\",\"offsetMinutes\":0}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 2,
+          "type": "schedule:queued",
+          "detail": "{\"occurrenceId\":\"76d0e64b-50be-46d1-8b45-534c67443c63\",\"scheduleId\":\"54be1db5-060c-44e3-8cb4-070894d0bdeb\",\"scheduledForUTC\":\"2026-12-03T04:05:00.000Z\",\"reason\":\"\",\"at\":1796270835797}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 3,
+          "type": "queue:queued",
+          "detail": "{\"id\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"state\":\"queued\",\"at\":1796270835798,\"running\":0}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 4,
+          "type": "queue:running",
+          "detail": "{\"id\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"state\":\"running\",\"at\":1796270835800,\"running\":1}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 5,
+          "type": "schedule:started",
+          "detail": "{\"occurrenceId\":\"76d0e64b-50be-46d1-8b45-534c67443c63\",\"scheduleId\":\"54be1db5-060c-44e3-8cb4-070894d0bdeb\",\"scheduledForUTC\":\"2026-12-03T04:05:00.000Z\",\"at\":1796270835806,\"deadline\":1796285100000}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 6,
+          "type": "v1:Run",
+          "detail": "{\"version\":1,\"kind\":\"Run\",\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"model\":\"qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive\",\"connectionId\":\"lmstudio\",\"contextEpoch\":4,\"capabilityEpoch\":3}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 7,
+          "type": "v1:ToolInvocation",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"ToolInvocation\",\"invocationId\":\"2b734531-dae1-4ed7-8fe2-885bc4172a7a\",\"tool\":\"files_read\",\"args\":{\"path\":\"source.txt\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 8,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"3263e724-72e3-4c87-b165-ecefc4a204fa\",\"invocationId\":\"2b734531-dae1-4ed7-8fe2-885bc4172a7a\",\"outcome\":\"prepared\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source.txt\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 9,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"4d1ee6a6-ae17-4b97-9b9b-782d712dbd37\",\"invocationId\":\"2b734531-dae1-4ed7-8fe2-885bc4172a7a\",\"outcome\":\"authorized\",\"detail\":{\"sha256\":\"a6e3e04a708860c89e4b8cdbb03afe00403f8e4e38ba3b67f9784e767b622eaa\",\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source.txt\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 10,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"90f5eb38-4765-4e8e-86b3-ad061eab0e91\",\"invocationId\":\"2b734531-dae1-4ed7-8fe2-885bc4172a7a\",\"outcome\":\"dispatched\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source.txt\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 11,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"0f714df1-b457-4894-83f1-86fb664a261a\",\"invocationId\":\"2b734531-dae1-4ed7-8fe2-885bc4172a7a\",\"outcome\":\"succeeded\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source.txt\",\"sha256\":\"f9a817f29f3a3931d1164af638f7f45bd82db91bbf7fb2ed130c7f86315a11d6\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 12,
+          "type": "background-lm:context_assembled",
+          "detail": "{\"type\":\"context_assembled\",\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"seq\":1,\"at\":\"2026-12-03T04:07:15.827Z\",\"lineage\":[{\"sourceId\":\"56c89ae8-46de-4e23-99b9-f051be3833ec\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"root\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"path\":\"source.txt\",\"sha256\":\"f9a817f29f3a3931d1164af638f7f45bd82db91bbf7fb2ed130c7f86315a11d6\"}]}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 13,
+          "type": "background-lm:preparing",
+          "detail": "{\"type\":\"preparing\",\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"seq\":2,\"at\":\"2026-12-03T04:07:15.827Z\"}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 14,
+          "type": "v1:ToolInvocation",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"ToolInvocation\",\"invocationId\":\"1587116e-60c2-4d91-b7a2-1019aaa731f4\",\"tool\":\"files_read\",\"args\":{\"path\":\"source.txt\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 15,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"92073efe-17eb-4fba-b3a7-809f17a7c23d\",\"invocationId\":\"1587116e-60c2-4d91-b7a2-1019aaa731f4\",\"outcome\":\"prepared\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source.txt\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 16,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"56bbe6a4-9fa7-4348-abc9-e40346324729\",\"invocationId\":\"1587116e-60c2-4d91-b7a2-1019aaa731f4\",\"outcome\":\"authorized\",\"detail\":{\"sha256\":\"cd3e046a3a1cc045905002dfb4a5a077fc08ee021ca4efa5e8cf2dd84f5a64ab\",\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source.txt\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 17,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"092b6551-9029-4ede-80a8-c894ce8754a0\",\"invocationId\":\"1587116e-60c2-4d91-b7a2-1019aaa731f4\",\"outcome\":\"dispatched\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source.txt\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 18,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"cf8a94be-6649-4a58-8b19-0a43b4534215\",\"invocationId\":\"1587116e-60c2-4d91-b7a2-1019aaa731f4\",\"outcome\":\"succeeded\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source.txt\",\"sha256\":\"f9a817f29f3a3931d1164af638f7f45bd82db91bbf7fb2ed130c7f86315a11d6\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 19,
+          "type": "background-lm:running",
+          "detail": "{\"type\":\"running\",\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"seq\":3,\"at\":\"2026-12-03T04:07:15.838Z\",\"model\":\"qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive\"}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 20,
+          "type": "v1:ToolInvocation",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"ToolInvocation\",\"invocationId\":\"ad489033-406a-48c9-86eb-c7b0bc2c5d54\",\"tool\":\"files_read\",\"args\":{\"path\":\"source.txt\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 21,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"ff183ee5-a26a-496a-90fd-a1322029fdc8\",\"invocationId\":\"ad489033-406a-48c9-86eb-c7b0bc2c5d54\",\"outcome\":\"prepared\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source.txt\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 22,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"7afb99c0-1673-4f71-8f91-eeab2f7165f7\",\"invocationId\":\"ad489033-406a-48c9-86eb-c7b0bc2c5d54\",\"outcome\":\"authorized\",\"detail\":{\"sha256\":\"bcb9ea2af21b1610df3e200d637849e9408d683eab371a50596ffa7c2f83ed6b\",\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source.txt\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 23,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"a0601403-cd59-4b34-80e7-92c082be86c8\",\"invocationId\":\"ad489033-406a-48c9-86eb-c7b0bc2c5d54\",\"outcome\":\"dispatched\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source.txt\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 24,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"c2fffdc0-b182-4bc9-849d-b3ce10a90d37\",\"invocationId\":\"ad489033-406a-48c9-86eb-c7b0bc2c5d54\",\"outcome\":\"succeeded\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source.txt\",\"sha256\":\"f9a817f29f3a3931d1164af638f7f45bd82db91bbf7fb2ed130c7f86315a11d6\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 25,
+          "type": "v1:ToolInvocation",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"ToolInvocation\",\"invocationId\":\"5d668a71-0fcb-4772-ac11-491729783248\",\"tool\":\"files_read\",\"args\":{\"path\":\"source.txt\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 26,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"8952bbc7-335b-458c-9129-c80c73e50a86\",\"invocationId\":\"5d668a71-0fcb-4772-ac11-491729783248\",\"outcome\":\"prepared\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source.txt\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 27,
+          "type": "v1:AdapterEvent",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"AdapterEvent\",\"eventId\":\"14263ce6-b2f3-4d63-ab1c-7861ad5e7e52\",\"seq\":1,\"at\":\"2026-12-03T04:07:19.503Z\",\"type\":\"tool_call_requested\",\"payload\":{\"callId\":\"nDfHKEN4DFZYJvevuJhcoFX2Ij53yaQ5\",\"invocationId\":\"5d668a71-0fcb-4772-ac11-491729783248\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 28,
+          "type": "background-lm:tool_requested",
+          "detail": "{\"type\":\"tool_requested\",\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"seq\":4,\"at\":\"2026-12-03T04:07:19.503Z\",\"name\":\"files_read\",\"callId\":\"nDfHKEN4DFZYJvevuJhcoFX2Ij53yaQ5\"}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 29,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"6ec313d6-27f3-409f-8b60-d31d75f4ce0c\",\"invocationId\":\"5d668a71-0fcb-4772-ac11-491729783248\",\"outcome\":\"authorized\",\"detail\":{\"sha256\":\"bbce7474632e2814203583e84614bc163ad6f6bcb887f2cc6747edf0d8a68fa2\",\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source.txt\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 30,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"c6da85e4-70fb-46d8-97a7-fe98cf928de6\",\"invocationId\":\"5d668a71-0fcb-4772-ac11-491729783248\",\"outcome\":\"dispatched\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source.txt\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 31,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"b4ce4d8c-901b-4ac3-979a-7b63c1bc1cce\",\"invocationId\":\"5d668a71-0fcb-4772-ac11-491729783248\",\"outcome\":\"succeeded\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source.txt\",\"sha256\":\"f9a817f29f3a3931d1164af638f7f45bd82db91bbf7fb2ed130c7f86315a11d6\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 32,
+          "type": "v1:AdapterEvent",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"AdapterEvent\",\"eventId\":\"6cb824e1-b401-4d26-a66c-b8e3f1132df1\",\"seq\":2,\"at\":\"2026-12-03T04:07:19.512Z\",\"type\":\"tool_result\",\"payload\":{\"invocationId\":\"5d668a71-0fcb-4772-ac11-491729783248\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 33,
+          "type": "background-lm:tool_succeeded",
+          "detail": "{\"type\":\"tool_succeeded\",\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"seq\":5,\"at\":\"2026-12-03T04:07:19.512Z\",\"name\":\"files_read\",\"callId\":\"nDfHKEN4DFZYJvevuJhcoFX2Ij53yaQ5\",\"path\":\"source.txt\",\"sha256\":\"f9a817f29f3a3931d1164af638f7f45bd82db91bbf7fb2ed130c7f86315a11d6\"}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 34,
+          "type": "v1:ToolInvocation",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"ToolInvocation\",\"invocationId\":\"52d408ec-86e1-4625-ac05-79c1a112adf1\",\"tool\":\"files_read\",\"args\":{\"path\":\"source.txt\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 35,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"a77e3401-5afd-40ec-999c-0903352d6865\",\"invocationId\":\"52d408ec-86e1-4625-ac05-79c1a112adf1\",\"outcome\":\"prepared\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source.txt\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 36,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"77105f94-611d-4008-9351-e3f2e1ad8492\",\"invocationId\":\"52d408ec-86e1-4625-ac05-79c1a112adf1\",\"outcome\":\"authorized\",\"detail\":{\"sha256\":\"d7da3847cf4a3141c1d80c9e422207abe49e6a62b96875c0d57f17cc9febe1f3\",\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source.txt\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 37,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"86165d7f-559a-44c3-bc50-9d1ed3c73e12\",\"invocationId\":\"52d408ec-86e1-4625-ac05-79c1a112adf1\",\"outcome\":\"dispatched\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source.txt\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 38,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"513dba09-ce09-4988-8fd8-34ef143a9ffd\",\"invocationId\":\"52d408ec-86e1-4625-ac05-79c1a112adf1\",\"outcome\":\"succeeded\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source.txt\",\"sha256\":\"f9a817f29f3a3931d1164af638f7f45bd82db91bbf7fb2ed130c7f86315a11d6\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 39,
+          "type": "v1:AdapterEvent",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"AdapterEvent\",\"eventId\":\"5fab8a91-af46-4589-94fe-396371e305bb\",\"seq\":3,\"at\":\"2026-12-03T04:07:22.824Z\",\"type\":\"provider_completed\",\"payload\":{}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 40,
+          "type": "v1:ToolInvocation",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"ToolInvocation\",\"invocationId\":\"91a39e9c-dc50-46b2-a8b7-37ce99eee62d\",\"tool\":\"files_create_markdown\",\"args\":{\"name\":\"source-result-f2f470ad-d078-4b25-bfc9-4b833c6ebe83.md\",\"sha256\":\"363b5b9049aeb1485f454b14ffa218747f3720f4021a473561a8fabe51d4afd9\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 41,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"c8b72cfa-1768-435e-8c3c-4679a757b459\",\"invocationId\":\"91a39e9c-dc50-46b2-a8b7-37ce99eee62d\",\"outcome\":\"prepared\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source-result-f2f470ad-d078-4b25-bfc9-4b833c6ebe83.md\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 42,
+          "type": "background-lm:waiting_approval",
+          "detail": "{\"type\":\"waiting_approval\",\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"seq\":6,\"at\":\"2026-12-03T04:07:22.832Z\",\"name\":\"source-result-f2f470ad-d078-4b25-bfc9-4b833c6ebe83.md\",\"markdown\":\"The exact synthetic marker found in `source.txt` is:\\n\\n```text\\nSYNTHETIC_LANTERN_ACCEPT\\n```\\n\\n## Sources\\n\\n- [source.txt](<source.txt>) — sha256:f9a817f29f3a3931d1164af638f7f45bd82db91bbf7fb2ed130c7f86315a11d6\\n\\n## Project context lineage\\n\\n- {\\\"sourceId\\\":\\\"56c89ae8-46de-4e23-99b9-f051be3833ec\\\",\\\"projectId\\\":\\\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\\\",\\\"root\\\":\\\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\\\",\\\"path\\\":\\\"source.txt\\\",\\\"sha256\\\":\\\"f9a817f29f3a3931d1164af638f7f45bd82db91bbf7fb2ed130c7f86315a11d6\\\"}\\n\",\"tool\":\"files_create_markdown\",\"resource\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source-result-f2f470ad-d078-4b25-bfc9-4b833c6ebe83.md\",\"actionDigest\":\"faff8a140df29c6e4b0e05c6573e27fcee16b3b31f6f090a022f047bbab17d06\"}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 43,
+          "type": "background:waiting_approval",
+          "detail": "{\"id\":\"ab6f37a3-99c5-4fe0-8509-880d545ea342\",\"occurrenceId\":\"76d0e64b-50be-46d1-8b45-534c67443c63\",\"digest\":\"bfe062fc727439f105796f0baf09f40fd07c988c570182fe4680f0de007cbe95\",\"reason\":\"\"}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 44,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"8550bbfa-87ab-48e8-9ed2-a2a26251bcea\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"c7d9cc29-8a48-4ced-ad61-29bbc5ce74b2\",\"invocationId\":\"91a39e9c-dc50-46b2-a8b7-37ce99eee62d\",\"outcome\":\"cancelled_before_dispatch\",\"detail\":{\"code\":\"BACKGROUND_CHECKPOINT_PARKED\",\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source-result-f2f470ad-d078-4b25-bfc9-4b833c6ebe83.md\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 45,
+          "type": "background-lm:failed",
+          "detail": "{\"type\":\"failed\",\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"seq\":7,\"at\":\"2026-12-03T04:07:22.837Z\",\"code\":\"BACKGROUND_CHECKPOINT_PARKED\"}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 46,
+          "type": "queue:queued",
+          "detail": "{\"id\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"state\":\"queued\",\"at\":1796270842914,\"running\":0}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 47,
+          "type": "queue:running",
+          "detail": "{\"id\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"state\":\"running\",\"at\":1796270842915,\"running\":1}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 48,
+          "type": "background-v1:Run",
+          "detail": "{\"version\":1,\"kind\":\"Run\",\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"0e396965-8092-4105-a9c3-955e1528c974\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"model\":\"qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive\",\"connectionId\":\"lmstudio\",\"contextEpoch\":4,\"capabilityEpoch\":3}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 49,
+          "type": "background-v1:ToolInvocation",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"0e396965-8092-4105-a9c3-955e1528c974\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"ToolInvocation\",\"invocationId\":\"787a24b0-e378-48a6-88fc-35c8c91b38e3\",\"tool\":\"files_create_markdown\",\"args\":{\"name\":\"source-result-f2f470ad-d078-4b25-bfc9-4b833c6ebe83.md\",\"sha256\":\"363b5b9049aeb1485f454b14ffa218747f3720f4021a473561a8fabe51d4afd9\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 50,
+          "type": "background-v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"0e396965-8092-4105-a9c3-955e1528c974\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"c08095bd-948a-42d6-b58e-bb4625f05bec\",\"invocationId\":\"787a24b0-e378-48a6-88fc-35c8c91b38e3\",\"outcome\":\"prepared\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source-result-f2f470ad-d078-4b25-bfc9-4b833c6ebe83.md\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 51,
+          "type": "background-v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"0e396965-8092-4105-a9c3-955e1528c974\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"4509b074-9853-4023-9310-d0c6e345562a\",\"invocationId\":\"787a24b0-e378-48a6-88fc-35c8c91b38e3\",\"outcome\":\"authorized\",\"detail\":{\"sha256\":\"3319d198e8c8477328f63ff2aeb40a723a48eb77613f68db20db17e4786b43c8\",\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source-result-f2f470ad-d078-4b25-bfc9-4b833c6ebe83.md\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 52,
+          "type": "background-v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"0e396965-8092-4105-a9c3-955e1528c974\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"8794016f-2e26-4948-90f1-bb2494ea6d7f\",\"invocationId\":\"787a24b0-e378-48a6-88fc-35c8c91b38e3\",\"outcome\":\"dispatched\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source-result-f2f470ad-d078-4b25-bfc9-4b833c6ebe83.md\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 53,
+          "type": "background-v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"f2f470ad-d078-4b25-bfc9-4b833c6ebe83\",\"sessionId\":\"0e396965-8092-4105-a9c3-955e1528c974\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"13456bb5-5bd8-43aa-8c18-7793c1625602\",\"invocationId\":\"787a24b0-e378-48a6-88fc-35c8c91b38e3\",\"outcome\":\"succeeded\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept/source-result-f2f470ad-d078-4b25-bfc9-4b833c6ebe83.md\",\"sha256\":\"363b5b9049aeb1485f454b14ffa218747f3720f4021a473561a8fabe51d4afd9\"}}"
+        },
+        {
+          "run": "f2f470ad-d078-4b25-bfc9-4b833c6ebe83",
+          "seq": 54,
+          "type": "background:succeeded",
+          "detail": "{\"id\":\"ab6f37a3-99c5-4fe0-8509-880d545ea342\",\"occurrenceId\":\"76d0e64b-50be-46d1-8b45-534c67443c63\",\"digest\":\"bfe062fc727439f105796f0baf09f40fd07c988c570182fe4680f0de007cbe95\",\"reason\":\"\"}"
+        }
+      ],
+      "resultText": "The exact synthetic marker found in `source.txt` is:\n\n```text\nSYNTHETIC_LANTERN_ACCEPT\n```\n\n## Sources\n\n- [source.txt](<source.txt>) — sha256:f9a817f29f3a3931d1164af638f7f45bd82db91bbf7fb2ed130c7f86315a11d6\n\n## Project context lineage\n\n- {\"sourceId\":\"56c89ae8-46de-4e23-99b9-f051be3833ec\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"root\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/accept\",\"path\":\"source.txt\",\"sha256\":\"f9a817f29f3a3931d1164af638f7f45bd82db91bbf7fb2ed130c7f86315a11d6\"}\n",
+      "filePresent": true,
+      "recordedHTTPStatuses": [
+        200,
+        200
+      ]
+    },
+    {
+      "mode": "revoke",
+      "runId": "78397d16-dd60-4816-8145-69612a66a905",
+      "checkpoint": {
+        "id": "5520ce5b-1739-48f9-b12a-1a148d7dab49",
+        "occurrenceId": "3f970dc5-4378-4530-9180-e41fe4d5ce1a",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke",
+        "digest": "58313d213cc231862b11f93f4464af3b6c7746765d780abe3be86c6431ed71b5",
+        "payload": "{\"version\":2,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"model\":\"qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive\",\"definitionRevision\":1,\"scheduledForUTC\":\"2026-12-03T04:06:00.000Z\",\"deadline\":1796285273622,\"epochs\":{\"contextEpoch\":4,\"capabilityEpoch\":3},\"sources\":[{\"sourceId\":\"cdb79178-08f7-455f-b071-da9da3ea750f\",\"rootId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"path\":\"source.txt\",\"sha256\":\"017f519f1138668e1d6447a394dc35633028930c089f618456ea858db4566fb2\",\"dev\":\"16777233\",\"ino\":\"126071135\"}],\"preview\":{\"tool\":\"files_create_markdown\",\"resource\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source-result-78397d16-dd60-4816-8145-69612a66a905.md\",\"name\":\"source-result-78397d16-dd60-4816-8145-69612a66a905.md\",\"markdown\":\"```markdown\\nSYNTHETIC_LANTERN_REVOKE\\n```\\n\\n## Sources\\n\\n- [source.txt](<source.txt>) — sha256:017f519f1138668e1d6447a394dc35633028930c089f618456ea858db4566fb2\\n\\n## Project context lineage\\n\\n- {\\\"sourceId\\\":\\\"cdb79178-08f7-455f-b071-da9da3ea750f\\\",\\\"projectId\\\":\\\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\\\",\\\"root\\\":\\\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\\\",\\\"path\\\":\\\"source.txt\\\",\\\"sha256\\\":\\\"017f519f1138668e1d6447a394dc35633028930c089f618456ea858db4566fb2\\\"}\\n\",\"sha256\":\"8c25941b6775da1c343d2f35444cef0fcbd4a3f470a2f29bfaf1072b1856468c\"}}",
+        "state": "invalidated",
+        "reason": "STALE_SCOPE"
+      },
+      "events": [
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 1,
+          "type": "schedule:origin",
+          "detail": "{\"occurrenceId\":\"3f970dc5-4378-4530-9180-e41fe4d5ce1a\",\"scheduleId\":\"f4917419-e01c-4814-aad6-5acfa4d59c36\",\"scheduledForUTC\":\"2026-12-03T04:06:00.000Z\",\"definitionRevision\":1,\"deadline\":1796285160000,\"missedCount\":0,\"timezone\":\"UTC\",\"localDate\":\"2026-12-03\",\"localTime\":\"04:06\",\"offsetMinutes\":0}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 2,
+          "type": "schedule:queued",
+          "detail": "{\"occurrenceId\":\"3f970dc5-4378-4530-9180-e41fe4d5ce1a\",\"scheduleId\":\"f4917419-e01c-4814-aad6-5acfa4d59c36\",\"scheduledForUTC\":\"2026-12-03T04:06:00.000Z\",\"reason\":\"\",\"at\":1796270873616}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 3,
+          "type": "queue:queued",
+          "detail": "{\"id\":\"78397d16-dd60-4816-8145-69612a66a905\",\"state\":\"queued\",\"at\":1796270873617,\"running\":0}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 4,
+          "type": "queue:running",
+          "detail": "{\"id\":\"78397d16-dd60-4816-8145-69612a66a905\",\"state\":\"running\",\"at\":1796270873618,\"running\":1}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 5,
+          "type": "schedule:started",
+          "detail": "{\"occurrenceId\":\"3f970dc5-4378-4530-9180-e41fe4d5ce1a\",\"scheduleId\":\"f4917419-e01c-4814-aad6-5acfa4d59c36\",\"scheduledForUTC\":\"2026-12-03T04:06:00.000Z\",\"at\":1796270873622,\"deadline\":1796285160000}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 6,
+          "type": "v1:Run",
+          "detail": "{\"version\":1,\"kind\":\"Run\",\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"model\":\"qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive\",\"connectionId\":\"lmstudio\",\"contextEpoch\":4,\"capabilityEpoch\":3}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 7,
+          "type": "v1:ToolInvocation",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"ToolInvocation\",\"invocationId\":\"b54ccce8-2f3d-4e7c-a14c-92d9676d56b8\",\"tool\":\"files_read\",\"args\":{\"path\":\"source.txt\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 8,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"1017f1ff-e824-458b-b103-888716c97738\",\"invocationId\":\"b54ccce8-2f3d-4e7c-a14c-92d9676d56b8\",\"outcome\":\"prepared\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source.txt\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 9,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"a1f2211b-eaeb-4f60-92b5-9b1aec371298\",\"invocationId\":\"b54ccce8-2f3d-4e7c-a14c-92d9676d56b8\",\"outcome\":\"authorized\",\"detail\":{\"sha256\":\"837dc72852d2e0d137531deae9d86d48ec0943098e9df803235a5a972e70981c\",\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source.txt\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 10,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"0ec28e94-2a6d-4c35-a33a-380008c841cf\",\"invocationId\":\"b54ccce8-2f3d-4e7c-a14c-92d9676d56b8\",\"outcome\":\"dispatched\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source.txt\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 11,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"a10f0128-d474-40f6-b79f-1918bf902574\",\"invocationId\":\"b54ccce8-2f3d-4e7c-a14c-92d9676d56b8\",\"outcome\":\"succeeded\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source.txt\",\"sha256\":\"017f519f1138668e1d6447a394dc35633028930c089f618456ea858db4566fb2\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 12,
+          "type": "background-lm:context_assembled",
+          "detail": "{\"type\":\"context_assembled\",\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"seq\":1,\"at\":\"2026-12-03T04:07:53.636Z\",\"lineage\":[{\"sourceId\":\"cdb79178-08f7-455f-b071-da9da3ea750f\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"root\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"path\":\"source.txt\",\"sha256\":\"017f519f1138668e1d6447a394dc35633028930c089f618456ea858db4566fb2\"}]}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 13,
+          "type": "background-lm:preparing",
+          "detail": "{\"type\":\"preparing\",\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"seq\":2,\"at\":\"2026-12-03T04:07:53.636Z\"}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 14,
+          "type": "v1:ToolInvocation",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"ToolInvocation\",\"invocationId\":\"9c80c955-4593-42d8-82eb-915fd58ad391\",\"tool\":\"files_read\",\"args\":{\"path\":\"source.txt\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 15,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"746a804a-5669-4a16-bea9-bae175f425eb\",\"invocationId\":\"9c80c955-4593-42d8-82eb-915fd58ad391\",\"outcome\":\"prepared\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source.txt\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 16,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"faeb1983-ac7b-478b-8a3a-584ef28fd6f0\",\"invocationId\":\"9c80c955-4593-42d8-82eb-915fd58ad391\",\"outcome\":\"authorized\",\"detail\":{\"sha256\":\"ee2a1c500e8be93fced9349914ed342c9632883b3589e57f630ab69ca9fc75db\",\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source.txt\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 17,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"123f96f9-0469-4601-8da2-81d10774ec3e\",\"invocationId\":\"9c80c955-4593-42d8-82eb-915fd58ad391\",\"outcome\":\"dispatched\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source.txt\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 18,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"ed78af1b-940b-49aa-b52d-177905da1a15\",\"invocationId\":\"9c80c955-4593-42d8-82eb-915fd58ad391\",\"outcome\":\"succeeded\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source.txt\",\"sha256\":\"017f519f1138668e1d6447a394dc35633028930c089f618456ea858db4566fb2\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 19,
+          "type": "background-lm:running",
+          "detail": "{\"type\":\"running\",\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"seq\":3,\"at\":\"2026-12-03T04:07:53.646Z\",\"model\":\"qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive\"}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 20,
+          "type": "v1:ToolInvocation",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"ToolInvocation\",\"invocationId\":\"1b982fa9-1d15-4c32-8087-7d3a1b9be5c1\",\"tool\":\"files_read\",\"args\":{\"path\":\"source.txt\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 21,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"e36141f9-2d74-4c54-88ee-eec490965ed3\",\"invocationId\":\"1b982fa9-1d15-4c32-8087-7d3a1b9be5c1\",\"outcome\":\"prepared\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source.txt\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 22,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"042f2d68-4eba-426d-b527-5bbff2ededda\",\"invocationId\":\"1b982fa9-1d15-4c32-8087-7d3a1b9be5c1\",\"outcome\":\"authorized\",\"detail\":{\"sha256\":\"65e815ddf36a146966346c78fdf2359bef6d3d5b5bbd70a7999e656ab42855fb\",\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source.txt\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 23,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"5e067d14-576c-455f-970b-0505eb59c566\",\"invocationId\":\"1b982fa9-1d15-4c32-8087-7d3a1b9be5c1\",\"outcome\":\"dispatched\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source.txt\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 24,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"68e1a87f-f8e6-42a5-baca-9d739e2361d4\",\"invocationId\":\"1b982fa9-1d15-4c32-8087-7d3a1b9be5c1\",\"outcome\":\"succeeded\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source.txt\",\"sha256\":\"017f519f1138668e1d6447a394dc35633028930c089f618456ea858db4566fb2\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 25,
+          "type": "v1:ToolInvocation",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"ToolInvocation\",\"invocationId\":\"696c68ac-edf7-4f10-a35b-c980453e239d\",\"tool\":\"files_read\",\"args\":{\"path\":\"source.txt\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 26,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"fe4649dd-9a9a-4b66-a8f7-f82b597c8edc\",\"invocationId\":\"696c68ac-edf7-4f10-a35b-c980453e239d\",\"outcome\":\"prepared\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source.txt\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 27,
+          "type": "v1:AdapterEvent",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"AdapterEvent\",\"eventId\":\"b10b2ed0-d313-4373-a9ab-18ceb50085c4\",\"seq\":1,\"at\":\"2026-12-03T04:07:57.381Z\",\"type\":\"tool_call_requested\",\"payload\":{\"callId\":\"yG9sFW9SRT7q9TduQBIV53laUlBlEY4X\",\"invocationId\":\"696c68ac-edf7-4f10-a35b-c980453e239d\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 28,
+          "type": "background-lm:tool_requested",
+          "detail": "{\"type\":\"tool_requested\",\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"seq\":4,\"at\":\"2026-12-03T04:07:57.382Z\",\"name\":\"files_read\",\"callId\":\"yG9sFW9SRT7q9TduQBIV53laUlBlEY4X\"}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 29,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"c337178a-4db2-4618-8b42-ce3ed63d8c66\",\"invocationId\":\"696c68ac-edf7-4f10-a35b-c980453e239d\",\"outcome\":\"authorized\",\"detail\":{\"sha256\":\"2e9b2689d3a3c40681674a22685f057910354990da25737fd0c3bfbf31c75f27\",\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source.txt\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 30,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"b2c8afd0-87d3-496c-964e-58ea6da74a1d\",\"invocationId\":\"696c68ac-edf7-4f10-a35b-c980453e239d\",\"outcome\":\"dispatched\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source.txt\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 31,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"2447449f-df63-4935-9252-22a532ec5199\",\"invocationId\":\"696c68ac-edf7-4f10-a35b-c980453e239d\",\"outcome\":\"succeeded\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source.txt\",\"sha256\":\"017f519f1138668e1d6447a394dc35633028930c089f618456ea858db4566fb2\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 32,
+          "type": "v1:AdapterEvent",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"AdapterEvent\",\"eventId\":\"4ff17b3c-5bc1-4040-b4e7-18c308d62d7e\",\"seq\":2,\"at\":\"2026-12-03T04:07:57.391Z\",\"type\":\"tool_result\",\"payload\":{\"invocationId\":\"696c68ac-edf7-4f10-a35b-c980453e239d\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 33,
+          "type": "background-lm:tool_succeeded",
+          "detail": "{\"type\":\"tool_succeeded\",\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"seq\":5,\"at\":\"2026-12-03T04:07:57.391Z\",\"name\":\"files_read\",\"callId\":\"yG9sFW9SRT7q9TduQBIV53laUlBlEY4X\",\"path\":\"source.txt\",\"sha256\":\"017f519f1138668e1d6447a394dc35633028930c089f618456ea858db4566fb2\"}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 34,
+          "type": "v1:ToolInvocation",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"ToolInvocation\",\"invocationId\":\"466c838c-4d25-4fa7-8f21-88473248e097\",\"tool\":\"files_read\",\"args\":{\"path\":\"source.txt\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 35,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"ec3c592e-81da-4b4d-86b3-df09fad03e87\",\"invocationId\":\"466c838c-4d25-4fa7-8f21-88473248e097\",\"outcome\":\"prepared\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source.txt\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 36,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"7e97cd69-3e53-4d5e-a503-e601941bfcfb\",\"invocationId\":\"466c838c-4d25-4fa7-8f21-88473248e097\",\"outcome\":\"authorized\",\"detail\":{\"sha256\":\"96ae85360abd4ca378942f1d2eab7b7ffd87aa574bdf39d1a4171b21e85785d2\",\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source.txt\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 37,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"cac288aa-1b03-448d-b52c-8d3383982aec\",\"invocationId\":\"466c838c-4d25-4fa7-8f21-88473248e097\",\"outcome\":\"dispatched\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source.txt\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 38,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"3d753a21-05f1-438a-a500-70a50711affb\",\"invocationId\":\"466c838c-4d25-4fa7-8f21-88473248e097\",\"outcome\":\"succeeded\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source.txt\",\"sha256\":\"017f519f1138668e1d6447a394dc35633028930c089f618456ea858db4566fb2\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 39,
+          "type": "v1:AdapterEvent",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"AdapterEvent\",\"eventId\":\"a01db5f8-c30b-4ea3-8323-2b55f8d3cf3f\",\"seq\":3,\"at\":\"2026-12-03T04:08:00.721Z\",\"type\":\"provider_completed\",\"payload\":{}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 40,
+          "type": "v1:ToolInvocation",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"ToolInvocation\",\"invocationId\":\"8578861b-2da1-4302-8ebe-b883c5313861\",\"tool\":\"files_create_markdown\",\"args\":{\"name\":\"source-result-78397d16-dd60-4816-8145-69612a66a905.md\",\"sha256\":\"8c25941b6775da1c343d2f35444cef0fcbd4a3f470a2f29bfaf1072b1856468c\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 41,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"40ba9539-7aee-433d-8e5c-ffd288a9a874\",\"invocationId\":\"8578861b-2da1-4302-8ebe-b883c5313861\",\"outcome\":\"prepared\",\"detail\":{\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source-result-78397d16-dd60-4816-8145-69612a66a905.md\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 42,
+          "type": "background-lm:waiting_approval",
+          "detail": "{\"type\":\"waiting_approval\",\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"seq\":6,\"at\":\"2026-12-03T04:08:00.729Z\",\"name\":\"source-result-78397d16-dd60-4816-8145-69612a66a905.md\",\"markdown\":\"```markdown\\nSYNTHETIC_LANTERN_REVOKE\\n```\\n\\n## Sources\\n\\n- [source.txt](<source.txt>) — sha256:017f519f1138668e1d6447a394dc35633028930c089f618456ea858db4566fb2\\n\\n## Project context lineage\\n\\n- {\\\"sourceId\\\":\\\"cdb79178-08f7-455f-b071-da9da3ea750f\\\",\\\"projectId\\\":\\\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\\\",\\\"root\\\":\\\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\\\",\\\"path\\\":\\\"source.txt\\\",\\\"sha256\\\":\\\"017f519f1138668e1d6447a394dc35633028930c089f618456ea858db4566fb2\\\"}\\n\",\"tool\":\"files_create_markdown\",\"resource\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source-result-78397d16-dd60-4816-8145-69612a66a905.md\",\"actionDigest\":\"57b2970cc3457a2660a3e4921daeeaba61018868564f12261b8cb75f32c8b9e0\"}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 43,
+          "type": "background:waiting_approval",
+          "detail": "{\"id\":\"5520ce5b-1739-48f9-b12a-1a148d7dab49\",\"occurrenceId\":\"3f970dc5-4378-4530-9180-e41fe4d5ce1a\",\"digest\":\"58313d213cc231862b11f93f4464af3b6c7746765d780abe3be86c6431ed71b5\",\"reason\":\"\"}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 44,
+          "type": "v1:Receipt",
+          "detail": "{\"version\":1,\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"sessionId\":\"0193ae99-e782-46a5-a429-253b846e16e6\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke\",\"contextEpoch\":4,\"capabilityEpoch\":3,\"kind\":\"Receipt\",\"receiptId\":\"ca849b92-71a7-41b7-8197-a27d922040c3\",\"invocationId\":\"8578861b-2da1-4302-8ebe-b883c5313861\",\"outcome\":\"cancelled_before_dispatch\",\"detail\":{\"code\":\"BACKGROUND_CHECKPOINT_PARKED\",\"path\":\"/Users/apetrenko/.hermes/cache/scratch/background-live-ObQkjd/revoke/source-result-78397d16-dd60-4816-8145-69612a66a905.md\"}}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 45,
+          "type": "background-lm:failed",
+          "detail": "{\"type\":\"failed\",\"runId\":\"78397d16-dd60-4816-8145-69612a66a905\",\"seq\":7,\"at\":\"2026-12-03T04:08:00.736Z\",\"code\":\"BACKGROUND_CHECKPOINT_PARKED\"}"
+        },
+        {
+          "run": "78397d16-dd60-4816-8145-69612a66a905",
+          "seq": 46,
+          "type": "background:invalidated",
+          "detail": "{\"id\":\"5520ce5b-1739-48f9-b12a-1a148d7dab49\",\"occurrenceId\":\"3f970dc5-4378-4530-9180-e41fe4d5ce1a\",\"digest\":\"58313d213cc231862b11f93f4464af3b6c7746765d780abe3be86c6431ed71b5\",\"reason\":\"STALE_SCOPE\"}"
+        }
+      ],
+      "resultText": null,
+      "filePresent": false,
+      "recordedHTTPStatuses": [
+        200,
+        200
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "input": "/Users/apetrenko/dev/VardoAI/docs/reports/RELEASE_SEQUENTIAL.json",
+  "inputSHA256": "3ae11e1b6957ad5733a9d136a228633ae74a5ff80ed1f7af8d55b1ff908d1c9e",
+  "archiveHash": "908b8626066bcbe1940f348fabd0b441f548a64eb0a30e49e9b61edd3b74cde2",
+  "counts": {
+    "cases": 9,
+    "completedRuns": 2,
+    "requests": 14,
+    "terminalEffects": 2,
+    "mcpCalls": 0
+  },
+  "scope": "sequential-only",
+  "protectedMCP": "NOT_RUN_EXPLICIT_SCOPE",
+  "sequentialToolPairs": [
+    {
+      "runId": "ca7f825e-9079-41b2-893b-34979916b15b",
+      "readCallId": "BAtTtirEDiuWYjTymqgonGo4YcyjD3lQ",
+      "readInvocationId": "3968ff79-3c15-431f-ae67-33983ae925df",
+      "diagnosticCallId": "aIUhW7o4q0I9ay7gi3rQjgwi5IKqh93f",
+      "sourceSHA256": "3b3d7cfed0cdfa82a1018c0078d4e576c7f70d42832c65daea9c23a17c0ab12f"
+    },
+    {
+      "runId": "512bb1af-ddc8-4842-b0cc-d01afaaee60f",
+      "readCallId": "QnqV0JfZKw1YOxju4mI5EXhihX6KIGOw",
+      "readInvocationId": "83a314b3-faac-4f4f-9621-518a3233bec9",
+      "diagnosticCallId": "E0rVqpOkuRPRL0nytrVQg4Bw7uFB9fM9",
+      "sourceSHA256": "3b3d7cfed0cdfa82a1018c0078d4e576c7f70d42832c65daea9c23a17c0ab12f"
+    }
+  ],
+  "independentReadback": {
+    "SQLite": true,
+    "artifactHashesAndIdentities": true,
+    "providerWireAndToolResults": true,
+    "successReceipts": true,
+    "packagedSourcesAndPhysicalWorkers": true
+  },
+  "newProviderRequests": 0,
+  "observedAt": "2026-12-03T04:08:51.065Z"
+}

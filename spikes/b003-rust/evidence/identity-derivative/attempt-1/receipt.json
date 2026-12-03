@@ -1,0 +1,106 @@
+{
+  "commit": "fcff6f6317b59220fa4a928b10c8f75cc706960d",
+  "archive_sha256": "3547775bd9c766d6526bcfb506248b1deadbbde79dc456028825e77c75f80f52",
+  "derivative": "/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/identity-derivative/codex-fcff6f6317b59220fa4a928b10c8f75cc706960d",
+  "toolchain": "1.99.1",
+  "runtime_status": "BLOCKED_HOST_TYPECHECK",
+  "steps": [
+    {
+      "argv": [
+        "/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/cargo/bin/rustc",
+        "--version",
+        "--verbose"
+      ],
+      "status": "EXITED",
+      "returncode": 0,
+      "seconds": 0.325,
+      "log": "/Users/apetrenko/dev/VardoAI/spikes/b003-rust/evidence/identity-derivative/rust-version.log",
+      "log_sha256": "e003fd3d385fcd0de16bc6b049124efb20207831dd810fd4ab39ff079bbb12a5"
+    },
+    {
+      "argv": [
+        "/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/cargo/bin/cargo",
+        "build",
+        "--locked",
+        "-p",
+        "codex-core",
+        "--lib"
+      ],
+      "status": "EXITED",
+      "returncode": 0,
+      "seconds": 453.293,
+      "log": "/Users/apetrenko/dev/VardoAI/spikes/b003-rust/evidence/identity-derivative/baseline-build.log",
+      "log_sha256": "d4f72b6a25a3ef9f507db7178c0a991d96e8d99874a2b1b4ef44f5fcd0ce5edb"
+    },
+    {
+      "argv": [
+        "/Users/apetrenko/.hermes/cache/scratch/b003-rust-c_klyfpf/cargo/bin/cargo",
+        "check",
+        "--locked",
+        "-p",
+        "codex-core",
+        "--example",
+        "b003_vardo"
+      ],
+      "status": "EXITED",
+      "returncode": 101,
+      "seconds": 219.894,
+      "log": "/Users/apetrenko/dev/VardoAI/spikes/b003-rust/evidence/identity-derivative/host-check.log",
+      "log_sha256": "1e0b810dbe3a2d0a4653223f92e1b7319262f8e11e442a799d0683e67e2d80cf"
+    }
+  ],
+  "graph": {
+    "packages": 1502,
+    "workspace_identities_normalized": 178,
+    "external_packages_unchanged": 1324,
+    "registry_checksums_unchanged": 1310,
+    "git_sources_revisions_unchanged": [
+      "git+https://github.com/openai-oss-forks/crossterm?rev=37ca4a27a9424ec5dbe6451f48c339d7b45f8d63#37ca4a27a9424ec5dbe6451f48c339d7b45f8d63",
+      "git+https://github.com/hyperium/h3?rev=e07e69412876f7e26f026bd75a48b2704d8c8283#e07e69412876f7e26f026bd75a48b2704d8c8283",
+      "git+https://github.com/hyperium/h3?rev=e07e69412876f7e26f026bd75a48b2704d8c8283#e07e69412876f7e26f026bd75a48b2704d8c8283",
+      "git+https://github.com/microsoft/mxc?rev=c66201839d63cae2239db5e92f1f1d6076cf5181#c66201839d63cae2239db5e92f1f1d6076cf5181",
+      "git+https://github.com/helix-editor/nucleo.git?rev=4253de9faabb4e5c6d81d946a5e35a90f87347ee#4253de9faabb4e5c6d81d946a5e35a90f87347ee",
+      "git+https://github.com/helix-editor/nucleo.git?rev=4253de9faabb4e5c6d81d946a5e35a90f87347ee#4253de9faabb4e5c6d81d946a5e35a90f87347ee",
+      "git+https://github.com/modelcontextprotocol/rust-sdk?rev=b11a40d889e022087d7f2b8cd23aa28e19ceaf5b#b11a40d889e022087d7f2b8cd23aa28e19ceaf5b",
+      "git+https://github.com/modelcontextprotocol/rust-sdk?rev=b11a40d889e022087d7f2b8cd23aa28e19ceaf5b#b11a40d889e022087d7f2b8cd23aa28e19ceaf5b",
+      "git+https://github.com/dzbarsky/rules_rust?rev=b56cbaa8465e74127f1ea216f813cd377295ad81#b56cbaa8465e74127f1ea216f813cd377295ad81",
+      "git+https://github.com/transact-rs/sqlx?rev=10462fa4414c6c7f1ed1d39bb31678e3b726878c#10462fa4414c6c7f1ed1d39bb31678e3b726878c",
+      "git+https://github.com/transact-rs/sqlx?rev=10462fa4414c6c7f1ed1d39bb31678e3b726878c#10462fa4414c6c7f1ed1d39bb31678e3b726878c",
+      "git+https://github.com/openai-oss-forks/tokio-tungstenite?rev=7a920470d62138955446b64220c7609e46ad770e#7a920470d62138955446b64220c7609e46ad770e",
+      "git+https://github.com/openai-oss-forks/tungstenite-rs?rev=e19950ef7828cb311e6d51a6bedcebf0192e055c#e19950ef7828cb311e6d51a6bedcebf0192e055c",
+      "git+https://github.com/openai-oss-forks/rusty_v8.git?rev=90a65f887a0c0f048f3784afbcb320b373c8a2e0#90a65f887a0c0f048f3784afbcb320b373c8a2e0"
+    ],
+    "dependency_edges_unchanged": 7723,
+    "external_target_edges_unchanged": 6448,
+    "normalized_resolved_graph_sha256": "cab89401dba36ed75155eb986af595dcdac13ff0a9719c1e389467b0824781d2",
+    "all_nonidentity_fields_exactly_equal": true
+  },
+  "lock_pristine_sha256": "c21a4090190f1c6f104374338d2d680066c66ef60e8aa5fdad395b441f71274d",
+  "lock_normalized_sha256": "46d493554856d63a6f1b9bd434165a4e458669c510dbcebda7d5c5a2fdb27318",
+  "manifest_sha256": "0005dbd2f42129ea448b7cfbcc040b95173f785276043d38aef01d297363169d",
+  "diff_sha256": "dd92e05fedf9e2498f156e48a823fd08c6c4158cd62b3acfe542d3f1e4e5479d",
+  "original_regular_files": 10511,
+  "changed_original_files": [
+    "codex-rs/Cargo.lock"
+  ],
+  "source_manifest_sha256": "7615db3f96764500bd80a3c0a438bdf488602f6ebae091263a32193daff86da5",
+  "evidence_sha256": {
+    "identity-tests.log": "921b60a7fd52e978fbb551cacd29df2d6708879400278e1fcc70fceeb0c6f8e0",
+    "Cargo.lock.identity-only.diff": "dd92e05fedf9e2498f156e48a823fd08c6c4158cd62b3acfe542d3f1e4e5479d",
+    "runner-tests.log": "41d12405e467720a6976611d921d88d5cba6d3b4623f7bdd8dd6afbd30bea611",
+    "rust-version.log": "e003fd3d385fcd0de16bc6b049124efb20207831dd810fd4ab39ff079bbb12a5",
+    "product-tests.log": "a41c88894fadace94d8808afaebeb6ea14d72590b47554411c4256e494887aae",
+    "driver-tests.json": "3795a86b86299599b957e82e7afc8d1c969e4d4bf2833573c62511f36d66d4f5",
+    "product-tests.initial-missing-scratch.json": "a84907d81603b7724990ea1ef535ca60e239023b77c9706cd64351d95f0c9654",
+    "baseline-build.log": "d4f72b6a25a3ef9f507db7178c0a991d96e8d99874a2b1b4ef44f5fcd0ce5edb",
+    "Cargo.lock.pristine": "c21a4090190f1c6f104374338d2d680066c66ef60e8aa5fdad395b441f71274d",
+    "identity-tests.initial-isolated-import-failure.log": "b7bf11ca1914c99ccd7974796c099d921a887db83f526a54b1bbc843e3404a7d",
+    "Cargo.toml.pristine": "0005dbd2f42129ea448b7cfbcc040b95173f785276043d38aef01d297363169d",
+    "Cargo.lock.normalized": "46d493554856d63a6f1b9bd434165a4e458669c510dbcebda7d5c5a2fdb27318",
+    "host-check.log": "1e0b810dbe3a2d0a4653223f92e1b7319262f8e11e442a799d0683e67e2d80cf",
+    "product-tests.json": "ab1f5a0ef058a467a48d77ac1e06b41cd82aef9cdd6a47639000e484be558126",
+    "product-tests.initial-missing-scratch.log": "a543fc68dd6293847a9516b991f9236f78c426dcfecdcd6339aed8be72faa4e9"
+  },
+  "host_sha256": "5a7cdc3f65b98a92d295503e1ebb074ef7a20ca1cf5a38b11e2bdd47aa7810d5",
+  "driver_sha256": "4aac86bda719d90110653c414670a3b4bc8944c74afc0555e0fefb6190a91ef9"
+}

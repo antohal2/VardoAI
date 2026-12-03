@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "/opt/homebrew/bin/node",
+    "--test",
+    "--test-timeout=45000",
+    "tests/documents.test.mjs",
+    "tests/live-documents.test.mjs"
+  ],
+  "status": "EXITED",
+  "returncode": 0,
+  "counts": {
+    "tests": 31,
+    "suites": 0,
+    "pass": 31,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "log_sha256": "c052bb48bdb62280cc56f7ebb011bdadbb43bed4ee5d4fd3f872ee6bea4f085f",
+  "host_executed": false
+}

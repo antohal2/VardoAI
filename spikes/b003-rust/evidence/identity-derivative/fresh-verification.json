@@ -1,0 +1,61 @@
+{
+  "status": "PASS_TESTS_AND_EVIDENCE_CHECKS",
+  "product_suite": {
+    "tests": 428,
+    "pass": 428,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "product_command": {
+    "argv": [
+      "/opt/homebrew/bin/npm",
+      "run",
+      "test"
+    ],
+    "status": "EXITED",
+    "returncode": 0,
+    "seconds": 30.587,
+    "log": "/Users/apetrenko/dev/VardoAI/spikes/b003-rust/evidence/identity-derivative/product-tests-fresh.log",
+    "log_sha256": "9389cb75261e414614eb034eed3a63dbfd21a08d6193826a1d4eeed2da917557"
+  },
+  "python_checks": [
+    {
+      "argv": [
+        "/opt/homebrew/bin/python3.11",
+        "-B",
+        "/Users/apetrenko/dev/VardoAI/spikes/b003-rust/test_identity.py"
+      ],
+      "status": "EXITED",
+      "returncode": 0,
+      "seconds": 0.076,
+      "log": "/Users/apetrenko/dev/VardoAI/spikes/b003-rust/evidence/identity-derivative/identity-tests-fresh.log",
+      "log_sha256": "921b60a7fd52e978fbb551cacd29df2d6708879400278e1fcc70fceeb0c6f8e0"
+    },
+    {
+      "argv": [
+        "/opt/homebrew/bin/python3.11",
+        "-B",
+        "/Users/apetrenko/dev/VardoAI/spikes/b003-rust/test_runner.py"
+      ],
+      "status": "EXITED",
+      "returncode": 0,
+      "seconds": 0.111,
+      "log": "/Users/apetrenko/dev/VardoAI/spikes/b003-rust/evidence/identity-derivative/runner-tests-fresh.log",
+      "log_sha256": "52ef83b0fa11a3a8185d04a8be40806b4f1f0213bf862e61abef4d0902929a0d"
+    }
+  ],
+  "derivative_evidence": "VERIFIED_DERIVATIVE_EVIDENCE",
+  "runtime_status": "FAILED_OR_BLOCKED_RUNTIME",
+  "code_sha256": {
+    "run.py": "05777e080b6094a3ac0f09ebc1c12e477b4a9e4f6e8785c670c171980d3a3ef7",
+    "identity_derivative.py": "ea3dfca9f77fe88b9544f90431de64189d18afe59046f141bb0a5ec6229a3341",
+    "host.rs": "648b803e81e2ccc514befaa686ceba6e266c6a51e992b6e9878404a3672e134b",
+    "runtime.sb": "498fece5cabfbc8553476fc7084a0df0d44b2a8c11894c87fae73f699799f9e7",
+    "test_identity.py": "2aca380cae9a9edeb81585bc59e6e0d9841008dbe3a924d89d963ff51fdac993",
+    "verify_identity.py": "0e927dc92034a0272e390399b247dca8230f9d8a6d3b183e3b666780bcbccf88"
+  },
+  "B003": "OPEN",
+  "subscription_gate": "OPEN",
+  "product_gate": "OPEN"
+}

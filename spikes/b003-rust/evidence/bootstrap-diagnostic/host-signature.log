@@ -1,0 +1,23 @@
+Executable=<SCRATCH>/target/debug/examples/b003_vardo
+Identifier=b003_vardo-bf4fdbe83c766ad5
+Format=Mach-O thin (arm64)
+CodeDirectory v=20400 size=4220600 flags=0x20002(adhoc,linker-signed) hashes=131890+0 location=embedded
+VersionPlatform=1
+VersionMin=720896
+VersionSDK=1769984
+Hash type=sha256 size=32
+CandidateCDHash sha256=08b19c87e9e7f931d692f6310e394c8912405305
+CandidateCDHashFull sha256=08b19c87e9e7f931d692f6310e394c89124053056318d21a1ddd25d5c29a87df
+Hash choices=sha256
+CMSDigest=08b19c87e9e7f931d692f6310e394c89124053056318d21a1ddd25d5c29a87df
+CMSDigestType=2
+Executable Segment base=0
+Executable Segment limit=214548480
+Executable Segment flags=0x1
+Page size=4096
+CDHash=08b19c87e9e7f931d692f6310e394c8912405305
+Signature=adhoc
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources=none
+Internal requirements=none

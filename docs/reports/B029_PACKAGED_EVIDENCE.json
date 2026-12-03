@@ -1,0 +1,380 @@
+{
+  "status": "PASS",
+  "scope": "B029 definitions only; NOT scheduler execution",
+  "observedAt": "2026-12-02T16:13:32.217Z",
+  "root": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6",
+  "screenshot": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/B029-schedule-editor.png",
+  "screenshotHash": "553a23f81a6c7599af2e807a5937ba0942c2852a2e92ca0a9acce16d6c85bf95",
+  "executablePath": "/Users/apetrenko/dev/VardoAI/dist/VardoAI-darwin-arm64/VardoAI.app/Contents/MacOS/VardoAI",
+  "archiveHash": "e6268ef0fb36ae8b23ab54624582c89831cebd78786ae298b68cccbf03f3062a",
+  "packaged": {
+    "core/schedule-rules.cjs": "a072d5c994080cfb92695c5f840246090762c3d3f0bef34f9336285dcad0ea1c",
+    "desktop/schedules-schema.cjs": "1c1c1e7abcf14844d681c82e8e501bf4a16058cc62ef4575963682ba708dc7fa",
+    "desktop/storage-schema.cjs": "b53a733282604698851eabf9da554481ecb5aa2eba5f65240deab03d4e4be506",
+    "desktop/store.cjs": "71eb2a4ab94d5b0f9529c1966cdf0d8e4cece5683055bf11814c554b0da65ef5",
+    "desktop/main.cjs": "2f7cf5a9d9834ae354651ee2c485a25dce205286c17700ca42f846ec7368dbee",
+    "desktop/preload.cjs": "56bce6af844f8375a9cfb93481994d9780fc50252a4ebbcfeb2cdbc690686d4c",
+    "desktop/index.html": "477b56cbb7e45a231d2941d7d2731bd060b3054af569ff8397110f745582923c",
+    "desktop/schedule-ui.js": "f9e20d1db0cf1db533b419d9fc86a1461778d6cd4c9ab6c6faba33fe978ac855",
+    "desktop/ui.js": "210d2ff6d452900469a858dbc8791b1bea7467020b1662711de3be3f901b8baf"
+  },
+  "cases": [
+    {
+      "label": "real-UI-all-four-recurrences-explicit-zone",
+      "snapshots": [
+        {
+          "id": "8a62539b-d299-4835-9d5c-4769259770d2",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+          "definitionRevision": 1,
+          "definition": {
+            "recurrence": "once",
+            "date": "2026-12-01",
+            "time": "08:00",
+            "timezone": "Asia/Novosibirsk",
+            "weekdays": [],
+            "enabled": true,
+            "prompt": "SYNTHETIC once",
+            "connection": "lmstudio",
+            "model": "synthetic-model",
+            "tools": [],
+            "missedPolicy": "coalesce_latest",
+            "maxLateness": 14400000
+          },
+          "nextDue": {
+            "scheduledForUTC": "2026-12-01T01:00:00.000Z",
+            "localDate": "2026-12-01",
+            "localTime": "08:00",
+            "timezone": "Asia/Novosibirsk",
+            "offsetMinutes": 420
+          },
+          "savedAt": 1796083200000
+        },
+        {
+          "id": "597b9da2-d58c-4241-bc63-3513f4aa0a6b",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+          "definitionRevision": 1,
+          "definition": {
+            "recurrence": "daily",
+            "date": null,
+            "time": "08:00",
+            "timezone": "Asia/Novosibirsk",
+            "weekdays": [],
+            "enabled": true,
+            "prompt": "SYNTHETIC daily",
+            "connection": "lmstudio",
+            "model": "synthetic-model",
+            "tools": [],
+            "missedPolicy": "coalesce_latest",
+            "maxLateness": 14400000
+          },
+          "nextDue": {
+            "scheduledForUTC": "2026-12-01T01:00:00.000Z",
+            "localDate": "2026-12-01",
+            "localTime": "08:00",
+            "timezone": "Asia/Novosibirsk",
+            "offsetMinutes": 420
+          },
+          "savedAt": 1796083200000
+        },
+        {
+          "id": "0be9b01b-981b-4098-9116-121864f7b056",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+          "definitionRevision": 1,
+          "definition": {
+            "recurrence": "weekdays",
+            "date": null,
+            "time": "08:00",
+            "timezone": "Asia/Novosibirsk",
+            "weekdays": [],
+            "enabled": true,
+            "prompt": "SYNTHETIC weekdays",
+            "connection": "lmstudio",
+            "model": "synthetic-model",
+            "tools": [],
+            "missedPolicy": "coalesce_latest",
+            "maxLateness": 14400000
+          },
+          "nextDue": {
+            "scheduledForUTC": "2026-12-01T01:00:00.000Z",
+            "localDate": "2026-12-01",
+            "localTime": "08:00",
+            "timezone": "Asia/Novosibirsk",
+            "offsetMinutes": 420
+          },
+          "savedAt": 1796083200000
+        },
+        {
+          "id": "b45fde3c-a0df-406e-aa44-33f729c50f00",
+          "projectId": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+          "definitionRevision": 1,
+          "definition": {
+            "recurrence": "selected_weekdays",
+            "date": null,
+            "time": "08:00",
+            "timezone": "Asia/Novosibirsk",
+            "weekdays": [
+              3,
+              7
+            ],
+            "enabled": true,
+            "prompt": "SYNTHETIC selected_weekdays",
+            "connection": "lmstudio",
+            "model": "synthetic-model",
+            "tools": [],
+            "missedPolicy": "coalesce_latest",
+            "maxLateness": 14400000
+          },
+          "nextDue": {
+            "scheduledForUTC": "2026-12-02T01:00:00.000Z",
+            "localDate": "2026-12-02",
+            "localTime": "08:00",
+            "timezone": "Asia/Novosibirsk",
+            "offsetMinutes": 420
+          },
+          "savedAt": 1796083200000
+        }
+      ]
+    },
+    {
+      "label": "edit-future-from-save-no-replay-and-stale-revision-rejected",
+      "edited": {
+        "id": "597b9da2-d58c-4241-bc63-3513f4aa0a6b",
+        "projectId": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+        "definitionRevision": 2,
+        "definition": {
+          "recurrence": "daily",
+          "date": null,
+          "time": "09:00",
+          "timezone": "Asia/Novosibirsk",
+          "weekdays": [],
+          "enabled": true,
+          "prompt": "SYNTHETIC daily",
+          "connection": "lmstudio",
+          "model": "synthetic-model",
+          "tools": [],
+          "missedPolicy": "coalesce_latest",
+          "maxLateness": 14400000
+        },
+        "nextDue": {
+          "scheduledForUTC": "2026-12-06T02:00:00.000Z",
+          "localDate": "2026-12-06",
+          "localTime": "09:00",
+          "timezone": "Asia/Novosibirsk",
+          "offsetMinutes": 420
+        },
+        "savedAt": 1796446800000
+      }
+    },
+    {
+      "label": "invalid-zone-no-write-then-successful-correction-disable-reenable"
+    },
+    {
+      "label": "real-UI-gap-skip-fold-first-only-and-edit-between-folds"
+    },
+    {
+      "label": "project-isolation-cleared-editor-boundary-forgeries-and-renderer-zone-overrides",
+      "rejected": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "label": "foreign-sender-rejected",
+      "foreign": false
+    },
+    {
+      "label": "packaged-pure-rules-independent-process-TZ",
+      "zones": [
+        {
+          "processZone": "UTC",
+          "next": {
+            "scheduledForUTC": "2026-11-01T05:30:00.000Z",
+            "localDate": "2026-11-01",
+            "localTime": "01:30",
+            "timezone": "America/New_York",
+            "offsetMinutes": -240
+          }
+        },
+        {
+          "processZone": "Pacific/Honolulu",
+          "next": {
+            "scheduledForUTC": "2026-11-01T05:30:00.000Z",
+            "localDate": "2026-11-01",
+            "localTime": "01:30",
+            "timezone": "America/New_York",
+            "offsetMinutes": -240
+          }
+        },
+        {
+          "processZone": "Europe/Berlin",
+          "next": {
+            "scheduledForUTC": "2026-11-01T05:30:00.000Z",
+            "localDate": "2026-11-01",
+            "localTime": "01:30",
+            "timezone": "America/New_York",
+            "offsetMinutes": -240
+          }
+        }
+      ]
+    },
+    {
+      "label": "independent-SQLite-readback-restart-zero-runs-and-packaged-byte-identity"
+    }
+  ],
+  "caseCount": 8,
+  "durable": {
+    "rows": [
+      {
+        "id": "8a62539b-d299-4835-9d5c-4769259770d2",
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+        "revision": 1,
+        "payload": "{\"id\":\"8a62539b-d299-4835-9d5c-4769259770d2\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A\",\"definitionRevision\":1,\"definition\":{\"recurrence\":\"once\",\"date\":\"2026-12-01\",\"time\":\"08:00\",\"timezone\":\"Asia/Novosibirsk\",\"weekdays\":[],\"enabled\":true,\"prompt\":\"SYNTHETIC once\",\"connection\":\"lmstudio\",\"model\":\"synthetic-model\",\"tools\":[],\"missedPolicy\":\"coalesce_latest\",\"maxLateness\":14400000},\"nextDue\":{\"scheduledForUTC\":\"2026-12-01T01:00:00.000Z\",\"localDate\":\"2026-12-01\",\"localTime\":\"08:00\",\"timezone\":\"Asia/Novosibirsk\",\"offsetMinutes\":420},\"savedAt\":1796083200000}"
+      },
+      {
+        "id": "597b9da2-d58c-4241-bc63-3513f4aa0a6b",
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+        "revision": 4,
+        "payload": "{\"id\":\"597b9da2-d58c-4241-bc63-3513f4aa0a6b\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A\",\"definitionRevision\":4,\"definition\":{\"recurrence\":\"daily\",\"date\":null,\"time\":\"09:00\",\"timezone\":\"Asia/Novosibirsk\",\"weekdays\":[],\"enabled\":true,\"prompt\":\"SYNTHETIC daily\",\"connection\":\"lmstudio\",\"model\":\"synthetic-model\",\"tools\":[],\"missedPolicy\":\"coalesce_latest\",\"maxLateness\":14400000},\"nextDue\":{\"scheduledForUTC\":\"2026-12-06T02:00:00.000Z\",\"localDate\":\"2026-12-06\",\"localTime\":\"09:00\",\"timezone\":\"Asia/Novosibirsk\",\"offsetMinutes\":420},\"savedAt\":1796446800000}"
+      },
+      {
+        "id": "0be9b01b-981b-4098-9116-121864f7b056",
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+        "revision": 1,
+        "payload": "{\"id\":\"0be9b01b-981b-4098-9116-121864f7b056\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A\",\"definitionRevision\":1,\"definition\":{\"recurrence\":\"weekdays\",\"date\":null,\"time\":\"08:00\",\"timezone\":\"Asia/Novosibirsk\",\"weekdays\":[],\"enabled\":true,\"prompt\":\"SYNTHETIC weekdays\",\"connection\":\"lmstudio\",\"model\":\"synthetic-model\",\"tools\":[],\"missedPolicy\":\"coalesce_latest\",\"maxLateness\":14400000},\"nextDue\":{\"scheduledForUTC\":\"2026-12-01T01:00:00.000Z\",\"localDate\":\"2026-12-01\",\"localTime\":\"08:00\",\"timezone\":\"Asia/Novosibirsk\",\"offsetMinutes\":420},\"savedAt\":1796083200000}"
+      },
+      {
+        "id": "b45fde3c-a0df-406e-aa44-33f729c50f00",
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+        "revision": 1,
+        "payload": "{\"id\":\"b45fde3c-a0df-406e-aa44-33f729c50f00\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A\",\"definitionRevision\":1,\"definition\":{\"recurrence\":\"selected_weekdays\",\"date\":null,\"time\":\"08:00\",\"timezone\":\"Asia/Novosibirsk\",\"weekdays\":[3,7],\"enabled\":true,\"prompt\":\"SYNTHETIC selected_weekdays\",\"connection\":\"lmstudio\",\"model\":\"synthetic-model\",\"tools\":[],\"missedPolicy\":\"coalesce_latest\",\"maxLateness\":14400000},\"nextDue\":{\"scheduledForUTC\":\"2026-12-02T01:00:00.000Z\",\"localDate\":\"2026-12-02\",\"localTime\":\"08:00\",\"timezone\":\"Asia/Novosibirsk\",\"offsetMinutes\":420},\"savedAt\":1796083200000}"
+      },
+      {
+        "id": "8056e400-9022-40e0-a1b5-d39f20f841b2",
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+        "revision": 1,
+        "payload": "{\"id\":\"8056e400-9022-40e0-a1b5-d39f20f841b2\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A\",\"definitionRevision\":1,\"definition\":{\"recurrence\":\"daily\",\"date\":null,\"time\":\"08:00\",\"timezone\":\"UTC\",\"weekdays\":[],\"enabled\":true,\"prompt\":\"SYNTHETIC daily\",\"connection\":\"lmstudio\",\"model\":\"synthetic-model\",\"tools\":[],\"missedPolicy\":\"coalesce_latest\",\"maxLateness\":14400000},\"nextDue\":{\"scheduledForUTC\":\"2026-12-05T08:00:00.000Z\",\"localDate\":\"2026-12-05\",\"localTime\":\"08:00\",\"timezone\":\"UTC\",\"offsetMinutes\":0},\"savedAt\":1796446800000}"
+      },
+      {
+        "id": "852068e2-7152-463e-8dc1-ed3f7e9d6edd",
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+        "revision": 1,
+        "payload": "{\"id\":\"852068e2-7152-463e-8dc1-ed3f7e9d6edd\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A\",\"definitionRevision\":1,\"definition\":{\"recurrence\":\"daily\",\"date\":null,\"time\":\"02:30\",\"timezone\":\"America/New_York\",\"weekdays\":[],\"enabled\":true,\"prompt\":\"SYNTHETIC DST GAP\",\"connection\":\"lmstudio\",\"model\":\"synthetic-model\",\"tools\":[],\"missedPolicy\":\"coalesce_latest\",\"maxLateness\":14400000},\"nextDue\":{\"scheduledForUTC\":\"2026-03-09T06:30:00.000Z\",\"localDate\":\"2026-03-09\",\"localTime\":\"02:30\",\"timezone\":\"America/New_York\",\"offsetMinutes\":-240},\"savedAt\":1772928000000}"
+      },
+      {
+        "id": "02554bfb-2ae7-4bc6-a7e6-3812363f28bf",
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+        "revision": 2,
+        "payload": "{\"id\":\"02554bfb-2ae7-4bc6-a7e6-3812363f28bf\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A\",\"definitionRevision\":2,\"definition\":{\"recurrence\":\"daily\",\"date\":null,\"time\":\"01:30\",\"timezone\":\"America/New_York\",\"weekdays\":[],\"enabled\":true,\"prompt\":\"SYNTHETIC DST FOLD\",\"connection\":\"lmstudio\",\"model\":\"synthetic-model\",\"tools\":[],\"missedPolicy\":\"coalesce_latest\",\"maxLateness\":14400000},\"nextDue\":{\"scheduledForUTC\":\"2026-11-02T06:30:00.000Z\",\"localDate\":\"2026-11-02\",\"localTime\":\"01:30\",\"timezone\":\"America/New_York\",\"offsetMinutes\":-300},\"savedAt\":1793511900000}"
+      },
+      {
+        "id": "7f5a121a-efa6-4e33-9332-7019a11c2118",
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/B",
+        "revision": 1,
+        "payload": "{\"id\":\"7f5a121a-efa6-4e33-9332-7019a11c2118\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/B\",\"definitionRevision\":1,\"definition\":{\"recurrence\":\"once\",\"date\":\"2026-12-20\",\"time\":\"08:00\",\"timezone\":\"Asia/Novosibirsk\",\"weekdays\":[],\"enabled\":true,\"prompt\":\"SYNTHETIC B ONLY\",\"connection\":\"lmstudio\",\"model\":\"synthetic-model\",\"tools\":[],\"missedPolicy\":\"coalesce_latest\",\"maxLateness\":14400000},\"nextDue\":{\"scheduledForUTC\":\"2026-12-20T01:00:00.000Z\",\"localDate\":\"2026-12-20\",\"localTime\":\"08:00\",\"timezone\":\"Asia/Novosibirsk\",\"offsetMinutes\":420},\"savedAt\":1793511900000}"
+      }
+    ],
+    "revisions": [
+      {
+        "schedule": "02554bfb-2ae7-4bc6-a7e6-3812363f28bf",
+        "revision": 1,
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+        "savedAt": 1793491200000,
+        "payload": "{\"id\":\"02554bfb-2ae7-4bc6-a7e6-3812363f28bf\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A\",\"definitionRevision\":1,\"definition\":{\"recurrence\":\"daily\",\"date\":null,\"time\":\"01:30\",\"timezone\":\"America/New_York\",\"weekdays\":[],\"enabled\":true,\"prompt\":\"SYNTHETIC DST FOLD\",\"connection\":\"lmstudio\",\"model\":\"synthetic-model\",\"tools\":[],\"missedPolicy\":\"coalesce_latest\",\"maxLateness\":14400000},\"nextDue\":{\"scheduledForUTC\":\"2026-11-01T05:30:00.000Z\",\"localDate\":\"2026-11-01\",\"localTime\":\"01:30\",\"timezone\":\"America/New_York\",\"offsetMinutes\":-240},\"savedAt\":1793491200000}"
+      },
+      {
+        "schedule": "02554bfb-2ae7-4bc6-a7e6-3812363f28bf",
+        "revision": 2,
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+        "savedAt": 1793511900000,
+        "payload": "{\"id\":\"02554bfb-2ae7-4bc6-a7e6-3812363f28bf\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A\",\"definitionRevision\":2,\"definition\":{\"recurrence\":\"daily\",\"date\":null,\"time\":\"01:30\",\"timezone\":\"America/New_York\",\"weekdays\":[],\"enabled\":true,\"prompt\":\"SYNTHETIC DST FOLD\",\"connection\":\"lmstudio\",\"model\":\"synthetic-model\",\"tools\":[],\"missedPolicy\":\"coalesce_latest\",\"maxLateness\":14400000},\"nextDue\":{\"scheduledForUTC\":\"2026-11-02T06:30:00.000Z\",\"localDate\":\"2026-11-02\",\"localTime\":\"01:30\",\"timezone\":\"America/New_York\",\"offsetMinutes\":-300},\"savedAt\":1793511900000}"
+      },
+      {
+        "schedule": "0be9b01b-981b-4098-9116-121864f7b056",
+        "revision": 1,
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+        "savedAt": 1796083200000,
+        "payload": "{\"id\":\"0be9b01b-981b-4098-9116-121864f7b056\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A\",\"definitionRevision\":1,\"definition\":{\"recurrence\":\"weekdays\",\"date\":null,\"time\":\"08:00\",\"timezone\":\"Asia/Novosibirsk\",\"weekdays\":[],\"enabled\":true,\"prompt\":\"SYNTHETIC weekdays\",\"connection\":\"lmstudio\",\"model\":\"synthetic-model\",\"tools\":[],\"missedPolicy\":\"coalesce_latest\",\"maxLateness\":14400000},\"nextDue\":{\"scheduledForUTC\":\"2026-12-01T01:00:00.000Z\",\"localDate\":\"2026-12-01\",\"localTime\":\"08:00\",\"timezone\":\"Asia/Novosibirsk\",\"offsetMinutes\":420},\"savedAt\":1796083200000}"
+      },
+      {
+        "schedule": "597b9da2-d58c-4241-bc63-3513f4aa0a6b",
+        "revision": 1,
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+        "savedAt": 1796083200000,
+        "payload": "{\"id\":\"597b9da2-d58c-4241-bc63-3513f4aa0a6b\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A\",\"definitionRevision\":1,\"definition\":{\"recurrence\":\"daily\",\"date\":null,\"time\":\"08:00\",\"timezone\":\"Asia/Novosibirsk\",\"weekdays\":[],\"enabled\":true,\"prompt\":\"SYNTHETIC daily\",\"connection\":\"lmstudio\",\"model\":\"synthetic-model\",\"tools\":[],\"missedPolicy\":\"coalesce_latest\",\"maxLateness\":14400000},\"nextDue\":{\"scheduledForUTC\":\"2026-12-01T01:00:00.000Z\",\"localDate\":\"2026-12-01\",\"localTime\":\"08:00\",\"timezone\":\"Asia/Novosibirsk\",\"offsetMinutes\":420},\"savedAt\":1796083200000}"
+      },
+      {
+        "schedule": "597b9da2-d58c-4241-bc63-3513f4aa0a6b",
+        "revision": 2,
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+        "savedAt": 1796446800000,
+        "payload": "{\"id\":\"597b9da2-d58c-4241-bc63-3513f4aa0a6b\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A\",\"definitionRevision\":2,\"definition\":{\"recurrence\":\"daily\",\"date\":null,\"time\":\"09:00\",\"timezone\":\"Asia/Novosibirsk\",\"weekdays\":[],\"enabled\":true,\"prompt\":\"SYNTHETIC daily\",\"connection\":\"lmstudio\",\"model\":\"synthetic-model\",\"tools\":[],\"missedPolicy\":\"coalesce_latest\",\"maxLateness\":14400000},\"nextDue\":{\"scheduledForUTC\":\"2026-12-06T02:00:00.000Z\",\"localDate\":\"2026-12-06\",\"localTime\":\"09:00\",\"timezone\":\"Asia/Novosibirsk\",\"offsetMinutes\":420},\"savedAt\":1796446800000}"
+      },
+      {
+        "schedule": "597b9da2-d58c-4241-bc63-3513f4aa0a6b",
+        "revision": 3,
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+        "savedAt": 1796446800000,
+        "payload": "{\"id\":\"597b9da2-d58c-4241-bc63-3513f4aa0a6b\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A\",\"definitionRevision\":3,\"definition\":{\"recurrence\":\"daily\",\"date\":null,\"time\":\"09:00\",\"timezone\":\"Asia/Novosibirsk\",\"weekdays\":[],\"enabled\":false,\"prompt\":\"SYNTHETIC daily\",\"connection\":\"lmstudio\",\"model\":\"synthetic-model\",\"tools\":[],\"missedPolicy\":\"coalesce_latest\",\"maxLateness\":14400000},\"nextDue\":null,\"savedAt\":1796446800000}"
+      },
+      {
+        "schedule": "597b9da2-d58c-4241-bc63-3513f4aa0a6b",
+        "revision": 4,
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+        "savedAt": 1796446800000,
+        "payload": "{\"id\":\"597b9da2-d58c-4241-bc63-3513f4aa0a6b\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A\",\"definitionRevision\":4,\"definition\":{\"recurrence\":\"daily\",\"date\":null,\"time\":\"09:00\",\"timezone\":\"Asia/Novosibirsk\",\"weekdays\":[],\"enabled\":true,\"prompt\":\"SYNTHETIC daily\",\"connection\":\"lmstudio\",\"model\":\"synthetic-model\",\"tools\":[],\"missedPolicy\":\"coalesce_latest\",\"maxLateness\":14400000},\"nextDue\":{\"scheduledForUTC\":\"2026-12-06T02:00:00.000Z\",\"localDate\":\"2026-12-06\",\"localTime\":\"09:00\",\"timezone\":\"Asia/Novosibirsk\",\"offsetMinutes\":420},\"savedAt\":1796446800000}"
+      },
+      {
+        "schedule": "7f5a121a-efa6-4e33-9332-7019a11c2118",
+        "revision": 1,
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/B",
+        "savedAt": 1793511900000,
+        "payload": "{\"id\":\"7f5a121a-efa6-4e33-9332-7019a11c2118\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/B\",\"definitionRevision\":1,\"definition\":{\"recurrence\":\"once\",\"date\":\"2026-12-20\",\"time\":\"08:00\",\"timezone\":\"Asia/Novosibirsk\",\"weekdays\":[],\"enabled\":true,\"prompt\":\"SYNTHETIC B ONLY\",\"connection\":\"lmstudio\",\"model\":\"synthetic-model\",\"tools\":[],\"missedPolicy\":\"coalesce_latest\",\"maxLateness\":14400000},\"nextDue\":{\"scheduledForUTC\":\"2026-12-20T01:00:00.000Z\",\"localDate\":\"2026-12-20\",\"localTime\":\"08:00\",\"timezone\":\"Asia/Novosibirsk\",\"offsetMinutes\":420},\"savedAt\":1793511900000}"
+      },
+      {
+        "schedule": "8056e400-9022-40e0-a1b5-d39f20f841b2",
+        "revision": 1,
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+        "savedAt": 1796446800000,
+        "payload": "{\"id\":\"8056e400-9022-40e0-a1b5-d39f20f841b2\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A\",\"definitionRevision\":1,\"definition\":{\"recurrence\":\"daily\",\"date\":null,\"time\":\"08:00\",\"timezone\":\"UTC\",\"weekdays\":[],\"enabled\":true,\"prompt\":\"SYNTHETIC daily\",\"connection\":\"lmstudio\",\"model\":\"synthetic-model\",\"tools\":[],\"missedPolicy\":\"coalesce_latest\",\"maxLateness\":14400000},\"nextDue\":{\"scheduledForUTC\":\"2026-12-05T08:00:00.000Z\",\"localDate\":\"2026-12-05\",\"localTime\":\"08:00\",\"timezone\":\"UTC\",\"offsetMinutes\":0},\"savedAt\":1796446800000}"
+      },
+      {
+        "schedule": "852068e2-7152-463e-8dc1-ed3f7e9d6edd",
+        "revision": 1,
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+        "savedAt": 1772928000000,
+        "payload": "{\"id\":\"852068e2-7152-463e-8dc1-ed3f7e9d6edd\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A\",\"definitionRevision\":1,\"definition\":{\"recurrence\":\"daily\",\"date\":null,\"time\":\"02:30\",\"timezone\":\"America/New_York\",\"weekdays\":[],\"enabled\":true,\"prompt\":\"SYNTHETIC DST GAP\",\"connection\":\"lmstudio\",\"model\":\"synthetic-model\",\"tools\":[],\"missedPolicy\":\"coalesce_latest\",\"maxLateness\":14400000},\"nextDue\":{\"scheduledForUTC\":\"2026-03-09T06:30:00.000Z\",\"localDate\":\"2026-03-09\",\"localTime\":\"02:30\",\"timezone\":\"America/New_York\",\"offsetMinutes\":-240},\"savedAt\":1772928000000}"
+      },
+      {
+        "schedule": "8a62539b-d299-4835-9d5c-4769259770d2",
+        "revision": 1,
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+        "savedAt": 1796083200000,
+        "payload": "{\"id\":\"8a62539b-d299-4835-9d5c-4769259770d2\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A\",\"definitionRevision\":1,\"definition\":{\"recurrence\":\"once\",\"date\":\"2026-12-01\",\"time\":\"08:00\",\"timezone\":\"Asia/Novosibirsk\",\"weekdays\":[],\"enabled\":true,\"prompt\":\"SYNTHETIC once\",\"connection\":\"lmstudio\",\"model\":\"synthetic-model\",\"tools\":[],\"missedPolicy\":\"coalesce_latest\",\"maxLateness\":14400000},\"nextDue\":{\"scheduledForUTC\":\"2026-12-01T01:00:00.000Z\",\"localDate\":\"2026-12-01\",\"localTime\":\"08:00\",\"timezone\":\"Asia/Novosibirsk\",\"offsetMinutes\":420},\"savedAt\":1796083200000}"
+      },
+      {
+        "schedule": "b45fde3c-a0df-406e-aa44-33f729c50f00",
+        "revision": 1,
+        "project": "/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A",
+        "savedAt": 1796083200000,
+        "payload": "{\"id\":\"b45fde3c-a0df-406e-aa44-33f729c50f00\",\"projectId\":\"/Users/apetrenko/.hermes/cache/scratch/b029-packaged-biWtp6/A\",\"definitionRevision\":1,\"definition\":{\"recurrence\":\"selected_weekdays\",\"date\":null,\"time\":\"08:00\",\"timezone\":\"Asia/Novosibirsk\",\"weekdays\":[3,7],\"enabled\":true,\"prompt\":\"SYNTHETIC selected_weekdays\",\"connection\":\"lmstudio\",\"model\":\"synthetic-model\",\"tools\":[],\"missedPolicy\":\"coalesce_latest\",\"maxLateness\":14400000},\"nextDue\":{\"scheduledForUTC\":\"2026-12-02T01:00:00.000Z\",\"localDate\":\"2026-12-02\",\"localTime\":\"08:00\",\"timezone\":\"Asia/Novosibirsk\",\"offsetMinutes\":420},\"savedAt\":1796083200000}"
+      }
+    ],
+    "runs": 0,
+    "integrity": "ok"
+  },
+  "errors": [],
+  "synthetic": [
+    "isolated project folders and profile",
+    "application-only controlled clock",
+    "authored inert prompts/model labels",
+    "CDP renderer and process-local TZ overrides; OS clock/timezone unchanged"
+  ],
+  "notRun": [
+    "scheduled or manual schedule action dispatch",
+    "live inference",
+    "login/background tasks",
+    "B030/B031/B032/B033"
+  ]
+}
