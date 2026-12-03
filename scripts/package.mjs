@@ -17,7 +17,7 @@ try {
  for(const name of ['index.mjs','worker.mjs'])await fs.copyFile(path.join('modules/text',name),path.join(stage,'modules/text',name));
  for(const name of ['index.mjs','worker.mjs','contract.mjs'])await fs.copyFile(path.join('modules/terminal',name),path.join(stage,'modules/terminal',name));
  await fs.mkdir(path.join(stage,'core'));
- for(const name of ['background-approval.mjs','background-lm.mjs','occurrences.mjs','live-memory.mjs','live-memory-run.mjs','document-run.mjs','recovery.cjs','model-tools.mjs','schedule-rules.cjs','queue.mjs','memory-modes.mjs','memory.mjs','artifacts.mjs','documents.mjs','skills.mjs','mcp.mjs','mcp-client.mjs','terminal.mjs','module-ui-broker.mjs','module-broker.mjs','broker.mjs','policy.cjs','action-grant.mjs','contracts.mjs','run.mjs','proposal.mjs','files.mjs','lmstudio.mjs','context.mjs','bindings.cjs'])await fs.copyFile(path.join('core',name),path.join(stage,'core',name));
+ for(const name of ['background-approval.mjs','background-lm.mjs','occurrences.mjs','live-memory.mjs','live-memory-run.mjs','document-run.mjs','recovery.cjs','model-tools.mjs','schedule-rules.cjs','queue.mjs','memory-modes.mjs','memory-tombstones.mjs','memory.mjs','artifacts.mjs','documents.mjs','skills.mjs','mcp.mjs','mcp-client.mjs','terminal.mjs','module-ui-broker.mjs','module-broker.mjs','broker.mjs','policy.cjs','action-grant.mjs','contracts.mjs','run.mjs','proposal.mjs','files.mjs','lmstudio.mjs','context.mjs','bindings.cjs'])await fs.copyFile(path.join('core',name),path.join(stage,'core',name));
  const helper=path.join(stage,'core','files-helper');
  execFileSync(process.execPath,['scripts/build-files.mjs',helper],{stdio:'inherit'});
  execFileSync('codesign',['--force','--sign','-',helper],{stdio:'inherit'});
@@ -33,5 +33,6 @@ try {
  const app=path.join(out,'VardoAI.app');
  execFileSync('codesign',['--force','--deep','--sign','-',app],{stdio:'inherit'});
  execFileSync('codesign',['--verify','--deep','--strict',app],{stdio:'inherit'});
+ execFileSync(process.execPath,['tests/b042-verify-packaged-imports.mjs',app],{stdio:'inherit'});
  console.log(app);
 }finally{await fs.rm(stage,{recursive:true,force:true})}
