@@ -1583,7 +1583,7 @@
       "milestone": "M4",
       "title": "Core/LM: отзыв и tombstones",
       "status": "IN_PROGRESS",
-      "verification_note": "Подтверждена защита удалённой памяти от автосоздания по тому же основанию, включая restart, и повторная проверка доступа к отчётам. Отдельная packaged/live проверка B042 не проводилась.",
+      "verification_note": "Подтверждена защита удалённой памяти от автосоздания по тому же основанию, включая restart, и повторная проверка доступа к отчётам. Packaged/live отзыв источника подтверждён (docs/reports/HERMES_CODEX_B042_SOURCE_8oyDXJ.md); сценарий производной памяти и tombstone на packaged сборке остаётся открытым.",
       "evidence_report": "docs/reports/B042_REVOCATION.md",
       "owner": "Hermes",
       "depends_on": [
