@@ -4,6 +4,12 @@
   "timezone": "Asia/Novosibirsk",
   "target_project": "/Users/apetrenko/dev/VardoAI",
   "implementation_status": "IN_PROGRESS",
+  "core_lm_preview": {
+    "date": "2026-12-03",
+    "report": "docs/reports/HERMES_CODEX_CORE_LM_PREVIEW_2026-12-03_5wwhIB.md",
+    "scope": ["B009", "B011", "B017", "B032", "B043", "B045", "B046", "B051"],
+    "changes_mvp_gates": false
+  },
   "requirements": [
     {
       "id": "FR-01",
@@ -1653,7 +1659,7 @@
       "title": "LM: инструменты общего Broker",
       "latest_review": "COMMIT_MODULE_CHECK.json (6926147): независимо установленный после сборки модуль, каталог manifest, 8 сценариев, 3 фактических вызова, 2 файла. Приёмка ограничена read tools без объявленных capabilities, до 3 вызовов.",
       "status": "IN_PROGRESS",
-      "verification_note": "Сценарий skill/Terminal принят ранее. Независимый модуль и защищённый локальный MCP проверены на одной сборке commit 6926147.",
+      "verification_note": "Для закреплённого skill/Terminal см. core_lm_preview и точную сборку в отчёте. Независимый модуль и защищённый локальный MCP имеют отдельные пакетные доказательства для commit 6926147. Полная матрица открыта.",
       "evidence_report": "docs/reports/LM_BROKER_VERTICAL.md",
       "owner": "Hermes",
       "depends_on": [

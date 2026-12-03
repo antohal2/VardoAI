@@ -76,13 +76,14 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    try{
     await scheduler.start([fileResource(project,request.file)]);
     const {createToolBroker}=await import('../core/broker.mjs'),{scopedFiles}=await import('../core/files.mjs'),{makeRun}=await import('../core/contracts.mjs'),{prepareSkillDiagnostic}=await import('../core/model-tools.mjs');
-    const epochs=scheduler.epochs(),snapshot=makeRun({runId:id,projectId:project,model:'Core policy v1',...epochs});
+    const epochs=scheduler.epochs(),snapshot=makeRun({runId:id,projectId:project,model:'Core policy v1',connectionId:'files',...epochs});
+    store.record(id,'v1:Run',JSON.stringify(snapshot));
     const broker=createToolBroker({snapshot,signal:ac.signal,currentEpochs:()=>store.epochs(project),policy:()=>store.policy(project),journal:m=>store.record(id,'v1:'+m.kind,JSON.stringify(m)),approve:async preview=>{const a=await approval(BrowserWindow.fromWebContents(e.sender),{title:'Источник точного правила',message:'Прочитать выбранные байты для scope команды?',detail:JSON.stringify(preview,null,2),buttons:['Отмена','Разрешить один раз'],defaultId:0,cancelId:0,signal:ac.signal});return a.response===1&&!ac.signal.aborted}});
     const file=scopedFiles(project,request.file),source=await broker.execute('files_read',{path:request.file},path.join(project,request.file),()=>file.read(ac.signal));
     const pinned=await prepareSkillDiagnostic({skills,selection:{id:request.id,path:request.path},projectId:project,source,scriptOptions:skillReadOptions(e,project)});
     const rule={scope:'resource',project,resource:project,tool:'terminal_execute',decision:request.decision,action:{command:pinned.command,skill:{handle:pinned.source.handle,revision:pinned.source.revision,sha256:pinned.source.sha256}}};
-    const ok=await confirmPolicy(e,project,JSON.stringify({rule,source:{file:request.file,sha256:source.sha256},warning:'Exact bytes/argv/revision only; trust is separate; not OS sandbox'},null,2),()=>{broker.fresh();pinned.fresh();if(file.read(ac.signal).sha256!==source.sha256)throw Error('STALE_SOURCE');store.setPolicy(project,rule)});
-    store.update(id,ok?'Завершено':'Отклонено','Exact diagnostic policy');return {ok,rule};
+    const ok=await confirmPolicy(e,project,JSON.stringify({rule,source:{file:request.file,sha256:source.sha256},warning:'Exact bytes/argv/revision only; trust is separate; not OS sandbox'},null,2),()=>{broker.fresh();pinned.fresh();if(file.read(ac.signal).sha256!==source.sha256)throw Error('STALE_SOURCE');store.setPolicy(project,rule,id);scheduler.finish()});
+    if(!ok)store.update(id,'Отклонено','Exact diagnostic policy');return {ok,rule};
    }catch(error){store.update(id,'Отклонено',error.code??error.message);throw error}finally{scheduler.finish();refresh()}
   });
   const {createArtifacts}=await import('../core/artifacts.mjs');
