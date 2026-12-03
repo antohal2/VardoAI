@@ -73,12 +73,13 @@ export async function run({folder,file,prompt,model,approve,signal,onEvent,runId
     const definitions=boundedRounds?registered.definitions:[definition,...(registered?.definitions??[])];
     emit('running',{model:config.id});
     const ensureContext=async()=>{freshSkills();if(context){const now=await buildContext(projectContext());if(JSON.stringify(now)!==JSON.stringify(context))throw fail('STALE_SOURCE','Project sources changed; start a fresh run')}freshSkills()};
+    const authorizeSend=async send=>{await ensureContext();freshSkills();providerActive=true;return send()};
     const seenCallIds=new Set();
     // Hard cap: selected read, pinned diagnostic, then exactly one tool-free completion.
     // No dynamic loop, model-selected transition or retry after a rejected call.
     for(let round=0;round<(boundedRounds??(sequential?2:1));round++){
     const offered=sequential?(round===0?[definition]:registered.definitions):definitions;
-    await ensureContext();freshSkills();providerActive=true;const first = await complete(config,messages,offered,signal);
+    const first = await complete(config,messages,offered,signal,undefined,{authorizeSend});
     checkCancelled(signal);
     gate.fresh();const calls = first.tool_calls;
     if(boundedRounds&&round>0&&(calls===undefined||Array.isArray(calls)&&calls.length===0)){final=first;break;}
@@ -110,7 +111,7 @@ export async function run({folder,file,prompt,model,approve,signal,onEvent,runId
     }
     messages.push({role:'assistant',content:first.content ?? null,tool_calls:calls}, {role:'tool',tool_call_id:call.id,content:toolContent});
     }
-    if(!final){await ensureContext();freshSkills();providerActive=true;final = await complete(config,messages,[],signal);}
+    if(!final){final = await complete(config,messages,[],signal,undefined,{authorizeSend});}
     checkCancelled(signal);
     if ((final.tool_calls && (!Array.isArray(final.tool_calls) || final.tool_calls.length)) || typeof final.content !== 'string' || !final.content.trim() || Buffer.byteLength(final.content) > MAX_BYTES-1024) throw fail('INVALID_OUTPUT','Expected bounded final Markdown without more tool calls');
     gate.fresh();journal(gate.event('provider_completed'));providerActive=false;

@@ -29,7 +29,7 @@ export async function runDocument({folder,file,prompt,model,approve,signal,onEve
   emit('running',{model:config.id});await fresh();selected();
   // Re-authorize the pinned source, then initiate transport in the synchronous
   // Files continuation, not after another unguarded await boundary.
-  const final=await files.verifySources(lineage,()=>{selected();providerActive=true;return complete(config,messages,[],signal,undefined,{maxTokens:8192})});providerActive=false;
+  const final=await complete(config,messages,[],signal,undefined,{maxTokens:8192,authorizeSend:send=>files.verifySources(lineage,()=>{selected();providerActive=true;return send()})});providerActive=false;
   if(final.tool_calls?.length||typeof final.content!=='string'||!final.content.trim())throw fail('INVALID_OUTPUT','Expected final Markdown without tool calls');
   journal(broker.event('provider_completed'));await fresh();
   const bounds={status:extracted.status,completeness:extracted.completeness,truncated:extracted.truncated,warnings:extracted.warnings,scope:document.basis,continuation:extracted.continuation,ocr:false,formulaEvaluation:false};

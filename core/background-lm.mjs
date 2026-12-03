@@ -2,12 +2,13 @@ import path from 'node:path';
 import {run} from './run.mjs';
 import {scopedFiles} from './files.mjs';
 import {effectivePermission} from './broker.mjs';
+import {withoutLocalLMRoute} from './lmstudio.mjs';
 const fail=code=>Object.assign(Error(code),{code});
 // Closed UTF-8 -> LM Studio -> new Markdown adapter. Input consent binds every
 // enabled source's metadata to this occurrence, model, epochs and deadline.
 // No promise/grant/provider state is retained across the durable input ask.
 export function createBackgroundLMExecutor({store,background,sourceFor,modelFor=s=>s.definition.model}){
- const execute=async context=>{
+ const execute=async context=>withoutLocalLMRoute(async()=>{
   const {schedule,occurrence,signal,beforeDispatch,readConsent}=context,project=occurrence.projectId,file=sourceFor(schedule),p=store.project(project);
   if(context.sourcePath!==undefined&&context.sourcePath!==file)throw fail('SCHEDULE_SOURCE_CHANGED');
   if(schedule.definition.connection!=='lmstudio'||p.connection?.id!==schedule.definition.model)throw fail('SCHEDULE_CONNECTION_REQUIRED');
@@ -44,6 +45,6 @@ export function createBackgroundLMExecutor({store,background,sourceFor,modelFor=
    if(e.code==='POLICY_DENIED')return {outcome:'failed',result:e.code};
    throw e;
   }
- };
+ });
  background.setReadExecutor?.(execute);return execute;
 }

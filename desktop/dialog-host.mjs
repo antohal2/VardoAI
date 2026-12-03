@@ -1,0 +1,26 @@
+import {validateLocalRoute} from './dialogs-store.cjs';
+export function registerDialogHost({store,bind,selected,refresh,confirm}){
+ bind('localConnection',async(e,...args)=>{
+  if(args.length!==2)throw Error('INVALID_CONNECTION_REQUEST');const [project,request]=args;selected(project);const route=validateLocalRoute(request);
+  const answer=await confirm(e,{type:'warning',title:'Локальное соединение · новый диалог',message:'Доверять точной локальной модели и origin?',detail:JSON.stringify({project,...route},null,2)+'\nТолько numeric 127.0.0.1 HTTP. Модель и origin сохраняются неизменно. Настройка по умолчанию относится только к НОВЫМ диалогам; старые Runs не меняются. Это не выдаёт tool-права.',buttons:['Отмена','Сохранить для новых диалогов'],defaultId:0,cancelId:0});
+  selected(project);if(store.state().folder!==project)throw Error('STALE_PROJECT');if(answer.response!==1)return {cancelled:true};const result=store.addLocalConnection(project,route);refresh();return result;
+ });
+ bind('dialogCreate',(_,...args)=>{if(args.length!==1)throw Error('INVALID_DIALOG_REQUEST');selected(args[0]);const row=store.createDialog(args[0]);refresh();return row});
+ bind('dialogSelect',(_,...args)=>{if(args.length!==2)throw Error('INVALID_DIALOG_REQUEST');selected(args[0]);store.selectDialog(...args);refresh();return {ok:true}});
+ bind('dialogDefault',(_,...args)=>{if(args.length!==2)throw Error('INVALID_DIALOG_REQUEST');selected(args[0]);store.setDialogDefault(...args);refresh();return {ok:true}});
+}
+// Compatibility view for Core v1's project-model check. Only the model/route
+// comes from the immutable Run; roots, sources and permissions remain live.
+export function dialogProjectContext(store,project,runId){
+ if(store.db.prepare('select folder from runs where id=?').get(runId)?.folder!==project)throw Error('RUN_PROJECT_MISMATCH');
+ const route=store.runRoute(runId);return {...store.project(project),connection:{id:route.model,connectionId:route.connectionId,origin:route.origin}};
+}
+export function routeDialogSend({store,project,withRoute,send}){
+ return async(e,req)=>{
+  const folder=project();if(!req||req.folder!==folder||typeof req.dialogId!=='string')throw Error('DIALOG_REQUIRED');
+  if(['origin','connectionId','route','baseURL'].some(k=>Object.hasOwn(req,k)))throw Error('INVALID_ROUTE_AUTHORITY');
+  if(store.dialogState(folder).activeDialogId!==req.dialogId)throw Error('STALE_DIALOG');
+  const route=store.dialogRoute(folder,req.dialogId);if(req.model!==route.model)throw Error('DIALOG_MODEL_MISMATCH');
+  return withRoute(route,()=>send(e,req));
+ };
+}
