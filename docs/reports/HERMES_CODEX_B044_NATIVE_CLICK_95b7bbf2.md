@@ -1,0 +1,9 @@
+# B044 — настоящая навигация из уведомления: PASS
+
+3 декабря 2026 года в 23:44:53 UTC+07 usernoted получил действие `contents` для ранее доставленного уведомления запроса `1ad751c6-9eb3-496d-bdfc-5ced7cae4ad9` и передал его тестовому процессу 75717. Наблюдатель этой сборки получил native click. Повторный show не выполнялся: до него уже пришёл клик по исходному уведомлению. Об источнике клика (баннер или Центр уведомлений) вывода нет.
+
+Приложение: `/Users/apetrenko/dev/VardoAI/dist/b044-read-UmPd9z/final-W0msyw/VardoAI-darwin-arm64/VardoAI.app`, версия 0.1.0, runtime `76d018b4597889658e2aa1f1b90b276f4d11ba47`; SHA-256 ASAR `7ebab63800eb28e9bacf53ceff4383c01db5ce4021f90d4dd17e98a9e1d7c5e0`, executable `1e69a2147c9e9512386499b2005d321b0eb6c53750e719b4794e0bce487670d6`.
+
+В основном окне открыта и сфокусирована карточка Run `a9bf70da-f654-4286-b4a5-343ee08841d6`. До и после клика: checkpoint `95b7bbf2-14a7-4c9f-9fd0-f5a33e70ca67`, digest `bdd6bfc53c1f20683a6cef923454130bcf227912fdd75ba2718d148b47b2efc0`, deadline `1796330284674`, состояние `waiting_approval`. Независимое чтение SQLite после закрытия подтвердило эти поля и состояние occurrence. Диалогов согласия, открытий источника, вызовов файлового helper, запросов к модели — 0. В проекте только `source.txt`; файл результата не создавался. Ожидание завершено, тестовое приложение закрыто.
+
+Доказательства: `/Users/apetrenko/dev/VardoAI/dist/b044-read-UmPd9z/final-W0msyw/manual-retry-02/`: `ready.json`, `os-presentation.log` (первоначальный отказ в баннере), `os-action.log`, `click.json`, `result.json`, `profile/vardo.sqlite`. В одной строке журнала foreground указан путь другой копии с тем же bundle ID; поэтому атрибуция опирается на доставку и ответ конкретного PID, URL основного окна final-W0msyw и совпадение Run ID, а не только на bundle ID. Первая попытка CLICK_NOT_OBSERVED сохраняется отдельно. Реальные sleep/reboot/login не проверены; статус Codex gate и MVP не изменён.

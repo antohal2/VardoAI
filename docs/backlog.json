@@ -1632,9 +1632,10 @@
       "id": "B044",
       "milestone": "M5",
       "title": "Core/LM: фоновые разрешения",
-      "status": "IN_PROGRESS",
-      "verification_note": "FINAL_BACKGROUND.json: таймер, реальная LM, событие show, тестовое подтверждение и проверенная запись; отзыв во время ожидания блокирует запись. Ручной клик по уведомлению и ask входного чтения NOT_RUN.",
-      "evidence_report": "docs/reports/B044_BACKGROUND_APPROVAL.md",
+      "status": "PASS",
+      "verification_note": "Принято Codex по Core/LM: шесть packaged-сценариев и реальный клик без согласия, чтения или inference. CLICK_NOT_OBSERVED и системный отказ сохранены; реальные sleep/reboot/login — NOT_RUN.",
+      "evidence_report": "docs/reports/HERMES_CODEX_B044_READ_W0msyw.md",
+      "additional_evidence": ["docs/reports/HERMES_CODEX_B044_NATIVE_CLICK_95b7bbf2.md", "docs/reports/HERMES_CODEX_B044_MANUAL_RETRY_02.md", "docs/reports/B044_BACKGROUND_APPROVAL.md"],
       "owner": "Hermes",
       "depends_on": [
         "B009",

@@ -444,9 +444,9 @@ DoD установщика: проверка пакета до установк�
 
 ### B044 · M5 — Core/LM: фоновые разрешения
 
-**Зависимости:** B009, B019, B030, B031. **Статус:** IN_PROGRESS.
+**Зависимости:** B009, B019, B030, B031. **Статус:** PASS (Core/LM).
 
-[Проверена отложенная запись Markdown](reports/B044_BACKGROUND_APPROVAL.md); ожидание на чтении и доставка системных уведомлений не приняты.
+Принято Codex по Core/LM: шесть packaged-сценариев и реальный клик без согласия, чтения или inference. CLICK_NOT_OBSERVED и системный отказ сохранены; реальные sleep/reboot/login — NOT_RUN. [Матрица](reports/HERMES_CODEX_B044_READ_W0msyw.md) · [Клик](reports/HERMES_CODEX_B044_NATIVE_CLICK_95b7bbf2.md) · [Предыдущие попытки](reports/HERMES_CODEX_B044_MANUAL_RETRY_02.md).
 
 **Готово, когда:** Сохранённое ожидание ask, allow без повторного согласия, deny, дедлайн и отзыв проверены по ADR 007.
 

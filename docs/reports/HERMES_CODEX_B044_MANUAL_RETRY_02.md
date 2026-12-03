@@ -1,0 +1,9 @@
+# B044 — ручная проверка уведомления: BLOCKED_OS_NOTIFICATION_PERMISSION
+
+VardoAI 0.1.0, runtime 76d018b4597889658e2aa1f1b90b276f4d11ba47. Пакет /Users/apetrenko/dev/VardoAI/dist/b044-read-UmPd9z/final-W0msyw/VardoAI-darwin-arm64/VardoAI.app не изменялся. codesign --verify --deep --strict прошёл, SHA-256 ASAR 7ebab63800eb28e9bacf53ceff4383c01db5ce4021f90d4dd17e98a9e1d7c5e0, executable 1e69a2147c9e9512386499b2005d321b0eb6c53750e719b4794e0bce487670d6.
+
+Первая попытка: CLICK_NOT_OBSERVED; исходный профиль и ready.json сохранены. Отдельная запись: /Users/apetrenko/dev/VardoAI/dist/b044-read-UmPd9z/final-W0msyw/manual-attempt-1-outcome.json.
+
+Повтор: новый изолированный профиль, Run a9bf70da-f654-4286-b4a5-343ee08841d6, checkpoint 95b7bbf2-14a7-4c9f-9fd0-f5a33e70ca67, digest bdd6bfc53c1f20683a6cef923454130bcf227912fdd75ba2718d148b47b2efc0. В SQLite у checkpoint и occurrence — waiting_approval. До клика: 0 открытий тестового источника, вызовов файлового helper, диалогов согласия и запросов модели. Файла результата нет. Профиль, ready.json и os-presentation.log: /Users/apetrenko/dev/VardoAI/dist/b044-read-UmPd9z/final-W0msyw/manual-retry-02.
+
+3 декабря 2026 в 23:38:04 UTC+07 usernoted установил для local.vardoai.desktop authorizationStatus: Denied, shouldPresent: false; NotificationCenter записал not visible. Событие Electron show не означает показ баннера. Клик отсутствует, состояние после клика NOT_RUN. Наблюдатель работает независимо от чата до результата или штатного срока checkpoint (4 декабря 2026 03:38:04 UTC+07); старые сроки не продлевались. Изменён только harness, новое разрешение на чтение не выдавалось. Действие пользователя: разрешить уведомления VardoAI в настройках уведомлений macOS. До подтверждения системного показа клик не запрашивать. Реальные sleep/reboot/login не проверены, Codex execution gate и MVP не закрыты.
