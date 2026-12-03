@@ -1658,7 +1658,7 @@
       "id": "B045",
       "milestone": "M1",
       "title": "LM: инструменты общего Broker",
-      "latest_review": "Новый пакетный прогон независимого read-only SDK-модуля: reports/HERMES_CODEX_B045_SDK_2026-12-03_TbuHFc.md. Проверены live manifest loop, deny/revoke, restart, два проекта и отказ локального транспорта. Полная матрица открыта.",
+      "latest_review": "docs/reports/HERMES_CODEX_B045_MATRIX_e9wEAZ.md: SDK/MCP исторические данные перепроверены offline; свежие Files/Terminal дали подтверждённый dispatch, финал length, без файла. IN_PROGRESS.",
       "status": "IN_PROGRESS",
       "verification_note": "Для закреплённого skill/Terminal см. core_lm_preview и точную сборку в отчёте. Независимый модуль и защищённый локальный MCP имеют отдельные пакетные доказательства для commit 6926147. Полная матрица открыта.",
       "evidence_report": "docs/reports/LM_BROKER_VERTICAL.md",
