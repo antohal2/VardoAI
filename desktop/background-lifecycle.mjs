@@ -16,11 +16,11 @@ export function createBackgroundLifecycle({store,queue,background,powerMonitor,c
   if(!s||s.definitionRevision!==request.definitionRevision)throw fail('STALE_SCHEDULE_REVISION');
   if(!s.definition.enabled)throw fail('SCHEDULE_DISABLED');
   if(s.definition.connection!=='lmstudio'||p.connection?.id!==s.definition.model)throw fail('SCHEDULE_CONNECTION_REQUIRED');
-  if(s.definition.tools.some(t=>!['files_read','files_create_markdown'].includes(t)))throw fail('SCHEDULE_TOOLS_UNSUPPORTED');
+  if(s.definition.tools.length!==2||s.definition.tools.some(t=>!['files_read','files_create_markdown'].includes(t)))throw fail('SCHEDULE_TOOLS_UNSUPPORTED');
   const source=p.sources.find(s=>s.id===request.sourceId&&s.root===project&&s.enabled&&p.roots.some(r=>r.folder===s.root&&r.enabled));
   if(!source)throw fail('SCHEDULE_SOURCE_REQUIRED');
   const sources=p.sources.filter(s=>s.enabled&&p.roots.some(r=>r.folder===s.root&&r.enabled)).map(s=>({...s}));
-  for(const s of sources)if(effectivePermission({projectId:project,tool:'files_read',resource:path.join(s.root,s.file),policy:store.policy(project)})!=='allow')throw fail('BACKGROUND_READ_APPROVAL_REQUIRED');
+  for(const s of sources)if(effectivePermission({projectId:project,tool:'files_read',resource:path.join(s.root,s.file),policy:store.policy(project)})==='deny')throw fail('POLICY_DENIED');
   return {version:1,projectId:project,scheduleId:s.id,definitionRevision:s.definitionRevision,sourceId:source.id,sourcePath:source.file,model:s.definition.model,epochs:{...store.epochs(project)},sources,roots:p.roots.filter(r=>r.enabled).map(r=>({...r}))};
  }
  function validate(s){

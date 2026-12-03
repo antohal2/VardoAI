@@ -1,5 +1,7 @@
 # B044 — Core/LM durable background approval
 
+> Исторический отчёт исходного output-checkpoint slice. Реализация durable `files_read=ask` добавлена позднее; актуальные runtime-границы и проверки описаны в `B044_INPUT_CONTINUATION.md`. Ограничение «input ask не реализован» ниже относится только к зафиксированному здесь старому срезу, не к текущему runtime.
+
 ## Статус и граница
 
 **PASS_BOUNDED:** реализован и проверен долговечный exact-action checkpoint для нового Markdown-результата Core/LM по конкретному scheduled occurrence. Это не полный B033, не приёмка Codex и не проверка всей фоновой/OS lifecycle-функциональности. Backlog, M0 и ADR не изменялись.

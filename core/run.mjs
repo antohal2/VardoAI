@@ -14,7 +14,7 @@ import {boundModelTools} from './model-tools.mjs';
  * confirmation; durable policy can allow or deny it. Approval resolves strictly true.
  * model: explicit ID or {id, baseURL} (loopback only). No ambient history/tools.
  */
-export async function run({folder,file,prompt,model,approve,signal,onEvent,runId=randomUUID(),currentEpochs=()=>({contextEpoch:1,capabilityEpoch:1}),initialEpochs,projectContext,policy,onContract=()=>{},mode='result',destination,skillContext=()=>[],modelTools} = {}) {
+export async function run({folder,file,prompt,model,approve,signal,onEvent,runId=randomUUID(),currentEpochs=()=>({contextEpoch:1,capabilityEpoch:1}),initialEpochs,projectContext,policy,onContract=()=>{},mode='result',destination,skillContext=()=>[],modelTools,sourceMetadata} = {}) {
   if(mode==='proposal'){const {runProposal}=await import('./proposal.mjs');return runProposal({folder,file,prompt,model,approve,signal,onEvent,runId,currentEpochs,initialEpochs,projectContext,policy,onContract,destination,skillContext})}
   if(mode!=='result')throw fail('INVALID_INPUT','Unknown run mode');
   if(typeof file==='string'&&['.pdf','.docx','.xlsx'].includes(path.extname(file).toLowerCase())){const {runDocument}=await import('./document-run.mjs');return runDocument({folder,file,prompt,model,approve,signal,onEvent,runId,currentEpochs,initialEpochs,projectContext,policy,onContract})}
@@ -33,7 +33,8 @@ export async function run({folder,file,prompt,model,approve,signal,onEvent,runId
     if(boundedRounds!==undefined&&(!Number.isInteger(boundedRounds)||boundedRounds<1||boundedRounds>3))throw fail('INVALID_TOOL_REGISTRY','Invalid Core round budget');
     const project=projectContext?.();
     if(project&&project.connection?.id!==config.id)throw fail('MODEL_REQUIRED','Model must match the explicit project connection');
-    const read=async(root,file,purpose)=>gate.execute('files_read',{path:file},path.join(root,file),()=>scopedFiles(root,file).read(signal),{purpose});
+    const readSnapshot=(root,file)=>scopedFiles(root,file).read(signal,!!sourceMetadata,sourceMetadata?.(root,file));
+    const read=async(root,file,purpose)=>gate.execute('files_read',{path:file},path.join(root,file),()=>readSnapshot(root,file),{purpose});
     const buildContext=async project=>{
       if(registered?.requiredTool)project={...project,sources:project.sources.filter(s=>s.root===folder&&s.file===file)};
       const cache=new Map();
@@ -99,7 +100,7 @@ export async function run({folder,file,prompt,model,approve,signal,onEvent,runId
     const action=gate.prepare('files_read',{path:file},path.join(folder,file));journal(gate.event('tool_call_requested',{callId:call.id,invocationId:action.invocation.invocationId}));providerActive=false;
     emit('tool_requested',{name:'files_read',callId:call.id});
     checkCancelled(signal);
-    source=gate.dispatch(await gate.authorize(action,{purpose:'Model tool read and transmission'}),()=>files.read(signal));journal(gate.event('tool_result',{invocationId:action.invocation.invocationId}));
+    source=gate.dispatch(await gate.authorize(action,{purpose:'Model tool read and transmission'}),()=>readSnapshot(folder,file));journal(gate.event('tool_result',{invocationId:action.invocation.invocationId}));
     emit('tool_succeeded',{name:'files_read',callId:call.id,path:file,sha256:source.sha256});
     toolContent=JSON.stringify({path:file,text:source.text,sha256:source.sha256});
     if(sequential){
@@ -129,7 +130,7 @@ export async function run({folder,file,prompt,model,approve,signal,onEvent,runId
     // through this broker before the write, never a hidden permission bypass.
     const readGrant=await gate.authorize(gate.prepare('files_read',{path:file},path.join(folder,file)),{purpose:'Source validation before Markdown creation'});
     emit('write_authorized',{name:preview.name});
-    const result=gate.dispatch(grant,guard=>{freshSkills();return files.create(preview.name,preview.markdown,source,signal,()=>gate.dispatch(readGrant,()=>{freshSkills();return files.read(signal)}),()=>{freshSkills();guard()})});
+    const result=gate.dispatch(grant,guard=>{freshSkills();return files.create(preview.name,preview.markdown,source,signal,()=>gate.dispatch(readGrant,()=>{freshSkills();return readSnapshot(folder,file)}),()=>{freshSkills();guard()})});
     emit('write_succeeded',{path:result.path});
     emit('completed',{path:result.path});
     return result;

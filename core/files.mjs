@@ -41,8 +41,18 @@ export function scopedFiles(folder, file) {
       if (now.isSymbolicLink() || !now.isDirectory() || !same(saved.stat, now)) throw fail('SCOPE_DENIED','Selected scope changed');
     }
   }
-  function read(signal, stable=false) {
+  // Metadata-only pinning never opens source content. Nanosecond revisions and
+  // parent identities reject replacement, in-place changes and scope swaps.
+  const revision=st=>Object.fromEntries(['dev','ino','size','mtimeNs','ctimeNs','mode','nlink'].map(k=>[k,String(st[k])]));
+  function metadata(){
+    validate();let st;try{st=fs.lstatSync(source,{bigint:true})}catch{throw fail('SOURCE_UNAVAILABLE','Selected source unavailable')}
+    if(!st.isFile()||st.isSymbolicLink()||st.nlink!==1n)throw fail('SCOPE_DENIED','Source must be regular and non-linked');
+    if(st.size>BigInt(MAX_BYTES))throw fail('FILE_TOO_LARGE','Source exceeds 1 MiB');
+    return {...revision(st),ancestors:ancestors.map(a=>({path:a.path,dev:String(a.stat.dev),ino:String(a.stat.ino)}))};
+  }
+  function read(signal, stable=false, expectedMetadata) {
     checkCancelled(signal); validate();
+    if(expectedMetadata&&JSON.stringify(metadata())!==JSON.stringify(expectedMetadata))throw fail('STALE_SOURCE','Source metadata changed before consented read');
     let info; try {info = fs.lstatSync(source);} catch {throw fail('SOURCE_UNAVAILABLE','Selected source unavailable');}
     if (!info.isFile() || info.isSymbolicLink() || info.nlink !== 1) throw fail('SCOPE_DENIED','Source must be a regular, non-linked file');
     if (info.size > MAX_BYTES) throw fail('FILE_TOO_LARGE','Source exceeds 1 MiB');
@@ -50,6 +60,7 @@ export function scopedFiles(folder, file) {
     try {
       fd = fs.openSync(source, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
       const opened = fs.fstatSync(fd);
+      if(expectedMetadata&&JSON.stringify(revision(fs.fstatSync(fd,{bigint:true})))!==JSON.stringify(Object.fromEntries(Object.entries(expectedMetadata).filter(([k])=>k!=='ancestors'))))throw fail('STALE_SOURCE','Source changed during consented open');
       if (!opened.isFile() || !same(info,opened)) throw fail('SCOPE_DENIED','Source changed during open');
       const buffer = Buffer.alloc(MAX_BYTES + 1);
       let count = 0, n;
@@ -60,6 +71,7 @@ export function scopedFiles(folder, file) {
       if (text.includes('\0')) throw fail('UNSUPPORTED_FILE','Binary source denied');
       validate(); checkCancelled(signal);
       if(stable){const after=fs.fstatSync(fd);if(after.size!==opened.size||after.size!==count||after.mtimeMs!==opened.mtimeMs||after.ctimeMs!==opened.ctimeMs)throw fail('STALE_SOURCE','Source changed during snapshot extraction; retry from a new read');}
+      if(expectedMetadata&&JSON.stringify(metadata())!==JSON.stringify(expectedMetadata))throw fail('STALE_SOURCE','Source changed during consented read');
       return Object.freeze({path:file, text, sha256:hash(data), identity:opened});
     } finally {if (fd !== undefined) fs.closeSync(fd);}
   }
@@ -98,7 +110,7 @@ export function scopedFiles(folder, file) {
       throw Object.assign(fail('WRITE_UNKNOWN','Create dispatched but persistence/read-back not confirmed; inspect path before retry'), {path:destination, cause:e});
     } finally { if (fd !== undefined) fs.closeSync(fd); }
   }
-  return Object.freeze({read,create,folder,file});
+  return Object.freeze({read,create,metadata,folder,file});
 }
 
 // Files v1 adapter: all effects share the same broker as provider/extension tools.
