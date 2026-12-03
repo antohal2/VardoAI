@@ -1658,6 +1658,7 @@
       "id": "B045",
       "milestone": "M1",
       "title": "LM: инструменты общего Broker",
+      "local_qa05": {"status": "PASS_LOCAL_ONLY", "report": "docs/reports/HERMES_CODEX_QA05_LOCAL_DIALOGS_9LxMja.md", "note": "QA-05/U05/U06: локальная привязка диалогов — PASS (packaged A/B с одинаковым model ID, restart, отказ A без fallback, отдельная живая LM Studio). Полная межадаптерная QA-05, B045 и MVP не закрыты."},
       "latest_review": "docs/reports/HERMES_CODEX_B045_MATRIX_e9wEAZ.md: SDK/MCP исторические данные перепроверены offline; свежие Files/Terminal дали подтверждённый dispatch, финал length, без файла. IN_PROGRESS.",
       "status": "IN_PROGRESS",
       "verification_note": "Для закреплённого skill/Terminal см. core_lm_preview и точную сборку в отчёте. Независимый модуль и защищённый локальный MCP имеют отдельные пакетные доказательства для commit 6926147. Полная матрица открыта.",

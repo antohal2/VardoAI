@@ -453,6 +453,8 @@ DoD установщика: проверка пакета до установк�
 
 ### B045 · M1 — LM: инструменты общего Broker
 
+QA-05/U05/U06: локальная привязка диалогов — PASS (packaged A/B с одинаковым model ID, restart, отказ A без fallback, отдельная живая LM Studio). Полная межадаптерная QA-05, B045 и MVP не закрыты. [Протокол](reports/HERMES_CODEX_QA05_LOCAL_DIALOGS_9LxMja.md).
+
 [Матрица B045 и сохранённый `length` на final-W0msyw](reports/HERMES_CODEX_B045_MATRIX_e9wEAZ.md); статус IN_PROGRESS.
 
 Свежий [пакетный прогон независимого SDK-модуля](reports/HERMES_CODEX_B045_SDK_2026-12-03_TbuHFc.md): установка после сборки, живой manifest loop, deny/revoke до исполнения, SQLite/Markdown и перезапуск, два проекта и отказ локального транспорта. Это не закрывает полную матрицу.
