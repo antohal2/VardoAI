@@ -1758,7 +1758,7 @@
       "id": "B049",
       "milestone": "M2",
       "title": "MCP: защищённый HTTP и предусмотренные подключения",
-      "latest_review": "Защищённый Bearer echo прошёл на неизменном review-sequential и на сборке 6926147. Причина старого отказа UNKNOWN; конкретное состояние READY, этапы и native errors зафиксированы в новом прогоне. Mail MCP, remote HTTPS/OAuth и остальная внешняя матрица не приняты.",
+      "latest_review": "Ограниченный packaged loopback Bearer echo: реальный native backend и LM Studio; разрешение, deny, отзыв, HTTP 401 и отказ backend проверены. См. reports/HERMES_CODEX_B049_PROTECTED_2026-12-03_hbmCY2.md. Mail MCP, remote HTTPS/OAuth и остальная внешняя матрица не приняты.",
       "status": "IN_PROGRESS",
       "owner": "Hermes",
       "depends_on": [
