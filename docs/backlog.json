@@ -1660,10 +1660,10 @@
       "title": "LM: инструменты общего Broker",
       "packaged_dialog_harness": {"report": "docs/reports/HERMES_CODEX_B045_DIALOG_HARNESS_88e3slbw.md", "summary": "Принятая qa05-dialogs-9LxMja: исправлены 9 прямых вызовов в 6 harness. На этом пакете проверены Files/Terminal/Skills, SDK, MCP, документы, память и отдельный путь расписания; ответы модели — fixtures. B045 остаётся IN_PROGRESS.", "live_inference_this_sample": false},
       "local_qa05": {"status": "PASS_LOCAL_ONLY", "report": "docs/reports/HERMES_CODEX_QA05_LOCAL_DIALOGS_9LxMja.md", "note": "QA-05/U05/U06: локальная привязка диалогов — PASS (packaged A/B с одинаковым model ID, restart, отказ A без fallback, отдельная живая LM Studio). Полная межадаптерная QA-05, B045 и MVP не закрыты."},
-      "latest_review": "docs/reports/HERMES_CODEX_B045_MATRIX_e9wEAZ.md: SDK/MCP исторические данные перепроверены offline; свежие Files/Terminal дали подтверждённый dispatch, финал length, без файла. IN_PROGRESS.",
-      "status": "IN_PROGRESS",
-      "verification_note": "Для закреплённого skill/Terminal см. core_lm_preview и точную сборку в отчёте. Независимый модуль и защищённый локальный MCP имеют отдельные пакетные доказательства для commit 6926147. Полная матрица открыта.",
-      "evidence_report": "docs/reports/LM_BROKER_VERTICAL.md",
+      "latest_review": "docs/reports/HERMES_CODEX_B045_FINAL_QA05.md",
+      "status": "PASS",
+      "verification_note": "DoD B045 подтверждён отдельно для Terminal, MCP и независимого SDK-модуля. Неполный Run сохранён; межадаптерная QA-05 и Codex gate отдельно.",
+      "evidence_report": "docs/reports/HERMES_CODEX_B045_FINAL_QA05.md",
       "owner": "Hermes",
       "depends_on": [
         "B009",
@@ -1692,7 +1692,7 @@
       "title": "LM: навыки и ресурсы",
       "latest_review": "RELEASE_SEQUENTIAL_CHECK.json: два последовательных model tool_calls в одном Run, files_read затем skill_selected_diagnostic → Core Terminal → результат → Markdown. 9 сценариев, два подтверждённых файла.",
       "status": "IN_PROGRESS",
-      "verification_note": "Пройден живой сценарий с выбранным ресурсом и встроенным текстовым модулем. Полная зависимость B045 открыта.",
+      "verification_note": "Пройден живой сценарий с выбранным ресурсом и встроенным текстовым модулем. B045 принят отдельно.",
       "evidence_report": "docs/reports/B046_LIVE_SKILLS.md",
       "owner": "Hermes",
       "depends_on": [
@@ -1715,7 +1715,7 @@
       "milestone": "M3",
       "title": "LM: анализ документов",
       "status": "IN_PROGRESS",
-      "verification_note": "Живой сценарий PDF/DOCX/XLSX принят: 5 сохранённых результатов. Полная зависимость B045 остаётся открытой.",
+      "verification_note": "Живой сценарий PDF/DOCX/XLSX принят: 5 сохранённых результатов. B045 принят отдельно.",
       "evidence_report": "docs/reports/B047_LIVE_DOCUMENTS.md",
       "owner": "Hermes",
       "depends_on": [
@@ -1739,7 +1739,7 @@
       "milestone": "M4",
       "title": "LM: память и кандидаты",
       "status": "IN_PROGRESS",
-      "verification_note": "Принят живой сценарий явно выбранной проектной памяти и отдельного кандидата из ответа; полная зависимость B045 открыта.",
+      "verification_note": "Принят живой сценарий явно выбранной проектной памяти и отдельного кандидата из ответа; B045 принят отдельно.",
       "evidence_report": "docs/reports/B048_LIVE_MEMORY.md",
       "owner": "Hermes",
       "depends_on": [
