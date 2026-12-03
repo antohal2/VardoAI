@@ -14,7 +14,7 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 async function waitFor(fn){const end=Date.now()+10000;while(Date.now()<end){if(fn())return;await new Promise(r=>setTimeout(r,10))}throw Error('fixture wait timeout')}
 // SYNTHETIC scheduler fault: stop only the harness-owned parser wrapper before
 // exec of the real native parser, without any production test switches.
-function heldParser(root,real){const helper=path.join(root,'held-parser');fs.writeFileSync(helper,`#!/bin/sh\nprintf '%s' \"$$\" > '${root}/parser.pid'\nkill -STOP \"$$\"\nexec '${real}'\n`,{mode:0o700});return helper}
+function heldParser(root,real){const helper=path.join(root,'held-parser');fs.writeFileSync(helper,`#!/bin/sh\nprintf '%s' \"$$\" > '${root}/parser.pid.tmp' && /bin/mv '${root}/parser.pid.tmp' '${root}/parser.pid' || exit 1\nkill -STOP \"$$\"\nexec '${real}'\n`,{mode:0o700});return helper}
 test('B022 in-flight source replacement, revoke and policy deny cannot publish stale parser results',async t=>{
  for(const fault of ['replace','modify','root','epoch','deny']){const f=setup(t,{documentHelperFactory:heldParser}),pending=f.read('text.pdf');let pid,settled=false;pending.then(()=>settled=true,()=>settled=true);
   try{await waitFor(()=>fs.existsSync(path.join(f.root,'parser.pid')));pid=Number(fs.readFileSync(path.join(f.root,'parser.pid'),'utf8'));assert.ok(!f.events.some(e=>e.kind==='Receipt'&&e.outcome==='succeeded'));
