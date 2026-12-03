@@ -1,6 +1,7 @@
 import test,{after} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import path from 'node:path';
 import {nativeHarness} from './native-harness.mjs';
 import {createHash} from 'node:crypto';
@@ -20,6 +21,8 @@ test('B022 in-flight source replacement, revoke and policy deny cannot publish s
    if(fault==='replace'){fs.renameSync(path.join(f.root,'text.pdf'),path.join(f.root,'old.pdf'));fs.copyFileSync(path.join(f.root,'old.pdf'),path.join(f.root,'text.pdf'))}
    if(fault==='modify')fs.writeFileSync(path.join(f.root,'text.pdf'),pdf(['External new content']));
    if(fault==='root')f.project.roots[0].enabled=0;if(fault==='epoch')f.revoke();if(fault==='deny')f.setPolicy({mode:'rules',rules:[{scope:'resource',project:f.root,resource:path.join(f.root,'text.pdf'),tool:'files_extract_document',decision:'deny'}]});
+   // The PID file is written before SIGSTOP; an early SIGCONT can be lost.
+   await waitFor(()=>execFileSync('ps',['-o','stat=','-p',String(pid)],{encoding:'utf8'}).trim().startsWith('T'));
    process.kill(pid,'SIGCONT');await assert.rejects(pending,{code:{replace:'STALE_SOURCE',modify:'STALE_SOURCE',root:'SCOPE_DENIED',epoch:'STALE_EPOCH',deny:'POLICY_DENIED'}[fault]});assert.ok(!f.events.some(e=>e.kind==='Receipt'&&e.outcome==='succeeded'));
   }finally{if(pid&&!settled)try{process.kill(pid,'SIGKILL')}catch{}}
  }
