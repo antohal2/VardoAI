@@ -1,0 +1,22 @@
+// Read-only isolation of the supplied package's missing memory dependency.
+import * as asar from '@electron/asar';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+const root=path.resolve(process.argv[2]??'dist/b042-memory-5k9erC/delete');
+const attempt=JSON.parse(await fs.readFile(path.join(root,'attempt.json'),'utf8'));
+const archive=path.resolve(path.dirname(attempt.executablePath),'../Resources/app.asar');
+const hash=createHash('sha256').update(await fs.readFile(archive)).digest('hex');
+assert.equal(hash,attempt.archiveHashBefore,'Package changed after failed execution');
+const inventory=asar.listPackage(archive),missing='/core/memory-tombstones.mjs';
+const imports=asar.extractFile(archive,'core/memory-modes.mjs').toString().split('\n').filter(x=>x.startsWith('import '));
+assert.ok(imports.some(x=>x.includes('./memory-tombstones.mjs')));
+assert.ok(!inventory.includes(missing));
+assert.ok(attempt.error.message.includes('ERR_MODULE_NOT_FOUND'));
+assert.equal(attempt.wire.length,0);
+assert.equal(attempt.failureDurable.memory_records.length,0);
+assert.equal(attempt.failureDurable.memory_candidates.length,0);
+const report={status:'BLOCKED',isolation:'CONFIRMED',reason:'Packaged import target missing from app.asar',archive,archiveSHA256:hash,archiveUnchanged:true,missing,imports,memoryInventory:inventory.filter(x=>x.includes('memory')),originalFailure:attempt.error.message,liveProviderRequests:0,scenarioAcceptance:'NOT_REACHED',sourceId:attempt.source.id,sourceStillEnabled:attempt.failureDurable.project_sources.find(s=>s.id===attempt.source.id)?.enabled,productionChanges:false,attemptPath:path.join(root,'attempt.json')};
+await fs.writeFile(path.join(root,'blocker.json'),JSON.stringify(report,null,2));
+console.log(JSON.stringify(report,null,2));

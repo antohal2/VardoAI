@@ -426,9 +426,9 @@ DoD установщика: проверка пакета до установк�
 
 ### B042 · M4 — Core/LM: отзыв и tombstones
 
-[Packaged/live: отзыв источника, restart, смена проекта и блокировка чтения](reports/HERMES_CODEX_B042_SOURCE_8oyDXJ.md). Статус всей задачи — IN_PROGRESS; следующий срез — производная память и tombstone после restart.
+[Packaged/live: отзыв источника, restart, смена проекта и блокировка чтения](reports/HERMES_CODEX_B042_SOURCE_8oyDXJ.md). [Производная память и tombstone после restart на исправленной сборке](reports/HERMES_CODEX_B042_MEMORY_5k9erC.md).
 
-**Зависимости:** B023, B024, B025. **Статус:** IN_PROGRESS.
+**Зависимости:** B023, B024, B025. **Статус:** PASS по DoD B042; не означает PASS общего B026.
 
 [Проверены tombstones и повторная авторизация отчётов](reports/B042_REVOCATION.md); это компонентная проверка, не новый живой сценарий.
 
