@@ -1658,6 +1658,7 @@
       "id": "B045",
       "milestone": "M1",
       "title": "LM: инструменты общего Broker",
+      "packaged_dialog_harness": {"report": "docs/reports/HERMES_CODEX_B045_DIALOG_HARNESS_88e3slbw.md", "summary": "Принятая qa05-dialogs-9LxMja: исправлены 9 прямых вызовов в 6 harness. На этом пакете проверены Files/Terminal/Skills, SDK, MCP, документы, память и отдельный путь расписания; ответы модели — fixtures. B045 остаётся IN_PROGRESS.", "live_inference_this_sample": false},
       "local_qa05": {"status": "PASS_LOCAL_ONLY", "report": "docs/reports/HERMES_CODEX_QA05_LOCAL_DIALOGS_9LxMja.md", "note": "QA-05/U05/U06: локальная привязка диалогов — PASS (packaged A/B с одинаковым model ID, restart, отказ A без fallback, отдельная живая LM Studio). Полная межадаптерная QA-05, B045 и MVP не закрыты."},
       "latest_review": "docs/reports/HERMES_CODEX_B045_MATRIX_e9wEAZ.md: SDK/MCP исторические данные перепроверены offline; свежие Files/Terminal дали подтверждённый dispatch, финал length, без файла. IN_PROGRESS.",
       "status": "IN_PROGRESS",

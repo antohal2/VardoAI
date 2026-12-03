@@ -30,5 +30,7 @@ test('send wrapper rejects stale, missing, spoofed dialog routes before callback
  const send=routeDialogSend({store,project:()=>'/A',withRoute:(r,cb)=>{assert.deepEqual(r,route);return cb()},send:async(_,req)=>{called++;return req.dialogId}});
  assert.equal(await send(null,{folder:'/A',dialogId:d.id,model:'same'}),d.id);
  for(const req of [{folder:'/A',model:'same'},{folder:'/B',dialogId:d.id,model:'same'},{folder:'/A',dialogId:d.id,model:'spoof'},{folder:'/A',dialogId:d.id,model:'same',origin:route.origin}])await assert.rejects(send(null,req));
+ store.select('/B');store.addLocalConnection('/B',{model:'same',origin:route.origin});const foreign=store.createDialog('/B');store.select('/A');
+ await assert.rejects(send(null,{folder:'/A',dialogId:foreign.id,model:'same'}),/STALE_DIALOG/);
  store.createDialog('/A');await assert.rejects(send(null,{folder:'/A',dialogId:d.id,model:'same'}),/STALE_DIALOG/);assert.equal(called,1);
 });
