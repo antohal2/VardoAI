@@ -1,5 +1,7 @@
 # B038 — native-dialog diagnosis (nonhuman only, 2026-12-04)
 
+> Historical diagnosis retained unchanged below. The subsequently authorized, narrowly scoped app-level mitigation and separate final package are recorded in [B038_SOURCE_READ_CANCEL_MITIGATION.md](B038_SOURCE_READ_CANCEL_MITIGATION.md). Its native synthetic Return proof does not close the physical-key gate or reassign a cause to the old human attempt.
+
 ## Three separate conclusions
 
 - **Панель:** this lane does not change the accepted panel verdict or replay its human route. Main and compact-panel native-parent paths both passed the diagnostic attachment/focus checks. The panel acceptance record remains independently owned.
