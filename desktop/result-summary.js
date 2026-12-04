@@ -53,5 +53,16 @@
   if(job&&job.state!=='running')return 'В очереди';
   return summarizeRun(run??{}).label;
  }
- const api={summarizeRun,toolSummary,waitingReason,panelTask,taskLabel};if(typeof module!=='undefined')module.exports=api;else root.vardoResultView=api;
+ // Artifact registration already verified the Core write invocation. This view
+ // matches its saved receipt for presentation; opening still revalidates in Core.
+ function inspectorArtifacts(run){
+  if(summarizeRun(run).outcome!=='complete')return [];
+  return (run.artifacts??[]).flatMap(artifact=>{
+   if(artifact.kind!=='Artifact'||artifact.creatorRunId!==run.id||artifact.projectId!==run.folder||!['md','markdown'].includes(artifact.format)||!artifact.id||typeof artifact.path!=='string'||!/^[a-f0-9]{64}$/.test(artifact.sha256))return [];
+   const name=artifact.path.split('/').at(-1);
+   const receipt=(run.technicalEvidence??[]).find(e=>e.kind==='Receipt'&&e.outcome==='succeeded'&&e.runId===run.id&&e.projectId===run.folder&&e.detail?.path===artifact.path&&e.detail?.sha256===artifact.sha256);
+   return name&&receipt?[{name,artifact,receipt}]:[];
+  });
+ }
+ const api={summarizeRun,toolSummary,waitingReason,panelTask,taskLabel,inspectorArtifacts};if(typeof module!=='undefined')module.exports=api;else root.vardoResultView=api;
 })(typeof window==='undefined'?globalThis:window);

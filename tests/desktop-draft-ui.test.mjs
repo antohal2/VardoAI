@@ -7,6 +7,7 @@ class Element{
  constructor(){this.value='';this.checked=false;this.children=[];this.dataset={};this.textContent='';this.disabled=false;this.hidden=false;this.open=false;this.id=''}
  replaceChildren(...nodes){this.children=nodes;if(nodes[0]?.value!==undefined)this.value=nodes[0].value}
  append(...nodes){this.children.push(...nodes)}querySelectorAll(){return []}focus(){this.focused=true}scrollIntoView(){this.scrolled=true}
+ after(node){this.sibling=node;node.anchor=this}remove(){if(this.anchor?.sibling===this)this.anchor.sibling=null}
  setSelectionRange(start,end,direction){this.selectionStart=start;this.selectionEnd=end;this.selectionDirection=direction}
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
@@ -99,4 +100,35 @@ test('B052 compact navigation captures exact draft selection before flush and re
 test('B052 return does not restore an obsolete selection over another project or edited draft',async()=>{
  const ui=await renderer(true);ui.get('prompt').value='Original';ui.get('prompt').oninput();await tick();await tick();ui.state.runs=[waiting('b')];await ui.run('draw()');ui.get('prompt').setSelectionRange(2,5,'forward');await ui.get('openTask').onclick();
  ui.state.folder='/b';await ui.run('draw()');ui.get('prompt').setSelectionRange(0,0,'none');await ui.composerFocus();assert.equal(ui.get('prompt').value,'');assert.equal(ui.get('prompt').selectionStart,0);assert.equal(ui.get('prompt').selectionEnd,0);
+});
+
+for(const nextRun of ['a','b'])test('B053 in-flight file waits for newer selection state: '+nextRun,async()=>{
+ const ui=await renderer(),a={id:'a',prompt:'Earlier',status:'Завершено'},b={id:'b',prompt:'Later',status:'Завершено'};
+ ui.state.runs=[b,a];ui.state.dialogRuns=[b,a];ui.state.backgroundOpen={projectId:'/a',runId:'a'};ui.state.artifactEpochs={context:1};await ui.run('draw()');
+ const old=deferred(),latest=deferred();let count=0;
+ ui.setFetch(()=>++count===1?old.promise:latest.promise);
+ ui.run("window.vardo.artifact=async()=>({ok:true,artifact:{projectId:'/a'},epochs:{context:1},text:'exact A'})");
+ const open=ui.run("artifactCall({operation:'open',runId:'a',artifactId:'x'},()=>state.backgroundOpen.runId==='a')");await tick();assert.equal(count,1);
+ const newer=ui.run('draw()');assert.equal(count,2);old.resolve(ui.snapshot());await tick();
+ assert.equal(ui.get('artifactViewer').hidden,true,'superseded draw must not publish the older file');
+ ui.state.backgroundOpen.runId=nextRun;latest.resolve(ui.snapshot());await Promise.all([newer,open]);
+ assert.equal(ui.get('artifactViewer').hidden,nextRun!=='a');
+ assert.equal(ui.get('artifactText').textContent,nextRun==='a'?'exact A':'');
+ if(nextRun==='a'){
+  ui.setFetch(async()=>ui.snapshot());ui.state.backgroundOpen.runId='b';await ui.run('draw()');
+  assert.equal(ui.get('artifactViewer').hidden,true);assert.equal(ui.get('artifactText').textContent,'');
+ }
+});
+
+test('B053 ignores a duplicate pending click and a retained button from an older Inspector',async()=>{
+ const ui=await renderer(),sha256='a'.repeat(64),path='/a/result.md',a={id:'a',folder:'/a',prompt:'Earlier',status:'Завершено',
+  artifacts:[{id:'one',kind:'Artifact',creatorRunId:'a',projectId:'/a',path,format:'md',sha256}],
+  technicalEvidence:[{kind:'Receipt',outcome:'succeeded',runId:'a',projectId:'/a',detail:{path,sha256}}]};
+ ui.state.runs=[a,{id:'b',prompt:'No file',status:'Завершено'}];ui.state.backgroundOpen={projectId:'/a',runId:'a'};await ui.run('draw()');
+ const button=ui.get('inspectorReason').sibling.children[0].children[1];
+ ui.run('globalThis.opens=[];window.vardo.artifact=req=>{opens.push(req);return new Promise(resolve=>globalThis.finishOpen=resolve)}');
+ const pending=button.onclick();await button.onclick();assert.equal(ui.run('opens.length'),1);assert.equal(button.disabled,true);
+ ui.state.backgroundOpen.runId='b';await ui.run('draw()');await button.onclick();assert.equal(ui.run('opens.length'),1);
+ ui.run("finishOpen({ok:true,artifact:{projectId:'/a'},text:'not selected'})");await pending;
+ assert.equal(ui.get('artifactViewer').hidden,true);assert.equal(ui.get('artifactText').textContent,'');
 });
