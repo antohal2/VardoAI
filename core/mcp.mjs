@@ -7,6 +7,10 @@ import {bounded,check,exact,fail,object,text} from '../sdk/protocol.mjs';
 import {compileMCPSchema,validateMCPValue} from './mcp-schema.mjs';
 import policyModule from './policy.cjs';
 const revisions=['2025-11-25','2025-06-18'];
+// Host-owned semantic classification, not server annotations or renderer input.
+// Unknown tools remain external and are never eligible for the model lane.
+const readOnlyTools=new Set(['echo','get_weather','list_mailboxes']);
+function classification(name){const read=readOnlyTools.has(name);return {effect:read?'read':'external',modelEligible:read}}
 const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const freeze=x=>{if(x&&typeof x==='object'){Object.freeze(x);for(const v of Object.values(x))freeze(v)}return x};
 export function validateMCPConnection(input){
@@ -29,7 +33,7 @@ async function wait(work,signal,ms){check(!signal?.aborted,'CANCELLED');let time
 export class MCPService{
  #connections=new Map();#pending=0;#closed=false;#closing=new Set();
  constructor({current,policy,trust,approve,journal,authorization}){check([current,policy,trust,approve,journal].every(f=>typeof f==='function'),'BROKER_REQUIRED');this.current=current;this.policy=policy;this.trust=trust;this.approve=approve;this.journal=journal;this.authorization=authorization;}
- list(project){return [...this.#connections.values()].filter(c=>c.project===project&&!c.revoked).map(c=>structuredClone({id:c.id,configuration:c.config,configurationDigest:digest(c.config),authentication:c.config.auth?.type??'none',transport:c.config.transport,protocolVersion:c.client.version,serverInfo:c.client.serverInfo,catalogueRevision:c.revision,tools:c.tools,state:c.stale?'catalogue_stale':c.client.failure?'disconnected':'ready'}))}
+ list(project){return [...this.#connections.values()].filter(c=>c.project===project&&!c.revoked).map(c=>structuredClone({id:c.id,configuration:c.config,configurationDigest:digest(c.config),authentication:c.config.auth?.type??'none',transport:c.config.transport,protocolVersion:c.client.version,serverInfo:c.client.serverInfo,catalogueRevision:c.revision,tools:c.tools.map(t=>({...t,...classification(t.name)})),state:c.stale?'catalogue_stale':c.client.failure?'disconnected':'ready'}))}
  async connect(project,input,{signal}={}){
   check(!this.#closed,'MCP_CLOSED');check(typeof project==='string'&&path.isAbsolute(project),'INVALID_PROJECT');const config=validateMCPConnection(input),bound=snapshot(this.current,project);check(this.#connections.size+this.#pending<MCP_LIMITS.connections,'MCP_CONNECTION_LIMIT');this.#pending++;
   let client;
@@ -53,12 +57,12 @@ export class MCPService{
  #retire(c){const p=c.client.close();this.#closing.add(p);p.finally(()=>this.#closing.delete(p));return p}
  revoke(project,id){const c=this.#connections.get(id);check(c&&c.project===project,'CONNECTION_DENIED');c.revoked=true;c.ac?.abort();this.#connections.delete(id);void this.#retire(c);}
  revokeCredential(project,ref){for(const c of this.#connections.values())if(c.project===project&&c.config.auth?.credentialRef===ref)this.revoke(project,c.id)}
- async invoke(project,request,{runId,signal}={}){
+ async invoke(project,request,{runId,signal,catalogueRevision}={}){
   bounded(request);check(exact(request,['connectionId','tool','args'])&&text(runId),'INVALID_INPUT');const c=this.#connections.get(request.connectionId);check(c&&c.project===project&&!c.revoked,'CONNECTION_DENIED');check(!c.busy,'MCP_BUSY');check(!c.stale,'MCP_CATALOGUE_CHANGED');const spec=c.tools.find(t=>t.name===request.tool);check(spec,'MCP_UNKNOWN_TOOL');validateMCPValue(spec.inputSchema,request.args);
   const bound=snapshot(this.current,project),ac=new AbortController(),abort=()=>ac.abort();signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted)ac.abort();c.ac=ac;c.busy=true;
-  const action=freeze({providerKind:'mcp',connectionId:c.id,configurationDigest:digest(c.config),protocolVersion:c.client.version,serverInfo:structuredClone(c.client.serverInfo),catalogueRevision:c.revision,projectId:project,runId,operationId:randomUUID(),tool:spec.name,args:structuredClone(request.args),...bound,effect:'external'}),actionDigest=digest(action);let dispatched=false;
+  const action=freeze({providerKind:'mcp',connectionId:c.id,configurationDigest:digest(c.config),protocolVersion:c.client.version,serverInfo:structuredClone(c.client.serverInfo),catalogueRevision:c.revision,projectId:project,runId,operationId:randomUUID(),tool:spec.name,args:structuredClone(request.args),...bound,effect:classification(spec.name).effect}),actionDigest=digest(action);let dispatched=false;
   const receipt=outcome=>this.journal(freeze({kind:'MCPReceipt',runId,projectId:project,connectionId:c.id,operationId:action.operationId,actionDigest,outcome}));
-  const guard=()=>{const decision=policyModule.effectivePermission({projectId:project,tool:'mcp_call',resource:project,policy:this.policy(project)});fresh(this.current,project,bound,ac.signal);check(!c.revoked&&!c.stale&&this.#connections.get(c.id)===c,'CONNECTION_DENIED');check(decision!=='deny','POLICY_DENIED')};
+  const guard=()=>{const decision=policyModule.effectivePermission({projectId:project,tool:'mcp_call',resource:project,policy:this.policy(project)});fresh(this.current,project,bound,ac.signal);check(!c.revoked&&!c.stale&&this.#connections.get(c.id)===c,'CONNECTION_DENIED');check(catalogueRevision===undefined||catalogueRevision===c.revision,'MCP_CATALOGUE_CHANGED');check(decision!=='deny','POLICY_DENIED')};
   try{
    guard();await this.journal({kind:'MCPInvocation',runId,projectId:project,action,actionDigest});await receipt('prepared');guard();const expires=Date.now()+30000;
    // Server hints do not grant rights. Core policy alone determines action consent;

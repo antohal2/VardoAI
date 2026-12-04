@@ -239,6 +239,10 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    if(req.modelFamily!==undefined&&!['builtin','terminal','mcp','skill','installed'].includes(req.modelFamily))throw Error('UNSUPPORTED_MODEL_TOOL');
    if(req.modelFamily&&req.modelFamily!=='builtin'&&(mode!=='result'||documentRun||req.memory!==undefined||req.skillResource!==undefined))throw Error('UNSUPPORTED_MODEL_TOOL');
    if(req.moduleSelection!==undefined&&req.modelFamily!=='installed'||req.mcpSelection!==undefined&&req.modelFamily!=='mcp'||req.skillSelection!==undefined&&req.modelFamily!=='skill')throw Error('INVALID_INPUT');
+   // Renderer contributes identity/revision only. Resolve authority from the
+   // current project's trusted observed catalogue, then pin it again in Core.
+   const mcpSelection=req.modelFamily==='mcp'?validateMCPSelection(req.mcpSelection):null;
+   if(mcpSelection){const c=mcp.list(folder).find(c=>c.id===mcpSelection.connectionId);if(c?.state!=='ready'||c.catalogueRevision!==mcpSelection.catalogueRevision||!c.tools.some(t=>t.name===mcpSelection.tool&&t.modelEligible===true))throw Error('UNSUPPORTED_MODEL_TOOL')}
    const id=store.beginDialogRun(folder,{dialogId:req.dialogId,prompt,model,file}),ac=new AbortController(),liveStatus=require('./live-run-status.cjs').createLiveRunStatus({store,id,signal:ac.signal,refresh});scheduler.activate({id,ac});refresh();
    try{
     await scheduler.start([fileResource(folder,file),...(req.memory!==undefined?[{key:'memory:'+folder,mode:'exclusive'}]:[]),...(mode==='proposal'&&destination?[fileResource(folder,destination,'exclusive')]:[])]);
@@ -274,8 +278,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      const {createTerminalModelTools,createMCPModelTools}=await import('../core/model-tools.mjs');
      const shared={snapshot:{runId:id,projectId:folder,...initialEpochs},signal:ac.signal,validateResources:skillLease.fresh,journal:m=>store.record(id,'model-tool:'+(m.kind??'Receipt'),JSON.stringify(m))};
      if(req.modelFamily==='mcp'){
-      const s=validateMCPSelection(req.mcpSelection);
-      modelTools=createMCPModelTools({...shared,service:mcp,...s,receipts:()=>runEvents(id).filter(e=>e.eventType.startsWith('mcp:'))});
+      modelTools=createMCPModelTools({...shared,service:mcp,...mcpSelection,receipts:()=>runEvents(id).filter(e=>e.eventType.startsWith('mcp:'))});
      }else modelTools=createTerminalModelTools({...shared,worker:await terminalModule.ready(),installationId:terminalModule.installationId,current:()=>({active:scheduler.current()?.id===id&&!quitting&&scheduler.current()?.projectId===folder,...store.epochs(folder)}),policy:()=>store.policy(folder),projectContext:()=>store.project(folder),approve:async preview=>{
       const a=await approval(BrowserWindow.fromWebContents(e.sender),{type:'question',title:'Разрешение диагностического инструмента модели',message:'Фиксированный inert Terminal diagnostic',detail:JSON.stringify(preview,null,2)+'\nТолько фиксированный printf synthetic marker; модель не выбирает команды, аргументы, файлы или сеть. Worker не OS sandbox.',buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal:ac.signal});return a.response===1&&!ac.signal.aborted;
      }});

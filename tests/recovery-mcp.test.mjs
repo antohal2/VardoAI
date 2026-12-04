@@ -35,6 +35,10 @@ function restart(f){
  // can be constructed and replayed by this startup exercise.
  const p=spawnSync(process.execPath,[new URL('./recovery-process.mjs',import.meta.url).pathname,'inspect',f.database,f.root],{encoding:'utf8',timeout:15000});assert.equal(p.status,0,p.stderr);return read(f.database);
 }
+test('host-classified read MCP unknown survives restart without replay',t=>{
+ const f=fixture(t,{mutate:({action,invocation,records})=>{action.effect='read';action.tool='list_mailboxes';action.args={};invocation.actionDigest=digest(action);for(const r of records.slice(1))r.actionDigest=invocation.actionDigest}});
+ assert.equal(restart(f).runs.find(r=>r.id===f.id).status,'Нужна проверка результата');
+});
 for(const core of [true,false])test(`legacy terminal failed Run with bound MCP unknown reconciles without replay (Core journal: ${core})`,t=>{
  const f=fixture(t,{core}),before=read(f.database),after=restart(f);
  const row=after.runs.find(r=>r.id===f.id),old=before.runs.find(r=>r.id===f.id);

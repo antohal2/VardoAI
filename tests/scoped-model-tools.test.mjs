@@ -19,7 +19,7 @@ for(const family of ['terminal','mcp'])for(const fault of ['deny','decline','rev
  try{
  let registry;
  if(family==='terminal'){const invoke=worker.invoke.bind(worker);worker.invoke=(...a)=>{dispatches++;return invoke(...a)};registry=tools.createTerminalModelTools({worker,installationId:randomUUID(),snapshot:snap,current:()=>state,policy,signal:ac.signal,journal,approve,projectContext:()=>({roots:[{folder,enabled:true,...bindings.rootIdentity(folder)}]})})}
- else {service=new MCPService({current:()=>state,policy,trust:()=>true,approve,journal});connection=await service.connect(folder,{transport:'http',url:http.url,protocolVersion:'2025-11-25'});registry=tools.createMCPModelTools({service,connectionId:connection.id,tool:'echo',snapshot:snap,receipts:()=>records,journal,signal:ac.signal})}
+ else {service=new MCPService({current:()=>state,policy,trust:()=>true,approve,journal});connection=await service.connect(folder,{transport:'http',url:http.url,protocolVersion:'2025-11-25'});registry=tools.createMCPModelTools({service,connectionId:connection.id,catalogueRevision:connection.catalogueRevision,tool:'echo',snapshot:snap,receipts:()=>records,journal,signal:ac.signal})}
  const b=tools.boundModelTools(registry,snap),expected={deny:['POLICY_DENIED'],decline:['APPROVAL_DENIED'],revoke:['STALE_SCOPE'],cancel:['CANCELLED'],revision:family==='terminal'?['STALE_MODULE']:['CANCELLED','CONNECTION_DENIED'],deadline:['GRANT_EXPIRED'], 'after-result':['CANCELLED']};await assert.rejects(b.invoke(family==='mcp'?'mcp_selected_echo':'terminal_diagnostic',family==='mcp'?{text:'synthetic'}:{},'negative'),error=>{assert.ok(expected[fault].includes(error.code),`${family}/${fault}: ${error.code}`);return true});
  if(family==='mcp')dispatches=http.requests.filter(r=>r.message?.method==='tools/call').length;
  assert.equal(dispatches,fault==='after-result'?1:0);assert.ok(!records.some(m=>m.outcome==='succeeded')||fault==='after-result');
@@ -29,7 +29,7 @@ for(const family of ['terminal','mcp'])for(const fault of ['deny','decline','rev
 
 test('MCP catalogue notification invalidates model selection, with no replay or success lineage',async()=>{
  const records=[],http=await startHTTP({mode:'changed'}),service=new MCPService({current:()=>({active:true,...snapshot}),policy:()=>({mode:'rules',rules:[]}),trust:()=>true,approve:()=>true,journal:m=>records.push(m)});
- try{const c=await service.connect(snapshot.projectId,{transport:'http',url:http.url,protocolVersion:'2025-11-25'}),registry=tools.createMCPModelTools({service,connectionId:c.id,tool:'echo',snapshot,receipts:()=>records,journal:m=>records.push(m)}),b=tools.boundModelTools(registry,snapshot);
+ try{const c=await service.connect(snapshot.projectId,{transport:'http',url:http.url,protocolVersion:'2025-11-25'}),registry=tools.createMCPModelTools({service,connectionId:c.id,catalogueRevision:c.catalogueRevision,tool:'echo',snapshot,receipts:()=>records,journal:m=>records.push(m)}),b=tools.boundModelTools(registry,snapshot);
  await assert.rejects(b.invoke('mcp_selected_echo',{text:'synthetic'},'c'),{code:'EFFECT_UNKNOWN'});assert.throws(()=>b.fresh(),{code:'CONNECTION_DENIED'});await assert.rejects(b.invoke('mcp_selected_echo',{text:'synthetic'},'c2'),{code:'CONNECTION_DENIED'});assert.equal(http.requests.filter(r=>r.message?.method==='tools/call').length,1);assert.ok(!records.some(m=>m.kind==='ModelToolResult'));
  }finally{await service.close();await http.close()}
 });
@@ -37,7 +37,7 @@ test('MCP catalogue notification invalidates model selection, with no replay or 
 
 test('MCP registry independently pins run epochs before service invocation',async()=>{
  let epoch=1;const records=[],http=await startHTTP(),service=new MCPService({current:()=>({active:true,contextEpoch:epoch,capabilityEpoch:epoch}),policy:()=>({mode:'rules',rules:[]}),trust:()=>true,approve:()=>true,journal:m=>records.push(m)});
- try{const c=await service.connect(snapshot.projectId,{transport:'http',url:http.url,protocolVersion:'2025-11-25'}),registry=tools.createMCPModelTools({service,connectionId:c.id,tool:'echo',snapshot,receipts:()=>records,journal:m=>records.push(m)});epoch++;
+ try{const c=await service.connect(snapshot.projectId,{transport:'http',url:http.url,protocolVersion:'2025-11-25'}),registry=tools.createMCPModelTools({service,connectionId:c.id,catalogueRevision:c.catalogueRevision,tool:'echo',snapshot,receipts:()=>records,journal:m=>records.push(m)});epoch++;
  await assert.rejects(tools.boundModelTools(registry,snapshot).invoke('mcp_selected_echo',{text:'synthetic'},'c'),{code:'STALE_SCOPE'});assert.equal(http.requests.filter(r=>r.message?.method==='tools/call').length,0);
  }finally{await service.close();await http.close()}
 });
@@ -47,13 +47,13 @@ test('scoped MCP offers only user-selected echo and joins real protocol success 
  const records=[],http=await startHTTP(),s=new MCPService({current:()=>({active:true,...snapshot}),policy:()=>({mode:'rules',rules:[]}),trust:()=>true,approve:()=>true,journal:m=>records.push(m)});
  try{const c=await s.connect('/synthetic',{transport:'http',url:http.url,protocolVersion:'2025-11-25'});
  assert.equal(typeof tools.createMCPModelTools,'function');
- const r=tools.createMCPModelTools({service:s,connectionId:c.id,tool:'echo',snapshot,receipts:()=>records,journal:m=>records.push(m)}),b=tools.boundModelTools(r,snapshot);
+ const r=tools.createMCPModelTools({service:s,connectionId:c.id,catalogueRevision:c.catalogueRevision,tool:'echo',snapshot,receipts:()=>records,journal:m=>records.push(m)}),b=tools.boundModelTools(r,snapshot);
  assert.deepEqual(b.definitions.map(d=>d.function.name),['mcp_selected_echo']);
  for(const extra of [{connectionId:c.id},{tool:'hang'},{url:'http://example.test'},{executable:'/bin/sh'},{approved:true}])await assert.rejects(b.invoke('mcp_selected_echo',{text:'x',...extra},'bad'),{code:'INVALID_INPUT'});
  await assert.rejects(b.invoke('mcp_call',{text:'x'},'bad'),{code:'INVALID_TOOL_CALL'});
- assert.throws(()=>tools.createMCPModelTools({service:s,connectionId:c.id,tool:'echo',snapshot:{...snapshot,projectId:'/other'},receipts:()=>records,journal:()=>{}}),{code:'CONNECTION_DENIED'});
+ assert.throws(()=>tools.createMCPModelTools({service:s,connectionId:c.id,catalogueRevision:c.catalogueRevision,tool:'echo',snapshot:{...snapshot,projectId:'/other'},receipts:()=>records,journal:()=>{}}),{code:'CONNECTION_DENIED'});
  const result=await b.invoke('mcp_selected_echo',{text:'B045_SYNTHETIC'},'c');assert.equal(JSON.parse(result.content).output.structuredContent.text,'B045_SYNTHETIC');assert.ok(records.some(m=>m.actionDigest===result.lineage.actionDigest&&m.outcome==='succeeded'));
- assert.throws(()=>tools.createMCPModelTools({service:s,connectionId:c.id,tool:'hang',snapshot,receipts:()=>records,journal:()=>{}}),{code:'UNSUPPORTED_MODEL_TOOL'});
+ assert.throws(()=>tools.createMCPModelTools({service:s,connectionId:c.id,catalogueRevision:c.catalogueRevision,tool:'hang',snapshot,receipts:()=>records,journal:()=>{}}),{code:'UNSUPPORTED_MODEL_TOOL'});
  assert.throws(()=>tools.boundModelTools(r,{...snapshot,projectId:'/other'}),{code:'STALE_SCOPE'});
  s.revoke('/synthetic',c.id);assert.throws(()=>b.fresh(),{code:'CONNECTION_DENIED'});
  }finally{await s.close();await http.close()}

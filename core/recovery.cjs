@@ -67,7 +67,7 @@ function mcpUnknown(row,events,run){
     protocolVersion:x=>['2025-11-25','2025-06-18'].includes(x),
     serverInfo:x=>conforms(x,{name:text,version:text}),catalogueRevision:hash,
     projectId:text,runId:uuid,operationId:uuid,tool:x=>typeof x==='string'&&/^[A-Za-z0-9_.-]{1,128}$/.test(x),
-    args:object,contextEpoch:epoch,capabilityEpoch:epoch,effect:x=>x==='external'
+    args:object,contextEpoch:epoch,capabilityEpoch:epoch,effect:x=>['external','read'].includes(x)
    })||!scope(a)||m.actionDigest!==createHash('sha256').update(JSON.stringify(a)).digest('hex')||
     run&&['contextEpoch','capabilityEpoch'].some(k=>a[k]!==run[k]))continue;
    // Ambiguous duplicate operation identity cannot establish a trusted chain.

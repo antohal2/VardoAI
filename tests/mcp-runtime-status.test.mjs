@@ -17,7 +17,7 @@ for(const field of ['runId','projectId','connectionId','operationId','actionDige
  t.after(async()=>{await service.close();await fixture.close()});
  const c=await service.connect(snapshot.projectId,{transport:'http',url:fixture.url,protocolVersion:'2025-11-25'});
  const receipts=()=>records.filter(m=>field!=='dispatch'||m.outcome!=='dispatched').map(m=>m.kind==='MCPReceipt'&&m.outcome==='unknown'&&field!=='dispatch'&&field!=='old-records'?{...m,[field]:'foreign'}:m);
- const registry=createMCPModelTools({service,connectionId:c.id,tool:'echo',snapshot,receipts,journal:m=>records.push(m)}),bound=boundModelTools(registry,snapshot);
+ const registry=createMCPModelTools({service,connectionId:c.id,catalogueRevision:c.catalogueRevision,tool:'echo',snapshot,receipts,journal:m=>records.push(m)}),bound=boundModelTools(registry,snapshot);
  if(field==='old-records'){
   const action={providerKind:'mcp',...snapshot,connectionId:c.id,configurationDigest:c.configurationDigest,catalogueRevision:c.catalogueRevision,protocolVersion:c.protocolVersion,operationId:randomUUID(),tool:'echo',args:{text:'synthetic'},effect:'external'},actionDigest=createHash('sha256').update(JSON.stringify(action)).digest('hex');
   records.push({kind:'MCPInvocation',...snapshot,action,actionDigest},...['dispatched','unknown'].map(outcome=>({kind:'MCPReceipt',...snapshot,connectionId:c.id,operationId:action.operationId,actionDigest,outcome})));
@@ -40,7 +40,7 @@ for(const fault of ['catalogue','cancel-after-unknown','lost-success','deny','sp
  await new Promise(resolve=>provider.listen(0,'127.0.0.1',resolve));
  t.after(async()=>{await service.close();await fixture.close();provider.closeAllConnections();await new Promise(r=>provider.close(r));store.db.close();await fs.rm(folder,{recursive:true,force:true})});
  const c=await service.connect(folder,{transport:'http',url:fixture.url,protocolVersion:'2025-11-25'});
- const modelTools=createMCPModelTools({service,connectionId:c.id,tool:'echo',snapshot,receipts:()=>records,journal,signal:ac.signal});
+ const modelTools=createMCPModelTools({service,connectionId:c.id,catalogueRevision:c.catalogueRevision,tool:'echo',snapshot,receipts:()=>records,journal,signal:ac.signal});
  const observedStatuses=[];
  const operation=run({folder,file:'source.txt',prompt:'Use the selected echo',model:{id:'synthetic',baseURL:`http://127.0.0.1:${provider.address().port}/v1`},runId,modelTools,signal:ac.signal,approve:()=>{approvals++;return true},onContract:m=>records.push(m),onEvent:e=>{events.push(e);liveStatus.onEvent(e);if(e.type==='needs_reconciliation')observedStatuses.push(store.state().runs[0].status)}}).catch(error=>{liveStatus.failed(error);throw error});
  const unknown=['catalogue','cancel-after-unknown','lost-success'].includes(fault);
