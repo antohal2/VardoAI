@@ -40,6 +40,11 @@ test('exact persisted action waits beyond interactive timeout with no queue slot
  assert.equal(f.rows()[0].state,'succeeded');await assert.rejects(f.background.respond(f.root,{id:p.id,digest:p.digest,accept:true}),/NOT_WAITING_APPROVAL/);
  await f.restart();await f.tick(at('10:00'));assert.equal(fs.readFileSync(f.out(),'utf8'),p.preview.markdown);assert.equal(f.pending().length,0);
 });
+test('inspecting an output checkpoint never reopens its protected provenance source',async t=>{
+ const f=await fixture(t);await f.tick();const [row]=f.pending(),open=fs.openSync;let protectedOpens=0;
+ fs.openSync=function(p,...args){if(String(p)===path.join(f.root,'source.txt'))protectedOpens++;return open.call(this,p,...args)};
+ try{assert.equal(f.background.inspect(f.root,row.id).state,'waiting_approval');assert.equal(f.pending()[0].id,row.id);assert.equal(protectedOpens,0);assert.equal(fs.existsSync(f.out()),false)}finally{fs.openSync=open}
+});
 test('a timely first dispatch has a separate bounded approval window across restart',async t=>{
  const f=await fixture(t);await f.tick(at('11:59'));const [p]=f.pending();
  assert.equal(p.deadline,at('15:59'));f.time(at('12:01'));await f.restart();

@@ -23,7 +23,22 @@ async function flushDraft(d=draftEntry()){
 function draftEdited(field){editGeneration++;if(state.folder){const d=draftEntry();d.pending[field]=$(field).value;flushDraft(d).catch(e=>{$('msg').textContent=e.message;drawWorkspace()})}resizePrompt();enable()}
 function openSettings(target){$('settingsDrawer').hidden=false;const el=target?$(target):$('closeSettings');if(el){let parent=el;while(parent&&parent!==$('settingsDrawer')){if(parent.tagName==='DETAILS')parent.open=true;parent=parent.parentElement}el.focus?.();el.scrollIntoView?.({block:'nearest'})}}
 function closeSettings(){$('settingsDrawer').hidden=true;$('prompt').focus?.()}
-function waitingReason(run){const a=run?.waitingApproval;if(!a)return '';return (a.tool==='files_read'?'Ожидает решения: чтение источника для модели.':'Ожидает решения: создание файла результата.')+' Откройте настройки → Фоновые подтверждения. Уведомление и переход не разрешают действие.'}
+let selectedPending=null,pendingProject=null,pendingNavigation=null;
+function waitingReason(run){return window.vardoResultView.waitingReason(run)}
+function drawRequest(){
+ const target=state.backgroundOpen,request=state.backgroundRequest,run=(state.runs??[]).find(r=>r.id===target?.runId);
+ const visible=!compact&&!!target&&!!request&&request.runId===target.runId;
+ $('requestView').hidden=!visible;if(!visible)return;
+ $('requestView').dataset.runId=run?.id??target.runId;$('requestView').dataset.checkpointId=request.id;
+ $('requestTitle').textContent=run?.prompt??'Запрос поручения';
+ const labels={waiting_approval:'Нужно ваше решение',denied:'Запрос отклонён',cancelled:'Запрос отменён',invalidated:request.reason==='DEADLINE_EXPIRED'?'Срок запроса истёк':'Запрос больше не действует',succeeded:'Действие завершено',responding:'Решение проверяется Core',dispatched:'Действие выполняется',unknown:'Исход неизвестен — нужна проверка'};
+ $('requestStatus').textContent=labels[request.state]??'Запрос больше не действует';
+ $('requestReason').textContent=waitingReason({waitingApproval:{...request.preview}});
+ $('requestDetails').textContent=JSON.stringify(request,null,2);
+ const waiting=request.state==='waiting_approval';$('requestDecision').hidden=!waiting;
+ $('requestDecision').onclick=guard(async()=>{await flushDraft();await v.backgroundReview(state.folder,{id:request.id,digest:request.digest});await draw()});
+}
+$('pendingSelect').onchange=guard(async()=>{selectedPending=$('pendingSelect').value;await draw()});
 function renderRun(r){
  const a=document.createElement('article'),view=window.vardoResultView.summarizeRun(r);a.dataset.runId=r.id;a.dataset.outcome=view.outcome;
  const title=document.createElement('h3');title.textContent=r.prompt;const status=document.createElement('p');status.className='run-status';status.textContent=view.label;const body=document.createElement('p');body.className='result-summary';body.textContent=view.summary;a.append(title,status,body);
@@ -46,10 +61,20 @@ function drawWorkspace(){
  else if(!route)step=['Создайте диалог с выбранной моделью.','Новый диалог',()=>v.dialogCreate(state.folder)];
  else if(!state.project?.sources.some(s=>s.enabled&&s.root===state.folder))step=['Добавьте файл, который можно передать модели.','Добавить источник',()=>openSettings('sourceFile')];
  else if(!state.project.sources.some(s=>s.enabled&&s.root===state.folder&&s.file===$('file').value))step=['Выберите разрешённый источник поручения.','Выбрать источник',()=>{$('file').focus?.();$('file').showPicker?.()}];
- $('setupNotice').hidden=!step;if(step){$('setupMessage').textContent=step[0];$('setupNext').textContent=step[1];$('setupNext').onclick=guard(async()=>{await flushDraft();await step[2]();await draw()})}
- const runs=state.runs??[],jobs=state.queue?.jobs??[];const active=runs.find(r=>r.id===state.backgroundOpen?.runId)??runs.find(r=>jobs.some(j=>j.id===r.id))??runs.find(r=>r.waitingApproval)??(state.dialogRuns??[])[0]??runs[0];
- $('activeTask').hidden=!active;$('taskReason').textContent=waitingReason(active);$('taskReason').hidden=!$('taskReason').textContent;$('emptyConversation').hidden=!!$('runs').children.length;
- if(active){$('taskStatus').textContent=window.vardoResultView.summarizeRun(active).label;$('taskPrompt').textContent=active.prompt;$('openTask').dataset.runId=active.id;$('openTask').onclick=guard(async()=>{await flushDraft();await v.focusRun(active.id)})}
+ if(pendingProject!==state.folder||pendingNavigation!==JSON.stringify(state.backgroundOpen)){selectedPending=null;pendingProject=state.folder;pendingNavigation=JSON.stringify(state.backgroundOpen)}
+ const {active,pending}=window.vardoResultView.panelTask(state,selectedPending);
+ // Setup for a new draft belongs beside its composer, not the existing Run.
+ const besideComposer=compact&&!!pending.length&&!!step;
+ $('setupNotice').hidden=!step||besideComposer;if(step){$('setupMessage').textContent=step[0];$('setupNext').textContent=step[1];$('setupNext').onclick=guard(async()=>{await flushDraft();await step[2]();await draw()})}
+ $('composerHint').hidden=!besideComposer;$('composerHint').textContent=besideComposer?step[1]+' — для нового поручения.':'';
+ $('activeTask').hidden=!active;$('taskReason').textContent=waitingReason(active);$('taskReason').hidden=!$('taskReason').textContent;
+ $('pendingChoice').hidden=pending.length<2;$('pendingCount').textContent='Ждут решения: '+pending.length;
+ const choices=pending.map(r=>[r.id,r.prompt+' · '+waitingReason(r)]),signature=JSON.stringify(choices);
+ if($('pendingSelect').dataset.choices!==signature){$('pendingSelect').replaceChildren(...choices.map(([id,text])=>new Option(text,id)));$('pendingSelect').dataset.choices=signature}
+ if(active){$('pendingSelect').value=active.id;$('activeTask').dataset.runId=active.id;$('activeTask').dataset.checkpointId=active.waitingApproval?.id??'';$('taskStatus').textContent=window.vardoResultView.taskLabel(active,state.queue);$('taskPrompt').textContent=active.prompt;$('openTask').textContent=active.waitingApproval?'Посмотреть запрос':'Открыть поручение';$('openTask').dataset.runId=active.id;$('openTask').dataset.checkpointId=active.waitingApproval?.id??'';$('openTask').onclick=guard(async()=>{await flushDraft();await v.focusRun(active.id,...(active.waitingApproval?[active.waitingApproval.id]:[]))})}
+ if(compact)for(const article of $('runs').children)article.hidden=article.dataset.runId===active?.id;
+ $('emptyConversation').hidden=!![...$('runs').children].some(a=>!a.hidden)||!!active;
+ drawRequest();
  const d=draftEntry();draftConflict=d.conflict;$('draftConflict').hidden=!d.conflict;if(d.conflict)$('draftConflictText').textContent='Черновик изменён в другом окне. Ваш ввод сохранён до выбора: '+(d.pending.prompt??$('prompt').value);
 }
 
@@ -136,8 +161,9 @@ options($('mcpConnection'),(state.mcp??[]).map(c=>c.id),$('mcpConnection').value
  $('roots').replaceChildren(...roots.map(r=>{const row=document.createElement('div');row.textContent=r.folder+(r.enabled?' · разрешена ':' · отозвана ');if(r.enabled)row.append(action('Отозвать папку',()=>v.revokeRoot(state.folder,r.folder)));return row}));
  $('sources').replaceChildren(...sources.map(s=>{const row=document.createElement('div');row.textContent=s.root+'/'+s.file+(s.enabled?' · активен ':' · отозван ');row.append(action(s.enabled?'Отозвать источник':'Восстановить явно',()=>s.enabled?v.revokeSource(state.folder,s.id):v.restoreSource(state.folder,s.id),!s.enabled&&state.busy));return row}));
  options($('sourceChoices'),sources.filter(s=>s.enabled&&s.root===state.folder).map(s=>s.file));
- $('runs').replaceChildren(...($('dialogHistory').value==='project'?state.runs:[...(state.dialogRuns??[]),...state.runs.filter(r=>r.id===state.backgroundOpen?.runId&&!(state.dialogRuns??[]).some(d=>d.id===r.id))]).map(renderRun));applySharedDraft(editing);drawWorkspace();enable();
- const target=state.backgroundOpen;if(target&&openedBackgroundRun!==JSON.stringify(target)){const article=[...$('runs').children].find(a=>a.dataset.runId===target.runId);if(article){openedBackgroundRun=JSON.stringify(target);article.dataset.backgroundOpened='true';article.tabIndex=-1;for(const d of article.querySelectorAll('details'))d.open=true;article.scrollIntoView({block:'center'});article.focus({preventScroll:true})}}
+ const activePanel=compact?window.vardoResultView.panelTask(state,pendingProject===state.folder&&pendingNavigation===JSON.stringify(state.backgroundOpen)?selectedPending:null).active:null;
+ $('runs').replaceChildren(...($('dialogHistory').value==='project'?state.runs:[...(state.dialogRuns??[]),...state.runs.filter(r=>r.id===state.backgroundOpen?.runId&&!(state.dialogRuns??[]).some(d=>d.id===r.id))]).filter(r=>r.id!==activePanel?.id).map(renderRun));applySharedDraft(editing);drawWorkspace();enable();
+ const target=state.backgroundOpen;if(!compact&&target&&openedBackgroundRun!==JSON.stringify(target)){const article=!$('requestView').hidden?$('requestView'):[...$('runs').children].find(a=>a.dataset.runId===target.runId);if(article){openedBackgroundRun=JSON.stringify(target);$('settingsDrawer').hidden=true;article.dataset.backgroundOpened='true';article.tabIndex=-1;article.scrollIntoView?.({block:'start'});article.focus?.({preventScroll:true})}}
 }
 async function models(){catalog=await v.models();await draw();if(!catalog.length)$('msg').textContent='Модели не найдены'}
 for(const [id,fn] of Object.entries({choose:()=>v.choose(),swap:async()=>{await flushDraft();return compact?v.main():v.panel()},cancel:()=>v.cancel(),reload:models,addRoot:()=>v.addRoot(state.folder),addSource:()=>v.addSource(state.folder,{root:$('sourceRoot').value,file:$('sourceFile').value}),setMode:()=>v.setMode(state.folder,$('autonomy').value),setPolicy:()=>{const scope=$('policyScope').value;return v.setPolicy(state.folder,{project:scope==='global'?null:state.folder,scope,resource:['root','resource'].includes(scope)?$('policyResource').value:'',tool:$('policyTool').value,decision:$('policyDecision').value})},send:async()=>{if(submitting||state.draft?.sending)return;await flushDraft();if(submitting||state.draft?.sending)return;submitting=true;enable();try{const memory=$('memoryInclude').checked?{ids:[{id:memorySelected?.id,revision:memorySelected?.revision}],candidate:$('memoryGenerate').checked}:undefined;$('memoryInclude').checked=false;$('memoryGenerate').checked=false;const skillResource=$('skillsInclude').checked?{id:$('skillsChoice').value,path:$('skillsPath').value}:undefined;$('skillsInclude').checked=false;const modelFamily=$('modelFamily').value;const skillSelection=modelFamily==='skill'?{id:$('skillsChoice').value,path:$('skillsPath').value}:undefined;const mcpSelection=modelFamily==='mcp'?{connectionId:$('mcpConnection').value,tool:$('mcpModelTool').value,catalogueRevision:$('mcpModelTool').dataset.catalogueRevision}:undefined;const moduleSelection=modelFamily==='installed'?{id:$('moduleModelChoice').value}:undefined;$('modelFamily').value='builtin';return await v.send({modelFamily,...(moduleSelection?{moduleSelection}:{}),...(skillSelection?{skillSelection}:{}),...(mcpSelection?{mcpSelection}:{}),folder:state.folder,dialogId:state.dialogState.activeDialogId,prompt:$('prompt').value,file:$('file').value,model:dialogRoute().model,mode:$('runMode').value,...(memory?{memory}:{}),...(skillResource?{skillResource}:{}),...($('runMode').value==='proposal'&&$('proposalDestination').value?{destination:$('proposalDestination').value}:{})})}finally{submitting=false;await draw()}}}))$(id).onclick=guard(fn);
@@ -154,3 +180,6 @@ $('prompt').onkeydown=event=>{if((event.metaKey||event.ctrlKey)&&event.key==='En
 if(document.addEventListener)document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!$('settingsDrawer').hidden)closeSettings();else $('runOptions').open=false}});
 v.onComposerFocus?.(()=>{if(compact)$('settingsDrawer').hidden=true;if($('settingsDrawer').hidden)$('prompt').focus?.({preventScroll:true})});
 v.changed(guard(draw));guard(draw)();guard(models)();
+// Metadata-only Core refresh keeps an open panel truthful as requests expire.
+// This never starts work and draw() never focuses the composer on an arrival.
+if(typeof setInterval==='function')setInterval(()=>{if(!document.hidden&&(state.runs??[]).some(r=>r.waitingApproval))guard(draw)()},1000);

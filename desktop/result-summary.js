@@ -33,5 +33,25 @@
   const concise=summary.length>1500?summary.slice(0,1500)+'\nПолный результат — в технических деталях.':summary;
   return {outcome,label,summary:prefix+concise};
  }
- const api={summarizeRun,toolSummary};if(typeof module!=='undefined')module.exports=api;else root.vardoResultView=api;
+ function waitingReason(run){
+  const a=run?.waitingApproval;if(!a)return '';
+  const resource=typeof a.resource==='string'?a.resource.split(/[\\/]/).filter(Boolean).at(-1):null;
+  if(a.tool==='files_read')return resource?'Нужно разрешение прочитать '+resource+' для этого поручения.':'Нужно разрешение прочитать источник для этого поручения.';
+  if(a.tool==='files_create_markdown')return resource?'Нужно разрешение создать '+resource+' — файл результата.':'Нужно разрешение создать файл результата.';
+  return 'Нужно разрешение: '+(a.tool||'действие Core')+(resource?' · '+resource:'')+'.';
+ }
+ function panelTask(state,selectedRunId){
+  const runs=state.runs??[],pending=runs.filter(r=>r.waitingApproval);
+  // A notification stays selected while live; an explicit named choice may change it.
+  const active=pending.find(r=>r.id===selectedRunId)??pending.find(r=>r.id===state.backgroundOpen?.runId)??pending[0]??runs.find(r=>(state.queue?.jobs??[]).some(j=>j.id===r.id))??(state.dialogRuns??[])[0]??runs[0];
+  return {active,pending};
+ }
+ function taskLabel(run,queue){
+  if(run?.waitingApproval)return 'Нужно ваше решение';
+  const job=queue?.jobs?.find(j=>j.id===run?.id);
+  if(job&&['waiting_resource','waiting_resources'].includes(job.state))return 'Ожидает освобождения ресурса';
+  if(job&&job.state!=='running')return 'В очереди';
+  return summarizeRun(run??{}).label;
+ }
+ const api={summarizeRun,toolSummary,waitingReason,panelTask,taskLabel};if(typeof module!=='undefined')module.exports=api;else root.vardoResultView=api;
 })(typeof window==='undefined'?globalThis:window);

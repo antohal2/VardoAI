@@ -170,5 +170,14 @@ export function createBackgroundApproval({store,queue,clock=Date.now,notify=()=>
   if(!row)return false;
   store.transaction(()=>state(unpack(row),'cancelled','USER_CANCELLED'));changed();return true;
  }
- return Object.freeze({prepare,prepareRead,cancelWaiting,setReadExecutor(fn){if(typeof fn!=='function'||readExecutor)throw fail('BACKGROUND_INPUT_EXECUTOR_BOUND');readExecutor=fn},respond,list(projectId){store.requireProject(projectId);return db.prepare("select * from background_approvals where projectId=? and state='waiting_approval'").all(projectId).map(unpack).filter(row=>{const r=occurrence(row.occurrenceId);return r?.state==='waiting_approval'}).map(view)},notifyWaiting(){for(const r of db.prepare("select * from background_approvals where state='waiting_approval'").all())announce(unpack(r))},stop(){stopped=true;for(const ac of inflight.values())ac.abort()},busy:()=>inflight.size>0});
+ // Presentation reconciliation is metadata-only. In particular it must never
+ // validate output provenance by reopening protected source bytes (sources:true).
+ function inspect(projectId,id){
+  let row=get(id);if(!row||row.projectId!==projectId)return null;
+  if(row.state==='waiting_approval'){
+   try{check(row,{sources:false})}catch(e){store.transaction(()=>state(row,e.code==='EFFECT_UNKNOWN'?'unknown':'invalidated',e.code??'REVALIDATION_FAILED'));row=get(id)}
+  }
+  return view(row);
+ }
+ return Object.freeze({prepare,prepareRead,cancelWaiting,inspect,setReadExecutor(fn){if(typeof fn!=='function'||readExecutor)throw fail('BACKGROUND_INPUT_EXECUTOR_BOUND');readExecutor=fn},respond,list(projectId){store.requireProject(projectId);return db.prepare("select id from background_approvals where projectId=? and state='waiting_approval'").all(projectId).map(row=>inspect(projectId,row.id)).filter(row=>row?.state==='waiting_approval')},notifyWaiting(){for(const r of db.prepare("select * from background_approvals where state='waiting_approval'").all())announce(unpack(r))},stop(){stopped=true;for(const ac of inflight.values())ac.abort()},busy:()=>inflight.size>0});
 }

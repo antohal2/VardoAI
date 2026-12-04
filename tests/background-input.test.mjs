@@ -30,6 +30,18 @@ test('input ask parks without content open; restart exact consent continues prov
  await f.restart();const done=await f.background.respond(f.root,{id:out.id,digest:out.digest,accept:true});assert.equal(done.state,'succeeded');assert.match(fs.readFileSync(out.preview.resource,'utf8'),/Continued input/);assert.equal(f.requests.length,2);
  await assert.rejects(f.background.respond(f.root,{id:out.id,digest:out.digest,accept:true}),/NOT_WAITING_APPROVAL/);
 });
+test('presentation inspection reconciles deadlines without protected reads, grant or dispatch',async t=>{
+ const f=await fixture(t),[row]=f.background.list(f.root),count=f.store.db.prepare('select count(*) n from runs').get().n;
+ const open=fs.openSync;let protectedOpens=0;fs.openSync=function(p,...args){if(String(p)===path.join(f.root,'source.txt'))protectedOpens++;return open.call(this,p,...args)};
+ try{
+  assert.equal(f.background.inspect(f.root,row.id).state,'waiting_approval');
+  f.setNow(row.deadline+1);assert.deepEqual(f.background.list(f.root),[]);
+  const current=f.background.inspect(f.root,row.id);assert.equal(current.state,'invalidated');assert.equal(current.reason,'DEADLINE_EXPIRED');assert.equal(current.runId,row.runId);
+  assert.equal(f.background.inspect('/not-the-project',row.id),null);
+  assert.equal(protectedOpens,0);assert.equal(f.requests.length,0);assert.equal(f.store.db.prepare('select count(*) n from runs').get().n,count);
+  assert.equal(f.store.db.prepare("select count(*) n from events where type='background:input-consent'").get().n,0);
+ }finally{fs.openSync=open}
+});
 test('declining input is durable and never invokes the provider',async t=>{
  const f=await fixture(t),[row]=f.background.list(f.root);const out=await f.background.respond(f.root,{id:row.id,digest:row.digest,accept:false});assert.equal(out.state,'denied');await f.restart();f.scheduler.tick();await f.scheduler.settled();assert.equal(f.requests.length,0);assert.deepEqual(f.background.list(f.root),[]);
 });

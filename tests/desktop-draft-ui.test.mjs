@@ -6,17 +6,17 @@ const source=fs.readFileSync(new URL('../desktop/ui.js',import.meta.url),'utf8')
 class Element{
  constructor(){this.value='';this.checked=false;this.children=[];this.dataset={};this.textContent='';this.disabled=false;this.hidden=false;this.open=false;this.id=''}
  replaceChildren(...nodes){this.children=nodes;if(nodes[0]?.value!==undefined)this.value=nodes[0].value}
- append(...nodes){this.children.push(...nodes)}querySelectorAll(){return []}
+ append(...nodes){this.children.push(...nodes)}querySelectorAll(){return []}focus(){this.focused=true}scrollIntoView(){this.scrolled=true}
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function deferred(){let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b});return {promise,resolve,reject}}
-async function renderer(){
+async function renderer(compact=false){
  const drafts=createDraftSession(),elements=new Map();const get=id=>{if(!elements.has(id)){const e=new Element();e.id=id;elements.set(id,e)}return elements.get(id)};
  const state={folder:'/a',projects:['/a','/b'],project:{roots:[{folder:'/a',enabled:true}],sources:[{root:'/a',file:'brief.txt',enabled:true}]},queue:{limit:1,running:0,jobs:[]},policy:{rules:[]},runs:[],dialogRuns:[],dialogState:{activeDialogId:'d',defaultConnectionId:'lm',dialogs:[{id:'d',connectionId:'lm'}],connections:[{connectionId:'lm',model:'test',origin:'http://127.0.0.1:1234'}]}};
  const snapshot=()=>structuredClone({...state,draft:drafts.read(state.folder,state.dialogState.activeDialogId)});
  let fetch=async()=>snapshot(),write=async(project,dialog,r)=>drafts.update(project,dialog,JSON.parse(JSON.stringify(r)));let changed;const sent=[];
- const api=new Proxy({state:()=>fetch(),models:async()=>[],draftUpdate:(...a)=>write(...a),changed:fn=>{changed=fn},send:async request=>sent.push(request)},{get:(target,k)=>target[k]??(async()=>{})});
- const context=vm.createContext({window:{vardo:api,vardoResultView:summary,scheduleEditor:{render:()=>{}}},document:{getElementById:get,createElement:()=>new Element(),createTextNode:text=>({textContent:text}),querySelector:()=>new Element()},location:{hash:''},Option:class extends Element{constructor(text,value){super();this.textContent=text;this.value=value}},console});
+ const api=new Proxy({state:()=>fetch(),models:async()=>[],draftUpdate:(...a)=>write(...a),changed:fn=>{changed=fn},focusRun:async(...a)=>sent.push(['navigation',...a]),backgroundReview:async(...a)=>sent.push(['review',...a]),send:async request=>sent.push(request)},{get:(target,k)=>target[k]??(async()=>{})});
+ const context=vm.createContext({window:{vardo:api,vardoResultView:summary,scheduleEditor:{render:()=>{}}},document:{getElementById:get,createElement:()=>new Element(),createTextNode:text=>({textContent:text}),querySelector:()=>new Element()},location:{hash:compact?'#panel':''},Option:class extends Element{constructor(text,value){super();this.textContent=text;this.value=value}},console});
  vm.runInContext(source,context);await tick();return {get,drafts,state,snapshot,sent,changed,run:expression=>vm.runInContext(expression,context),setFetch:fn=>{fetch=fn},setWrite:fn=>{write=fn}};
 }
 test('first-run setup offers one next action without empty dialog navigation',async()=>{
@@ -45,4 +45,21 @@ test('project changes clear the displayed draft and restoring the project restor
  const ui=await renderer();ui.get('prompt').value='A only';ui.get('prompt').oninput();await tick();await tick();
  ui.state.folder='/b';await ui.run('draw()');assert.equal(ui.get('prompt').value,'');
  ui.get('prompt').value='B only';ui.get('prompt').oninput();await tick();await tick();ui.state.folder='/a';await ui.run('draw()');assert.equal(ui.get('prompt').value,'A only');assert.equal(ui.sent.length,0);
+});
+const waiting=id=>({id,prompt:'Сводка '+id,status:'Ожидает подтверждения',waitingApproval:{id:'cp-'+id,digest:'digest-'+id,state:'waiting_approval',tool:'files_read',resource:'/a/source.txt'}});
+test('compact decision card beats execution, deduplicates history and navigates exact checkpoint without review',async()=>{
+ const ui=await renderer(true);ui.get('prompt').value='Сохранить этот черновик';ui.get('prompt').oninput();await tick();await tick();
+ const a={id:'a',prompt:'Обычное поручение',status:'Выполняется'},b=waiting('b');ui.state.runs=[a,b];ui.state.dialogRuns=[a,b];ui.state.queue.jobs=[{id:'a',state:'running'}];
+ await ui.run('draw()');assert.equal(ui.get('activeTask').dataset.runId,'b');assert.equal(ui.get('activeTask').dataset.checkpointId,'cp-b');assert.equal(ui.get('openTask').textContent,'Посмотреть запрос');assert.equal(ui.get('runs').children.some(r=>r.dataset.runId==='b'),false);assert.equal(ui.get('setupNotice').hidden,true);assert.match(ui.get('composerHint').textContent,/нового поручения/);
+ a.status='Завершено';ui.state.queue.jobs=[];await ui.run('draw()');assert.equal(ui.get('activeTask').dataset.runId,'b');
+ await ui.get('openTask').onclick();assert.deepEqual(ui.sent,[['navigation','b','cp-b']]);assert.equal(ui.drafts.read('/a','d').prompt,'Сохранить этот черновик');assert.equal(ui.get('prompt').focused,undefined);
+});
+test('two pending requests are selectable by title and reason, expired selection falls back and project switch clears it',async()=>{
+ const ui=await renderer(true);ui.state.runs=[waiting('b'),waiting('c')];await ui.run('draw()');assert.equal(ui.get('pendingChoice').hidden,false);assert.equal(ui.get('pendingCount').textContent,'Ждут решения: 2');assert.match(ui.get('pendingSelect').children[1].textContent,/Сводка c.*source.txt/);
+ ui.get('pendingSelect').value='c';await ui.get('pendingSelect').onchange();assert.equal(ui.get('activeTask').dataset.runId,'c');ui.state.runs[1].waitingApproval=null;await ui.run('draw()');assert.equal(ui.get('activeTask').dataset.runId,'b');ui.state.folder='/b';ui.state.runs=[];ui.state.dialogRuns=[];await ui.run('draw()');assert.equal(ui.get('activeTask').hidden,true);assert.equal(ui.get('pendingChoice').hidden,true);
+});
+test('main navigation shows exact request and current expired outcome with no native consent until separate action',async()=>{
+ const ui=await renderer(),b=waiting('b');ui.state.runs=[b];ui.state.backgroundOpen={runId:'b',checkpointId:'cp-b',navigation:1};ui.state.backgroundRequest={id:'cp-b',runId:'b',state:'waiting_approval',digest:'digest-b',preview:{tool:'files_read',resource:'/a/source.txt'}};
+ await ui.run('draw()');assert.equal(ui.get('requestView').hidden,false);assert.equal(ui.get('requestView').dataset.runId,'b');assert.equal(ui.get('requestView').dataset.checkpointId,'cp-b');assert.match(ui.get('requestReason').textContent,/прочитать source.txt/);assert.deepEqual(ui.sent,[]);
+ ui.state.backgroundRequest.state='invalidated';ui.state.backgroundRequest.reason='DEADLINE_EXPIRED';b.waitingApproval=null;await ui.run('draw()');assert.equal(ui.get('requestDecision').hidden,true);assert.match(ui.get('requestStatus').textContent,/Срок запроса истёк/);assert.deepEqual(ui.sent,[]);
 });
