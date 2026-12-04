@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
 import {MCPClient,MCP_LIMITS} from './mcp-client.mjs';
-import {bounded,check,exact,fail,object,text,validateSchema,validateValue} from '../sdk/protocol.mjs';
+import {bounded,check,exact,fail,object,text} from '../sdk/protocol.mjs';
+import {compileMCPSchema,validateMCPValue} from './mcp-schema.mjs';
 import policyModule from './policy.cjs';
 const revisions=['2025-11-25','2025-06-18'];
 const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -41,8 +42,8 @@ export class MCPService{
    const tools=[],names=new Set(),cursors=new Set();let cursor;
    for(let page=0;;page++){
     check(page<MCP_LIMITS.pages,'MCP_PAGE_LIMIT');const result=await client.request('tools/list',cursor?{cursor}:{},{signal});check(Array.isArray(result.tools),'MCP_INVALID_CATALOGUE');
-    for(const raw of result.tools){check(object(raw)&&typeof raw.name==='string'&&/^[A-Za-z0-9_.-]{1,128}$/.test(raw.name)&&!names.has(raw.name),'MCP_INVALID_CATALOGUE');check(!raw.execution||raw.execution.taskSupport!=='required','MCP_UNSUPPORTED_TASK');validateSchema(raw.inputSchema);check(raw.inputSchema.type==='object','INVALID_SCHEMA');if(raw.outputSchema)validateSchema(raw.outputSchema);for(const k of ['title','description'])if(k in raw)check(typeof raw[k]==='string'&&raw[k].length<=4096,'MCP_INVALID_CATALOGUE');
-     names.add(raw.name);tools.push({name:raw.name,...(raw.title?{title:raw.title}:{}),...(raw.description?{description:raw.description}:{}),inputSchema:raw.inputSchema,...(raw.outputSchema?{outputSchema:raw.outputSchema}:{})});check(tools.length<=MCP_LIMITS.tools,'MCP_TOOL_LIMIT');
+    for(const raw of result.tools){check(object(raw)&&typeof raw.name==='string'&&/^[A-Za-z0-9_.-]{1,128}$/.test(raw.name)&&!names.has(raw.name),'MCP_INVALID_CATALOGUE');check(!raw.execution||raw.execution.taskSupport!=='required','MCP_UNSUPPORTED_TASK');const inputSchema=compileMCPSchema(raw.inputSchema),outputSchema=raw.outputSchema?compileMCPSchema(raw.outputSchema,{direction:'output'}):undefined;check(inputSchema.type==='object','INVALID_SCHEMA');for(const k of ['title','description'])if(k in raw)check(typeof raw[k]==='string'&&raw[k].length<=4096,'MCP_INVALID_CATALOGUE');
+     names.add(raw.name);tools.push({name:raw.name,...(raw.title?{title:raw.title}:{}),...(raw.description?{description:raw.description}:{}),inputSchema,...(outputSchema?{outputSchema}:{})});check(tools.length<=MCP_LIMITS.tools,'MCP_TOOL_LIMIT');
     }
     if(result.nextCursor===undefined)break;check(text(result.nextCursor)&&!cursors.has(result.nextCursor),'MCP_CURSOR_CYCLE');cursor=result.nextCursor;cursors.add(cursor);
    }
@@ -53,7 +54,7 @@ export class MCPService{
  revoke(project,id){const c=this.#connections.get(id);check(c&&c.project===project,'CONNECTION_DENIED');c.revoked=true;c.ac?.abort();this.#connections.delete(id);void this.#retire(c);}
  revokeCredential(project,ref){for(const c of this.#connections.values())if(c.project===project&&c.config.auth?.credentialRef===ref)this.revoke(project,c.id)}
  async invoke(project,request,{runId,signal}={}){
-  bounded(request);check(exact(request,['connectionId','tool','args'])&&text(runId),'INVALID_INPUT');const c=this.#connections.get(request.connectionId);check(c&&c.project===project&&!c.revoked,'CONNECTION_DENIED');check(!c.busy,'MCP_BUSY');check(!c.stale,'MCP_CATALOGUE_CHANGED');const spec=c.tools.find(t=>t.name===request.tool);check(spec,'MCP_UNKNOWN_TOOL');validateValue(spec.inputSchema,request.args);
+  bounded(request);check(exact(request,['connectionId','tool','args'])&&text(runId),'INVALID_INPUT');const c=this.#connections.get(request.connectionId);check(c&&c.project===project&&!c.revoked,'CONNECTION_DENIED');check(!c.busy,'MCP_BUSY');check(!c.stale,'MCP_CATALOGUE_CHANGED');const spec=c.tools.find(t=>t.name===request.tool);check(spec,'MCP_UNKNOWN_TOOL');validateMCPValue(spec.inputSchema,request.args);
   const bound=snapshot(this.current,project),ac=new AbortController(),abort=()=>ac.abort();signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted)ac.abort();c.ac=ac;c.busy=true;
   const action=freeze({providerKind:'mcp',connectionId:c.id,configurationDigest:digest(c.config),protocolVersion:c.client.version,serverInfo:structuredClone(c.client.serverInfo),catalogueRevision:c.revision,projectId:project,runId,operationId:randomUUID(),tool:spec.name,args:structuredClone(request.args),...bound,effect:'external'}),actionDigest=digest(action);let dispatched=false;
   const receipt=outcome=>this.journal(freeze({kind:'MCPReceipt',runId,projectId:project,connectionId:c.id,operationId:action.operationId,actionDigest,outcome}));
@@ -66,7 +67,7 @@ export class MCPService{
    const permitted=permission();if(permitted==='ask')check(await wait(()=>this.approve(freeze({action,actionDigest})),ac.signal,30000)===true,'APPROVAL_DENIED');guard();check(permitted==='ask'||permission()==='allow','APPROVAL_REQUIRED');check(Date.now()<expires,'GRANT_EXPIRED');await receipt('dispatched');guard();check(Date.now()<expires,'GRANT_EXPIRED');
    const pending=c.client.request('tools/call',{name:spec.name,arguments:action.args},{signal:ac.signal,guard:()=>{guard();check(Date.now()<expires,'GRANT_EXPIRED')},onDispatch:()=>{dispatched=true}});const result=await pending;guard();
    check(Array.isArray(result.content)&&result.content.length<=100&&result.content.every(v=>object(v)&&v.type==='text'&&typeof v.text==='string'),'MCP_UNSUPPORTED_CONTENT');check(result.isError===undefined||typeof result.isError==='boolean','MCP_INVALID_RESULT');
-   if(spec.outputSchema&&result.isError!==true)validateValue(spec.outputSchema,result.structuredContent,'MCP_INVALID_OUTPUT');if('structuredContent'in result)check(object(result.structuredContent),'MCP_INVALID_OUTPUT');
+   if(spec.outputSchema&&result.isError!==true)validateMCPValue(spec.outputSchema,result.structuredContent,'MCP_INVALID_OUTPUT');if('structuredContent'in result)check(object(result.structuredContent),'MCP_INVALID_OUTPUT');
    const output={content:result.content.map(v=>({type:'text',text:v.text})),...(result.structuredContent?{structuredContent:result.structuredContent}:{}),isError:result.isError===true};bounded(output);await receipt(output.isError?'tool_error':'succeeded');guard();return output;
   }catch(error){const outcome=!dispatched?'cancelled_before_dispatch':error.code==='MCP_RPC_ERROR'?'protocol_error':'unknown';try{await receipt(outcome)}catch{}if(dispatched&&error.code!=='MCP_RPC_ERROR')throw Object.assign(fail('EFFECT_UNKNOWN'),{cause:error,operationId:action.operationId});throw error;
   }finally{signal?.removeEventListener('abort',abort);c.busy=false;c.ac=null;}

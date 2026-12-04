@@ -1,0 +1,89 @@
+{
+  "tools": [
+    {
+      "name": "get_weather",
+      "description": "Get weather information for a city",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "city": {
+            "description": "City name",
+            "type": "string"
+          },
+          "country": {
+            "description": "Country code (e.g., US, UK)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "city",
+          "country"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "temperature": {
+            "type": "object",
+            "properties": {
+              "celsius": {
+                "type": "number"
+              },
+              "fahrenheit": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "celsius",
+              "fahrenheit"
+            ],
+            "additionalProperties": false
+          },
+          "conditions": {
+            "type": "string",
+            "enum": [
+              "sunny",
+              "cloudy",
+              "rainy",
+              "stormy",
+              "snowy"
+            ]
+          },
+          "humidity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "wind": {
+            "type": "object",
+            "properties": {
+              "speed_kmh": {
+                "type": "number"
+              },
+              "direction": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "speed_kmh",
+              "direction"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "temperature",
+          "conditions",
+          "humidity",
+          "wind"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
