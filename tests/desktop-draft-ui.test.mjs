@@ -7,17 +7,18 @@ class Element{
  constructor(){this.value='';this.checked=false;this.children=[];this.dataset={};this.textContent='';this.disabled=false;this.hidden=false;this.open=false;this.id=''}
  replaceChildren(...nodes){this.children=nodes;if(nodes[0]?.value!==undefined)this.value=nodes[0].value}
  append(...nodes){this.children.push(...nodes)}querySelectorAll(){return []}focus(){this.focused=true}scrollIntoView(){this.scrolled=true}
+ setSelectionRange(start,end,direction){this.selectionStart=start;this.selectionEnd=end;this.selectionDirection=direction}
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function deferred(){let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b});return {promise,resolve,reject}}
 async function renderer(compact=false){
- const drafts=createDraftSession(),elements=new Map();const get=id=>{if(!elements.has(id)){const e=new Element();e.id=id;elements.set(id,e)}return elements.get(id)};
+ const drafts=createDraftSession(),elements=new Map(),listeners=new Map();const get=id=>{if(!elements.has(id)){const e=new Element();e.id=id;elements.set(id,e)}return elements.get(id)};
  const state={folder:'/a',projects:['/a','/b'],project:{roots:[{folder:'/a',enabled:true}],sources:[{root:'/a',file:'brief.txt',enabled:true}]},queue:{limit:1,running:0,jobs:[]},policy:{rules:[]},runs:[],dialogRuns:[],dialogState:{activeDialogId:'d',defaultConnectionId:'lm',dialogs:[{id:'d',connectionId:'lm'}],connections:[{connectionId:'lm',model:'test',origin:'http://127.0.0.1:1234'}]}};
  const snapshot=()=>structuredClone({...state,draft:drafts.read(state.folder,state.dialogState.activeDialogId)});
- let fetch=async()=>snapshot(),write=async(project,dialog,r)=>drafts.update(project,dialog,JSON.parse(JSON.stringify(r)));let changed;const sent=[];
- const api=new Proxy({state:()=>fetch(),models:async()=>[],draftUpdate:(...a)=>write(...a),changed:fn=>{changed=fn},focusRun:async(...a)=>sent.push(['navigation',...a]),backgroundReview:async(...a)=>sent.push(['review',...a]),send:async request=>sent.push(request)},{get:(target,k)=>target[k]??(async()=>{})});
- const context=vm.createContext({window:{vardo:api,vardoResultView:summary,scheduleEditor:{render:()=>{}}},document:{getElementById:get,createElement:()=>new Element(),createTextNode:text=>({textContent:text}),querySelector:()=>new Element()},location:{hash:compact?'#panel':''},Option:class extends Element{constructor(text,value){super();this.textContent=text;this.value=value}},console});
- vm.runInContext(source,context);await tick();return {get,drafts,state,snapshot,sent,changed,run:expression=>vm.runInContext(expression,context),setFetch:fn=>{fetch=fn},setWrite:fn=>{write=fn}};
+ let fetch=async()=>snapshot(),write=async(project,dialog,r)=>drafts.update(project,dialog,JSON.parse(JSON.stringify(r)));let changed,composerFocus;const sent=[];
+ const api=new Proxy({state:()=>fetch(),models:async()=>[],draftUpdate:(...a)=>write(...a),changed:fn=>{changed=fn},onComposerFocus:fn=>{composerFocus=fn},panel:async()=>sent.push(['panel']),focusRun:async(...a)=>sent.push(['navigation',...a]),backgroundReview:async(...a)=>sent.push(['review',...a]),send:async request=>sent.push(request)},{get:(target,k)=>target[k]??(async()=>{})});
+ const context=vm.createContext({window:{vardo:api,vardoResultView:summary,scheduleEditor:{render:()=>{}}},document:{addEventListener:(type,fn)=>{if(!listeners.has(type))listeners.set(type,[]);listeners.get(type).push(fn)},getElementById:get,createElement:()=>new Element(),createTextNode:text=>({textContent:text}),querySelector:()=>new Element()},location:{hash:compact?'#panel':''},Option:class extends Element{constructor(text,value){super();this.textContent=text;this.value=value}},console});
+ vm.runInContext(source,context);await tick();return {get,drafts,state,snapshot,sent,changed,event:(type,id)=>{for(const fn of listeners.get(type)??[])fn({target:get(id)})},composerFocus:()=>composerFocus(),run:expression=>vm.runInContext(expression,context),setFetch:fn=>{fetch=fn},setWrite:fn=>{write=fn}};
 }
 test('first-run setup offers one next action without empty dialog navigation',async()=>{
  const ui=await renderer();ui.state.dialogState={activeDialogId:null,defaultConnectionId:null,dialogs:[],connections:[]};await ui.run('draw()');
@@ -61,7 +62,7 @@ test('two pending requests are selectable by title and reason, expired selection
 test('main navigation shows exact request and current expired outcome with no native consent until separate action',async()=>{
  const ui=await renderer(),b=waiting('b');ui.state.runs=[b];ui.state.backgroundOpen={runId:'b',checkpointId:'cp-b',navigation:1};ui.state.backgroundRequest={id:'cp-b',runId:'b',state:'waiting_approval',digest:'digest-b',preview:{tool:'files_read',resource:'/a/source.txt'}};
  await ui.run('draw()');assert.equal(ui.get('requestView').hidden,false);assert.equal(ui.get('requestView').dataset.runId,'b');assert.equal(ui.get('requestView').dataset.checkpointId,'cp-b');assert.match(ui.get('requestReason').textContent,/прочитать source.txt/);assert.deepEqual(ui.sent,[]);
- ui.state.backgroundRequest.state='invalidated';ui.state.backgroundRequest.reason='DEADLINE_EXPIRED';b.waitingApproval=null;await ui.run('draw()');assert.equal(ui.get('requestDecision').hidden,true);assert.match(ui.get('requestStatus').textContent,/Срок запроса истёк/);assert.deepEqual(ui.sent,[]);
+ ui.state.backgroundRequest.state='invalidated';ui.state.backgroundRequest.reason='DEADLINE_EXPIRED';b.waitingApproval=null;await ui.run('draw()');assert.equal(ui.get('requestDecision').hidden,true);assert.match(ui.get('requestStatus').textContent,/Срок запроса истёк/);assert.match(ui.get('inspectorStatus').textContent,/Срок запроса истёк/);assert.deepEqual(ui.sent,[]);
 });
 for(const compact of [false,true])test('completion refusal focuses once, never on redraw ('+compact+')',async()=>{
  const ui=await renderer(compact);ui.get('settingsDrawer').hidden=true;
@@ -76,4 +77,26 @@ for(const changed of ['intent','settings','control','context','inactive','claim'
  if(changed==='control')ui.run("document.activeElement={id:'file'}");if(changed==='context')ui.run("state.folder='/b'");
  if(changed==='inactive')ui.run('document.hasFocus=()=>false');if(changed==='claim')ui.run('window.vardo.claimComposerReturn=async()=>false');
  await ui.run("returnComposer({composerReturn:'one'},ticket)");assert.notEqual(ui.get('prompt').focused,true);
+});
+
+// B052: renderer-only navigation; a consent operation must remain separate.
+test('B052 exact navigation automatically exposes a contextual Inspector outside the main card',async()=>{
+ const ui=await renderer(),b=waiting('b');ui.state.runs=[b];ui.state.dialogRuns=[b];ui.state.backgroundOpen={runId:'b',checkpointId:'cp-b',navigation:1};ui.state.backgroundRequest={id:'cp-b',runId:'b',state:'waiting_approval',preview:b.waitingApproval};
+ await ui.run('draw()');assert.equal(ui.get('taskInspector').hidden,false);assert.equal(ui.get('taskInspector').dataset.runId,'b');assert.equal(ui.get('taskInspector').dataset.checkpointId,'cp-b');assert.match(ui.get('inspectorRunId').textContent,/b/);assert.match(ui.get('inspectorReason').textContent,/source.txt/);assert.equal(ui.get('returnToDraft').hidden,false);assert.deepEqual(ui.sent,[]);
+ const html=fs.readFileSync(new URL('../desktop/index.html',import.meta.url),'utf8');assert.match(html,/<main id="mainCard"/);assert.match(html,/<\/main>\s*<aside id="taskInspector"/);
+ await ui.get('returnToDraft').onclick();assert.deepEqual(ui.sent,[['panel']]);
+});
+test('B052 stale or mismatched checkpoints cannot show another request in Inspector or decision card',async()=>{
+ const ui=await renderer();ui.state.runs=[waiting('b')];ui.state.backgroundOpen={runId:'b',checkpointId:'cp-b',navigation:1};ui.state.backgroundRequest={id:'cp-c',runId:'b',state:'waiting_approval',preview:{tool:'files_read',resource:'/wrong/secret.txt'}};
+ await ui.run('draw()');assert.equal(ui.get('taskInspector').hidden,false);assert.match(ui.get('inspectorStatus').textContent,/недоступ|больше не|измен/i);assert.equal(ui.get('inspectorReason').textContent.includes('secret.txt'),false);assert.equal(ui.get('requestView').hidden,true);
+ ui.state.backgroundOpen=null;await ui.run('draw()');assert.equal(ui.get('taskInspector').hidden,true);assert.equal(ui.get('taskInspector').dataset.runId,undefined);assert.equal(ui.get('inspectorReason').textContent,'');
+});
+test('B052 compact navigation captures exact draft selection before flush and restores it on return without sending',async()=>{
+ const ui=await renderer(true);ui.get('prompt').value='Мой исходный черновик';ui.get('prompt').oninput();await tick();await tick();ui.state.runs=[waiting('b')];await ui.run('draw()');
+ ui.get('prompt').setSelectionRange(4,12,'backward');ui.event('select','prompt');assert.equal(ui.run('draftBookmark.start'),4);await ui.get('openTask').onclick();ui.get('prompt').setSelectionRange(0,0,'none');await ui.composerFocus();
+ assert.equal(ui.get('prompt').value,'Мой исходный черновик');assert.equal(ui.get('prompt').selectionStart,4);assert.equal(ui.get('prompt').selectionEnd,12);assert.equal(ui.get('prompt').selectionDirection,'backward');assert.equal(ui.get('prompt').focused,true);assert.deepEqual(ui.sent,[['navigation','b','cp-b']]);assert.equal(ui.get('taskInspector').hidden,true);
+});
+test('B052 return does not restore an obsolete selection over another project or edited draft',async()=>{
+ const ui=await renderer(true);ui.get('prompt').value='Original';ui.get('prompt').oninput();await tick();await tick();ui.state.runs=[waiting('b')];await ui.run('draw()');ui.get('prompt').setSelectionRange(2,5,'forward');await ui.get('openTask').onclick();
+ ui.state.folder='/b';await ui.run('draw()');ui.get('prompt').setSelectionRange(0,0,'none');await ui.composerFocus();assert.equal(ui.get('prompt').value,'');assert.equal(ui.get('prompt').selectionStart,0);assert.equal(ui.get('prompt').selectionEnd,0);
 });

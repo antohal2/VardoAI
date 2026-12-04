@@ -32,20 +32,67 @@ async function returnComposer(completion,ticket){
 }
 function openSettings(target){composerIntent++;$('settingsDrawer').hidden=false;const el=target?$(target):$('closeSettings');if(el){let parent=el;while(parent&&parent!==$('settingsDrawer')){if(parent.tagName==='DETAILS')parent.open=true;parent=parent.parentElement}el.focus?.();el.scrollIntoView?.({block:'nearest'})}}
 function closeSettings(){$('settingsDrawer').hidden=true;$('prompt').focus?.()}
+// Capture before navigation/async redraws: a textarea selection is local UI state,
+// not a Core contract or permission. Keep the bookmark only in its owning panel.
+let draftBookmark=null;
+function captureDraftSelection(){
+ if(!compact)return;const el=$('prompt');
+ draftBookmark={context:JSON.stringify(draftContext()),prompt:el.value,start:el.selectionStart,end:el.selectionEnd,direction:el.selectionDirection};
+}
+if(document.addEventListener)for(const type of ['select','keyup','pointerup','focusout'])document.addEventListener(type,event=>{if(event.target===$('prompt'))captureDraftSelection()},true);
+async function focusDraft(){
+ if(compact){$('settingsDrawer').hidden=true;await draw()}
+ if(!$('settingsDrawer').hidden)return;
+ const bookmark=draftBookmark;draftBookmark=null;
+ $('prompt').focus?.({preventScroll:true});
+ if(compact&&bookmark&&bookmark.context===JSON.stringify(draftContext())&&bookmark.prompt===$('prompt').value&&!draftConflict)$('prompt').setSelectionRange?.(bookmark.start,bookmark.end,bookmark.direction);
+}
+$('returnToDraft').onclick=guard(async()=>{await flushDraft();await v.panel()});
 let selectedPending=null,pendingProject=null,pendingNavigation=null;
+function navigationContext(){
+ const target=state.backgroundOpen,run=(state.runs??[]).find(r=>r.id===target?.runId);
+ const valid=!!target&&(!target.projectId||target.projectId===state.folder)&&!!run;
+ const request=state.backgroundRequest;
+ const exact=valid&&!!request&&request.runId===target.runId&&request.id===target.checkpointId;
+ return {target,run:valid?run:null,request:exact?request:null,valid};
+}
+function drawInspector(){
+ const {target,run,request,valid}=navigationContext(),el=$('taskInspector');
+ el.hidden=compact||!target;
+ for(const field of ['inspectorTitle','inspectorStatus','inspectorReason','inspectorRunId','inspectorCheckpoint'])$(field).textContent='';
+ delete el.dataset.runId;delete el.dataset.checkpointId;
+ if(el.hidden)return;
+ el.dataset.runId=target.runId;el.dataset.checkpointId=target.checkpointId??'';
+ $('inspectorRunId').textContent='Run ID · '+target.runId;
+ $('inspectorCheckpoint').textContent=target.checkpointId?'Запрос · '+target.checkpointId:'';
+ $('inspectorTitle').textContent=run?.prompt??'Поручение недоступно';
+ const stale=!valid||(target.checkpointId&&!request);
+ const view=request?requestPresentation(request):null;
+ $('inspectorStatus').textContent=stale?'Контекст запроса изменился или больше недоступен':view?view.status:window.vardoResultView.taskLabel(run,state.queue);
+ $('inspectorReason').textContent=stale?'':view?view.reason:waitingReason(run);
+}
 function waitingReason(run){return window.vardoResultView.waitingReason(run)}
+// A retained preview describes the original action, not a current permission ask.
+// Both surfaces derive presentation from the same exact Core checkpoint state.
+function requestPresentation(request){
+ const waiting=request.state==='waiting_approval';
+ const labels={waiting_approval:'Нужно ваше решение',denied:'Запрос отклонён',cancelled:'Запрос отменён',invalidated:request.reason==='DEADLINE_EXPIRED'?'Срок запроса истёк':'Запрос больше не действует',succeeded:'Действие завершено',responding:'Решение проверяется Core',dispatched:'Действие выполняется',unknown:'Исход неизвестен — нужна проверка'};
+ const reasons={APPROVAL_DENIED:'Вы отклонили запрос.',DEADLINE_EXPIRED:'Время ожидания решения истекло.',USER_CANCELLED:'Вы отменили запрос.'};
+ return {waiting,status:labels[request.state]??'Запрос больше не действует',reason:waiting?waitingReason({waitingApproval:request.preview??{}}):reasons[request.reason]??request.reason??''};
+}
 function drawRequest(){
- const target=state.backgroundOpen,request=state.backgroundRequest,run=(state.runs??[]).find(r=>r.id===target?.runId);
- const visible=!compact&&!!target&&!!request&&request.runId===target.runId;
- $('requestView').hidden=!visible;if(!visible)return;
+ const {target,request,run}=navigationContext();
+ const visible=!compact&&!!request;
+ $('requestView').hidden=!visible;if(!visible){delete $('requestView').dataset.runId;delete $('requestView').dataset.checkpointId;$('requestReason').textContent='';$('requestDecision').hidden=true;$('requestDecision').disabled=true;$('requestDecision').onclick=null;return;}
  $('requestView').dataset.runId=run?.id??target.runId;$('requestView').dataset.checkpointId=request.id;
  $('requestTitle').textContent=run?.prompt??'Запрос поручения';
- const labels={waiting_approval:'Нужно ваше решение',denied:'Запрос отклонён',cancelled:'Запрос отменён',invalidated:request.reason==='DEADLINE_EXPIRED'?'Срок запроса истёк':'Запрос больше не действует',succeeded:'Действие завершено',responding:'Решение проверяется Core',dispatched:'Действие выполняется',unknown:'Исход неизвестен — нужна проверка'};
- $('requestStatus').textContent=labels[request.state]??'Запрос больше не действует';
- $('requestReason').textContent=waitingReason({waitingApproval:{...request.preview}});
+ const view=requestPresentation(request);
+ $('requestStatus').textContent=view.status;
+ $('requestReason').textContent=view.reason;
  $('requestDetails').textContent=JSON.stringify(request,null,2);
- const waiting=request.state==='waiting_approval';$('requestDecision').hidden=!waiting;
- $('requestDecision').onclick=guard(async()=>{await flushDraft();await v.backgroundReview(state.folder,{id:request.id,digest:request.digest});await draw()});
+ $('requestDecision').hidden=!view.waiting;
+ $('requestDecision').disabled=!view.waiting;
+ $('requestDecision').onclick=view.waiting?guard(async()=>{await flushDraft();await v.backgroundReview(state.folder,{id:request.id,digest:request.digest});await draw()}):null;
 }
 $('pendingSelect').onchange=guard(async()=>{selectedPending=$('pendingSelect').value;await draw()});
 function renderRun(r){
@@ -80,10 +127,10 @@ function drawWorkspace(){
  $('pendingChoice').hidden=pending.length<2;$('pendingCount').textContent='Ждут решения: '+pending.length;
  const choices=pending.map(r=>[r.id,r.prompt+' · '+waitingReason(r)]),signature=JSON.stringify(choices);
  if($('pendingSelect').dataset.choices!==signature){$('pendingSelect').replaceChildren(...choices.map(([id,text])=>new Option(text,id)));$('pendingSelect').dataset.choices=signature}
- if(active){$('pendingSelect').value=active.id;$('activeTask').dataset.runId=active.id;$('activeTask').dataset.checkpointId=active.waitingApproval?.id??'';$('taskStatus').textContent=window.vardoResultView.taskLabel(active,state.queue);$('taskPrompt').textContent=active.prompt;$('openTask').textContent=active.waitingApproval?'Посмотреть запрос':'Открыть поручение';$('openTask').dataset.runId=active.id;$('openTask').dataset.checkpointId=active.waitingApproval?.id??'';$('openTask').onclick=guard(async()=>{await flushDraft();await v.focusRun(active.id,...(active.waitingApproval?[active.waitingApproval.id]:[]))})}
+ if(active){$('pendingSelect').value=active.id;$('activeTask').dataset.runId=active.id;$('activeTask').dataset.checkpointId=active.waitingApproval?.id??'';$('taskStatus').textContent=window.vardoResultView.taskLabel(active,state.queue);$('taskPrompt').textContent=active.prompt;$('openTask').textContent=active.waitingApproval?'Посмотреть запрос':'Открыть поручение';$('openTask').dataset.runId=active.id;$('openTask').dataset.checkpointId=active.waitingApproval?.id??'';$('openTask').onclick=guard(async()=>{captureDraftSelection();await flushDraft();await v.focusRun(active.id,...(active.waitingApproval?[active.waitingApproval.id]:[]))})}
  if(compact)for(const article of $('runs').children)article.hidden=article.dataset.runId===active?.id;
  $('emptyConversation').hidden=!![...$('runs').children].some(a=>!a.hidden)||!!active;
- drawRequest();
+ drawRequest();drawInspector();
  const d=draftEntry();draftConflict=d.conflict;$('draftConflict').hidden=!d.conflict;if(d.conflict)$('draftConflictText').textContent='Черновик изменён в другом окне. Ваш ввод сохранён до выбора: '+(d.pending.prompt??$('prompt').value);
 }
 
@@ -187,7 +234,7 @@ $('useSharedDraft').onclick=guard(async()=>{const d=draftEntry();d.pending={};d.
 if(document.body)document.body.classList.toggle('compact',compact);
 $('prompt').onkeydown=event=>{if((event.metaKey||event.ctrlKey)&&event.key==='Enter'&&!event.isComposing){event.preventDefault();if(!$('send').disabled)$('send').onclick()}};
 if(document.addEventListener)document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!$('settingsDrawer').hidden)closeSettings();else $('runOptions').open=false}});
-v.onComposerFocus?.(()=>{if(compact)$('settingsDrawer').hidden=true;if($('settingsDrawer').hidden)$('prompt').focus?.({preventScroll:true})});
+v.onComposerFocus?.(guard(focusDraft));
 v.changed(guard(draw));guard(draw)();guard(models)();
 // Metadata-only Core refresh keeps an open panel truthful as requests expire.
 // This never starts work and draw() never focuses the composer on an arrival.
