@@ -22,7 +22,13 @@
   else if(/ошиб|error|failed/i.test(status)){outcome='error';label='Не удалось выполнить';}
   else if(/завершено|создана предложенная редакция/i.test(status)){outcome='complete';label='Готово';}
   const results=run.validatedMCPResults??[];
-  const summary=results.length?results.map(toolSummary).join('\n\n'):outcome==='complete'?(run.proposal?'Предложенная редакция сохранена отдельно. Оригинал не изменён.':run.artifacts?.length?'Результат сохранён в файл.':run.result??'Поручение завершено.'):outcome==='active'?label:run.partial??run.result??label;
+  const detail=typeof run.result==='string'?run.result:'';
+  let explanation=null;
+  if(outcome==='denied'&&/APPROVAL_DENIED/.test(detail))explanation='Вы отклонили запрошенное действие. Поручение остановлено; ранее выполненные действия не отменены.';
+  else if(outcome==='denied'&&/POLICY_DENIED/.test(detail))explanation='Действие запрещено текущими правами. Проверьте правила проекта; автоматического обхода запрета нет.';
+  else if(outcome==='error'&&/^LM Studio unavailable:/.test(detail))explanation='Выбранное подключение модели недоступно. Проверьте его адрес и запущенный сервер. Другое подключение автоматически не используется.';
+  else if(outcome==='incomplete'&&detail==='Provider completion not finished (length)')explanation='Ответ модели остановлен по лимиту длины. Поручение не завершено'+(!run.artifacts?.length?'; файл результата не создан.':'.');
+  const summary=results.length?results.map(toolSummary).join('\n\n'):outcome==='complete'?(run.proposal?'Предложенная редакция сохранена отдельно. Оригинал не изменён.':run.artifacts?.length?'Результат сохранён в файл.':run.result??'Поручение завершено.'):outcome==='active'?label:explanation??run.partial??run.result??label;
   const prefix=results.length&&outcome!=='complete'?'Промежуточные данные инструмента. Поручение не завершено.\n\n':'';
   const concise=summary.length>1500?summary.slice(0,1500)+'\nПолный результат — в технических деталях.':summary;
   return {outcome,label,summary:prefix+concise};
