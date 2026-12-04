@@ -1359,10 +1359,11 @@
     },
     {
       "id": "B034",
+      "installed_copy_qa40": {"verdict":"PASS_LOCAL_CORE_LM", "report":"docs/reports/B034_LOCAL_INSTALL_0ARLGm.md", "module_restart":"installed; explicit session reactivation"},
       "local_upgrade_review": {"note": "Ручная замена установленной B044 → QA‑05 на том же Mac: схема 13 → 14, прежняя история и артефакт сохранены; подписи ad hoc.", "report": "docs/reports/HERMES_CODEX_LOCAL_UPGRADE_twFISj.md"},
       "milestone": "M6",
       "title": "Подготовить macOS package и runtime dependencies",
-      "status": "PLANNED",
+      "status": "IN_PROGRESS",
       "owner": "Hermes",
       "depends_on": [
         "B032",
