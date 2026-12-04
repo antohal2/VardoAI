@@ -501,6 +501,8 @@ PASS_LOCAL_DB_ONLY: отдельный восстановленный профи
 
 ### B049 · M2 — MCP: защищённый HTTP и предусмотренные подключения
 
+[Новая сборка: get_weather stdio, live LM, ask 0/1, квитанция и карточка проверены](reports/B049_WEATHER_STDIO_qOeq1L.md). Финальный ответ модели length; B049 остаётся IN_PROGRESS.
+
 [Независимый stdio на QA05](reports/B049_INDEPENDENT_STDIO_QA05.md): handshake Mail и SDK-примера подтверждён, каталоги отклонены; LM-вызов и deny/allow не достигнуты.
 
 [Свежий ограниченный packaged-прогон loopback Bearer echo](reports/HERMES_CODEX_B049_PROTECTED_2026-12-03_hbmCY2.md): live LM Studio и native credential backend; deny/revoke, HTTP 401 и отказ backend наблюдались отдельно. Внешняя матрица открыта.

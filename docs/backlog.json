@@ -1771,6 +1771,7 @@
     },
     {
       "id": "B049",
+      "weather_stdio_review": "docs/reports/B049_WEATHER_STDIO_qOeq1L.md",
       "independent_stdio_review": "docs/reports/B049_INDEPENDENT_STDIO_QA05.md",
       "milestone": "M2",
       "title": "MCP: защищённый HTTP и предусмотренные подключения",
