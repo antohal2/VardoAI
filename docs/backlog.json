@@ -1496,6 +1496,7 @@
       "title": "Проверить основные UX-сценарии",
       "icon_acceptance": "docs/reports/B038_MENU_5QRETI.md",
       "mac_ux_pass": "docs/reports/B038_MAC_UX_t3lU4Z.md",
+      "shortcut_open_from_other_app": "PASS_MANUAL_t3lU4Z",
       "status": "IN_PROGRESS",
       "owner": "Hermes",
       "depends_on": [
