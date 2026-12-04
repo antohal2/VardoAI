@@ -1,0 +1,21 @@
+// Byte-for-byte tap for the unmodified synthetic FakeMail server only.
+import fs from 'node:fs';
+import path from 'node:path';
+import {spawn} from 'node:child_process';
+import {createHash} from 'node:crypto';
+const [root,entry]=process.argv.slice(2);
+const expected=path.resolve(import.meta.dirname,'../../mail-mcp/tests/stdio-fixture.ts');
+if(entry!==expected||!path.isAbsolute(root))throw Error('FakeMail-only observer');
+const env={PATH:'/usr/bin:/bin',LANG:'C',HOME:root,TMPDIR:root,FIXTURE_WRITE:'0'};
+const log=path.join(root,'fake-mail-stdio.jsonl');
+const record=(direction,bytes)=>fs.appendFileSync(log,JSON.stringify({time:new Date().toISOString(),pid:process.pid,direction,base64:bytes.toString('base64'),sha256:createHash('sha256').update(bytes).digest('hex')})+'\n');
+const argv=['--import',path.resolve(path.dirname(entry),'../node_modules/tsx/dist/loader.mjs'),entry];
+const child=spawn(process.execPath,argv,{cwd:root,env,stdio:['pipe','pipe','pipe']});
+fs.appendFileSync(log,JSON.stringify({event:'spawn',pid:process.pid,childPid:child.pid,command:process.execPath,args:argv,cwd:root,env})+'\n');
+process.stdin.on('data',bytes=>{record('host-to-server',bytes);child.stdin.write(bytes)});
+child.stdout.on('data',bytes=>{record('server-to-host',bytes);process.stdout.write(bytes)});
+child.stderr.on('data',bytes=>{record('server-stderr',bytes);process.stderr.write(bytes)});
+process.stdin.on('end',()=>child.stdin.end());child.stdin.on('error',()=>{});
+child.on('error',e=>{fs.appendFileSync(log,JSON.stringify({event:'spawn-error',message:e.message})+'\n');process.exitCode=1});
+child.on('exit',(code,signal)=>{fs.appendFileSync(log,JSON.stringify({event:'exit',code,signal})+'\n');process.exit(code??0)});
+for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>child.kill(signal));
