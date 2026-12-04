@@ -1,0 +1,22 @@
+// Passive byte-forwarding observer; Mail mode permits discovery only.
+import fs from 'node:fs';
+import path from 'node:path';
+import {spawn} from 'node:child_process';
+import {createHash} from 'node:crypto';
+const [mode,root,entry]=process.argv.slice(2);
+if(!['mail','weather'].includes(mode)||!path.isAbsolute(root)||!path.isAbsolute(entry))throw Error('Explicit synthetic observer arguments required');
+fs.mkdirSync(root,{recursive:true});
+const log=path.join(root,mode+'-stdio.jsonl');
+const record=(direction,bytes)=>fs.appendFileSync(log,JSON.stringify({time:new Date().toISOString(),pid:process.pid,direction,base64:bytes.toString('base64'),sha256:createHash('sha256').update(bytes).digest('hex')})+'\n');
+const env={PATH:'/usr/bin:/bin',LANG:'C',HOME:root,TMPDIR:root};
+if(mode==='mail')env.MAIL_MCP_CONFIG=path.join(root,'mail-config.json');
+const child=spawn(process.execPath,[entry],{cwd:root,env,stdio:['pipe','pipe','pipe']});
+fs.appendFileSync(log,JSON.stringify({event:'spawn',pid:process.pid,childPid:child.pid,command:process.execPath,args:[entry],cwd:root,env})+'\n');
+let buffered='';
+process.stdin.on('data',bytes=>{record('host-to-server',bytes);if(mode==='mail'){buffered+=bytes.toString();let n;while((n=buffered.indexOf('\n'))!==-1){const line=buffered.slice(0,n);buffered=buffered.slice(n+1);const rpc=JSON.parse(line);if(!['initialize','notifications/initialized','tools/list','notifications/cancelled'].includes(rpc.method)){fs.appendFileSync(log,JSON.stringify({event:'MAIL_NON_DISCOVERY_REJECTED',method:rpc.method})+'\n');child.kill();process.exitCode=2;return;}child.stdin.write(line+'\n')}}else child.stdin.write(bytes)});
+child.stdout.on('data',bytes=>{record('server-to-host',bytes);process.stdout.write(bytes)});
+child.stderr.on('data',bytes=>{record('server-stderr',bytes);process.stderr.write(bytes)});
+process.stdin.on('end',()=>child.stdin.end());child.stdin.on('error',()=>{});
+child.on('error',e=>{fs.appendFileSync(log,JSON.stringify({event:'spawn-error',message:e.message})+'\n');process.exitCode=1});
+child.on('exit',(code,signal)=>{fs.appendFileSync(log,JSON.stringify({event:'exit',code,signal})+'\n');process.exit(code??0)});
+for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>child.kill(signal));
