@@ -1312,6 +1312,7 @@
     },
     {
       "id": "B032",
+      "real_sleep_attempt": "docs/reports/B032_REAL_SLEEP_20261204.md",
       "milestone": "M5",
       "title": "Реализовать фон, resume и автозапуск",
       "status": "IN_PROGRESS",
