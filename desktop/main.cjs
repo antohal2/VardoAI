@@ -5,14 +5,25 @@ const secrets=require('./secrets.cjs').initializeSecretService(require('electron
 const mcpCredentials=new (require('./mcp-credentials.cjs').MCPCredentials)(secrets);
 const page=pathToFileURL(path.join(__dirname,'index.html')).href;
 let focusedBackgroundRun=null;
+const drafts=require('./draft-session.cjs').createDraftSession();
+function submitDraft(send){return async(e,req)=>{try{return await drafts.submit(req?.folder,req?.dialogId,req?.prompt,async()=>{refresh();return send(e,req)})}finally{refresh()}}}
 let store,main,panel,tray,installedModels,textModule,terminalModule,mcp,skills,moduleInstaller,moduleUI,moduleInstalling=false,scheduler,backgroundLifecycle,backgroundApproval,filesResources,fileResource,models=[],shortcut=false,quitting=false,shutdownComplete=false;
 function win(compact){const w=new BrowserWindow({title:compact?'VardoAI · Быстрая панель':'VardoAI',width:compact?540:1000,height:compact?650:820,show:false,alwaysOnTop:compact,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}});w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault());w.on('close',e=>{if(!quitting){e.preventDefault();w.hide()}});w.loadURL(page+(compact?'#panel':''));return w}
-function show(w){w.show();w.focus()}
+function show(w){w.show();w.focus();w.webContents.send('v:composer-focus')}
 function refresh(){installedModels?.reconcileProject(store?.state().folder);moduleUI?.reconcileProject(store?.state().folder);for(const w of [main,panel])if(w&&!w.isDestroyed())w.webContents.send('v:changed')}
 function bind(k,f){ipcMain.handle('v:'+k,(e,...a)=>{if(quitting||![main?.webContents,panel?.webContents].includes(e.sender)||!e.senderFrame||e.senderFrame!==e.sender.mainFrame||e.senderFrame.url.split('#')[0]!==page)throw Error('Недоверенный источник');return scheduler.scoped(f)(e,...a)})}
 function selected(project){if(typeof project!=='string'||scheduler.project()!==project)throw Error('Проект изменился');return store.project(project)}
 function beginRun(...args){return store.begin(...args,scheduler.project())}
 const approval=(w,o)=>scheduler.approval(w,o,dialog);
+// Presentation only: the broker still authorizes each exact read independently.
+function artifactViewApprovalLabel(request,preview,readReview){
+ let title='Разрешение артефакта',explanation='';
+ if(request.operation==='open'&&preview.tool==='files_read_text'&&preview.purpose==='read_text'){
+  const final=readReview>1;title=final?'Открыть артефакт · проверка перед показом':'Открыть артефакт · проверка файла';
+  explanation=final?'Это отдельное повторное чтение файла перед показом, после проверки источников. Оно защищает от подмены во время ожидания согласия. Разрешение только на это точное действие.':'Первое чтение сохранённого файла: проверить его содержимое и хеш по квитанции. Затем Core проверит актуальность источников и отдельно запросит финальное чтение перед показом.';
+ }else if(request.operation==='open'&&preview.purpose==='Source revision validation for derived artifact'){title='Открыть артефакт · проверка источника';explanation='Проверить текущую ревизию исходного источника отчёта. Это чтение источника, не файла результата; его разрешение проверяется отдельно.'}
+ return {title,message:preview.tool+' · '+preview.resource,detail:(explanation?explanation+'\n\n':'')+(preview.purpose??preview.summary??'')+'\nAction digest: '+preview.actionDigest+'\n\n'+(preview.text??'')};
+}
 app.on('before-quit',e=>{if(shutdownComplete)return;e.preventDefault();if(quitting)return;quitting=true;backgroundApproval?.stop();scheduler?.abort();Promise.all([backgroundLifecycle?.stop(),scheduler?.settled()]).then(()=>Promise.all([textModule?.shutdown(),terminalModule?.shutdown(),installedModels?.shutdown(),moduleUI?.shutdown(),mcp?.close()])).catch(console.error).finally(()=>{mcpCredentials.close();shutdownComplete=true;app.quit()})});app.on('will-quit',()=>globalShortcut.unregisterAll());
 if(!app.requestSingleInstanceLock()){app.quit()}else{
  app.on('second-instance',()=>main&&show(main));
@@ -24,9 +35,10 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   store=new Store(path.join(app.getPath('userData'),'vardo.sqlite'));
   const queueModule=await import('./run-queue.mjs');({filesResources,fileResource}=queueModule);scheduler=queueModule.createRunScheduler({store,changed:refresh,isQuitting:()=>quitting});
   main=win(false);panel=win(true);main.once('ready-to-show',()=>show(main));
-  tray=new Tray(nativeImage.createEmpty());tray.setTitle('VA');tray.setToolTip('VardoAI');tray.setContextMenu(Menu.buildFromTemplate([{label:'Быстрая панель',click:()=>show(panel)},{label:'Основное окно',click:()=>show(main)},{role:'quit',label:'Завершить VardoAI'}]));
+  const mark=nativeImage.createFromPath(path.join(__dirname,'VardoTemplate.png'));mark.setTemplateImage(true);tray=new Tray(mark);tray.setToolTip('VardoAI');const trayMenu=Menu.buildFromTemplate([{label:'Основное окно',click:()=>show(main)},{role:'quit',label:'Завершить VardoAI'}]);tray.on('click',()=>{app.focus({steal:true});show(panel)});tray.on('right-click',()=>tray.popUpContextMenu(trayMenu));
   shortcut=globalShortcut.register('CommandOrControl+Shift+Space',()=>show(panel));app.on('activate',()=>show(main));
   bind('panel',()=>show(panel));bind('main',()=>show(main));
+  bind('focusRun',(_,runId)=>{const project=scheduler.project();selected(project);if(typeof runId!=='string'||store.db.prepare('select folder from runs where id=?').get(runId)?.folder!==project)throw Error('RUN_PROJECT_MISMATCH');focusedBackgroundRun={projectId:project,runId,navigation:(focusedBackgroundRun?.navigation??0)+1};show(main);refresh()});
   const {registerInstalledModelHost}=await import('./installed-model-host.mjs');installedModels=registerInstalledModelHost({installer:moduleInstaller,store,scheduler,bind,selected,refresh,approval,windowFor:e=>BrowserWindow.fromWebContents(e.sender),isQuitting:()=>quitting});
   const {createModuleUIService}=await import('./module-ui.mjs');
   moduleUI=createModuleUIService({installer:moduleInstaller,currentProject:()=>quitting?null:store.state().folder,changed:refresh,invoke:scheduler.scoped(async({entry,tool,args,current})=>{
@@ -98,7 +110,8 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   backgroundLifecycle=registerBackgroundLifecycle({bind,store,queue:scheduler.queue,background:backgroundApproval,powerMonitor:require('electron').powerMonitor,refresh,selected,dialog,windowFor:e=>BrowserWindow.fromWebContents(e.sender),app,isQuitting:()=>quitting});
   const {registerScheduleActions}=await import('./schedule-actions.mjs');
   const scheduleActions=registerScheduleActions({bind,store,scheduler,selected,refresh,approval,windowFor:e=>BrowserWindow.fromWebContents(e.sender),artifactsFor});
-  bind('state',async()=>{const state=store.state();const backgroundOpen=focusedBackgroundRun?.projectId===state.folder?focusedBackgroundRun:null;if(backgroundOpen&&!state.runs.some(r=>r.id===backgroundOpen.runId)){const target=store.db.prepare('select * from runs where id=? and folder=?').get(backgroundOpen.runId,state.folder);if(target)state.runs.unshift(target)}const dialogState=state.folder?store.dialogState(state.folder):null;return {...state,dialogState,dialogRuns:dialogState?.activeDialogId?store.dialogRuns(state.folder,dialogState.activeDialogId).map(artifactState):[],backgroundOpen,schedules:state.folder?scheduleActions.definitions(state.folder):[],artifactEpochs:state.folder?store.epochs(state.folder):null,runs:state.runs.map(r=>({...artifactState(r),dialogId:store.db.prepare('select dialog from run_dialog_bindings where run=?').get(r.id)?.dialog??null})),skills:skills.list(state.folder),mcp:mcp.list(state.folder),modules:await moduleInstaller.list(),moduleModel:installedModels.status(state.folder),moduleUI:moduleUI.status(),moduleInstalling,project:state.folder?store.project(state.folder):null,policy:state.folder?store.policy(state.folder):null,busy:scheduler.busy(),queue:scheduler.state(),shortcut,secrets:secrets.status(),textModule:textModule.status(),terminalModule:terminalModule.status()}});
+  bind('draftUpdate',(_,...args)=>{if(args.length!==3)throw Error('INVALID_DRAFT');const [project,dialogId,request]=args;selected(project);if(store.dialogState(project).activeDialogId!==dialogId)throw Error('STALE_DIALOG');const result=drafts.update(project,dialogId,request);refresh();return result});
+  bind('state',async()=>{const state=store.state();const backgroundOpen=focusedBackgroundRun?.projectId===state.folder?focusedBackgroundRun:null;if(backgroundOpen&&!state.runs.some(r=>r.id===backgroundOpen.runId)){const target=store.db.prepare('select * from runs where id=? and folder=?').get(backgroundOpen.runId,state.folder);if(target)state.runs.unshift(target)}const dialogState=state.folder?store.dialogState(state.folder):null;if(state.folder&&dialogState?.activeDialogId)drafts.adopt(state.folder,dialogState.activeDialogId);return {...state,draft:state.folder?drafts.read(state.folder,dialogState?.activeDialogId??null):null,dialogState,dialogRuns:dialogState?.activeDialogId?store.dialogRuns(state.folder,dialogState.activeDialogId).map(artifactState):[],backgroundOpen,schedules:state.folder?scheduleActions.definitions(state.folder):[],artifactEpochs:state.folder?store.epochs(state.folder):null,runs:state.runs.map(r=>({...artifactState(r),dialogId:store.db.prepare('select dialog from run_dialog_bindings where run=?').get(r.id)?.dialog??null})),skills:skills.list(state.folder),mcp:mcp.list(state.folder),modules:await moduleInstaller.list(),moduleModel:installedModels.status(state.folder),moduleUI:moduleUI.status(),moduleInstalling,project:state.folder?store.project(state.folder):null,policy:state.folder?store.policy(state.folder):null,busy:scheduler.busy(),queue:scheduler.state(),shortcut,secrets:secrets.status(),textModule:textModule.status(),terminalModule:terminalModule.status()}});
   // Installer authority stays in the trusted host. Renderer cannot supply trust,
   // review IDs, filesystem destinations or activation flags.
   async function installModule(e,load){
@@ -192,12 +205,13 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    const folder=scheduler.project();selected(folder);const request=args[0],keys=request&&typeof request==='object'?Object.keys(request).sort().join(','):'';
    if(args.length!==1||!request||!(request.operation==='open'&&keys==='artifactId,operation,runId'&&[request.runId,request.artifactId].every(x=>typeof x==='string'&&/^[a-f0-9-]{36}$/.test(x))||request.operation==='export'&&keys==='format,operation,sourceRunId'&&typeof request.sourceRunId==='string'&&/^[a-f0-9-]{36}$/.test(request.sourceRunId)&&['md','txt','csv'].includes(request.format)))return {ok:false,code:'INVALID_INPUT'};
    const {makeRun}=await import('../core/contracts.mjs'),{createToolBroker}=await import('../core/broker.mjs'),{createFilesService}=await import('../core/files.mjs');selected(folder);
-   const id=beginRun('Artifact · '+request.operation,'Core artifacts v1',request.runId??request.sourceRunId),ac=new AbortController();scheduler.activate({id,ac});refresh();
+   const id=beginRun('Artifact · '+request.operation,'Core artifacts v1',request.runId??request.sourceRunId),ac=new AbortController();let artifactReadReview=0;scheduler.activate({id,ac});refresh();
    try{
     await scheduler.start();
     const snapshot=makeRun({runId:id,projectId:folder,model:'Core artifacts v1',connectionId:'files',...scheduler.epochs()});store.record(id,'v1:Run',JSON.stringify(snapshot));
     const broker=createToolBroker({snapshot,currentEpochs:()=>store.epochs(folder),policy:()=>store.policy(folder),signal:ac.signal,journal:m=>store.record(id,'v1:'+m.kind,JSON.stringify(m)),approve:async preview=>{
-     store.update(id,'Ожидает подтверждения',preview.resource);refresh();const a=await approval(BrowserWindow.fromWebContents(e.sender),{type:'question',title:'Разрешение артефакта',message:preview.tool+' · '+preview.resource,detail:(preview.purpose??preview.summary??'')+'\nAction digest: '+preview.actionDigest+'\n\n'+(preview.text??''),buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal:ac.signal});return a.response===1&&!ac.signal.aborted;
+     if(request.operation==='open'&&preview.tool==='files_read_text'&&preview.purpose==='read_text')artifactReadReview++;
+     store.update(id,'Ожидает подтверждения',preview.resource);refresh();const a=await approval(BrowserWindow.fromWebContents(e.sender),{type:'question',...artifactViewApprovalLabel(request,preview,artifactReadReview),buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal:ac.signal});return a.response===1&&!ac.signal.aborted;
     }}),files=createFilesService({broker,projectId:folder,projectContext:()=>store.project(folder),signal:ac.signal}),artifacts=artifactsFor(folder,async(ids,files)=>{
      const {createLiveMemory}=await import('../core/live-memory.mjs');
      const lease=await createLiveMemory({store,project:folder,runId:id,current:p=>!ac.signal.aborted&&scheduler.current()?.id===id&&p===folder,files,journal:r=>store.record(id,'memory:'+r.kind,JSON.stringify(r)),approve:async preview=>{
@@ -228,7 +242,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   const {registerDialogHost,routeDialogSend,dialogProjectContext}=await import('./dialog-host.mjs');
   const {withLocalLMRoute}=await import('../core/lmstudio.mjs');
   registerDialogHost({store,bind,selected,refresh,confirm:(e,options)=>approval(BrowserWindow.fromWebContents(e.sender),options)});
-  bind('send',routeDialogSend({store,project:()=>scheduler.project(),withRoute:withLocalLMRoute,send:async(e,req)=>{
+  bind('send',submitDraft(routeDialogSend({store,project:()=>scheduler.project(),withRoute:withLocalLMRoute,send:async(e,req)=>{
    const folder=scheduler.project();
    if(!folder||!req||req.folder!==folder||Object.keys(req).some(k=>!['dialogId','file','folder','model','prompt','mode','destination','skillResource','memory','modelFamily','mcpSelection','skillSelection','moduleSelection'].includes(k))||(req.mode!==undefined&&!['result','proposal'].includes(req.mode))||(req.skillResource!==undefined&&req.mode==='proposal')||(req.destination!==undefined&&(typeof req.destination!=='string'||req.destination.length>240))||typeof req.prompt!=='string'||!req.prompt.trim()||req.prompt.length>16000||typeof req.file!=='string'||!req.file||req.file.length>1024)throw Error('Проверьте проект, файл и модель');
    const project=selected(folder);
@@ -243,7 +257,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    // current project's trusted observed catalogue, then pin it again in Core.
    const mcpSelection=req.modelFamily==='mcp'?validateMCPSelection(req.mcpSelection):null;
    if(mcpSelection){const c=mcp.list(folder).find(c=>c.id===mcpSelection.connectionId);if(c?.state!=='ready'||c.catalogueRevision!==mcpSelection.catalogueRevision||!c.tools.some(t=>t.name===mcpSelection.tool&&t.modelEligible===true))throw Error('UNSUPPORTED_MODEL_TOOL')}
-   const id=store.beginDialogRun(folder,{dialogId:req.dialogId,prompt,model,file}),ac=new AbortController(),liveStatus=require('./live-run-status.cjs').createLiveRunStatus({store,id,signal:ac.signal,refresh});scheduler.activate({id,ac});refresh();
+   const id=store.beginDialogRun(folder,{dialogId:req.dialogId,prompt,model,file}),ac=new AbortController(),liveStatus=require('./live-run-status.cjs').createLiveRunStatus({store,id,signal:ac.signal,refresh});drafts.consume(folder,req.dialogId,prompt);scheduler.activate({id,ac});refresh();
    try{
     await scheduler.start([fileResource(folder,file),...(req.memory!==undefined?[{key:'memory:'+folder,mode:'exclusive'}]:[]),...(mode==='proposal'&&destination?[fileResource(folder,destination,'exclusive')]:[])]);
     if(req.memory!==undefined){
@@ -289,6 +303,6 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     });const lineageEvent=runEvents(id).find(e=>['context_assembled','proposal_snapshot_read'].includes(e.eventType));const lineage=(lineageEvent?.lineage??[]).map(s=>({sourceId:s.sourceId,rootId:s.root,path:s.path,revision:s.sha256,document:false,readTool:'files_read',completeness:'complete',scope:'bounded UTF-8 snapshot; not a claim of model comprehension'}));artifactsFor(folder).register(id,out,out.document??{lineage,basis:out.proposal?'model proposed edition of immutable snapshots':'model result from verified source snapshots',completeness:'complete'});store.update(id,out.proposal?'Создана предложенная редакция':'Завершено',out.path)
    }catch(err){liveStatus.failed(err)}
    finally{scheduler.finish();refresh()}
-  }}));
+  }})));
  });
 }

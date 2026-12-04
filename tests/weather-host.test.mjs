@@ -8,9 +8,9 @@ test('actual main IPC sender guard refuses foreign windows, subframes and naviga
  const {default:fs}=await import('node:fs');const {default:vm}=await import('node:vm');const {validateMCPSelection}=await host();
  const bind=fs.readFileSync(new URL('../desktop/main.cjs',import.meta.url),'utf8').split('\n').find(line=>line.startsWith('function bind('));assert.ok(bind);
  const sender={mainFrame:{url:'file:///trusted/index.html#panel'}},handlers=new Map();let calls=0;
- vm.runInNewContext(bind+";bind('send',(_,selection)=>select(selection));",{quitting:false,main:{webContents:sender},panel:null,page:'file:///trusted/index.html',ipcMain:{handle:(name,fn)=>handlers.set(name,fn)},scheduler:{scoped:f=>f},select:s=>{calls++;return validateMCPSelection(s)}});
+ vm.runInNewContext(bind+";bind('send',(_,selection)=>select(selection));",{quitting:false,main:{webContents:sender},panel:null,page:'file:///trusted/index.html',ipcMain:{handle:(name,fn)=>handlers.set(name,fn)},scheduler:{scoped:f=>f},drafts:{submit:(_project,_dialog,_prompt,run)=>run()},refresh:()=>{},select:s=>{calls++;return validateMCPSelection(s)}});
  const send=handlers.get('v:send'),selection={connectionId:'c',tool:'get_weather',catalogueRevision:'a'.repeat(64)};
- assert.deepEqual(send({sender,senderFrame:sender.mainFrame},selection),selection);
+ assert.deepEqual(await send({sender,senderFrame:sender.mainFrame},selection),selection);
  for(const event of [{sender:{mainFrame:sender.mainFrame},senderFrame:sender.mainFrame},{sender,senderFrame:{url:sender.mainFrame.url}},{sender,senderFrame:null}])assert.throws(()=>send(event,selection),/Недоверенный источник/);
  sender.mainFrame.url='https://untrusted.invalid';assert.throws(()=>send({sender,senderFrame:sender.mainFrame},selection),/Недоверенный источник/);assert.equal(calls,1);
 });
