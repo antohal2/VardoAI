@@ -1359,6 +1359,7 @@
     },
     {
       "id": "B034",
+      "release_checks_bfd2641": {"local_update": "PASS", "rollback": "PASS", "distribution_first_open": "NOT_RUN_NO_HANDOFF_ARTIFACT", "local_test_zip": "BLOCKED_BY_GATEKEEPER", "dialog_text": "NOT_CAPTURED", "subscription_codex": "NOT_RUN", "full_qa39": "NOT_RUN", "report": "docs/reports/B034_QA05_UPDATE_fNxc1S.md"},
       "qa05_to_bfd2641_update": {"verdict":"PASS_LOCAL_DATABASE_ONLY_ROLLBACK", "schema":[14,14,14], "startup_grants_and_posts":0, "permitted_checkpoint_source_opens_per_start":1, "report":"docs/reports/B034_QA05_UPDATE_fNxc1S.md"},
       "installed_copy_qa40": {"verdict":"PASS_LOCAL_CORE_LM", "report":"docs/reports/B034_LOCAL_INSTALL_0ARLGm.md", "module_restart":"installed; explicit session reactivation"},
       "local_upgrade_review": {"note": "Ручная замена установленной B044 → QA‑05 на том же Mac: схема 13 → 14, прежняя история и артефакт сохранены; подписи ad hoc.", "report": "docs/reports/HERMES_CODEX_LOCAL_UPGRADE_twFISj.md"},
@@ -1863,6 +1864,17 @@
         "QA-39"
       ],
       "definition_of_done": "Для каждой поверхности проверить scoped allow без повторного ask, ask с согласием, deny без dispatch, отзыв/отмену/ревизию, отдельно от доверия к пакету и подключению."
+    },
+    {
+      "id": "B052",
+      "milestone": "UX",
+      "title": "UI Kit v0.6: первый кликабельный маршрут",
+      "status": "PLANNED",
+      "owner": "Hermes",
+      "depends_on": [],
+      "requirements": [],
+      "qa": [],
+      "definition_of_done": "Ожидающее поручение в панели → точный Run в основном окне → сведения в AI Inspector → возврат к черновику. Сверить один и тот же Run ID на переходах, точный исходный текст после возврата, неизменный ожидающий checkpoint, ноль новых согласий и исполнений. Основа: B038_PANEL_PRIORITY.md; прежний PASS не покрывает весь новый маршрут."
     }
   ]
 }
