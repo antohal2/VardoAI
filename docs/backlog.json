@@ -1771,6 +1771,7 @@
     },
     {
       "id": "B049",
+      "fakemail_stdio_review": "docs/reports/B049_FAKEMAIL_STDIO_uKrNQT.md",
       "weather_stdio_review": "docs/reports/B049_WEATHER_STDIO_qOeq1L.md",
       "independent_stdio_review": "docs/reports/B049_INDEPENDENT_STDIO_QA05.md",
       "milestone": "M2",

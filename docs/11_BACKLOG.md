@@ -501,6 +501,8 @@ PASS_LOCAL_DB_ONLY: отдельный восстановленный профи
 
 ### B049 · M2 — MCP: защищённый HTTP и предусмотренные подключения
 
+[FakeMail 2.0.0: полный каталог, list_mailboxes, ask 0/1, реальный LM stop и карточка](reports/B049_FAKEMAIL_STDIO_uKrNQT.md). Только синтетическая почта; общая задача IN_PROGRESS.
+
 [Новая сборка: get_weather stdio, live LM, ask 0/1, квитанция и карточка проверены](reports/B049_WEATHER_STDIO_qOeq1L.md). Финальный ответ модели length; B049 остаётся IN_PROGRESS.
 
 [Независимый stdio на QA05](reports/B049_INDEPENDENT_STDIO_QA05.md): handshake Mail и SDK-примера подтверждён, каталоги отклонены; LM-вызов и deny/allow не достигнуты.
