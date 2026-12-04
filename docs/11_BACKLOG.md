@@ -351,13 +351,9 @@ DoD установщика: проверка пакета до установк�
 
 ### B032 · M5 — Реализовать фон, resume и автозапуск
 
-[PASS: пропущенный срок при реальном resume, manual-PTzUI6](reports/B032_REAL_SLEEP_PASS_PTzUI6.md). Вход в macOS остаётся отдельной незакрытой проверкой.
+**Зависимости:** B005, B030. **Статус:** PASS.
 
-[Реальный сон 4 декабря](reports/B032_REAL_SLEEP_20261204.md): срок пришёлся на сон, FullWake подтверждён ОС. Наблюдение .app оборвалось до сна; Run и checkpoint отсутствуют. Resume и реальный вход не приняты.
-
-**Зависимости:** B005, B030. **Статус:** IN_PROGRESS.
-
-[Фоновый таймер, закрытие окон и Quit/reopen проверены](reports/B032_BACKGROUND_LIFECYCLE.md); реальный login launch и сон/пробуждение не приняты.
+[Таймер, закрытие окон и Quit/reopen](reports/B032_BACKGROUND_LIFECYCLE.md); [пропущенный срок при реальном resume](reports/B032_REAL_SLEEP_PASS_PTzUI6.md); [реальный автозапуск и отключение Login Item](reports/B032_LOGIN_QA05_GQT8S7.md). [Первый незавершённый опыт сна](reports/B032_REAL_SLEEP_20261204.md) сохранён отдельно.
 
 **Требования:** FR-24, FR-32. **Проверки:** QA-38, QA-40.
 
