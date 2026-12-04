@@ -1498,7 +1498,7 @@
       "mac_ux_pass": "docs/reports/B038_MAC_UX_t3lU4Z.md",
       "shortcut_open_from_other_app": "PASS_MANUAL_t3lU4Z",
       "panel_priority_review": "PASS: human panel review session-t3EeeC + separate 18/18 packaged; docs/reports/B038_PANEL_PRIORITY.md",
-      "native_keyboard_deny": "NOT_PASSED: attempt-yThWLs keyboard activation unsuccessful per user; mouse denial confirmed, 0 opens/helper/POST; earlier E3YlTL timeout",
+      "native_keyboard_deny": "PASS: physical Return attempt-0F2E2t on 7ac2285; immediate close, APPROVAL_DENIED, 0 opens/helper/POST; main BODY, not composer. Historical yThWLs mouse-only, E3YlTL timeout",
       "status": "IN_PROGRESS",
       "owner": "Hermes",
       "depends_on": [

@@ -1,6 +1,10 @@
 # B038 — scoped interactive source-read cancel mitigation (2026-12-04)
 
-## Verdict and scope
+## Физическая проверка после автоматической диагностики
+
+Ручной PASS на исправленной сборке `7ac2285`, `dist/b038-return-only/attempt-0F2E2t/`. Пользователь: «Было выделено Отклонить, нажал return, диалог сразу закрылся». Run `f8bf8481-c6c8-49b5-bc4a-00b9912aa8f4`: вызов нативного API 2026-12-04 19:30:18.986 UTC, ответ 19:30:21.607 UTC, `response=0`, без abort. Родитель — активное главное окно №1. Видимая карточка «Действие не разрешено», финальная SQLite: «Отклонено» / `APPROVAL_DENIED`; защищённые открытия/helper/POST — 0/0/0. После закрытия в активном главном окне `BODY` без id, не поле ввода. Первичные данные: `user-report.json`, `native-observer.json`, `post-close-settled-elements.json`, `core-final.sqlite`. Старый `attempt-yThWLs` остаётся отказом мышью. B034 открыта; B038 IN_PROGRESS, полный QA-39 не принят.
+
+## Verdict and scope (before physical check)
 
 - **Панель:** the previously accepted panel scenario is unchanged; no human route was replayed.
 - **Отказ клавиатурой:** **PASS for process-local synthetic native Return on the final package, main and compact panel; physical Return remains NOT_RUN.** The old package was reproduced RED before the production edit. This does not identify the physical key or cause of the historical mouse-completed attempt.
