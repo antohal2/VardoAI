@@ -10,6 +10,7 @@ assert.ok(line);
 function fixture(answer={response:0},during=()=>{}) {
  const ac=new AbortController(),calls=[],events=[],parent={id:71};
  const approve=vm.runInNewContext('('+line.trim().slice('approve:'.length)+')',{
+  composerReturn:{denied(){}},focusTicket:{},nativeAnswers:{get:()=>1},
   ac,id:'synthetic-run',mode:'read',e:{sender:{}},path:{basename:()=> 'synthetic.txt'},
   store:{update(){},record:(...args)=>events.push(args)},refresh(){},
   BrowserWindow:{fromWebContents:()=>parent},

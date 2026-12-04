@@ -63,3 +63,17 @@ test('main navigation shows exact request and current expired outcome with no na
  await ui.run('draw()');assert.equal(ui.get('requestView').hidden,false);assert.equal(ui.get('requestView').dataset.runId,'b');assert.equal(ui.get('requestView').dataset.checkpointId,'cp-b');assert.match(ui.get('requestReason').textContent,/прочитать source.txt/);assert.deepEqual(ui.sent,[]);
  ui.state.backgroundRequest.state='invalidated';ui.state.backgroundRequest.reason='DEADLINE_EXPIRED';b.waitingApproval=null;await ui.run('draw()');assert.equal(ui.get('requestDecision').hidden,true);assert.match(ui.get('requestStatus').textContent,/Срок запроса истёк/);assert.deepEqual(ui.sent,[]);
 });
+for(const compact of [false,true])test('completion refusal focuses once, never on redraw ('+compact+')',async()=>{
+ const ui=await renderer(compact);ui.get('settingsDrawer').hidden=true;
+ ui.run("document.body={tagName:'BODY'};document.activeElement=document.body;document.hasFocus=()=>true;window.vardo.claimComposerReturn=async()=>true");
+ await ui.run("returnComposer({composerReturn:'one'}, {context:JSON.stringify(draftContext()),intent:composerIntent})");
+ assert.equal(ui.get('prompt').focused,true);ui.get('prompt').focused=false;await ui.run('draw()');assert.equal(ui.get('prompt').focused,false);
+});
+for(const changed of ['intent','settings','control','context','inactive','claim'])test('completion refusal leaves '+changed+' untouched',async()=>{
+ const ui=await renderer();ui.get('settingsDrawer').hidden=true;
+ ui.run("document.body={tagName:'BODY'};document.activeElement=document.body;document.hasFocus=()=>true;window.vardo.claimComposerReturn=async()=>true;globalThis.ticket={context:JSON.stringify(draftContext()),intent:composerIntent}");
+ if(changed==='intent')ui.run('composerIntent++');if(changed==='settings')ui.get('settingsDrawer').hidden=false;
+ if(changed==='control')ui.run("document.activeElement={id:'file'}");if(changed==='context')ui.run("state.folder='/b'");
+ if(changed==='inactive')ui.run('document.hasFocus=()=>false');if(changed==='claim')ui.run('window.vardo.claimComposerReturn=async()=>false');
+ await ui.run("returnComposer({composerReturn:'one'},ticket)");assert.notEqual(ui.get('prompt').focused,true);
+});
