@@ -22,7 +22,7 @@ export async function appendPanelWaiting(f,prompt='Проверка замето
 }
 function assertCheckpoint(result){if(!result?.id)throw Error('Missing appended Core checkpoint')}
 
-export async function seedPanelFixture(bundle,root,origin){
+export async function seedPanelFixture(bundle,root,origin,{withPending=true}={}){
  const archive=path.join(bundle,'Contents/Resources/app.asar');
  const staged=await fs.mkdtemp('/Users/apetrenko/.hermes/cache/scratch/b038-panel-runtime-');
  asar.extractAll(archive,staged);
@@ -48,7 +48,7 @@ export async function seedPanelFixture(bundle,root,origin){
   let checkpoint;const scheduler=createOccurrenceScheduler({store,queue,clock:()=>now,eligibleSchedule:x=>x.id===s.id,authorize:()=> 'allow',execute:async({occurrence,beforeDispatch})=>{beforeDispatch();checkpoint=bg.prepareRead({occurrenceId:occurrence.id,sourcePath:'source.txt'});return {outcome:'waiting_approval'}}});
   scheduler.tick();await scheduler.settled();await scheduler.stop();if(!checkpoint)throw Error('Missing fixture checkpoint');return checkpoint;
  }
- const B=await waiting(P,'Сводка по проекту'),C=null,D=await waiting(Q,'Обзор другого проекта');
+ const B=withPending?await waiting(P,'Сводка по проекту'):null,C=null,D=withPending?await waiting(Q,'Обзор другого проекта'):null;
  store.select(P);bg.stop();store.db.close();
  const runtimeHashes=Object.fromEntries(await Promise.all(['desktop/store.cjs','core/background-approval.mjs','core/queue.mjs','core/occurrences.mjs'].map(async f=>[f,sha(await fs.readFile(path.join(staged,f)))])));
  return {profile,P,Q,routes,B,C,D,runtimeHashes,staged};

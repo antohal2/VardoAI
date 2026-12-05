@@ -112,7 +112,13 @@ try{
   assert.equal(report.inspectorElement.runId,fixture.B.runId);assert.equal(report.inspectorElement.checkpointId,fixture.B.id);
   assert.ok(report.mainCardElement.text.includes(report.realReason),'Main card has actual B reason');
   assert.ok(report.inspectorElement.text.includes(report.realReason),'Inspector has actual B reason, not generic status');
-  assert.ok(report.inspectorElement.text.includes(fixture.B.runId),'Run ID must be visible, not hidden technical data');
+  // B054 moved the full IDs into an explicit user-visible disclosure. The
+  // same route still accepts the original B052 package's inline IDs.
+  const ids=main.locator('#taskInspector').getByText('Технические ID',{exact:true});
+  if(await ids.count())await ids.click();
+  const runId=main.locator('#inspectorRunId'),checkpointId=main.locator('#inspectorCheckpoint');
+  assert.ok(await runId.isVisible(),'Run ID is visible after disclosure');assert.ok((await runId.innerText()).includes(fixture.B.runId));
+  assert.ok(await checkpointId.isVisible(),'Checkpoint ID is visible after disclosure');assert.ok((await checkpointId.innerText()).includes(fixture.B.id));
   const cardId=report.mainCardElement.id;
   assert.equal(await main.locator('#taskInspector').evaluate((e,{id,runId})=>{const card=id?document.getElementById(id):document.querySelector(`#runs article[data-run-id="${runId}"]`);return !!card&&e!==card&&!e.contains(card)&&!card.contains(e)},{id:cardId,runId:fixture.B.runId}),true,'Main card and Inspector must be distinct, non-nested elements');
   assert.notEqual(report.panelElement.id,report.inspectorElement.id);assert.notEqual(report.mainCardElement.id,report.inspectorElement.id);

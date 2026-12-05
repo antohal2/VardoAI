@@ -8,6 +8,7 @@ class Element{
  replaceChildren(...nodes){this.children=nodes;if(nodes[0]?.value!==undefined)this.value=nodes[0].value}
  append(...nodes){this.children.push(...nodes)}querySelectorAll(){return []}focus(){this.focused=true}scrollIntoView(){this.scrolled=true}
  after(node){this.sibling=node;node.anchor=this}remove(){if(this.anchor?.sibling===this)this.anchor.sibling=null}
+ setAttribute(name,value){this[name]=value}
  setSelectionRange(start,end,direction){this.selectionStart=start;this.selectionEnd=end;this.selectionDirection=direction}
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
@@ -131,4 +132,34 @@ test('B053 ignores a duplicate pending click and a retained button from an older
  ui.state.backgroundOpen.runId='b';await ui.run('draw()');await button.onclick();assert.equal(ui.run('opens.length'),1);
  ui.run("finishOpen({ok:true,artifact:{projectId:'/a'},text:'not selected'})");await pending;
  assert.equal(ui.get('artifactViewer').hidden,true);assert.equal(ui.get('artifactText').textContent,'');
+});
+
+async function b054Visit(){
+ const ui=await renderer(),artifact={kind:'Artifact',id:'file-a',creatorRunId:'a',projectId:'/a',path:'/a/report.md',format:'md',identity:'1:2',sha256:'a'.repeat(64),memoryLineage:[]};
+ const a={id:'a',folder:'/a',prompt:'A',status:'Завершено',artifacts:[artifact]},b={id:'b',folder:'/a',prompt:'B',waitingApproval:{id:'cp',state:'waiting_approval'}};
+ ui.state.runs=[b,a];ui.state.artifactEpochs={contextEpoch:4,capabilityEpoch:5};ui.state.backgroundOpen={projectId:'/a',runId:'a'};
+ ui.run('globalThis.navigate=null;window.vardo.focusRun=async(...a)=>navigate(...a)');
+ const navigate=(runId,checkpointId)=>{ui.sent.push(['navigation',runId,checkpointId]);ui.state.backgroundOpen={projectId:'/a',runId,...(checkpointId?{checkpointId}:{})}};
+ ui.run('globalThis.setNavigate=fn=>navigate=fn')(navigate);await ui.run('draw()');
+ ui.run('globalThis.testOpen=artifact=>publishArtifact({project:"/a",runId:"a",artifact,title:"A",current:()=>state.backgroundOpen.runId==="a"},"authorized A")')(artifact);
+ ui.get('artifactViewer').scrollTop=254;ui.get('artifactText').scrollTop=127;
+ await ui.get('otherPending').children[0].children[2].onclick();assert.equal(ui.get('artifactText').textContent,'');
+ assert.deepEqual(ui.sent,[['navigation','b','cp']]);return {ui,a};
+}
+test('B054 rejected state refresh cannot use the old selection to navigate',async()=>{
+ const {ui}=await b054Visit();ui.setFetch(async()=>{throw Error('offline state')});
+ await ui.get('resultReturnButton').onclick();assert.deepEqual(ui.sent,[['navigation','b','cp']]);assert.equal(ui.get('artifactText').textContent,'');assert.match(ui.get('msg').textContent,/доступ/i);
+});
+test('B054 new settings intent supersedes a delayed return',async()=>{
+ const {ui}=await b054Visit(),held=deferred();ui.setFetch(()=>held.promise);
+ const returning=ui.get('resultReturnButton').onclick();ui.run('openSettings()');held.resolve(ui.snapshot());await returning;
+ assert.deepEqual(ui.sent,[['navigation','b','cp']]);assert.equal(ui.get('settingsDrawer').hidden,false);assert.equal(ui.get('artifactText').textContent,'');
+});
+test('B054 return restores both viewer scroll containers',async()=>{
+ const {ui}=await b054Visit();ui.get('artifactViewer').scrollTop=0;ui.get('artifactText').scrollTop=0;
+ await ui.get('resultReturnButton').onclick();assert.equal(ui.get('artifactViewer').scrollTop,254);assert.equal(ui.get('artifactText').scrollTop,127);
+});
+test('B054 restored text clears if the exact Core artifact goes missing without an epoch change',async()=>{
+ const {ui,a}=await b054Visit();await ui.get('resultReturnButton').onclick();assert.equal(ui.get('artifactText').textContent,'authorized A');
+ a.artifacts=[];await ui.run('draw()');assert.equal(ui.get('artifactText').textContent,'');assert.equal(ui.get('artifactViewer').hidden,true);
 });
