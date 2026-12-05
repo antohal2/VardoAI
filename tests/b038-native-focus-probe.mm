@@ -3,9 +3,10 @@
 #import <Cocoa/Cocoa.h>
 #include <node_api.h>
 static NSDictionary *windowInfo(NSWindow *w) {
- if(!w)return @{};
+ NSView *root=w.contentView;
+ if(!root)return @{};
  NSMutableArray *buttons=[NSMutableArray array];
- NSMutableArray *views=[NSMutableArray arrayWithObject:w.contentView];
+ NSMutableArray *views=[NSMutableArray arrayWithObject:root];
  while(views.count){NSView *v=views.lastObject;[views removeLastObject];[views addObjectsFromArray:v.subviews];if([v isKindOfClass:NSButton.class]){NSButton *b=(NSButton*)v;[buttons addObject:@{@"title":b.title?:@"",@"keyEquivalent":b.keyEquivalent?:@"",@"tag":@(b.tag),@"enabled":@(b.enabled),@"firstResponder":@(w.firstResponder==b),@"defaultButtonCell":@(w.defaultButtonCell==b.cell),@"highlighted":@(b.highlighted)}];}}
  return @{@"number":@(w.windowNumber),@"frame":NSStringFromRect(w.frame),@"title":w.title?:@"",@"class":NSStringFromClass(w.class),@"key":@(w.isKeyWindow),@"main":@(w.isMainWindow),@"visible":@(w.visible),@"level":@(w.level),@"sheetParent":@(w.sheetParent.windowNumber),@"attachedSheet":@(w.attachedSheet.windowNumber),@"firstResponderClass":w.firstResponder?NSStringFromClass(w.firstResponder.class):@"",@"buttons":buttons};
 }

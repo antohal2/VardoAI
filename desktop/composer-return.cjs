@@ -7,6 +7,7 @@ exports.createComposerReturn=({context})=>{
   begin(window,project,dialog){return {window,project,dialog,epoch,native:null}},
   nativeStart(){const id=++nativeSerial;pending.add(id);claims.clear();return id},
   nativeEnd(id){pending.delete(id)},
+  hasNative(){return pending.size!==0},
   denied(ticket,id){ticket.native=id},
   complete(ticket){if(ticket.native===null||!current(ticket))return null;const token=require('node:crypto').randomUUID();claims.set(token,ticket);return token},
   claim(window,token){const ticket=claims.get(token);claims.delete(token);return !!ticket&&ticket.window===window&&current(ticket)}

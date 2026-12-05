@@ -10,8 +10,9 @@ function submitDraft(send){return async(e,req)=>{try{return await drafts.submit(
 let store,main,panel,tray,installedModels,textModule,terminalModule,mcp,skills,moduleInstaller,moduleUI,moduleInstalling=false,scheduler,backgroundLifecycle,backgroundApproval,filesResources,fileResource,models=[],shortcut=false,quitting=false,shutdownComplete=false;
 const composerReturn=require('./composer-return.cjs').createComposerReturn({context:()=>{const project=store?.state().folder;return {project,dialog:project?store.dialogState(project).activeDialogId:null}}});
 const nativeAnswers=new WeakMap();
+const {present,inspectText}=require('./native-review.cjs');
 // Observe all host native dialogs, including other feature confirmations/pickers.
-const dialog=new Proxy(nativeDialog,{get(target,key){const fn=target[key];if(!['showMessageBox','showOpenDialog','showSaveDialog','showMessageBoxSync','showOpenDialogSync','showSaveDialogSync'].includes(key))return typeof fn==='function'?fn.bind(target):fn;return (...args)=>{const serial=composerReturn.nativeStart();try{const result=fn.apply(target,args);if(result?.then)return result.then(answer=>{if(answer&&typeof answer==='object')nativeAnswers.set(answer,serial);return answer}).finally(()=>composerReturn.nativeEnd(serial));composerReturn.nativeEnd(serial);return result}catch(error){composerReturn.nativeEnd(serial);throw error}}}});
+const dialog=new Proxy(nativeDialog,{get(target,key){const fn=target[key];if(!['showMessageBox','showOpenDialog','showSaveDialog','showMessageBoxSync','showOpenDialogSync','showSaveDialogSync'].includes(key))return typeof fn==='function'?fn.bind(target):fn;return (...args)=>{const serial=composerReturn.nativeStart();try{const [parent,options]=args;const result=key==='showMessageBox'?present(options,o=>fn.call(target,parent,o),(text,signal)=>inspectText(parent,text,signal)):fn.apply(target,args);if(result?.then)return result.then(answer=>{if(answer&&typeof answer==='object')nativeAnswers.set(answer,serial);return answer}).finally(()=>composerReturn.nativeEnd(serial));composerReturn.nativeEnd(serial);return result}catch(error){composerReturn.nativeEnd(serial);throw error}}}});
 app.on('browser-window-blur',()=>composerReturn.invalidate());
 app.on('browser-window-focus',()=>composerReturn.invalidate());
 function win(compact){const w=new BrowserWindow({title:compact?'VardoAI · Быстрая панель':'VardoAI',width:compact?540:1000,height:compact?650:820,show:false,alwaysOnTop:compact,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}});w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault());w.on('close',e=>{if(!quitting){e.preventDefault();w.hide()}});w.loadURL(page+(compact?'#panel':''));return w}
@@ -42,13 +43,22 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   runNavigation=require('./run-navigation.cjs').createRunNavigation({store,filename:path.join(app.getPath('userData'),'run-navigation.json')});
   const queueModule=await import('./run-queue.mjs');({filesResources,fileResource}=queueModule);scheduler=queueModule.createRunScheduler({store,changed:refresh,isQuitting:()=>quitting});
   main=win(false);panel=win(true);main.once('ready-to-show',()=>show(main));
-  const mark=nativeImage.createFromPath(path.join(__dirname,'VardoTemplate.png'));mark.setTemplateImage(true);tray=new Tray(mark);tray.setToolTip('VardoAI');const trayMenu=Menu.buildFromTemplate([{label:'Основное окно',click:()=>show(main)},{role:'quit',label:'Завершить VardoAI'}]);tray.on('click',()=>{app.focus({steal:true});show(panel)});tray.on('right-click',()=>tray.popUpContextMenu(trayMenu));
-  shortcut=globalShortcut.register('CommandOrControl+Shift+Space',()=>show(panel));app.on('activate',()=>show(main));
+  const modalOpen=()=>composerReturn.hasNative()||BrowserWindow.getAllWindows().some(w=>w.isModal()&&w.isVisible());
+  const canOpenPanel=()=>!quitting&&!panel.isDestroyed()&&panel.isEnabled()&&!modalOpen();
+  const openPanelFromUser=()=>{activation.cancel();if(canOpenPanel()){app.focus({steal:true});show(panel)}};
+  const activation=require('./panel-activation.cjs').createPanelActivation({safe:canOpenPanel,open:openPanelFromUser});
+  app.on('did-resign-active',activation.cancel);app.on('browser-window-focus',activation.cancel);
+  for(const w of [main,panel])for(const event of ['close','hide','blur'])w.on(event,activation.cancel);
+  const prefs=require('electron').systemPreferences;
+  const subscription=prefs.subscribeWorkspaceNotification('NSWorkspaceDidActivateApplicationNotification',activation.cancel);
+  app.once('will-quit',()=>prefs.unsubscribeWorkspaceNotification(subscription));
+  const mark=nativeImage.createFromPath(path.join(__dirname,'VardoTemplate.png'));mark.setTemplateImage(true);tray=new Tray(mark);tray.setToolTip('VardoAI');const trayMenu=Menu.buildFromTemplate([{label:'Основное окно',click:()=>show(main)},{role:'quit',label:'Завершить VardoAI'}]);tray.on('click',openPanelFromUser);tray.on('right-click',()=>tray.popUpContextMenu(trayMenu));
+  shortcut=globalShortcut.register('CommandOrControl+Shift+Space',activation.begin);app.on('activate',()=>show(main));
   bind('panel',()=>show(panel));bind('main',()=>show(main));
   bind('focusRun',(_, ...args)=>{if(args.length<1||args.length>2||typeof args[0]!=='string'||(args.length===2&&(typeof args[1]!=='string'||!args[1])))throw Error('INVALID_RUN_TARGET');const [runId,id]=args,project=scheduler.project();selected(project);if(store.db.prepare('select folder from runs where id=?').get(runId)?.folder!==project)throw Error('RUN_PROJECT_MISMATCH');runNavigation.open({projectId:project,runId,...(id?{id}:{})});panel.hide();show(main,false);refresh()});
   const {registerInstalledModelHost}=await import('./installed-model-host.mjs');installedModels=registerInstalledModelHost({installer:moduleInstaller,store,scheduler,bind,selected,refresh,approval,windowFor:e=>BrowserWindow.fromWebContents(e.sender),isQuitting:()=>quitting});
   const {createModuleUIService}=await import('./module-ui.mjs');
-  moduleUI=createModuleUIService({installer:moduleInstaller,currentProject:()=>quitting?null:store.state().folder,changed:refresh,invoke:scheduler.scoped(async({entry,tool,args,current})=>{
+  moduleUI=createModuleUIService({dialog,installer:moduleInstaller,currentProject:()=>quitting?null:store.state().folder,changed:refresh,invoke:scheduler.scoped(async({entry,tool,args,current})=>{
    selected(entry.projectId);if(!current())throw Error('STALE_UI');
    const id=beginRun('Module UI · '+tool,entry.id,'supplied JSON'),ac=new AbortController();scheduler.activate({id,ac});const abort=()=>ac.abort();entry.ac.signal.addEventListener('abort',abort,{once:true});refresh();
    try{

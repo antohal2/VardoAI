@@ -1,4 +1,6 @@
 import {createBackgroundApproval} from '../core/background-approval.mjs';
+import review from './native-review.cjs';
+import {DEFAULT_BASE_URL} from '../core/lmstudio.mjs';
 const fail=code=>Object.assign(Error(code),{code});
 // Only binds response/list for existing Core checkpoints. No prepare, scheduler
 // tick, clock, prompt or provider endpoint is exposed to the renderer.
@@ -21,7 +23,11 @@ export function registerBackgroundApproval({bind,store,queue,selected,refresh,di
   if(args.length!==2)throw fail('INVALID_BACKGROUND_REQUEST');const [project,request]=args;selected(project);
   if(!request||Object.keys(request).sort().join()!=='digest,id'||typeof request.id!=='string'||typeof request.digest!=='string')throw fail('INVALID_BACKGROUND_REQUEST');
   const row=service.list(project).find(r=>r.id===request.id);if(!row||row.digest!==request.digest)throw fail('PREVIEW_MISMATCH');
-  const answer=await dialog.showMessageBox(windowFor(e),{type:'question',title:'Фоновое действие · точное подтверждение',message:row.preview.tool+' · '+row.preview.resource,detail:JSON.stringify({runId:row.runId,model:row.model,epochs:row.epochs,occurrenceId:row.occurrenceId,scheduledForUTC:row.scheduledForUTC,deadline:row.deadline,definitionRevision:row.definitionRevision,digest:row.digest,...row.preview},null,2),buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0});
+  const snapshot=store.db.prepare('select payload from background_approvals where id=? and projectId=? and digest=?').get(row.id,project,row.digest);
+  if(!snapshot)throw fail('PREVIEW_MISMATCH');
+  const title=store.db.prepare('select prompt from runs where id=? and folder=?').get(row.runId,project)?.prompt;
+  const full=JSON.stringify({projectId:project,id:row.id,occurrenceId:row.occurrenceId,digest:row.digest,payload:JSON.parse(snapshot.payload)},null,2);
+  const answer=await dialog.showMessageBox(windowFor(e),review.backgroundOptions(row,full,title,DEFAULT_BASE_URL));
   if(isQuitting())throw fail('CANCELLED');selected(project);
   return service.respond(project,{id:row.id,digest:row.digest,accept:answer.response===1});
  });

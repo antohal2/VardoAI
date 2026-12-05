@@ -1497,6 +1497,7 @@
       "id": "B038",
       "milestone": "M6",
       "title": "Проверить основные UX-сценарии",
+      "stage2_system_acceptance": "T03/T05 PASS on cbea2799: independent Quartz hotkey 4/4, character and Cmd-W; separate pending checkpoint, full details and OS Esc, 0 POST. docs/reports/UI09_STAGE2.md",
       "icon_acceptance": "docs/reports/B038_MENU_5QRETI.md",
       "mac_ux_pass": "docs/reports/B038_MAC_UX_t3lU4Z.md",
       "shortcut_open_from_other_app": "PASS_MANUAL_t3lU4Z",
@@ -1558,6 +1559,7 @@
       "id": "B040",
       "milestone": "M6",
       "title": "Закрыть итоговую приёмку MVP",
+      "stage2_gate": "BLOCKED: B003/Core-only Codex mediation not established; B021 and dependent gates, B039 and full B049 not accepted. docs/reports/UI09_STAGE2.md",
       "status": "PLANNED",
       "owner": "Hermes",
       "depends_on": [
@@ -1648,6 +1650,7 @@
     },
     {
       "id": "B044",
+      "stage2_packaged_review": "docs/reports/UI09_STAGE2_PACKAGED.md",
       "milestone": "M5",
       "title": "Core/LM: фоновые разрешения",
       "status": "PASS",
@@ -1780,6 +1783,8 @@
     },
     {
       "id": "B049",
+      "stage2_final_live": "cbea2799: LM Studio and official SDK stdio, deny=0 deliveries, allow=1; SQLite, receipt and Markdown readback verified. Remote HTTPS/OAuth and full gate remain open. docs/reports/UI09_STAGE2.md",
+      "stage2_packaged_review": "docs/reports/UI09_STAGE2_PACKAGED.md",
       "fakemail_stdio_review": "docs/reports/B049_FAKEMAIL_STDIO_uKrNQT.md",
       "weather_stdio_review": "docs/reports/B049_WEATHER_STDIO_qOeq1L.md",
       "independent_stdio_review": "docs/reports/B049_INDEPENDENT_STDIO_QA05.md",

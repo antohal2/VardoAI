@@ -10,6 +10,7 @@ import {createRequire} from 'node:module';
 import {DatabaseSync} from 'node:sqlite';
 import {seedPanelFixture,sha} from './b038-panel-fixture.mjs';
 import {launchPanelObserved,until} from './b038-panel-observer.mjs';
+import {firstButtons,decisionButtons,inspectCheckpoint} from './checkpoint-disclosure.mjs';
 const repo=path.resolve(import.meta.dirname,'..');
 assert.equal(process.argv.length,4,'Supply explicit app and fresh evidence directory');
 assert.ok(process.argv.slice(2).every(path.isAbsolute));
@@ -50,7 +51,9 @@ for(const mode of ['deny','expiry']){
   check('navigation is not denial/approval: exact immutable pending checkpoint and zero native/effects',()=>{assertIdentity(row.waiting,f);assert.deepEqual(row.afterNavigation,row.beforeNavigation);assert.equal(row.probeAfterNavigation.native.length,0);assertSafety(row.beforeNavigation,row.afterNavigation,row.probeAfterNavigation,posts);assert.equal(row.waiting.requestDecision.visible,true);assert.match(row.waiting.requestReason.text,/Нужно разрешение/);assert.equal(row.waiting.inspectorReason.text,row.waiting.requestReason.text)});
   const checkpoint=row.afterNavigation.background_approvals.find(x=>x.id===f.B.id);row.checkpointBefore=checkpoint;
   if(mode==='deny'){
+   await app.evaluate(({dialog})=>{dialog.showMessageBox=async(_w,o)=>{const response=o.buttons[1]==='Все параметры…'?1:0;globalThis.__panelProbe.native.push({...o,synthetic:true,response});return {response}}});
    assert.equal(await main.locator('#requestDecision').isVisible(),true);await main.locator('#requestDecision').click();
+   row.disclosed=await inspectCheckpoint(app,checkpoint,main);
   }else{
    // A trusted harness-only clock dependency injection into the actual archive Core.
    // Store and original snapshot stay intact; Core owns the terminal transition.
@@ -62,7 +65,8 @@ for(const mode of ['deny','expiry']){
   await until(async()=>!(await main.locator('#requestDecision').isVisible()),'product polling removes terminal decision');
   row.terminal=await snapshot(main,mode+'-02-terminal');row.after=core(f);row.probe=await probe(app);row.posts=posts;
   check('both still-open surfaces report same true terminal outcome and identity, never waiting reason',()=>{assertIdentity(row.terminal,f);assert.equal(row.terminal.requestStatus.text,mode==='deny'?'Запрос отклонён':'Срок запроса истёк');assert.equal(row.terminal.inspectorStatus.text,row.terminal.requestStatus.text);assert.equal(row.terminal.inspectorReason.text,row.terminal.requestReason.text);assert.doesNotMatch(row.terminal.requestReason.text,/Нужно разрешение|Нужно ваше решение/);assert.doesNotMatch(row.terminal.inspectorReason.text,/Нужно разрешение|Нужно ваше решение/);assert.equal(row.terminal.requestDecision.visible,false);assert.equal(row.terminal.requestDecision.disabled,true);assert.equal(row.terminal.requestDecision.hasClickHandler,false)});
-  check('terminal Core/payload/effects evidence distinguishes explicit denial from clock expiry',()=>{const c=row.after.background_approvals.find(x=>x.id===f.B.id),r=row.after.runs.find(x=>x.id===f.B.runId);assert.equal(c.payload,checkpoint.payload);assert.equal(c.digest,checkpoint.digest);assert.equal(c.runId,checkpoint.runId);assert.equal(c.state,mode==='deny'?'denied':'invalidated');assert.equal(c.reason,mode==='deny'?'APPROVAL_DENIED':'DEADLINE_EXPIRED');assert.equal(r.status,mode==='deny'?'Отклонено':'Остановлено');assertSafety(row.afterNavigation,row.after,row.probe,posts);assert.equal(row.probe.native.length,mode==='deny'?1:0);const reviews=row.probe.ipc.filter(x=>x.channel==='v:backgroundReview');assert.equal(reviews.length,mode==='deny'?1:0);if(mode==='deny'){assert.deepEqual(row.probe.native[0].buttons,['Отклонить','Разрешить один раз']);assert.equal(row.probe.native[0].response,0);assert.equal(row.probe.native[0].synthetic,true);assert.equal(reviews[0].args[1].id,f.B.id)}assert.equal(row.after.background_approvals.filter(x=>x.id===f.B.id).length,1)});
+  check('terminal Core/payload/effects evidence distinguishes explicit denial from clock expiry',()=>{const c=row.after.background_approvals.find(x=>x.id===f.B.id),r=row.after.runs.find(x=>x.id===f.B.runId);assert.equal(c.payload,checkpoint.payload);assert.equal(c.digest,checkpoint.digest);assert.equal(c.runId,checkpoint.runId);assert.equal(c.state,mode==='deny'?'denied':'invalidated');assert.equal(c.reason,mode==='deny'?'APPROVAL_DENIED':'DEADLINE_EXPIRED');assert.equal(r.status,mode==='deny'?'Отклонено':'Остановлено');assertSafety(row.afterNavigation,row.after,row.probe,posts);
+   const reviews=row.probe.ipc.filter(x=>x.channel==='v:backgroundReview');assert.equal(reviews.length,mode==='deny'?1:0);assert.deepEqual(row.probe.native.map(n=>[n.buttons,n.response,n.synthetic]),mode==='deny'?[[firstButtons,1,true],[decisionButtons,0,true]]:[]);if(mode==='deny')assert.deepEqual(reviews[0].args,[f.P,{id:f.B.id,digest:checkpoint.digest}]);assert.equal(row.after.background_approvals.filter(x=>x.id===f.B.id).length,1)});
  }catch(e){row.fatal=e.stack;if(main)row.failure=await snapshot(main,mode+'-failure').catch(()=>null)}finally{
   if(app){await main?.context().tracing.stop({path:path.join(evidence,mode+'-trace.zip')}).catch(()=>{});await app.close().catch(e=>row.closeError=e.stack)}
   if(server){server.closeAllConnections();await new Promise(r=>server.close(r))}

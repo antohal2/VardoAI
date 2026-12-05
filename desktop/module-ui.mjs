@@ -1,12 +1,12 @@
 // Main-only owner of activation, binding, isolated sessions and worker lifecycle.
-import {BrowserWindow,dialog,ipcMain,session} from 'electron';
+import {BrowserWindow,ipcMain,session} from 'electron';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
 import {ModuleWorker,moduleUIResources} from '../sdk/host.mjs';
 import {createModuleUIBridge,moduleUIRequestAllowed,MODULE_UI_CSP} from '../sdk/ui.mjs';
 import {check} from '../sdk/protocol.mjs';
-export function createModuleUIService({installer,currentProject,invoke,changed}){
+export function createModuleUIService({dialog,installer,currentProject,invoke,changed}){
  const entries=new Map(),senders=new Map(),busy=new Set();let stopping=false;
  ipcMain.handle('module-ui:request',(event,request)=>{const entry=senders.get(event.sender);check(entry,'UNTRUSTED_UI');return entry.bridge(event,request);});
  const fresh=e=>e.live&&!stopping&&currentProject()===e.projectId&&e.worker.state==='ready';
