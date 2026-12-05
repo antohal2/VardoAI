@@ -130,7 +130,10 @@ function drawRequest(){
 $('pendingSelect').onchange=guard(async()=>{selectedPending=$('pendingSelect').value;await draw()});
 function renderRun(r){
  const a=document.createElement('article'),view=window.vardoResultView.summarizeRun(r);a.dataset.runId=r.id;a.dataset.outcome=view.outcome;
- if(!compact&&navigationContext().run?.id===r.id)a.setAttribute('aria-current','true');
+ if(!compact&&navigationContext().run?.id===r.id){
+  a.setAttribute('aria-current','true');a.setAttribute('aria-label','Выбрано: '+r.prompt);
+  const mark=document.createElement('p');mark.className='selection-marker';mark.textContent='Выбрано';a.append(mark);
+ }
  const title=document.createElement('h3');title.textContent=r.prompt;const status=document.createElement('p');status.className='run-status';status.textContent=view.label;const body=document.createElement('p');body.className='result-summary';body.textContent=view.summary;a.append(title,status,body);
  if(r.validatedMCPResults?.length){const note=document.createElement('p');note.className='run-status';note.textContent='Данные инструмента · не проверены независимо';a.append(note)}
  const reason=waitingReason(r);if(reason){const pending=document.createElement('p');pending.className='pending-reason';pending.textContent=reason;a.append(pending)}
@@ -238,17 +241,34 @@ $('resultReturnButton').onclick=guard(async()=>{
   }else resultNotice={project:state.folder,runId:visit.origin.runId,text:'Просмотр закрыт: доступ изменился или его актуальность не подтверждена. Открыть файл снова можно только явно.'};
  }finally{visit.snapshot=null;if(resultReturn===visit)resultReturn=null;reconcileResultReturn();drawOtherTasks()}
 });
+// Key by both navigation scope and checkpoint. Keep surviving nodes in place:
+// even re-appending a focused node would detach it and lose keyboard focus.
+const pendingCards=new Map();
 function drawOtherTasks(){
  const selected=navigationContext().run?.id,project=state.folder;
  const pending=!compact&&selected?(state.runs??[]).filter(r=>r.id!==selected&&r.waitingApproval?.state==='waiting_approval'):[];
- const rows=pending.map(r=>[r.id,r.waitingApproval.id,r.prompt]),key=JSON.stringify([project,selected,rows]);
+ const rows=pending.map(r=>[r.id,r.waitingApproval.id,r.prompt,waitingReason(r)]),key=JSON.stringify([project,selected,rows]);
  if(key!==pendingRowsKey){
   pendingRowsKey=key;const strip=$('otherPending');strip.hidden=!rows.length;
-  strip.replaceChildren(...rows.map(([runId,checkpointId,title])=>{
-   const row=document.createElement('div'),label=document.createElement('strong'),name=document.createElement('span');row.dataset.runId=runId;row.dataset.checkpointId=checkpointId;
-   label.textContent='Другое поручение ждёт решения';name.textContent=title;
-   row.append(label,name,action('Перейти к поручению',async()=>{if(pendingRowsKey===key)await focusOther(runId,checkpointId)}));return row;
-  }));
+  const current=new Set();
+  for(const [runId,checkpointId,title,reason] of rows){
+   const identity=JSON.stringify([project,selected,runId,checkpointId]);current.add(identity);
+   let card=pendingCards.get(identity);
+   if(!card){
+    const row=document.createElement('div'),copy=document.createElement('div'),label=document.createElement('strong');
+    row.dataset.runId=runId;row.dataset.checkpointId=checkpointId;copy.className='pending-copy';label.textContent='Другое поручение ждёт решения';
+    const name=document.createElement('span'),details=document.createElement('details'),summary=document.createElement('summary'),full=document.createElement('span'),why=document.createElement('p');
+    why.className='pending-reason';details.append(summary,full);copy.append(label,name,details,why);
+    const button=action('Перейти к поручению',async()=>{if(pendingCards.get(identity)===card)await focusOther(runId,checkpointId)});
+    row.append(copy,button);card={row,name,details,summary,full,why,button};pendingCards.set(identity,card);strip.append(row);
+   }
+   if(card.title!==title){card.title=title;card.button.setAttribute('aria-description',title);
+    card.name.hidden=title.length>72;card.details.hidden=!card.name.hidden;card.name.textContent=title;
+    card.summary.textContent=title;card.summary.setAttribute('aria-label','Полное название: '+title);card.full.textContent=title;
+   }
+   if(card.why.textContent!==reason)card.why.textContent=reason;
+  }
+  for(const [id,card] of pendingCards)if(!current.has(id)){pendingCards.delete(id);card.row.remove()}
  }
  const visit=resultReturn,show=!compact&&visit?.phase==='parked';
  $('resultReturn').hidden=!show;$('resultReturnFile').textContent=show?artifactName(visit.origin.artifact):'';

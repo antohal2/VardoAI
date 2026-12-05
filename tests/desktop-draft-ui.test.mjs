@@ -6,8 +6,8 @@ const source=fs.readFileSync(new URL('../desktop/ui.js',import.meta.url),'utf8')
 class Element{
  constructor(){this.value='';this.checked=false;this.children=[];this.dataset={};this.textContent='';this.disabled=false;this.hidden=false;this.open=false;this.id=''}
  replaceChildren(...nodes){this.children=nodes;if(nodes[0]?.value!==undefined)this.value=nodes[0].value}
- append(...nodes){this.children.push(...nodes)}querySelectorAll(){return []}focus(){this.focused=true}scrollIntoView(){this.scrolled=true}
- after(node){this.sibling=node;node.anchor=this}remove(){if(this.anchor?.sibling===this)this.anchor.sibling=null}
+ append(...nodes){for(const node of nodes)node.parentElement=this;this.children.push(...nodes)}querySelectorAll(){return []}focus(){this.focused=true}scrollIntoView(){this.scrolled=true}
+ after(node){this.sibling=node;node.anchor=this}remove(){if(this.parentElement)this.parentElement.children=this.parentElement.children.filter(n=>n!==this);if(this.anchor?.sibling===this)this.anchor.sibling=null}
  setAttribute(name,value){this[name]=value}
  setSelectionRange(start,end,direction){this.selectionStart=start;this.selectionEnd=end;this.selectionDirection=direction}
 }
@@ -134,8 +134,8 @@ test('B053 ignores a duplicate pending click and a retained button from an older
  assert.equal(ui.get('artifactViewer').hidden,true);assert.equal(ui.get('artifactText').textContent,'');
 });
 
-async function b054Visit(){
- const ui=await renderer(),artifact={kind:'Artifact',id:'file-a',creatorRunId:'a',projectId:'/a',path:'/a/report.md',format:'md',identity:'1:2',sha256:'a'.repeat(64),memoryLineage:[]};
+async function b054Visit(memoryLineage=[]){
+ const ui=await renderer(),artifact={kind:'Artifact',id:'file-a',creatorRunId:'a',projectId:'/a',path:'/a/report.md',format:'md',identity:'1:2',sha256:'a'.repeat(64),memoryLineage};
  const a={id:'a',folder:'/a',prompt:'A',status:'Завершено',artifacts:[artifact]},b={id:'b',folder:'/a',prompt:'B',waitingApproval:{id:'cp',state:'waiting_approval'}};
  ui.state.runs=[b,a];ui.state.artifactEpochs={contextEpoch:4,capabilityEpoch:5};ui.state.backgroundOpen={projectId:'/a',runId:'a'};
  ui.run('globalThis.navigate=null;window.vardo.focusRun=async(...a)=>navigate(...a)');
@@ -143,7 +143,7 @@ async function b054Visit(){
  ui.run('globalThis.setNavigate=fn=>navigate=fn')(navigate);await ui.run('draw()');
  ui.run('globalThis.testOpen=artifact=>publishArtifact({project:"/a",runId:"a",artifact,title:"A",current:()=>state.backgroundOpen.runId==="a"},"authorized A")')(artifact);
  ui.get('artifactViewer').scrollTop=254;ui.get('artifactText').scrollTop=127;
- await ui.get('otherPending').children[0].children[2].onclick();assert.equal(ui.get('artifactText').textContent,'');
+ await ui.get('otherPending').children[0].children.find(el=>el.textContent==='Перейти к поручению').onclick();assert.equal(ui.get('artifactText').textContent,'');
  assert.deepEqual(ui.sent,[['navigation','b','cp']]);return {ui,a};
 }
 test('B054 rejected state refresh cannot use the old selection to navigate',async()=>{
@@ -162,4 +162,10 @@ test('B054 return restores both viewer scroll containers',async()=>{
 test('B054 restored text clears if the exact Core artifact goes missing without an epoch change',async()=>{
  const {ui,a}=await b054Visit();await ui.get('resultReturnButton').onclick();assert.equal(ui.get('artifactText').textContent,'authorized A');
  a.artifacts=[];await ui.run('draw()');assert.equal(ui.get('artifactText').textContent,'');assert.equal(ui.get('artifactViewer').hidden,true);
+});
+
+test('UI v0.9 refuses cached text when the result depends on memory authorization',async()=>{
+ const {ui}=await b054Visit([{id:'memory',revision:1}]);let writes=[];const text=ui.get('artifactText');
+ Object.defineProperty(text,'textContent',{get:()=>writes.at(-1)??'',set:value=>writes.push(value)});
+ await ui.get('resultReturnButton').onclick();assert.ok(!writes.some(Boolean));assert.equal(ui.get('artifactViewer').hidden,true);
 });
