@@ -1,0 +1,98 @@
+/* Scoped first-run/S01 styles; loading this never restyles the existing UI. */
+.stage3-home {
+  --s3-bg:var(--bg,#f6f7fa); --s3-surface:var(--surface,#fff);
+  --s3-sub:var(--soft,#f0f1f6); --s3-text:var(--ink,#252935);
+  --s3-muted:var(--muted,#555e6e); --s3-line:var(--prompt-line,#7e8798);
+  --s3-focus:var(--focus,#17579b); --s3-selection:var(--selection,#e4defa);
+  --s3-accent-text:var(--selection-ink,#5940b0);
+  --s3-warning:var(--task-status,#714908);
+  color:var(--s3-text); background:var(--s3-bg); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  display:flex; flex-direction:column; gap:12px; min-width:0; width:100%; padding:16px;
+  box-sizing:border-box; container:stage3-home / inline-size;
+  overflow-wrap:anywhere; border-radius:10px;
+}
+.stage3-home *,.stage3-home *::before,.stage3-home *::after {box-sizing:border-box;}
+.stage3-home[data-theme="light"] {
+  color-scheme:light; --s3-bg:#f6f7fa; --s3-surface:#fff; --s3-sub:#f0f1f6;
+  --s3-text:#252935; --s3-muted:#555e6e; --s3-line:#7e8798;
+  --s3-focus:#17579b; --s3-selection:#e4defa; --s3-accent-text:#5940b0; --s3-warning:#714908;
+}
+.stage3-home[data-theme="dark"] {
+  color-scheme:dark; --s3-bg:#14171d; --s3-surface:#20242d; --s3-sub:#292e38;
+  --s3-text:#e9edf4; --s3-muted:#acb5c5; --s3-line:#747f91;
+  --s3-focus:#92c9ff; --s3-selection:#3d3458; --s3-accent-text:#e3d6ff; --s3-warning:#f4cd8a;
+}
+.stage3-home[data-theme="system"][data-effective-theme="light"] {
+  color-scheme:light; --s3-bg:#f6f7fa; --s3-surface:#fff; --s3-sub:#f0f1f6;
+  --s3-text:#252935; --s3-muted:#555e6e; --s3-line:#7e8798;
+  --s3-focus:#17579b; --s3-selection:#e4defa; --s3-accent-text:#5940b0; --s3-warning:#714908;
+}
+.stage3-home[data-theme="system"][data-effective-theme="dark"] {
+  color-scheme:dark; --s3-bg:#14171d; --s3-surface:#20242d; --s3-sub:#292e38;
+  --s3-text:#e9edf4; --s3-muted:#acb5c5; --s3-line:#747f91;
+  --s3-focus:#92c9ff; --s3-selection:#3d3458; --s3-accent-text:#e3d6ff; --s3-warning:#f4cd8a;
+}
+/* Before the host's first snapshot, use native media for the local preview. */
+@media (prefers-color-scheme:dark) {
+  .stage3-home[data-theme="system"]:not([data-effective-theme]) {
+    color-scheme:dark; --s3-bg:#14171d; --s3-surface:#20242d; --s3-sub:#292e38;
+    --s3-text:#e9edf4; --s3-muted:#acb5c5; --s3-line:#747f91;
+    --s3-focus:#92c9ff; --s3-selection:#3d3458; --s3-accent-text:#e3d6ff; --s3-warning:#f4cd8a;
+  }
+}
+.stage3-home h1 {font-size:21px; line-height:1.3; font-weight:650; margin:0;}
+.stage3-home h2 {font-size:17px; line-height:1.4; margin:0;}
+.stage3-home p {margin:0; white-space:pre-wrap;}
+.stage3-home ul {margin:0; padding-inline-start:24px;}
+.stage3-home li+li {margin-top:8px;}
+.stage3-home button,.stage3-home input,.stage3-home textarea,.stage3-home select {
+  font:inherit; line-height:1.5; color:var(--s3-text); background:var(--s3-surface);
+  border:1px solid var(--s3-line); border-radius:6px; min-width:0;
+}
+.stage3-home button {min-height:32px; padding:4px 12px; white-space:normal; text-align:start;}
+.stage3-home button:hover:not(:disabled) {background:var(--s3-sub);}
+.stage3-home button:active:not(:disabled) {background:var(--s3-selection);}
+.stage3-home button[aria-pressed="true"],.stage3-home button[data-home-key="next"],.stage3-home button[data-home-key="finish"] {
+  background:var(--s3-selection); color:var(--s3-accent-text); border-color:var(--s3-focus);
+}
+.stage3-home button[data-home-key="next"],.stage3-home button[data-home-key="finish"] {min-height:36px; font-weight:600;}
+.stage3-home :focus-visible {outline:3px solid var(--s3-focus); outline-offset:2px;}
+.stage3-home [tabindex="-1"]:focus {outline:2px solid var(--s3-focus); outline-offset:4px;}
+.stage3-home button:disabled {opacity:.65; cursor:default;}
+.stage3-home label {display:block; min-width:0; color:var(--s3-muted); font-size:14px;}
+.stage3-home select,.stage3-home textarea {display:block; width:100%; min-height:36px; margin-top:4px; padding:6px 10px;}
+.stage3-home textarea {resize:vertical; min-height:80px; max-height:40vh;}
+.stage3-home-progress,.stage3-home-status {font-size:13px; color:var(--s3-muted);}
+.stage3-home-notice {padding:12px 16px; border:1px solid var(--s3-warning); border-radius:10px; color:var(--s3-warning); background:var(--s3-surface);}
+.stage3-home-actions {display:flex; align-items:center; flex-wrap:wrap; gap:8px;}
+.stage3-home-composer {padding:16px; display:grid; gap:12px; background:var(--s3-surface); border:1px solid var(--s3-line); border-radius:10px;}
+.stage3-home-composer p {color:var(--s3-muted); font-size:12px;}
+.stage3-home-composer button {justify-self:start;}
+.stage3-home details {padding:8px 0;}
+.stage3-home summary {font-weight:600; min-height:32px; padding:4px 2px; color:var(--s3-text);}
+.stage3-home details>button {margin:8px 8px 0 0;}
+.stage3-home-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px; align-items:start;}
+.stage3-home-widget {min-width:0; padding:16px; border:1px solid var(--s3-line); border-radius:10px; background:var(--s3-surface); display:flex; flex-direction:column; gap:12px;}
+.stage3-home-widget-heading {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;}
+.stage3-home-widget-controls {display:flex; align-items:center; gap:4px;}
+.stage3-home-widget-controls button {min-height:24px; padding:2px 6px; font-size:12px;}
+.stage3-home-widget>p {font-size:13px; color:var(--s3-muted);}
+.stage3-home-row {min-width:0; display:flex; flex-direction:column; gap:4px;}
+.stage3-home-row+.stage3-home-row {border-top:1px solid var(--s3-line); padding-top:12px;}
+.stage3-home-row button {width:100%; color:var(--s3-accent-text); background:var(--s3-selection);}
+.stage3-home-row p {font-size:12px; color:var(--s3-muted);}
+.stage3-home [data-checkpoint-id] p:first-of-type {color:var(--s3-warning);}
+/* Respond to the actual main column, not the whole window plus sidebars.
+   Keep DOM order, including keyboard reorder; never pack cards densely. */
+@container stage3-home (min-width:960px) {
+  .stage3-home-grid {grid-template-columns:repeat(3,minmax(0,1fr));}
+  .stage3-home-widget[data-widget="activity"] {grid-column:span 2;}
+}
+@media (max-width:650px) {
+  .stage3-home {padding:12px;}
+  .stage3-home-grid {grid-template-columns:minmax(0,1fr);}
+  .stage3-home-widget-heading {align-items:start;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .stage3-home * {animation:none!important; transition:none!important; scroll-behavior:auto!important;}
+}

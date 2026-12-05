@@ -1,4 +1,5 @@
 const v=window.vardo,$=id=>document.getElementById(id);let state={},catalog=[],compact=location.hash==='#panel',filesProject=null,filesPage=null,artifactBinding=null;
+let productShell=null,incomingDraft=null;
 
 let drawGeneration=0,editGeneration=0,submitting=false,draftConflict=null,currentDraftKey=null;
 const draftFields=['prompt','file','runMode','proposalDestination','modelFamily','mcpConnection','mcpModelTool','moduleModelChoice'],localDrafts=new Map();
@@ -30,8 +31,8 @@ async function returnComposer(completion,ticket){
  const eligible=()=>ticket.intent===composerIntent&&ticket.context===JSON.stringify(draftContext())&&!document.hidden&&document.hasFocus?.()&&$('settingsDrawer').hidden&&!draftConflict&&(document.activeElement===document.body||document.activeElement===$('send')||document.activeElement===$('prompt'));
  if(eligible()&&await v.claimComposerReturn(completion.composerReturn)&&eligible())$('prompt').focus?.({preventScroll:true});
 }
-function openSettings(target){composerIntent++;resultIntent++;$('settingsDrawer').hidden=false;const el=target?$(target):$('closeSettings');if(el){let parent=el;while(parent&&parent!==$('settingsDrawer')){if(parent.tagName==='DETAILS')parent.open=true;parent=parent.parentElement}el.focus?.();el.scrollIntoView?.({block:'nearest'})}}
-function closeSettings(){$('settingsDrawer').hidden=true;$('prompt').focus?.()}
+function openSettings(target){productShell?.settingsOpened();composerIntent++;resultIntent++;$('settingsDrawer').hidden=false;const el=target?$(target):$('closeSettings');if(el){let parent=el;while(parent&&parent!==$('settingsDrawer')){if(parent.tagName==='DETAILS')parent.open=true;parent=parent.parentElement}el.focus?.();el.scrollIntoView?.({block:'nearest'})}}
+function closeSettings(){$('settingsDrawer').hidden=true;if(!productShell?.settingsClosed())$('prompt').focus?.()}
 // Capture before navigation/async redraws: a textarea selection is local UI state,
 // not a Core contract or permission. Keep the bookmark only in its owning panel.
 let draftBookmark=null;
@@ -42,6 +43,7 @@ function captureDraftSelection(){
 if(document.addEventListener)for(const type of ['select','keyup','pointerup','focusout'])document.addEventListener(type,event=>{if(event.target===$('prompt'))captureDraftSelection()},true);
 async function focusDraft(){
  if(compact){$('settingsDrawer').hidden=true;await draw()}
+ else if(productShell)await productShell.navigate({route:'chat'});
  if(!$('settingsDrawer').hidden)return;
  const bookmark=draftBookmark;draftBookmark=null;
  $('prompt').focus?.({preventScroll:true});
@@ -149,7 +151,7 @@ function renderRun(r){
  if(r.events){const events=document.createElement('pre');events.className='run-events';events.textContent=r.events;technical.append(events)}a.append(technical);return a;
 }
 function drawWorkspace(){
- const route=dialogRoute();$('dialogNavigation').hidden=!(state.dialogState?.dialogs.length);$('connectionSummary').textContent=route?(route.model.length>32?route.model.slice(0,29)+'…':route.model):'Модель не подключена';$('projects').title=state.folder??'';$('connectionSummary').title=route?route.model+' · '+route.origin+' · '+route.connectionId:'';
+ const route=dialogRoute();$('dialogNavigation').hidden=!(state.dialogState?.dialogs.length);$('connectionSummary').textContent=(compact?'':'Подключение чата: ')+(route?(route.model.length>32?route.model.slice(0,29)+'…':route.model):'Модель не подключена');$('projects').title=state.folder??'';$('connectionSummary').title=route?route.model+' · '+route.origin+' · '+route.connectionId:'';
  let step=null;if(!state.folder)step=['Выберите проект для нового поручения.','Выбрать проект',()=>v.choose()];
  else if(!state.dialogState?.defaultConnectionId&&!route)step=['Подключите локальную модель.','Подключить модель',()=>openSettings('localModel')];
  else if(!route)step=['Создайте диалог с выбранной моделью.','Новый диалог',()=>v.dialogCreate(state.folder)];
@@ -367,7 +369,8 @@ function action(label,fn,disabled=false){const button=document.createElement('bu
 let latestDraw;
 function draw(){return latestDraw=drawState()}
 async function drawState(){
- const generation=++drawGeneration,editing=editGeneration;const next=await v.state();if(generation!==drawGeneration)return;state=next;drawDialogs();window.scheduleEditor.render(state);$('queueLimit').value=String(state.queue.limit);$('queueState').textContent='Исполняются: '+state.queue.running+' / '+state.queue.limit+' · ожидают: '+state.queue.jobs.filter(j=>j.state!=='running').length;$('queueJobs').replaceChildren(...state.queue.jobs.map(j=>{const row=document.createElement('div');row.dataset.queueRun=j.id;row.textContent=j.id+' · '+j.state;row.append(action('Остановить Run',()=>v.cancel(j.id),j.projectId!==state.folder));return row}));if(memoryBinding&&memoryBinding!==JSON.stringify({project:state.folder,epochs:state.artifactEpochs}))clearMemory();for(const id of ['memoryRuleLevel','memoryRuleMode','memoryRule','memorySettings','memoryAssertion','memoryCandidate','memoryCandidates','memorySearch','memoryCreate','memoryScope','memorySource','memoryText','memoryQuery'])$(id).disabled=!state.folder;$('memoryAccept').disabled=!memoryCandidateSelected;$('memoryEdit').disabled=!memorySelected||memorySelected.project!==state.folder;const memSources=(state.project?.sources??[]).filter(s=>s.enabled);const oldSource=$('memorySource').value;$('memorySource').replaceChildren(new Option('Ручное утверждение пользователя',''),...memSources.map(s=>new Option(s.file+' · '+s.root,s.id)));if(memSources.some(s=>s.id===oldSource))$('memorySource').value=oldSource;if(filesProject!==state.folder)clearMemory();if(artifactBinding&&artifactBinding!==JSON.stringify({project:state.folder,epochs:state.artifactEpochs}))clearArtifact();
+ const shellBookmark=productShell?.capture();
+ const generation=++drawGeneration,editing=editGeneration;let next;try{next=await v.state();}catch(error){if(generation===drawGeneration)productShell?.unavailable();throw error;}if(generation!==drawGeneration)return;state=next;drawDialogs();window.scheduleEditor.render(state);$('queueLimit').value=String(state.queue.limit);$('queueState').textContent='Исполняются: '+state.queue.running+' / '+state.queue.limit+' · ожидают: '+state.queue.jobs.filter(j=>j.state!=='running').length;$('queueJobs').replaceChildren(...state.queue.jobs.map(j=>{const row=document.createElement('div');row.dataset.queueRun=j.id;row.textContent=j.id+' · '+j.state;row.append(action('Остановить Run',()=>v.cancel(j.id),j.projectId!==state.folder));return row}));if(memoryBinding&&memoryBinding!==JSON.stringify({project:state.folder,epochs:state.artifactEpochs}))clearMemory();for(const id of ['memoryRuleLevel','memoryRuleMode','memoryRule','memorySettings','memoryAssertion','memoryCandidate','memoryCandidates','memorySearch','memoryCreate','memoryScope','memorySource','memoryText','memoryQuery'])$(id).disabled=!state.folder;$('memoryAccept').disabled=!memoryCandidateSelected;$('memoryEdit').disabled=!memorySelected||memorySelected.project!==state.folder;const memSources=(state.project?.sources??[]).filter(s=>s.enabled);const oldSource=$('memorySource').value;$('memorySource').replaceChildren(new Option('Ручное утверждение пользователя',''),...memSources.map(s=>new Option(s.file+' · '+s.root,s.id)));if(memSources.some(s=>s.id===oldSource))$('memorySource').value=oldSource;if(filesProject!==state.folder)clearMemory();if(artifactBinding&&artifactBinding!==JSON.stringify({project:state.folder,epochs:state.artifactEpochs}))clearArtifact();
  options($('skillsChoice'),(state.skills??[]).filter(s=>s.active).map(s=>s.id),$('skillsChoice').value);
  options($('moduleModelChoice'),(state.moduleModel??[]).filter(m=>m.state==='ready').map(m=>m.id),$('moduleModelChoice').value);
  $('skillsList').replaceChildren(...(state.skills??[]).map(s=>{const row=document.createElement('pre');row.textContent=s.info.name+' · '+(s.active?'активен в этом проекте':'отключён')+'\n'+s.info.description+'\nSHA-256: '+s.revision+'\n'+JSON.stringify(s.origin)+'\n'+s.manifest.map(f=>f.path+' · '+f.sha256).join('\n');row.append(document.createElement('br'),action(s.active?'Отозвать навык':'Включить навык…',()=>s.active?v.skillsRevoke(s.id):v.skillsActivate(s.id),!state.folder||(!s.active&&!!state.busy)));return row}));
@@ -389,7 +392,9 @@ options($('mcpConnection'),(state.mcp??[]).map(c=>c.id),$('mcpConnection').value
  $('runs').replaceChildren(...($('dialogHistory').value==='project'?state.runs:[...(state.dialogRuns??[]),...state.runs.filter(r=>r.id===state.backgroundOpen?.runId&&!(state.dialogRuns??[]).some(d=>d.id===r.id))]).filter(r=>r.id!==activePanel?.id).map(renderRun));applySharedDraft(editing);drawWorkspace();enable();
  if(artifactOrigin?.current&&!artifactOrigin.current())clearArtifact();
  reconcileResultReturn();drawOtherTasks();
+ window.vardoStage3Shell?.applyAppearance(document,state);productShell?.render(state);
  const target=state.backgroundOpen;if(!compact&&target&&openedBackgroundRun!==JSON.stringify(target)){const article=!$('requestView').hidden?$('requestView'):[...$('runs').children].find(a=>a.dataset.runId===target.runId);if(article){openedBackgroundRun=JSON.stringify(target);article.dataset.backgroundOpened='true';const obsoleteReturn=resultReturn?.phase==='returning'&&resultReturn.origin.runId===target.runId&&resultReturn.intent!==resultIntent;if(!obsoleteReturn){$('settingsDrawer').hidden=true;article.tabIndex=-1;article.scrollIntoView?.({block:'start'});article.focus?.({preventScroll:true})}}}
+ productShell?.restore(shellBookmark);
 }
 async function models(){catalog=await v.models();await draw();if(!catalog.length)$('msg').textContent='Модели не найдены'}
 for(const [id,fn] of Object.entries({choose:()=>v.choose(),swap:async()=>{await flushDraft();return compact?v.main():v.panel()},cancel:()=>v.cancel(),reload:models,addRoot:()=>v.addRoot(state.folder),addSource:()=>v.addSource(state.folder,{root:$('sourceRoot').value,file:$('sourceFile').value}),setMode:()=>v.setMode(state.folder,$('autonomy').value),setPolicy:()=>{const scope=$('policyScope').value;return v.setPolicy(state.folder,{project:scope==='global'?null:state.folder,scope,resource:['root','resource'].includes(scope)?$('policyResource').value:'',tool:$('policyTool').value,decision:$('policyDecision').value})},send:async()=>{if(submitting||state.draft?.sending)return;await flushDraft();if(submitting||state.draft?.sending)return;const focusTicket={context:JSON.stringify(draftContext()),intent:composerIntent};let completion;submitting=true;enable();try{const memory=$('memoryInclude').checked?{ids:[{id:memorySelected?.id,revision:memorySelected?.revision}],candidate:$('memoryGenerate').checked}:undefined;$('memoryInclude').checked=false;$('memoryGenerate').checked=false;const skillResource=$('skillsInclude').checked?{id:$('skillsChoice').value,path:$('skillsPath').value}:undefined;$('skillsInclude').checked=false;const modelFamily=$('modelFamily').value;const skillSelection=modelFamily==='skill'?{id:$('skillsChoice').value,path:$('skillsPath').value}:undefined;const mcpSelection=modelFamily==='mcp'?{connectionId:$('mcpConnection').value,tool:$('mcpModelTool').value,catalogueRevision:$('mcpModelTool').dataset.catalogueRevision}:undefined;const moduleSelection=modelFamily==='installed'?{id:$('moduleModelChoice').value}:undefined;$('modelFamily').value='builtin';completion=await v.send({modelFamily,...(moduleSelection?{moduleSelection}:{}),...(skillSelection?{skillSelection}:{}),...(mcpSelection?{mcpSelection}:{}),folder:state.folder,dialogId:state.dialogState.activeDialogId,prompt:$('prompt').value,file:$('file').value,model:dialogRoute().model,mode:$('runMode').value,...(memory?{memory}:{}),...(skillResource?{skillResource}:{}),...($('runMode').value==='proposal'&&$('proposalDestination').value?{destination:$('proposalDestination').value}:{})})}finally{submitting=false;await draw();await returnComposer(completion,focusTicket)}}}))$(id).onclick=guard(fn);
@@ -405,6 +410,19 @@ if(document.body)document.body.classList.toggle('compact',compact);
 $('prompt').onkeydown=event=>{if((event.metaKey||event.ctrlKey)&&event.key==='Enter'&&!event.isComposing){event.preventDefault();if(!$('send').disabled)$('send').onclick()}};
 if(document.addEventListener)document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!$('settingsDrawer').hidden)closeSettings();else $('runOptions').open=false}});
 v.onComposerFocus?.(guard(focusDraft));
+// The main shell retains existing B052–B054 DOM/handlers and draft ownership.
+// Compact Quick Access never instantiates it. All object opens use existing IPC.
+if(!compact&&window.vardoStage3Shell?.create){
+ let storage;try{storage=window.localStorage;}catch{/* Layout remains in memory. */}
+ productShell=window.vardoStage3Shell.create({document,api:v,storage,getState:()=>v.state(),refresh:settledDraw,beforeNavigate:()=>flushDraft(),openSettings,openArtifact:request=>artifactCall(request),readDraft:()=>$('prompt').value,transferDraft:async text=>{
+  if($('prompt').value&&$('prompt').value!==text){
+   incomingDraft={text,context:JSON.stringify(draftContext())};let box=$('shellDraftTransfer');
+   if(!box){box=document.createElement('section');box.id='shellDraftTransfer';box.setAttribute('role','alert');$('composer').prepend(box);}
+   box.replaceChildren();const copy=document.createElement('p');copy.textContent='В чате уже есть черновик. Новый текст не заменил его. Выберите явно:';box.append(copy,action('Оставить текущий черновик',()=>{incomingDraft=null;box.hidden=true;}),action('Заменить новым текстом',async()=>{const pending=incomingDraft;if(!pending||pending.context!==JSON.stringify(draftContext()))throw Error('Контекст черновика изменился');$('prompt').value=pending.text;draftEdited('prompt');await flushDraft();incomingDraft=null;box.hidden=true;$('prompt').focus?.();}));box.hidden=false;return false;
+  }
+  $('prompt').value=text;draftEdited('prompt');await flushDraft();$('prompt').focus?.();return true;
+ }});
+}
 v.changed(guard(draw));guard(draw)();guard(models)();
 // Metadata-only Core refresh keeps an open panel truthful as requests expire.
 // This never starts work and draw() never focuses the composer on an arrival.
