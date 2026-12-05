@@ -1,5 +1,7 @@
 # Module SDK v1
 
+Optional manifest `settings`: at most eight nonsecret, finite controls. For example `[{"key":"uppercase","label":"Верхний регистр","type":"boolean","default":false}]`. A `choice` additionally requires `choices` (2–12 different short lowercase identifiers) and a default in that list. No text entry, secrets, URLs, paths, script/HTML, nested data or arbitrary properties. This is not a credential store. In `invoke(tool, args, context)` use `context.settings`; initialization is not an authority snapshot. Host-owned UI validates complete values and confirms the project/installation/revision. A change advances both epochs and invalidates outstanding grants. A restart restores settings, not execution rights. The `module_model_invoke` policy key covers both origins; `module_settings` governs editing, without granting invocation.
+
 The benign builtin Text worker is wired into the production desktop runtime through the narrow async Core module broker (B014). B015 adds a **data-only installer** and trusted-host install review UI; every installation still starts disabled. B016 adds separately confirmed, project-bound optional static screens and a bounded own read-only tool bridge for trusted installed code. General external effects/tool registration and M2 completion are not implied. This does not replace `core/broker.mjs`.
 
 ## Staged installation (B015)

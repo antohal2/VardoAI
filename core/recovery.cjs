@@ -29,7 +29,7 @@ function analyze(row,events){
   const m=JSON.parse(event.detail);
   requireThat(object(m)&&Object.hasOwn(fields,m.kind)&&event.type==='v1:'+m.kind&&Object.keys(m).sort().join('|')===[...binding,'kind',...fields[m.kind]].sort().join('|')&&m.version===1&&uuid(m.runId)&&m.runId===row.id&&m.projectId===row.folder);
   if(m.kind==='Run'){
-   requireThat(!run&&text(m.model)&&text(m.projectId)&&uuid(m.sessionId)&&Number.isSafeInteger(m.contextEpoch)&&m.contextEpoch>0&&Number.isSafeInteger(m.capabilityEpoch)&&m.capabilityEpoch>0&&['lmstudio','files'].includes(m.connectionId));run=m;continue;
+   requireThat(!run&&text(m.model)&&text(m.projectId)&&uuid(m.sessionId)&&Number.isSafeInteger(m.contextEpoch)&&m.contextEpoch>0&&Number.isSafeInteger(m.capabilityEpoch)&&m.capabilityEpoch>0&&['lmstudio','files','codex-subscription'].includes(m.connectionId));run=m;continue;
   }
   requireThat(run&&bound(m,run)&&uuid(m.invocationId));
   if(m.kind==='ToolInvocation'){

@@ -1,3 +1,4 @@
+import {settingValues} from './settings.mjs';
 import {randomUUID} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 
@@ -51,7 +52,8 @@ export function validateValue(s, x, code = 'INVALID_INPUT') {
 }
 export function validateManifest(m) {
  bounded(m);
- check(exact(m,['schemaVersion','id','name','version','coreApi','runtime','tools',...(Object.hasOwn(m,'ui')?['ui']:[])]), 'INVALID_MANIFEST');
+ check(exact(m,['schemaVersion','id','name','version','coreApi','runtime','tools',...(Object.hasOwn(m,'ui')?['ui']:[]),...(Object.hasOwn(m,'settings')?['settings']:[])]), 'INVALID_MANIFEST');
+ if(Object.hasOwn(m,'settings'))settingValues(m.settings);
  if(Object.hasOwn(m,'ui')){
   check(exact(m.ui,['entry','title']) && text(m.ui.title) && typeof m.ui.entry==='string' && /^ui\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.html$/.test(m.ui.entry),'INVALID_UI');
   check(typeof m.runtime?.entry==='string' && !m.runtime.entry.startsWith('ui/'),'INVALID_UI');

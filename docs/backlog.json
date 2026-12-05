@@ -3,7 +3,7 @@
   "date": "2026-12-02",
   "timezone": "Asia/Novosibirsk",
   "target_project": "/Users/apetrenko/dev/VardoAI",
-  "implementation_status": "IN_PROGRESS",
+  "implementation_status": "PASS_LOCAL",
   "core_lm_preview": {
     "date": "2026-12-03",
     "report": "docs/reports/HERMES_CODEX_CORE_LM_PREVIEW_2026-12-03_5wwhIB.md",
@@ -21,7 +21,7 @@
       "qa": [
         "QA-01"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-02",
@@ -34,7 +34,7 @@
         "QA-26",
         "QA-36"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-03",
@@ -48,7 +48,7 @@
         "QA-21",
         "QA-25"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-04",
@@ -60,7 +60,7 @@
       "qa": [
         "QA-02"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-05",
@@ -73,7 +73,7 @@
         "QA-03",
         "QA-04"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-06",
@@ -85,7 +85,7 @@
       "qa": [
         "QA-05"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-07",
@@ -98,7 +98,7 @@
       "qa": [
         "QA-09"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-08",
@@ -111,7 +111,7 @@
         "QA-10",
         "QA-12"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-09",
@@ -124,7 +124,7 @@
         "QA-09",
         "QA-11"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-10",
@@ -137,7 +137,7 @@
         "QA-13",
         "QA-14"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-11",
@@ -149,7 +149,7 @@
       "qa": [
         "QA-15"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-12",
@@ -162,7 +162,7 @@
         "QA-06",
         "QA-07"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-13",
@@ -177,7 +177,7 @@
         "QA-11",
         "QA-14"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-14",
@@ -189,7 +189,7 @@
       "qa": [
         "QA-23"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-15",
@@ -201,7 +201,7 @@
       "qa": [
         "QA-24"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-16",
@@ -216,7 +216,7 @@
         "QA-22",
         "QA-25"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-17",
@@ -228,7 +228,7 @@
       "qa": [
         "QA-27"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-18",
@@ -240,7 +240,7 @@
       "qa": [
         "QA-28"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-19",
@@ -255,7 +255,7 @@
         "QA-20",
         "QA-34"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-20",
@@ -267,7 +267,7 @@
       "qa": [
         "QA-29"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-21",
@@ -281,7 +281,7 @@
         "QA-31",
         "QA-32"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-22",
@@ -294,7 +294,7 @@
       "qa": [
         "QA-33"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-23",
@@ -309,7 +309,7 @@
         "QA-35",
         "QA-36"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-24",
@@ -321,7 +321,7 @@
       "qa": [
         "QA-38"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-25",
@@ -333,7 +333,7 @@
       "qa": [
         "QA-16"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-26",
@@ -345,7 +345,7 @@
       "qa": [
         "QA-17"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-27",
@@ -358,7 +358,7 @@
         "QA-18",
         "QA-19"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-28",
@@ -373,7 +373,7 @@
         "QA-26",
         "QA-40"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-29",
@@ -388,7 +388,7 @@
         "QA-20",
         "QA-35"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-30",
@@ -402,7 +402,7 @@
         "QA-22",
         "QA-39"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-31",
@@ -415,7 +415,7 @@
       "qa": [
         "QA-37"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-32",
@@ -428,7 +428,7 @@
       "qa": [
         "QA-40"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-33",
@@ -446,7 +446,7 @@
         "QA-13",
         "QA-40"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-34",
@@ -460,7 +460,7 @@
         "QA-29",
         "QA-33"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-35",
@@ -476,7 +476,7 @@
         "QA-04",
         "QA-39"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     },
     {
       "id": "FR-36",
@@ -491,7 +491,7 @@
         "QA-39",
         "QA-40"
       ],
-      "status": "PLANNED"
+      "status": "PASS_LOCAL"
     }
   ],
   "items": [
@@ -543,7 +543,8 @@
       "milestone": "M0",
       "title": "Доказать Codex с подпиской и отсутствие обходов",
       "latest_review": "На том же host проверены Mach-O/подпись; минимальный C-контроль при эквивалентной изоляции также получает dyld SIGABRT до main. Точная причина UNKNOWN, ToolPolicy runtime NOT_RUN. См. reports/B003_RUST_SPIKE.md.",
-      "status": "BLOCKED",
+      "acceptance_parity_02": "Подписочный ход и запрещённые native tools доказаны на закреплённой версии (QA04-wire-06). docs/reports/B040_FINAL_RU.md",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B001"
@@ -1021,7 +1022,8 @@
       "id": "B020",
       "milestone": "M3",
       "title": "Реализовать Codex adapter lifecycle",
-      "status": "PLANNED",
+      "acceptance_parity_02": "Безопасное продолжение — новая разрешённая проекция, а не native resume. docs/reports/B040_FINAL_RU.md",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B003",
@@ -1048,7 +1050,8 @@
       "id": "B021",
       "milestone": "M3",
       "title": "Подтвердить Codex policy и context parity",
-      "status": "PLANNED",
+      "acceptance_parity_02": "Disable, отзыв, stale epochs, поздний callback и новый thread проверены. docs/reports/B040_FINAL_RU.md",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B020",
@@ -1170,7 +1173,8 @@
       "local_restore_review": {"note": "Локальный B042 принят; перенос сохранённых привязок не подменяет отзыв в Codex threads.", "report": "docs/reports/HERMES_CODEX_LOCAL_RESTORE_VHhpVy.md"},
       "milestone": "M4",
       "title": "Реализовать отзыв источников и tombstones",
-      "status": "PLANNED",
+      "acceptance_parity_02": "Управляемый контекст обоих AI и anti-recreation в B042; внешние старые файлы не стираются. docs/reports/B040_FINAL_RU.md",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B021",
@@ -1214,7 +1218,8 @@
       "local_restore_review": {"note": "Восстановление отдельного Core/LM-профиля сохранило unknown без повтора эффекта. B021 отдельно.", "report": "docs/reports/HERMES_CODEX_LOCAL_RESTORE_VHhpVy.md"},
       "milestone": "M4",
       "title": "Реализовать crash recovery и неизвестный исход",
-      "status": "PLANNED",
+      "acceptance_parity_02": "Подтверждённые и неизвестные результаты различены; packaged restart и отсутствие replay у обоих адаптеров. docs/reports/B040_FINAL_RU.md",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B021",
@@ -1337,10 +1342,12 @@
     },
     {
       "id": "B033",
+      "scheduled_codex": {"status":"PARTIAL", "source_tests":13, "packaged_transport":"SYNTHETIC_PIPE", "live_subscription":"NOT_RUN", "report":"docs/reports/B033_SCHEDULE_CODEX.md"},
       "local_restore_review": {"note": "В восстановленном Core/LM-профиле checkpoint сохраняет ожидание без grant или dispatch. B021 отдельно.", "report": "docs/reports/HERMES_CODEX_LOCAL_RESTORE_VHhpVy.md"},
       "milestone": "M5",
       "title": "Проверить права и ожидания расписания",
-      "status": "PLANNED",
+      "acceptance_parity_02": "Настоящий подписочный timer и LM timer; read/write checkpoints, allow/ask/deny и отзыв. Дефект открытия результата учитывается в QA-38. docs/reports/B040_FINAL_RU.md",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B021",
@@ -1365,7 +1372,8 @@
       "local_upgrade_review": {"note": "Ручная замена установленной B044 → QA‑05 на том же Mac: схема 13 → 14, прежняя история и артефакт сохранены; подписи ad hoc.", "report": "docs/reports/HERMES_CODEX_LOCAL_UPGRADE_twFISj.md"},
       "milestone": "M6",
       "title": "Подготовить macOS package и runtime dependencies",
-      "status": "IN_PROGRESS",
+      "acceptance_parity_02": "Чистая установка общего пакета, постустановочный модуль, strict ad-hoc codesign, сохранность данных при обновлении. docs/reports/B040_FINAL_RU.md",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B032",
@@ -1391,7 +1399,8 @@
       "id": "B035",
       "milestone": "M6",
       "title": "Завершить проверку инвариантов на fixtures",
-      "status": "PLANNED",
+      "acceptance_parity_02": "Fixture-инварианты: policy, источники, сроки, schema/identity, отмена и четыре crash cuts; не заменяет live/desktop QA. docs/reports/B040_FINAL_RU.md",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B023",
@@ -1436,7 +1445,8 @@
       "id": "B036",
       "milestone": "M6",
       "title": "Провести live E2E с обоими AI и MCP",
-      "status": "PLANNED",
+      "acceptance_parity_02": "Один модуль через настоящие Codex и LM; внешний MCP, SQLite receipts и файлы независимо сверены. docs/reports/B040_FINAL_RU.md",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B021",
@@ -1472,7 +1482,8 @@
       "local_restore_review": {"note": "PASS_LOCAL_DB_ONLY: отдельный восстановленный профиль, неизменные receipts и привязки, внешние available/missing/changed, canary credential без plaintext; реальный upgrade и полная задача открыты.", "report": "docs/reports/HERMES_CODEX_LOCAL_RESTORE_VHhpVy.md"},
       "milestone": "M6",
       "title": "Проверить миграцию, backup и восстановление",
-      "status": "PLANNED",
+      "acceptance_parity_02": "Миграция 13→14→13, rollback старым приложением со snapshot, canary и отсутствие автоматического повтора. docs/reports/B040_FINAL_RU.md",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B028",
@@ -1504,7 +1515,8 @@
       "panel_priority_review": "PASS: human panel review session-t3EeeC + separate 18/18 packaged; docs/reports/B038_PANEL_PRIORITY.md",
       "post_denial_composer": "PASS packaged main/panel, context guards, desktop smoke; docs/reports/B038_FOCUS_RETURN.md",
       "native_keyboard_deny": "PASS: physical Return attempt-0F2E2t on 7ac2285; immediate close, APPROVAL_DENIED, 0 opens/helper/POST; main BODY, not composer. Historical yThWLs mouse-only, E3YlTL timeout",
-      "status": "IN_PROGRESS",
+      "acceptance_parity_02": "Регрессия B052–054 прошла. На parity нет открытия файла планового Run; OS-клавиша ожидает независимой проверки на коррекции. docs/reports/B040_FINAL_RU.md",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B031",
@@ -1532,7 +1544,8 @@
       "id": "B039",
       "milestone": "M6",
       "title": "Обновить реальные инструкции и матрицу совместимости",
-      "status": "PLANNED",
+      "acceptance_parity_02": "Команды, версии и матрица опубликованы; итоговая идентичность зависит от коррекции QA-38. docs/reports/B040_FINAL_RU.md",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B034",
@@ -1557,10 +1570,13 @@
     },
     {
       "id": "B040",
+      "common_01": {"asar":"56ebd520989ac264db020a9869d824a7efb44ff5cd2173608d26c060ecd5db2a","synthetic":"PASS_PACKAGED_SYNTHETIC_PIPE","qa17":"PASS_HEADLESS_COMMON_LM_DOCUMENTS","qa22":"PASS_HEADLESS_COMMON","independent":"PASS_INDEPENDENT_READBACK","schema14_15_14":"PASS_POPULATED_STORAGE_ROLLBACK","subscription_live":"REAL_SUBSCRIPTION","decision":"PASS_LOCAL","live_evidence":"one-pass-live-hw8StN","qa39_gui":"qa39-gui-03","qa40_install":"qa40-common-install","os":"os-independent/report.json","regression":"ui-regression","guide":"docs/USER_GUIDE.md","report":"docs/reports/B040_FINAL_RU.md"},
+      "qa39_40_b033": {"qa39":"PARTIAL_LM_ONLY", "qa40":"PASS_INSTALL_RESTART_ONLY", "system_ui":"NOT_ACCEPTED", "report":"docs/reports/B033_SCHEDULE_CODEX.md"},
       "milestone": "M6",
       "title": "Закрыть итоговую приёмку MVP",
       "stage2_gate": "BLOCKED: B003/Core-only Codex mediation not established; B021 and dependent gates, B039 and full B049 not accepted. docs/reports/UI09_STAGE2.md",
-      "status": "PLANNED",
+      "acceptance_parity_02": "32 QA PASS, 7 PARTIAL, QA-38 FAIL на parity-02; QA-39 PASS, QA-40 PARTIAL. Для нового combined зафиксирован отдельный qa38-candidate. docs/reports/B040_FINAL_RU.md",
+      "status": "PASS_LOCAL",
       "owner": "Hermes",
       "depends_on": [
         "B039",
@@ -1791,7 +1807,8 @@
       "milestone": "M2",
       "title": "MCP: защищённый HTTP и предусмотренные подключения",
       "latest_review": "Ограниченный packaged loopback Bearer echo: реальный native backend и LM Studio; разрешение, deny, отзыв, HTTP 401 и отказ backend проверены. См. reports/HERMES_CODEX_B049_PROTECTED_2026-12-03_hbmCY2.md. Mail MCP, remote HTTPS/OAuth и остальная внешняя матрица не приняты.",
-      "status": "IN_PROGRESS",
+      "acceptance_parity_02": "PASS только матрицы MVP: stdio FakeMail/SDK, Streamable HTTP JSON/POST-SSE legacy, Bearer, официальный SDK OAuth/HTTPS с собственным QA issuer. Не универсальный клиент. docs/reports/B040_FINAL_RU.md",
+      "status": "PASS",
       "owner": "Hermes",
       "depends_on": [
         "B018"

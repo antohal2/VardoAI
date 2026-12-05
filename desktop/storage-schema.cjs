@@ -14,6 +14,7 @@ migrations.push(require('./background-approval-schema.cjs'));
 migrations.push(require('./revocation-schema.cjs'));
 migrations.push(require('./background-lifecycle-schema.cjs'));
 migrations.push(require('./dialogs-schema.cjs'));
+migrations.push('CREATE TABLE installed_settings(project TEXT NOT NULL REFERENCES projects(folder),installation TEXT NOT NULL,revision TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(project,installation,revision));');
 function requireThat(ok,message){if(!ok)throw Error(message)}
 function integrity(db){requireThat(db.prepare('pragma quick_check').get().quick_check==='ok','SQLite quick_check failed')}
 function version(db){return db.prepare('pragma user_version').get().user_version}

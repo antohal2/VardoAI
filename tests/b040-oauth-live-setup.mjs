@@ -1,0 +1,51 @@
+// Synthetic QA clone of the exact 001b3993 candidate. No production edits.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import assert from 'node:assert/strict';
+import {createHash,randomUUID} from 'node:crypto';
+import {execFileSync,spawnSync} from 'node:child_process';
+import {extractAll,createPackageWithOptions,listPackage,extractFile} from '@electron/asar';
+const out=path.resolve(process.argv[2]);await fs.mkdir(out,{recursive:false});
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const root=await fs.mkdtemp(path.join(os.homedir(),'.hermes/cache/scratch/b040-oauth-live-'));
+const production=path.join(os.homedir(),'VardoAI-QA-evidence/b040-ui09/oauth/candidate-01/VardoAI-darwin-arm64/VardoAI.app');
+const archive=path.join(production,'Contents/Resources/app.asar');
+const expected='001b3993a79a0ea85a6c53042c9618aa7c6890c3d3bf15e9ff5a65be06df50da';
+assert.equal(sha(await fs.readFile(archive)),expected);execFileSync('/usr/bin/codesign',['--verify','--deep','--strict',production]);
+const app=path.join(root,'VardoAI OAuth Live Synthetic.app');await fs.cp(production,app,{recursive:true,verbatimSymlinks:true});
+const unpack=path.join(root,'runtime');extractAll(archive,unpack);
+let main=await fs.readFile(path.join(unpack,'desktop/main.cjs'),'utf8');const originalMainHash=sha(main);
+const beginning=main.indexOf('mcpOAuth=new MCPOAuth('),end=main.indexOf(');\n',beginning);assert.ok(beginning>0&&end>beginning);
+main=main.slice(0,beginning)+"mcpOAuth=new MCPOAuth({secrets,ca:globalThis.__oauthLive.fixture.ca,openAuthorization:async url=>{globalThis.__oauthLive.authorizationURL=url}})"+main.slice(end+1);
+assert.equal(main.split('app.whenReady().then(async()=>{').length,2);
+main=main.replace('app.whenReady().then(async()=>{','app.whenReady().then(async()=>{await globalThis.__oauthLive.ready;');
+assert.equal(main.split('mcp=new MCPService({').length,2);main=main.replace('mcp=new MCPService({','mcp=new MCPService({tlsOptions:()=>({ca:globalThis.__oauthLive.fixture.ca}),');
+const namespace='VardoAI Protected Diagnostic Synthetic '+randomUUID();
+const prefix=`// QA ONLY: scoped CA/issuer/browser and background presentation.\nconst qaElectron=require('electron');qaElectron.app.setName(${JSON.stringify(namespace)});globalThis.__secretIsolation={beforeReady:!qaElectron.app.isReady(),namespace:qaElectron.app.getName()};for(const method of ['show','focus','showInactive'])qaElectron.BrowserWindow.prototype[method]=function(){};globalThis.__oauthLive={};globalThis.__oauthLive.ready=import('./qa-oauth-live-fixture.mjs').then(async({oauthFixture})=>{globalThis.__oauthLive.fixture=await oauthFixture()}).catch(()=>{console.error('QA_FIXTURE_START_FAILED');qaElectron.app.exit(1)});\n`;
+await fs.writeFile(path.join(unpack,'desktop/main.cjs'),prefix+main);
+let fixture=await fs.readFile(new URL('./b040-oauth-fixture.mjs',import.meta.url),'utf8');
+const point="   const code=fresh();codes.set(code,";assert.equal(fixture.split(point).length,2);
+fixture=fixture.replace(point,`   row.browserConsent=p.get('consent')==='approve';
+   if(!row.browserConsent){const esc=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');const fields=[...p].map(([k,v])=>'<input type="hidden" name="'+esc(k)+'" value="'+esc(v)+'">').join('');res.writeHead(200,{'content-type':'text/html','cache-control':'no-store','content-security-policy':"default-src 'none'; form-action 'self'; style-src 'unsafe-inline'"});res.end('<!doctype html><title>Synthetic OAuth consent</title><h1>VardoAI synthetic loopback</h1><p>Only echo scope for synthetic data. No mail or account access.</p><form method="get" action="/authorize">'+fields+'<button name="consent" value="approve">Approve synthetic echo</button></form>');return}
+`+point);
+fixture=fixture.replace("row.rpc=body?.method;","row.rpc=body?.method;row.body=body;");
+const leafPoint=" const key=await fs.readFile(path.join(root,'key.pem')),ca=await fs.readFile(path.join(root,'cert.pem'));";assert.equal(fixture.split(leafPoint).length,2);
+const leafReplacement=` await fs.writeFile(path.join(root,'leaf.cnf'),'[req]\\ndistinguished_name=dn\\nreq_extensions=leaf\\nprompt=no\\n[dn]\\nCN=VardoAI synthetic loopback leaf\\n[leaf]\\nsubjectAltName=IP:127.0.0.1\\nbasicConstraints=critical,CA:FALSE\\nkeyUsage=critical,digitalSignature,keyEncipherment\\nextendedKeyUsage=serverAuth\\n');
+ execFileSync('/usr/bin/openssl',['req','-new','-newkey','rsa:2048','-nodes','-keyout',path.join(root,'leaf.key'),'-out',path.join(root,'leaf.csr'),'-config',path.join(root,'leaf.cnf')],{stdio:'ignore'});
+ execFileSync('/usr/bin/openssl',['x509','-req','-in',path.join(root,'leaf.csr'),'-CA',path.join(root,'cert.pem'),'-CAkey',path.join(root,'key.pem'),'-CAcreateserial','-out',path.join(root,'leaf.pem'),'-days','1','-extfile',path.join(root,'leaf.cnf'),'-extensions','leaf'],{stdio:'ignore'});
+ const key=await fs.readFile(path.join(root,'leaf.key')),ca=await fs.readFile(path.join(root,'cert.pem')),cert=await fs.readFile(path.join(root,'leaf.pem'));`;
+fixture=fixture.replace(leafPoint,leafReplacement).replace('https.createServer({key,cert:ca}', 'https.createServer({key,cert}');
+await fs.writeFile(path.join(unpack,'desktop/qa-oauth-live-fixture.mjs'),fixture);
+const qaArchive=path.join(app,'Contents/Resources/app.asar');await fs.rm(qaArchive);await createPackageWithOptions(unpack,qaArchive,{unpack:'{files-helper,documents-helper}'});
+execFileSync('/usr/bin/codesign',['--force','--deep','--sign','-',app]);execFileSync('/usr/bin/codesign',['--verify','--deep','--strict',app]);
+const parity=[];for(const entry of listPackage(archive)){const f=entry.replace(/^\//,'');if(!(await fs.stat(path.join(unpack,f))).isFile())continue;const a=extractFile(archive,f),b=extractFile(qaArchive,f);if(sha(a)!==sha(b))parity.push(entry)}
+assert.deepEqual(parity,['/desktop/main.cjs']);
+const tools=path.join(root,'nss-tools');await fs.mkdir(tools);
+const bottles=[];for(const formula of ['nss','nspr']){const file=execFileSync('brew',['--cache',formula],{encoding:'utf8'}).trim();bottles.push({formula,file,sha256:sha(await fs.readFile(file))});execFileSync('/usr/bin/tar',['-xf',file,'-C',tools]);}
+const nss=path.join(tools,'nss/3.135'),nspr=path.join(tools,'nspr/4.41');
+const nssEnv={...process.env,DYLD_LIBRARY_PATH:path.join(nss,'lib')+':'+path.join(nspr,'lib')};
+const nssProbe=spawnSync(path.join(nss,'bin/certutil'),['-H'],{env:nssEnv,encoding:'utf8'});assert.equal(nssProbe.status,1);assert.ok(nssProbe.stderr.includes('Add a certificate to the database'));
+const firefox=path.join(root,'Firefox.app');await fs.cp('/Applications/Firefox.app',firefox,{recursive:true,verbatimSymlinks:true});execFileSync('/usr/bin/codesign',['--verify','--deep','--strict',firefox]);
+const manifest={version:1,root,app,namespace,production,productionSHA256:expected,productionMainHash:originalMainHash,archive:qaArchive,archiveSHA256:sha(await fs.readFile(qaArchive)),executableSHA256:sha(await fs.readFile(path.join(app,'Contents/MacOS/VardoAI'))),parity,extraEntries:['desktop/qa-oauth-live-fixture.mjs'],nss,nspr,bottles,firefox,firefoxSHA256:sha(await fs.readFile(path.join(firefox,'Contents/MacOS/firefox'))),firefoxVersion:execFileSync('/usr/libexec/PlistBuddy',['-c','Print :CFBundleShortVersionString',path.join(firefox,'Contents/Info.plist')],{encoding:'utf8'}).trim(),injections:['Main-only fixture CA on OAuth and MCP instances','Browser URL handed to owned headless Firefox via BiDi','Random pre-ready native-secret namespace','Owned BrowserWindow show/focus suppressed; no physical GUI','Synthetic issuer consent form, exact SDK transport/result unchanged'],noProviderReplacement:true};
+await fs.writeFile(path.join(out,'qa-build.json'),JSON.stringify(manifest,null,2),{flag:'wx'});console.log(JSON.stringify({status:'QA_CLONE_READY',manifest:path.join(out,'qa-build.json'),archiveSHA256:manifest.archiveSHA256,productionSHA256:expected,parity,firefoxVersion:manifest.firefoxVersion}));

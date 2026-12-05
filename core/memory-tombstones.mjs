@@ -3,6 +3,10 @@
 function bases(evidence){
  const out=[...(evidence.deletionBases??[])];
  if(evidence.kind==='source')out.push(JSON.stringify(['source',evidence.sourceId,evidence.sourceRevision]));
+ if(evidence.kind==='receipt-snapshot'){
+  out.push(JSON.stringify(['source',evidence.source.sourceId,evidence.source.revision]));
+  out.push(JSON.stringify(['mcp',evidence.projectId,evidence.runId,evidence.mcp.operationId,evidence.mcp.actionDigest,evidence.mcp.resultSha256]));
+ }
  if(evidence.kind==='manual'&&evidence.sha256)out.push(JSON.stringify(['manual',evidence.sha256]));
  if(evidence.kind==='manual'&&evidence.editedTextSha256)out.push(JSON.stringify(['manual',evidence.editedTextSha256]));
  for(const p of evidence.parents??[])out.push(JSON.stringify(['memory',p.id,p.revision]));

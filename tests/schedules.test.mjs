@@ -43,7 +43,7 @@ test('v7 migration preserves existing state and failed revision insert rolls bac
  const currentVersion=s.db.prepare('pragma user_version').get().user_version;
  // Reconstruct a real v7 fixture, removing every later ledger row and the
  // current post-v7 tables, rather than leaving a v9 row in a declared v7 DB.
- s.db.exec('DROP TABLE IF EXISTS memory_tombstones; DROP TABLE IF EXISTS background_lifecycle_bindings; DROP TABLE IF EXISTS background_approvals; DROP TABLE IF EXISTS schedule_occurrences; DROP TABLE IF EXISTS schedule_cursors; DROP TABLE IF EXISTS policy_action_scopes; DROP TABLE schedule_revisions; DROP TABLE schedules; DELETE FROM migrations WHERE version>7; PRAGMA user_version=7');s.db.close();s=new Store(file);
+ s.db.exec('DROP TABLE installed_settings; DROP TABLE IF EXISTS memory_tombstones; DROP TABLE IF EXISTS background_lifecycle_bindings; DROP TABLE IF EXISTS background_approvals; DROP TABLE IF EXISTS schedule_occurrences; DROP TABLE IF EXISTS schedule_cursors; DROP TABLE IF EXISTS policy_action_scopes; DROP TABLE schedule_revisions; DROP TABLE schedules; DELETE FROM migrations WHERE version>7; PRAGMA user_version=7');s.db.close();s=new Store(file);
  try{
  assert.equal(s.preference('parallelLimit'),4);assert.equal(s.project(root).connection.id,'old-model');assert.equal(s.db.prepare('pragma user_version').get().user_version,currentVersion);
  const row=s.saveSchedule(root,{id:null,definitionRevision:null,definition:definition()},Date.parse('2026-12-01T00:00Z'));

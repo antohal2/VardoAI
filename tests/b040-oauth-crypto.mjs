@@ -1,0 +1,3 @@
+// Unit-only crypto backend; never presented as native/OS-backed evidence.
+import {randomBytes,createCipheriv,createDecipheriv} from 'node:crypto';
+export function syntheticSecrets(){const key=randomBytes(32);return {async encrypt(s){const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',key,iv),body=Buffer.concat([c.update(s,'utf8'),c.final()]);return {status:'PASS',value:Buffer.concat([iv,c.getAuthTag(),body])}},async decrypt(b){const d=createDecipheriv('aes-256-gcm',key,b.subarray(0,12));d.setAuthTag(b.subarray(12,28));return {status:'PASS',value:{result:Buffer.concat([d.update(b.subarray(28)),d.final()]).toString()}}}}}

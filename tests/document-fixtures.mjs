@@ -1,6 +1,7 @@
 // Locally authored synthetic documents only; no downloads or private inputs.
 import fs from 'node:fs';
 import path from 'node:path';
+import {tmpdir} from 'node:os';
 import {execFileSync} from 'node:child_process';
 export function pdf(pages){
  const objects=['<< /Type /Catalog /Pages 2 0 R >>',`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_,i)=>`${4+i*2} 0 R`).join(' ')}] >>`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
@@ -9,7 +10,11 @@ export function pdf(pages){
 }
 export function zip(destination,entries){
  // Python standard-library ZIP writer; bytes supplied by this test, not fetched.
- execFileSync('/usr/bin/python3',['-c','import json,sys,zipfile\ne=json.load(sys.stdin)\nwith zipfile.ZipFile(sys.argv[1],"w",zipfile.ZIP_DEFLATED) as z:\n for n,s in e.items(): z.writestr(n,s)\n',destination],{input:JSON.stringify(entries)});
+ const dir=fs.mkdtempSync(path.join(tmpdir(),'vardo-zip-'));
+ try{
+  const input=path.join(dir,'entries.json');fs.writeFileSync(input,JSON.stringify(entries),{mode:0o600});
+  execFileSync('/usr/bin/python3',['-c','import json,sys,zipfile\nwith open(sys.argv[2],encoding="utf-8") as f: e=json.load(f)\nwith zipfile.ZipFile(sys.argv[1],"w",zipfile.ZIP_DEFLATED) as z:\n for n,s in e.items(): z.writestr(n,s)\n',destination,input],{stdio:['ignore','pipe','pipe']});
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
 }
 export const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',S='http://schemas.openxmlformats.org/spreadsheetml/2006/main',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const types=(part,type)=>`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/${part}" ContentType="application/vnd.openxmlformats-officedocument.${type}+xml"/></Types>`;

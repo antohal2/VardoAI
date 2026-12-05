@@ -4,10 +4,12 @@ import {mkdtempSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {Store} from '../desktop/store.cjs';
+import dialogSchema from '../desktop/dialogs-schema.cjs';
+import {createHash} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 test('pre-QA05 migration preserves inert history without inventing endpoint authority',t=>{
- const root=mkdtempSync(join(tmpdir(),'qa05-migration-')),file=join(root,'db');t.after(()=>rmSync(root,{recursive:true,force:true}));let s=new Store(file);s.select('/old');const id=s.begin('historic','historic-model','x');const version=s.db.prepare('pragma user_version').get().user_version;s.close();
- const db=new DatabaseSync(file);db.exec(`DROP TABLE run_dialog_bindings; DROP TABLE dialog_selection; DROP TABLE dialogs; DROP TABLE project_dialog_defaults; DROP TABLE local_connections; DELETE FROM migrations WHERE version=${version}; PRAGMA user_version=${version-1}`);db.prepare('insert into project_connections values(?,?)').run('/old','default-model');db.close();
+ const root=mkdtempSync(join(tmpdir(),'qa05-migration-')),file=join(root,'db');t.after(()=>rmSync(root,{recursive:true,force:true}));let s=new Store(file);s.select('/old');const id=s.begin('historic','historic-model','x');const version=s.db.prepare('select version from migrations where checksum=?').get(createHash('sha256').update(dialogSchema).digest('hex')).version;s.close();
+ const db=new DatabaseSync(file);db.exec(`DROP TABLE installed_settings; DROP TABLE run_dialog_bindings; DROP TABLE dialog_selection; DROP TABLE dialogs; DROP TABLE project_dialog_defaults; DROP TABLE local_connections; DELETE FROM migrations WHERE version>=${version}; PRAGMA user_version=${version-1}`);db.prepare('insert into project_connections values(?,?)').run('/old','default-model');db.close();
  s=new Store(file);try{const ds=s.dialogState('/old');assert.equal(ds.dialogs.length,1);assert.equal(ds.dialogs[0].legacy,1);assert.throws(()=>s.dialogRoute('/old',ds.dialogs[0].id),/INERT/);assert.throws(()=>s.runRoute(id),/INERT/);assert.equal(s.state().runs[0].model,'historic-model');const d=s.createDialog('/old');assert.equal(s.dialogRoute('/old',d.id).model,'default-model');assert.throws(()=>s.runRoute(id),/INERT/)}finally{s.close()}
 });
 function fixture(t){const root=mkdtempSync(join(tmpdir(),'qa05-'));const file=join(root,'db');const s=new Store(file);s.select('/A');s.select('/B');s.select('/A');t.after(()=>{s.close();rmSync(root,{recursive:true,force:true})});return {s,file};}

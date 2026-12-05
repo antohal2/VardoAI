@@ -1,6 +1,7 @@
 // Bounded legacy MCP tools client. Not an SDK-wide or modern-era implementation.
 import {spawn} from 'node:child_process';
 import http from 'node:http';
+import https from 'node:https';
 import {StringDecoder} from 'node:string_decoder';
 import {randomUUID} from 'node:crypto';
 import {bounded,check,fail,object,text} from '../sdk/protocol.mjs';
@@ -9,7 +10,7 @@ const parse=s=>{check(Buffer.byteLength(s)<=MCP_LIMITS.bytes,'MCP_MESSAGE_LIMIT'
 function response(m,id){check(m.id===id&&!('method'in m)&&(('result'in m)!==('error'in m)),'MCP_INVALID_RESPONSE');if('error'in m){check(object(m.error)&&Number.isSafeInteger(m.error.code)&&typeof m.error.message==='string','MCP_INVALID_RESPONSE');throw Object.assign(fail('MCP_RPC_ERROR'),{rpcCode:m.error.code})}check(object(m.result),'MCP_INVALID_RESPONSE');return m.result}
 export class MCPClient{
  #authorization;#guard;#authorizing=0;
- constructor(config,{changed=()=>{},authorization,guard=()=>{}}={}){this.config=config;this.changed=changed;this.#authorization=authorization;this.#guard=guard;this.pending=new Map();this.controllers=new Set();this.closed=false;this.session=null;this.version=null;this.events=0;}
+ constructor(config,{changed=()=>{},authorization,guard=()=>{},tlsOptions,validateResponse}={}){this.config=config;this.validateResponse=validateResponse;this.tlsOptions=tlsOptions?.ca?{ca:tlsOptions.ca}:{};this.changed=changed;this.#authorization=authorization;this.#guard=guard;this.pending=new Map();this.controllers=new Set();this.closed=false;this.session=null;this.version=null;this.events=0;}
  async start(){
   if(this.config.transport==='stdio'){
    this.child=spawn(this.config.command,this.config.args,{cwd:this.config.cwd,env:{PATH:'/usr/bin:/bin',LANG:'C'},shell:false,detached:true,stdio:['pipe','pipe','pipe']});
@@ -46,16 +47,16 @@ export class MCPClient{
   check(!this.closed,'MCP_NOT_CONNECTED');const body=JSON.stringify(m);check(Buffer.byteLength(body)<=MCP_LIMITS.bytes,'MCP_MESSAGE_LIMIT');
   if(this.config.transport==='stdio'){check(this.child?.stdin.writable,'MCP_PIPE_CLOSED');guard?.();onDispatch?.();this.child.stdin.write(body+'\n');return null;}
   let authorization;
-  if(this.config.auth){check(this.controllers.size+this.#authorizing<4,'MCP_CONCURRENCY_LIMIT');check(typeof this.#authorization==='function','MCP_CREDENTIAL_UNAVAILABLE');let timer;this.#authorizing++;try{authorization=await Promise.race([this.#authorization(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(fail('MCP_CREDENTIAL_UNAVAILABLE')),timeoutMs)})])}finally{this.#authorizing--;clearTimeout(timer)}}
+  if(this.config.auth){check(this.controllers.size+this.#authorizing<4,'MCP_CONCURRENCY_LIMIT');check(typeof this.#authorization==='function','MCP_CREDENTIAL_UNAVAILABLE');let timer;this.#authorizing++;try{authorization=await Promise.race([this.#authorization({signal,current:()=>{this.#guard();guard?.();return true}}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(fail('MCP_CREDENTIAL_UNAVAILABLE')),timeoutMs)})])}finally{this.#authorizing--;clearTimeout(timer)}}
   check(!this.closed&&!signal?.aborted,'CANCELLED');this.#guard();guard?.();
-  check(this.controllers.size<4,'MCP_CONCURRENCY_LIMIT');return this.http(m,body,{signal,timeoutMs,authorization,onDispatch});
+  check(this.controllers.size<4,'MCP_CONCURRENCY_LIMIT');const response=await this.http(m,body,{signal,timeoutMs,authorization,onDispatch});if(response)await this.validateResponse?.(response);check(!this.closed&&!signal?.aborted,'CANCELLED');this.#guard();guard?.();return response;
  }
  http(m,body,{signal,timeoutMs,authorization,onDispatch}){
   return new Promise((resolve,reject)=>{
    const headers={'Content-Type':'application/json',Accept:'application/json, text/event-stream','Content-Length':Buffer.byteLength(body)};if(this.version)headers['MCP-Protocol-Version']=this.version;if(this.session)headers['Mcp-Session-Id']=this.session;if(authorization)headers.Authorization=authorization;
    const secret=authorization?.slice(7),safeParse=s=>{const value=parse(s);check(!secret||!JSON.stringify(value).includes(secret),'MCP_SECRET_REFLECTION');return value};
    let settled=false;const finish=(error,value)=>{if(settled)return;settled=true;clearTimeout(timer);this.controllers.delete(req);signal?.removeEventListener('abort',abort);req.destroy();error?reject(error):resolve(value)};
-   const req=http.request(this.config.url,{method:'POST',headers,agent:false},res=>{
+   const req=(this.config.url.startsWith('https:')?https:http).request(this.config.url,{method:'POST',headers,agent:false,...this.tlsOptions,rejectUnauthorized:true},res=>{
     const status=res.statusCode;if(status===401||status===403)return finish(fail(authorization?'MCP_AUTH_DENIED':'MCP_AUTH_UNSUPPORTED'));if(status===404)return finish(fail('MCP_SESSION_LOST'));if(status!==200&&status!==202)return finish(fail(status>=300&&status<400?'MCP_REDIRECT_DENIED':'MCP_HTTP_ERROR'));
     if(m.method==='initialize'&&res.headers['mcp-session-id']!==undefined){const session=res.headers['mcp-session-id'];if(typeof session!=='string'||!session.length||session.length>256||!/^[\x21-\x7e]+$/.test(session)||(secret&&session.includes(secret)))return finish(fail('MCP_INVALID_SESSION'));this.session=session;}
     if(!('id'in m)){if(status!==202)return finish(fail('MCP_INVALID_RESPONSE'));return finish(null,null)}
@@ -77,7 +78,7 @@ export class MCPClient{
   if(this.config.transport==='http'&&this.session){
    // Best-effort exact-endpoint teardown. A revoked credential must not be sent.
    let authorization,timer;try{if(this.config.auth)authorization=await Promise.race([this.#authorization(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(fail('MCP_CREDENTIAL_UNAVAILABLE')),500)})]);}catch{return}finally{clearTimeout(timer)}
-   await new Promise(resolve=>{let timer;const done=()=>{clearTimeout(timer);r.destroy();resolve()};const r=http.request(this.config.url,{method:'DELETE',agent:false,headers:{'Mcp-Session-Id':this.session,'MCP-Protocol-Version':this.version??this.config.protocolVersion,...(authorization?{Authorization:authorization}:{})}},done);r.on('error',done);timer=setTimeout(done,500);r.end()});
+   await new Promise(resolve=>{let timer;const done=()=>{clearTimeout(timer);r.destroy();resolve()};const r=(this.config.url.startsWith('https:')?https:http).request(this.config.url,{method:'DELETE',agent:false,...this.tlsOptions,rejectUnauthorized:true,headers:{'Mcp-Session-Id':this.session,'MCP-Protocol-Version':this.version??this.config.protocolVersion,...(authorization?{Authorization:authorization}:{})}},done);r.on('error',done);timer=setTimeout(done,500);r.end()});
   }
   if(this.child?.pid){const child=this.child;child.stdin.end();await new Promise(resolve=>{if(child.exitCode!==null||child.signalCode!==null)return resolve();const kill=s=>{try{process.kill(-child.pid,s)}catch{}};const term=setTimeout(()=>kill('SIGTERM'),100),hard=setTimeout(()=>kill('SIGKILL'),300),end=setTimeout(resolve,700);child.once('exit',()=>{clearTimeout(term);clearTimeout(hard);clearTimeout(end);resolve()})});}
  }

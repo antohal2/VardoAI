@@ -23,7 +23,7 @@ export function validateFilesRequest(request){
  check(conforms(request,{operation:x=>x===request.operation,...shape}),'INVALID_INPUT');return request;
 }
 export function validate(x){check(obj(x)&&Object.hasOwn(fields,x.kind)&&exact(x,[...common,...fields[x.kind]])&&x.version===1&&id(x.runId)&&id(x.sessionId)&&text(x.projectId)&&pos(x.contextEpoch)&&pos(x.capabilityEpoch));
- switch(x.kind){case 'Run':check(text(x.model)&&['lmstudio','files'].includes(x.connectionId));break;
+ switch(x.kind){case 'Run':check(text(x.model)&&['lmstudio','files','codex-subscription'].includes(x.connectionId));break;
  case 'ProposalReceipt':check(text(x.model)&&x.connectionId==='lmstudio'&&x.message==='Создана предложенная редакция'&&text(x.sourcePath)&&x.sourcePath.startsWith('/')&&text(x.resultPath)&&x.resultPath.startsWith('/')&&x.resultPath!==x.sourcePath&&hash(x.sourceHash)&&hash(x.resultHash)&&id(x.sourceBindingId));break;
  case 'ToolInvocation':check(id(x.invocationId)&&(x.tool==='files_read'?conforms(x.args,{path:text}):x.tool==='files_create_markdown'?conforms(x.args,{name:text,sha256:hash}):filesInvocation(x.tool,x.args)));break;
  case 'Receipt':check(id(x.receiptId)&&id(x.invocationId)&&['prepared','authorized','dispatched','succeeded','failed','unknown','cancelled_before_dispatch'].includes(x.outcome));check(obj(x.detail)&&Object.keys(x.detail).every(k=>['path','sha256','code'].includes(k)&&(k==='sha256'?hash:text)(x.detail[k])));break;

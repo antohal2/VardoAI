@@ -4,7 +4,9 @@ const fits=(s,n)=>s.length<=n&&!/[\x00-\x09\x0b-\x1f\x7f\u2028\u2029\u202a-\u202
 const label=(s,n)=>{const quoted=JSON.stringify(String(s)).slice(1,-1).replace(/[\u2028\u2029\u202a-\u202e\u2066-\u2069]/gu,c=>'\\u'+c.charCodeAt(0).toString(16));return quoted.length<=n?quoted:quoted.slice(0,n)+'…'};
 function backgroundOptions(row,full,title,endpoint){
  const p=row.preview,read=p.tool==='files_read';if(!read&&p.tool!=='files_create_markdown')throw Error('UNSUPPORTED_BACKGROUND_REVIEW');
- const summary=[`Проект: ${label(path.basename(row.projectId),40)} · Поручение: ${label(title||row.runId,54)}`,read?`Файл: ${label(p.sourcePath||p.resource,55)} · Источников: ${p.sources.length}`:`Новый файл: ${label(p.name,60)} · ${Buffer.byteLength(p.markdown)} байт`,read?`Получатель: LM Studio · ${label(row.model,56)}\n${endpoint}`:'Источник: результат фонового поручения. Запись только в проект.','Полные пути и параметры — до решения.'].join('\n');
+ if(row.recipient&&!require('./codex-route.cjs').isCodex(row.recipient))throw Error('UNSUPPORTED_BACKGROUND_RECIPIENT');
+ const recipient=row.recipient?`Подписочный Codex · ${label(row.model,56)}\n${row.recipient.origin}`:`LM Studio · ${label(row.model,56)}\n${endpoint}`;
+ const summary=[`Проект: ${label(path.basename(row.projectId),40)} · Поручение: ${label(title||row.runId,54)}`,read?`Файл: ${label(p.sourcePath||p.resource,55)} · Источников: ${p.sources.length}`:`Новый файл: ${label(p.name,60)} · ${Buffer.byteLength(p.markdown)} байт`,read?`Получатель: ${recipient}`:'Источник: результат фонового поручения. Запись только в проект.','Полные пути и параметры — до решения.'].join('\n');
  return {title:'Фоновое действие · точное подтверждение',type:'question',message:read?'Прочитать источники и передать модели?':'Создать отдельный Markdown-файл?',detail:summary,reviewText:full,buttons:['Отклонить','Разрешить один раз','Отмена'],defaultId:0,cancelId:2};
 }
 async function present(options,ask,inspect){

@@ -7,7 +7,7 @@ import {ModuleWorker,moduleUIResources} from '../sdk/host.mjs';
 import {createModuleUIBridge,moduleUIRequestAllowed,MODULE_UI_CSP} from '../sdk/ui.mjs';
 import {check} from '../sdk/protocol.mjs';
 export function createModuleUIService({dialog,installer,currentProject,invoke,changed}){
- const entries=new Map(),senders=new Map(),busy=new Set();let stopping=false;
+ const entries=new Map(),senders=new Map(),busy=new Set(),generations=new Map();let stopping=false;
  ipcMain.handle('module-ui:request',(event,request)=>{const entry=senders.get(event.sender);check(entry,'UNTRUSTED_UI');return entry.bridge(event,request);});
  const fresh=e=>e.live&&!stopping&&currentProject()===e.projectId&&e.worker.state==='ready';
  function close(e){
@@ -19,13 +19,13 @@ export function createModuleUIService({dialog,installer,currentProject,invoke,ch
   reconcileProject(project){for(const e of entries.values())if(e.projectId!==project)close(e).catch(console.error);},
   async open(id,parent){
    check(!stopping && !busy.has(id),'MODULE_UI_BUSY');check(typeof id==='string','MODULE_NOT_FOUND');const projectId=currentProject();check(typeof projectId==='string','INVALID_PROJECT');const previous=entries.get(id);if(previous){check(fresh(previous),'STALE_UI');previous.window.show();return {opened:true};}
-   busy.add(id);let lease,e,enabled=false;
+   busy.add(id);const generation=generations.get(id)??0,still=()=>check(!stopping&&currentProject()===projectId&&(generations.get(id)??0)===generation,'STALE_UI');let lease,e,enabled=false;
    try{
     const record=(await installer.list()).find(r=>r.id===id);check(record && record.ui && !record.pendingRevision,'NO_MODULE_UI');
-    const answer=await dialog.showMessageBox(parent,{type:'warning',title:'Активация Module UI',message:'Запустить выбранный модуль для текущего проекта?',detail:JSON.stringify({id,installationId:record.installationId,projectId,revision:record.revision,source:record.origin,ui:record.ui},null,2)+'\n\nWorker — доверенный исполняемый код с правами текущего пользователя, НЕ OS sandbox. Экран ограничен; доступны только собственные read-инструменты без capabilities, каждый вызов подтверждается отдельно в host. Активация не сохраняется после закрытия/смены проекта/перезапуска.',buttons:['Отмена','Запустить экран и worker'],defaultId:0,cancelId:0});
+    const answer=await dialog.showMessageBox(parent,{type:'warning',title:'Активация Module UI',message:'Запустить выбранный модуль для текущего проекта?',detail:JSON.stringify({id,installationId:record.installationId,projectId,revision:record.revision,source:record.origin,ui:record.ui},null,2)+'\n\nWorker — доверенный исполняемый код с правами текущего пользователя, НЕ OS sandbox. Экран ограничен; доступны только собственные read-инструменты без capabilities, права действия проверяются host по общему для чата и экрана правилу. Активация не сохраняется после закрытия/смены проекта/перезапуска.',buttons:['Отмена','Запустить экран и worker'],defaultId:0,cancelId:0});
     if(answer.response!==1)return {cancelled:true};check(!stopping && currentProject()===projectId,'STALE_UI');const now=(await installer.list()).find(r=>r.id===id);check(now?.revision===record.revision && !now.pendingRevision,'STALE_REVISION');
-    await installer.setEnabled(id,true);enabled=true;lease=await installer.acquire(id);check(lease.installationId===record.installationId && lease.descriptor.revision===record.revision,'STALE_REVISION');
-    const worker=new ModuleWorker(lease.descriptor,{trusted:true,transport:'electron'});e={id,projectId,lease,worker,ac:new AbortController(),live:false};entries.set(id,e);await worker.start();await worker.describe();check((await worker.health()).ok,'MODULE_UNHEALTHY');check(!e.closing&&!stopping&&currentProject()===projectId,'STALE_UI');
+    still();await installer.setEnabled(id,true);enabled=true;lease=await installer.acquire(id);check(lease.installationId===record.installationId && lease.descriptor.revision===record.revision,'STALE_REVISION');
+    still();const worker=new ModuleWorker(lease.descriptor,{trusted:true,transport:'electron'});e={id,projectId,lease,worker,ac:new AbortController(),live:false};entries.set(id,e);await worker.start();await worker.describe();check((await worker.health()).ok,'MODULE_UNHEALTHY');still();check(!e.closing,'STALE_UI');
     const bundle=moduleUIResources(lease.descriptor),key=randomUUID(),url=`vardo-module://${key}/${bundle.entry}`,s=session.fromPartition('module-ui-'+key,{cache:false});e.session=s;
     s.setPermissionRequestHandler((_c,_p,callback)=>callback(false));s.setPermissionCheckHandler(()=>false);s.setDevicePermissionHandler(()=>false);s.on('will-download',event=>event.preventDefault());
     s.webRequest.onBeforeRequest((request,callback)=>callback({cancel:!e.live || !moduleUIRequestAllowed(request,url)}));
@@ -40,7 +40,7 @@ export function createModuleUIService({dialog,installer,currentProject,invoke,ch
     await w.loadURL(url);check(fresh(e),'STALE_UI');w.show();changed();return {opened:true};
    }catch(error){if(e)await close(e);else{await lease?.release();if(enabled)await installer.setEnabled(id,false);}throw error;}finally{busy.delete(id);}
   },
-  async disable(id){check(typeof id==='string','MODULE_NOT_FOUND');const e=entries.get(id);if(e)await close(e);else await installer.setEnabled(id,false);changed();},
+  async disable(id){check(typeof id==='string','MODULE_NOT_FOUND');generations.set(id,(generations.get(id)??0)+1);const e=entries.get(id);if(e)await close(e);else await installer.setEnabled(id,false);changed();},
   async shutdown(){stopping=true;await Promise.all([...entries.values()].map(close));}
  });
 }

@@ -46,10 +46,10 @@ export function createInstalledModelTools(options){
  const registry=Object.freeze({});
  registries.set(registry,{snapshot:structuredClone(snapshot),definitions,boundedRounds:3,fresh,async invoke(name,args,callId){
   const index=definitions.findIndex(d=>d.function.name===name);check(index>=0,'INVALID_TOOL_CALL');const spec=specs[index];validateValue(spec.inputSchema,args);fresh();const records=[];
-  const adapter=createModuleBrokerAdapter({worker,snapshot:{...snapshot,installationId},current,settings:{},journal:m=>{records.push(m);return journal(m)},authorize:async(action,digest)=>{
+  const adapter=createModuleBrokerAdapter({worker,snapshot:{...snapshot,installationId},current,settings:options.settings??{},journal:m=>{records.push(m);return journal(m)},authorize:async(action,digest)=>{
    fresh();const initial=policyDecision();check(initial!=='deny','POLICY_DENIED');const recorded=journal({kind:'ModuleInvocation',origin:'model',actionDigest:digest,action});check(!recorded||typeof recorded.then!=='function','ASYNC_JOURNAL');fresh();
    let consent=false;const expires=Date.now()+30000;
-   if(initial==='ask'){check(typeof approve==='function','APPROVAL_REQUIRED');consent=await approve(Object.freeze({projectId:snapshot.projectId,installationId,moduleRevision:revision,manifestHash,tool:spec.name,args:structuredClone(args),actionDigest:digest}));check(consent===true,'APPROVAL_DENIED')}
+   if(initial==='ask'){check(typeof approve==='function','APPROVAL_REQUIRED');consent=await approve(Object.freeze({projectId:snapshot.projectId,installationId,moduleRevision:revision,manifestHash,tool:spec.name,args:structuredClone(args),settings:action.context.settings,actionDigest:digest}));check(consent===true,'APPROVAL_DENIED')}
    return expected=>{fresh();check(expected===digest,'GRANT_MISMATCH');check(Date.now()<expires,'GRANT_EXPIRED');const now=policyDecision();check(now!=='deny','POLICY_DENIED');check(now!=='ask'||consent,'APPROVAL_REQUIRED');return true};
   }});
   const result=await adapter.invoke(spec.name,args,{signal,deadline:Date.now()+30000});fresh();

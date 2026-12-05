@@ -19,11 +19,17 @@ export function validateMCPConnection(input){
   check(exact(input,['transport','command','args','cwd','protocolVersion'])&&text(input.command)&&text(input.cwd)&&Array.isArray(input.args)&&input.args.length<=64&&input.args.every(a=>typeof a==='string'&&a.length<=4096&&!a.includes('\0')),'INVALID_CONNECTION');
   for(const p of [input.command,input.cwd])check(path.isAbsolute(p)&&fs.realpathSync(p)===p,'INVALID_CONNECTION');check(fs.statSync(input.command).isFile()&&fs.statSync(input.cwd).isDirectory(),'INVALID_CONNECTION');fs.accessSync(input.command,fs.constants.X_OK);
  }else{
-  const protectedHTTP=Object.hasOwn(input,'auth');
-  check(input.transport==='http'&&exact(input,protectedHTTP?['transport','url','protocolVersion','allowInsecureLoopback','auth']:['transport','url','protocolVersion'])&&text(input.url),'INVALID_CONNECTION');
-  if(protectedHTTP)check(input.allowInsecureLoopback===true&&object(input.auth)&&exact(input.auth,['type','credentialRef'])&&input.auth.type==='bearer'&&typeof input.auth.credentialRef==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(input.auth.credentialRef),'INVALID_CONNECTION');let u;try{u=new URL(input.url)}catch{throw fail('INVALID_ENDPOINT')}
-  // Numeric loopback only: no DNS/proxy discovery, redirects, credentials or URL tokens.
-  check(u.protocol==='http:'&&['127.0.0.1','[::1]'].includes(u.hostname)&&u.port&&Number(u.port)>0&& !u.username&&!u.password&&!u.search&&!u.hash,'INVALID_ENDPOINT');
+  const protectedHTTP=Object.hasOwn(input,'auth'),oauth=input.auth?.type==='oauth';
+  check(input.transport==='http'&&exact(input,oauth?['transport','url','protocolVersion','auth']:protectedHTTP?['transport','url','protocolVersion','allowInsecureLoopback','auth']:['transport','url','protocolVersion'])&&text(input.url),'INVALID_CONNECTION');
+  if(protectedHTTP){
+   check(object(input.auth)&&typeof input.auth.credentialRef==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(input.auth.credentialRef),'INVALID_CONNECTION');
+   if(oauth)check(exact(input.auth,['type','credentialRef','issuer','clientId','scope'])&&text(input.auth.clientId)&&input.auth.clientId.length<=128&&typeof input.auth.scope==='string'&&/^[A-Za-z0-9_.:-]+(?: [A-Za-z0-9_.:-]+)*$/.test(input.auth.scope)&&input.auth.scope.length<=256,'INVALID_CONNECTION');
+   else check(input.allowInsecureLoopback===true&&exact(input.auth,['type','credentialRef'])&&input.auth.type==='bearer','INVALID_CONNECTION');
+  }
+  let u;try{u=new URL(input.url)}catch{throw fail('INVALID_ENDPOINT')}
+  // Bounded numeric loopback only. CA/trust options are never renderer data.
+  check(u.protocol===(oauth?'https:':'http:')&&['127.0.0.1','[::1]'].includes(u.hostname)&&u.port&&Number(u.port)>0&&!u.username&&!u.password&&!u.search&&!u.hash,'INVALID_ENDPOINT');
+  if(oauth)check(input.auth.issuer===u.origin,'INVALID_CONNECTION');
  }
  return freeze(structuredClone(input));
 }
@@ -32,7 +38,7 @@ function fresh(current,project,bound,signal){check(!signal?.aborted,'CANCELLED')
 async function wait(work,signal,ms){check(!signal?.aborted,'CANCELLED');let timer,abort;try{return await Promise.race([Promise.resolve().then(work),new Promise((_,reject)=>{abort=()=>reject(fail('CANCELLED'));signal?.addEventListener('abort',abort,{once:true});timer=setTimeout(()=>reject(fail('MCP_TIMEOUT')),ms)})])}finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}}
 export class MCPService{
  #connections=new Map();#pending=0;#closed=false;#closing=new Set();
- constructor({current,policy,trust,approve,journal,authorization}){check([current,policy,trust,approve,journal].every(f=>typeof f==='function'),'BROKER_REQUIRED');this.current=current;this.policy=policy;this.trust=trust;this.approve=approve;this.journal=journal;this.authorization=authorization;}
+ constructor({current,policy,trust,approve,journal,authorization,tlsOptions,validateResponse}){check([current,policy,trust,approve,journal].every(f=>typeof f==='function'),'BROKER_REQUIRED');this.current=current;this.policy=policy;this.trust=trust;this.approve=approve;this.journal=journal;this.authorization=authorization;this.tlsOptions=tlsOptions;this.validateResponse=validateResponse;}
  list(project){return [...this.#connections.values()].filter(c=>c.project===project&&!c.revoked).map(c=>structuredClone({id:c.id,configuration:c.config,configurationDigest:digest(c.config),authentication:c.config.auth?.type??'none',transport:c.config.transport,protocolVersion:c.client.version,serverInfo:c.client.serverInfo,catalogueRevision:c.revision,tools:c.tools.map(t=>({...t,...classification(t.name)})),state:c.stale?'catalogue_stale':c.client.failure?'disconnected':'ready'}))}
  async connect(project,input,{signal}={}){
   check(!this.#closed,'MCP_CLOSED');check(typeof project==='string'&&path.isAbsolute(project),'INVALID_PROJECT');const config=validateMCPConnection(input),bound=snapshot(this.current,project);check(this.#connections.size+this.#pending<MCP_LIMITS.connections,'MCP_CONNECTION_LIMIT');this.#pending++;
@@ -40,9 +46,9 @@ export class MCPService{
   try{
    check(await wait(()=>this.trust(freeze({projectId:project,config,configurationDigest:digest(config),warning:'Trusted process/endpoint, NOT OS sandbox. Arguments are not secret storage.'})),signal,30000)===true,'HOST_TRUST_DENIED');check(!this.#closed,'MCP_CLOSED');fresh(this.current,project,bound,signal);
    const c={id:randomUUID(),project,config,revoked:false,stale:false,busy:false};
-   const authorization=config.auth?async()=>{check(typeof this.authorization==='function','MCP_CREDENTIAL_UNAVAILABLE');const value=await this.authorization(project,config);check(typeof value==='string'&&/^Bearer [A-Za-z0-9._~+\/-]+=*$/.test(value)&&value.length<=4103,'MCP_CREDENTIAL_UNAVAILABLE');return value}:undefined;
+   const authorization=config.auth?async options=>{check(typeof this.authorization==='function','MCP_CREDENTIAL_UNAVAILABLE');const value=await this.authorization(project,config,options);check(typeof value==='string'&&/^Bearer [A-Za-z0-9._~+\/-]+=*$/.test(value)&&value.length<=4103,'MCP_CREDENTIAL_UNAVAILABLE');return value}:undefined;
    const guard=()=>{check(!this.#closed&&!c.revoked,'CONNECTION_DENIED');if(!c.ready)fresh(this.current,project,bound,signal)};
-   client=c.client=new MCPClient(config,{changed:()=>{c.stale=true},authorization,guard});await client.start();fresh(this.current,project,bound,signal);
+   client=c.client=new MCPClient(config,{changed:()=>{c.stale=true},authorization,guard,tlsOptions:this.tlsOptions?.(project,config),validateResponse:this.validateResponse?response=>this.validateResponse(project,config,response):undefined});await client.start();fresh(this.current,project,bound,signal);
    const tools=[],names=new Set(),cursors=new Set();let cursor;
    for(let page=0;;page++){
     check(page<MCP_LIMITS.pages,'MCP_PAGE_LIMIT');const result=await client.request('tools/list',cursor?{cursor}:{},{signal});check(Array.isArray(result.tools),'MCP_INVALID_CATALOGUE');

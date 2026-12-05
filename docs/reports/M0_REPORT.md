@@ -1,5 +1,8 @@
 # M0 — целевой Mac, 2 декабря 2026
 
+**Актуализация B003, 5 декабря 2026:** подписочный ход и QA-04 приняты на закреплённом `parity-02`, а не на прежнем app-server spike. См. [ADR-002](../adr/002_CODEX_EXECUTION.md) и [общий отчёт](B040_FINAL_RU.md). Старые наблюдения ниже сохраняют собственную дату и область.
+
+
 ## Актуально: направления Core/LM Studio и Codex разделены
 
 **Сборка локального commit `692614739e7a648be3e28b13ec13b7685ac71877`:** `open /Users/apetrenko/dev/VardoAI/dist/review-6926147/VardoAI-darwin-arm64/VardoAI.app`. Подпись ad-hoc deep/strict проверена; SHA-256 app.asar `a7f709984a9ef39c9fc2de54c5588d71e37f11e3c2b4b393205c04306bc0b219`. [Независимый модуль](COMMIT_MODULE_CHECK.json) установлен после сборки и проверен в живом цикле по manifest. [Защищённый MCP](COMMIT_MCP_CHECK.json) прошёл на этой же сборке и [отдельно на неизменном review-sequential](MCP_SECRET_DIAGNOSIS.md). Причина исторического сбоя SecretStore неизвестна. [B003](B003_RUST_SPIKE.md) остаётся заблокирован до main даже для минимального C-контроля. [Фоновые первичные записи](RELEASE_BACKGROUND_PRIMARY.json) восстановлены без новых запусков, без точных wire bytes. [Исторический несовпадающий digest](INTERACTIVE_LANE_HISTORY.json) не подменялся. Ни внешняя матрица MCP, ни полная приёмка MVP этим не закрыты.

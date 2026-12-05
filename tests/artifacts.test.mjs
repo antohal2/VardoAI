@@ -35,6 +35,13 @@ function setup(t){
  return {root,project,journal,artifacts,begin,approve:fn=>approve=fn,policy:p=>policy=p};
 }
 const helperDirectory=fs.realpathSync(fs.mkdtempSync(path.join(process.env.HOME,'.hermes/cache/scratch/b023-unit-helpers-'))),artifactBinary=path.join(helperDirectory,'files-helper'),artifactDocumentBinary=path.join(helperDirectory,'documents-helper');
+test('one comparison binds distinct authorized PDF, DOCX and XLSX units; stale inputs cannot be republished',async t=>{
+ const f=setup(t),ids=[],names=['mixed.pdf','text.docx','text.xlsx'];fs.writeFileSync(path.join(f.root,names[0]),pdf(['Document alpha','']));
+ for(const name of names){const s=f.begin(),request={operation:'extract_document',rootId:f.root,path:name,expectedRevision:null};f.project.sources.push({id:s.id,enabled:true,root:f.root,file:name});const r=await s.files.execute(request);f.artifacts.captureExtraction(s.id,request,r);ids.push(s.id)}
+ const c=f.begin(),compare=sourceRunIds=>f.artifacts.compare({sourceRunIds},c.id,c.files);await assert.rejects(compare([ids[0],ids[0]]),{code:'INVALID_INPUT'});const a=await compare(ids),o=f.begin(),text=(await f.artifacts.open(c.id,a.id,o.files)).text;
+ assert.equal(a.lineage.length,3);assert.equal(a.completeness,'partial');for(const key of ['page','paragraph','range','warnings','Document alpha'])assert.ok(text.includes(key),key);assert.match(text,/совпадение/);assert.match(text,/только в одном/);for(const s of a.lineage)assert.equal(createHash('sha256').update(fs.readFileSync(path.join(s.rootId,s.path))).digest('hex'),s.revision);
+ f.project.sources[2].enabled=false;await assert.rejects(compare(ids),{code:'SOURCE_REVOKED'});f.project.sources[2].enabled=true;fs.appendFileSync(path.join(f.root,names[1]),'changed');await assert.rejects(f.artifacts.open(c.id,a.id,o.files));
+});
 execFileSync(process.execPath,['scripts/build-files.mjs',artifactBinary]);
 process.on('exit',()=>fs.rmSync(helperDirectory,{recursive:true,force:true}));
 test('export binds real document receipt, creator run, per-unit lineage and current source revision',async t=>{

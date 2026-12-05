@@ -4,6 +4,7 @@ import path from 'node:path';
 import {randomUUID,createHash} from 'node:crypto';
 import policy from './policy.cjs';
 import {memoryModes} from './memory-modes.mjs';
+import {evidenceSnapshot} from './evidence-memory.mjs';
 const fail=code=>{throw Object.assign(Error(code),{code})};
 const sha=s=>createHash('sha256').update(s).digest('hex');
 export function createLiveMemory({store,project,runId,current,approve,files,journal=()=>{}}){
@@ -16,14 +17,17 @@ export function createLiveMemory({store,project,runId,current,approve,files,jour
   const permission=tool=>{guard();const d=policy.effectivePermission({projectId:project,resource:project,tool,policy:store.policy(project)});if(d==='deny')fail('POLICY_DENIED');return d};
   function collect(id,revision,seen=new Set()){
    guard();if(seen.has(id))fail('MEMORY_LINEAGE');seen.add(id);
+   const cached=records.get(id);if(cached){const row=JSON.parse(cached);if(row.revision!==revision)fail('REVISION_CONFLICT');return {id:row.id,revision:row.revision,text:row.text,evidence:JSON.parse(row.evidence),scope:'project'}}
+   if(records.size>=256)fail('MEMORY_LIMIT');
    const row=db.prepare("select * from memory_records where id=? and project=? and scope='project' and status='active'").get(id,project);if(!row)fail('MEMORY_SCOPE');if(row.revision!==revision)fail('REVISION_CONFLICT');
    const r={...row,evidence:JSON.parse(row.evidence)};records.set(id,JSON.stringify(row));
+   if(evidenceSnapshot(r.evidence))fail('EVIDENCE_REPORT_REQUIRED');
    if(r.evidence.kind==='source'){
     const s=store.project(project).sources.find(s=>s.id===r.evidence.sourceId&&s.project===project&&s.enabled&&s.root===r.evidence.root&&s.file===r.evidence.path);if(!s||!store.project(project).roots.some(x=>x.folder===s.root&&x.enabled))fail('SOURCE_REVOKED');
     const resource=path.join(s.root,s.file);for(const tool of ['files_read','files_read_text'])if(policy.effectivePermission({projectId:project,resource,tool,policy:store.policy(project)})==='deny')fail('POLICY_DENIED');
     sources.push({sourceId:s.id,rootId:s.root,path:s.file,revision:r.evidence.sourceRevision,readTool:'files_read'});sources.push({sourceId:s.id,rootId:s.root,path:s.file,revision:r.evidence.sourceRevision,readTool:'files_read_text'});
    }
-   for(const p of [...db.prepare('select parent as id,revision from memory_edges where child=?').all(id),...(r.evidence.parents??[])])collect(p.id,p.revision,new Set(seen));
+   for(const p of [...db.prepare('select parent as id,revision from memory_edges where child=?').all(id),...(r.evidence.parents??[]),...(r.evidence.kind==='derived'?[{id:r.evidence.parent,revision:r.evidence.parentRevision}]:[])])collect(p.id,p.revision,new Set(seen));
    return {id:r.id,revision:r.revision,text:r.text,evidence:r.evidence,scope:'project'};
   }
   permission('memory_read');const value=request.ids.map(r=>collect(r.id,r.revision));if(Buffer.byteLength(JSON.stringify(value))>64000)fail('MEMORY_LIMIT');

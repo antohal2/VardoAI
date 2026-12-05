@@ -1,8 +1,10 @@
 // Main-only IPC wiring. Installation, activation and action permission are separate.
+import {registerSettings,readSettings} from './module-settings.mjs';
 import {createInstalledModelModules} from './installed-model-modules.mjs';
 import {createInstalledModelTools} from '../core/model-tools.mjs';
 import {check,exact} from '../sdk/protocol.mjs';
 export function registerInstalledModelHost({installer,store,scheduler,bind,selected,refresh,approval,windowFor,isQuitting}){
+ registerSettings({installer,store,bind,selected,refresh,approval,windowFor});
  const service=createInstalledModelModules({installer,currentProject:()=>isQuitting()?null:store.state().folder});
  const bump=project=>store.transaction(()=>{store.bump(project,'contextEpoch');store.bump(project,'capabilityEpoch')});
  bind('moduleModelActivate',async(e,...args)=>{
@@ -16,6 +18,6 @@ export function registerInstalledModelHost({installer,store,scheduler,bind,selec
  return Object.freeze({
   status:project=>service.status(project),reconcileProject:project=>service.reconcileProject(project),shutdown:()=>service.shutdown(),
   async invalidate(id){const active=service.status(store.state().folder).filter(e=>e.id===id);const closing=service.revokeId(id);for(const e of active){bump(e.projectId);scheduler.abort(e.projectId)}await closing},
-  registry(selection,options){check(exact(selection,['id'])&&typeof selection.id==='string','INVALID_INPUT');const entry=service.selected(options.snapshot.projectId,selection.id);return createInstalledModelTools({...options,entry})}
+  registry(selection,options){check(exact(selection,['id'])&&typeof selection.id==='string','INVALID_INPUT');const entry=service.selected(options.snapshot.projectId,selection.id);return createInstalledModelTools({...options,entry,settings:readSettings(store,entry.projectId,{...entry,settings:entry.worker.manifest.settings})})}
  });
 }

@@ -1,7 +1,14 @@
 import {validateLocalRoute} from './dialogs-store.cjs';
-export function registerDialogHost({store,bind,selected,refresh,confirm}){
+import codex from './codex-route.cjs';
+export function registerDialogHost({store,bind,selected,refresh,confirm,codexAvailable=()=>false}){
  bind('localConnection',async(e,...args)=>{
-  if(args.length!==2)throw Error('INVALID_CONNECTION_REQUEST');const [project,request]=args;selected(project);const route=validateLocalRoute(request);
+  if(args.length!==2)throw Error('INVALID_CONNECTION_REQUEST');const [project,request]=args;selected(project);
+  if(request==='codex:subscription'){
+   if(!codexAvailable())throw Error('Подписочный Codex host отсутствует в этой сборке');
+   const answer=await confirm(e,{type:'question',title:'Codex · подписка',message:'Использовать Codex для новых диалогов этого проекта?',detail:project+' · '+codex.model+'\nПоручение и отдельно разрешённый выбранный текст передаются Codex. Подключение не выдаёт права на файлы.',buttons:['Отмена','Подключить Codex'],defaultId:0,cancelId:0});
+   selected(project);if(store.state().folder!==project)throw Error('STALE_PROJECT');if(answer.response!==1)return {cancelled:true};const result=store.addCodexConnection(project);refresh();return result;
+  }
+  const route=validateLocalRoute(request);
   const answer=await confirm(e,{type:'warning',title:'Локальное соединение · новый диалог',message:'Доверять точной локальной модели и origin?',detail:JSON.stringify({project,...route},null,2)+'\nТолько numeric 127.0.0.1 HTTP. Модель и origin сохраняются неизменно. Настройка по умолчанию относится только к НОВЫМ диалогам; старые Runs не меняются. Это не выдаёт tool-права.',buttons:['Отмена','Сохранить для новых диалогов'],defaultId:0,cancelId:0});
   selected(project);if(store.state().folder!==project)throw Error('STALE_PROJECT');if(answer.response!==1)return {cancelled:true};const result=store.addLocalConnection(project,route);refresh();return result;
  });
@@ -21,6 +28,7 @@ export function routeDialogSend({store,project,withRoute,send}){
   if(['origin','connectionId','route','baseURL'].some(k=>Object.hasOwn(req,k)))throw Error('INVALID_ROUTE_AUTHORITY');
   if(store.dialogState(folder).activeDialogId!==req.dialogId)throw Error('STALE_DIALOG');
   const route=store.dialogRoute(folder,req.dialogId);if(req.model!==route.model)throw Error('DIALOG_MODEL_MISMATCH');
+  if(codex.isCodex(route))return send(e,req);
   return withRoute(route,()=>send(e,req));
  };
 }

@@ -54,7 +54,20 @@ export function createArtifacts({projectId,getRun,getEvents,record,projectContex
   // published from a stale earlier read. Caller renders textContent only.
   const final=await files.readDerived({operation:'read_text',rootId:a.rootId,path:a.relativePath},a.lineage);check(final.sha256===a.sha256&&identity(a.path)===a.identity,'ARTIFACT_CHANGED');return memoryGuard(()=>({artifact:a,text:final.text}));
  }
- return Object.freeze({captureExtraction,register,exportExtraction,open,get});
+ async function compare({sourceRunIds},creatorRunId,files){
+  check(Array.isArray(sourceRunIds)&&sourceRunIds.length>=2&&sourceRunIds.length<=8&&new Set(sourceRunIds).size===sourceRunIds.length,'INVALID_INPUT');
+  const lineage=[],rows=new Map(),seen=new Set(),warnings=[];
+  for(const id of sourceRunIds){const {request,result:r}=extraction(id),s=projectContext().sources.find(x=>x.enabled&&x.root===request.rootId&&x.file===request.path);check(s,'SOURCE_REVOKED');check(!seen.has(s.id),'INVALID_INPUT');seen.add(s.id);
+   const n=lineage.length+1;lineage.push({sourceId:s.id,rootId:s.root,path:s.file,revision:r.revision,document:true,sourceRunId:id,status:r.status,completeness:r.completeness,truncated:r.truncated,warnings:r.warnings});warnings.push(...r.warnings.map(w=>({document:n,...w})));
+   for(const u of r.units){const key=u.text.normalize('NFC').trim();if(!key)continue;const values=rows.get(key)??[];values.push({document:n,location:u.source,text:u.text,...(u.formula!=null?{formula:u.formula,cached:u.cached}:{})});rows.set(key,values)}
+  }
+  const completeness=lineage.every(s=>s.completeness==='complete')?'complete':rows.size?'partial':'none',basis='Сопоставление извлечённых единиц по тексту (NFC, без крайних пробелов). Не семантический вывод. Отсутствие в извлечении не доказывает отсутствия в документе.';
+  const payload={basis,completeness,sources:lineage,warnings,comparison:Array.from(rows,([value,occurrences])=>({value,relation:new Set(occurrences.map(x=>x.document)).size>1?'совпадение':'только в одном извлечении',occurrences}))};
+  const text='# Сопоставление документов\n\n'+JSON.stringify(payload,null,2).split('\n').map(l=>'    '+l).join('\n')+'\n';check(Buffer.byteLength(text)<=MAX_BYTES,'ARTIFACT_LIMIT');
+  const name=`comparison-${creatorRunId}.md`;const saved=await files.createDerived({operation:'write_text',rootId:projectId,path:name,text,expectedRevision:null},lineage);
+  return register(creatorRunId,{...saved,rootId:projectId,relativePath:name},{lineage,basis,completeness,warnings,truncated:lineage.some(s=>s.truncated)});
+ }
+ return Object.freeze({captureExtraction,register,exportExtraction,compare,open,get});
 }
 // CSV authored in the plain Files editor is still data: parse RFC4180-style rows,
 // normalize quoting and escape every cell. Invalid/unbounded CSV is refused.

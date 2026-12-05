@@ -1,0 +1,20 @@
+// Stock temporary Firefox, fresh profile, WebDriver BiDi content-only.
+import fs from 'node:fs/promises';import path from 'node:path';import {spawn} from 'node:child_process';
+export async function firefoxSession({binary,profile}){
+ await fs.mkdir(profile,{recursive:true});
+ const prefs={'browser.shell.checkDefaultBrowser':false,'browser.startup.homepage':'about:blank','browser.startup.page':0,'browser.startup.homepage_override.mstone':'ignore','browser.newtabpage.enabled':false,'browser.newtabpage.activity-stream.feeds.telemetry':false,'browser.newtabpage.activity-stream.telemetry':false,'datareporting.healthreport.uploadEnabled':false,'datareporting.policy.dataSubmissionEnabled':false,'toolkit.telemetry.enabled':false,'toolkit.telemetry.unified':false,'app.update.auto':false,'app.normandy.enabled':false,'app.shield.optoutstudies.enabled':false,'security.enterprise_roots.enabled':false,'network.captive-portal-service.enabled':false,'network.connectivity-service.enabled':false,'network.prefetch-next':false,'network.dns.disablePrefetch':true,'browser.safebrowsing.downloads.enabled':false,'browser.safebrowsing.malware.enabled':false,'browser.safebrowsing.phishing.enabled':false,'services.settings.server':'http://127.0.0.1:1','browser.region.network.url':'','browser.search.region':'US'};
+ await fs.writeFile(path.join(profile,'user.js'),Object.entries(prefs).map(([k,v])=>`user_pref(${JSON.stringify(k)},${JSON.stringify(v)});`).join('\n'));
+ const child=spawn(binary,['--headless','--no-remote','--profile',profile,'--remote-debugging-port=0','about:blank'],{env:{HOME:process.env.HOME,PATH:'/usr/bin:/bin',TMPDIR:process.env.HOME+'/.hermes/cache/scratch',MOZ_CRASHREPORTER_DISABLE:'1'},stdio:['ignore','pipe','pipe']});
+ let log='',ws,id=0;const pending=new Map(),commands=[];
+ for(const stream of [child.stdout,child.stderr])stream.on('data',b=>log+=b.toString());
+ const wait=async(f,ms=20000)=>{const end=Date.now()+ms;while(Date.now()<end){const v=f();if(v)return v;if(child.exitCode!==null)throw Error('FIREFOX_EARLY_EXIT_'+child.exitCode);await new Promise(r=>setTimeout(r,25))}throw Error('FIREFOX_START_TIMEOUT')};
+ try{
+ const socket=await wait(()=>log.match(/WebDriver BiDi listening on (ws:\/\/[^\s]+)/)?.[1]);
+ ws=new WebSocket(socket.replace(/\/$/,'')+'/session');await new Promise((r,j)=>{ws.addEventListener('open',r,{once:true});ws.addEventListener('error',()=>j(Error('BIDI_CONNECT_FAILED')),{once:true})});
+ ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(!m.id)return;const p=pending.get(m.id);pending.delete(m.id);if(m.type==='error')p?.reject(Error((m.error??'BIDI_ERROR')+': '+String(m.message??'').replace(/https?:\/\/[^\s]+/g,'[URL]')));else p?.resolve(m.result)});
+ const send=(method,params={})=>{commands.push({method});return new Promise((resolve,reject)=>{const n=++id,t=setTimeout(()=>{pending.delete(n);reject(Error('BIDI_COMMAND_TIMEOUT_'+method))},30000);pending.set(n,{resolve:r=>{clearTimeout(t);resolve(r)},reject:e=>{clearTimeout(t);reject(e)}});ws.send(JSON.stringify({id:n,method,params}))})};
+ const session=await send('session.new',{capabilities:{alwaysMatch:{acceptInsecureCerts:false}}});
+ const {context}=await send('browsingContext.create',{type:'tab'});
+ return {child,session,commands,profile,send,context,log:()=>log,async navigate(url){return send('browsingContext.navigate',{context,url,wait:'complete'})},async evaluate(expression){const r=await send('script.evaluate',{expression,target:{context},awaitPromise:true});if(r.type==='exception')throw Error('BIDI_CONTENT_SCRIPT_EXCEPTION');return r.result},async screenshot(){return (await send('browsingContext.captureScreenshot',{context})).data},async close(){try{await send('session.end')}catch{}ws.close();if(child.exitCode===null){child.kill('SIGTERM');await Promise.race([new Promise(r=>child.once('exit',r)),new Promise(r=>setTimeout(r,4000))]);if(child.exitCode===null&&child.signalCode===null){child.kill('SIGKILL');await new Promise(r=>child.once('exit',r))}}return {pid:child.pid,exitCode:child.exitCode,signalCode:child.signalCode}}};
+ }catch(error){ws?.close();child.kill('SIGTERM');throw error}
+}

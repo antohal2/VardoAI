@@ -2,6 +2,7 @@ import {randomUUID,createHash} from 'node:crypto';
 import path from 'node:path';
 import policy from './policy.cjs';
 import {memoryTombstoned} from './memory-tombstones.mjs';
+import {assertNoEvidenceLineage,evidenceSnapshot} from './evidence-memory.mjs';
 const fail=code=>{throw Object.assign(Error(code),{code})};
 const uuid=s=>typeof s==='string'&&/^[a-f0-9-]{36}$/.test(s);
 const text=s=>typeof s==='string'&&!!s.trim()&&s.length<=16000;
@@ -28,6 +29,8 @@ export async function memoryModes({store,current,approve,readSource,agent,files}
  if(op==='rule'&&req.level==='source')source(req.sourceId);
  if(op==='candidate'&&req.sourceId!==null)source(req.sourceId);
  if(op==='candidate'&&req.targetId!==null&&target(req.targetId).revision!==req.targetRevision)fail('REVISION_CONFLICT');
+ if(op==='candidate'&&req.targetId!==null)assertNoEvidenceLineage(store,project,[{id:req.targetId,revision:req.targetRevision}]);
+ if(op==='candidate'&&agent){if(evidenceSnapshot(agent.evidence))fail('EVIDENCE_REPORT_REQUIRED');if(agent.evidence?.parents?.length)assertNoEvidenceLineage(store,project,agent.evidence.parents)}
  const original=op==='resolve'?candidate(req.id):null,sourceChecks=[];
  // Auto is opt-in via a separately consented persistent rule. Processing is
  // explicit (no watchers/scanners); Files permissions still apply to snapshots.
@@ -43,7 +46,13 @@ export async function memoryModes({store,current,approve,readSource,agent,files}
   if(expected!==undefined&&r.revision!==expected)fail('REVISION_CONFLICT');
   return {kind:'source',sourceId:id,root:s.root,path:s.file,sourceRevision:r.revision};
  }
- async function fresh(r,seen=new Set()){if(seen.has(r.id))fail('MEMORY_LINEAGE');seen.add(r.id);if(r.evidence.kind==='source')await snapshot(r.evidence.sourceId,r.evidence.sourceRevision);for(const p of r.evidence.parents??[]){const row=target(p.id);if(row.revision!==p.revision)fail('REVISION_CONFLICT');await fresh({...row,evidence:JSON.parse(row.evidence)},new Set(seen))}for(const p of db.prepare('select parent as id,revision from memory_edges where child=?').all(r.id)){const row=target(p.id);if(row.revision!==p.revision)fail('REVISION_CONFLICT');await fresh({...row,evidence:JSON.parse(row.evidence)},new Set(seen))}allowed(tool)}
+ async function fresh(r,seen=new Set(),done=new Set()){
+  if(seen.has(r.id))fail('MEMORY_LINEAGE');seen.add(r.id);const key=r.id+':'+r.revision;if(done.has(key))return;
+  if(evidenceSnapshot(r.evidence))fail('EVIDENCE_REPORT_REQUIRED');if(r.evidence.kind==='source')await snapshot(r.evidence.sourceId,r.evidence.sourceRevision);
+  const parents=[...(r.evidence.parents??[]),...(r.evidence.kind==='derived'?[{id:r.evidence.parent,revision:r.evidence.parentRevision}]:[]),...db.prepare('select parent as id,revision from memory_edges where child=?').all(r.id)];
+  for(const p of parents){const row=target(p.id);if(row.revision!==p.revision)fail('REVISION_CONFLICT');await fresh({...row,evidence:JSON.parse(row.evidence)},new Set(seen),done)}
+  allowed(tool);done.add(key);
+ }
  const bump=()=>store.bump(project,'contextEpoch');
  function publish(content,evidence,mode){
   const id=randomUUID(),now=Date.now();

@@ -3,10 +3,12 @@ import path from 'node:path';
 import policy from './policy.cjs';
 import {memoryModes} from './memory-modes.mjs';
 import {tombstoneMemory} from './memory-tombstones.mjs';
+import {createEvidenceMemory,evidenceSnapshot} from './evidence-memory.mjs';
 const fail=code=>{throw Object.assign(Error(code),{code})};
 const digest=text=>createHash('sha256').update(text).digest('hex');
 const uuid=s=>typeof s==='string'&&/^[a-f0-9-]{36}$/.test(s);
-export function createMemory({store,current,approve,readSource,files}){
+export function createMemory(options){
+ const {store,current,approve,readSource,files}=options,evidenceMemory=createEvidenceMemory(options);
  const db=store.db;
  const decode=r=>r?{...r,mode:r.acquisition??r.mode,evidence:JSON.parse(r.evidence)}:null;
  function get(project,id){const r=decode(db.prepare("select * from memory_records where id=? and status='active' and (project=? or scope='global')").get(id,project));if(!r)fail('MEMORY_SCOPE');return r}
@@ -15,6 +17,8 @@ export function createMemory({store,current,approve,readSource,files}){
  function bump(r){const projects=r.scope==='global'?db.prepare('select folder from projects').all().map(p=>p.folder):[r.project];for(const p of projects)store.bump(p,'contextEpoch')}
  async function execute(project,request){
   store.requireProject(project);
+  if(request?.operation==='captureEvidence')return evidenceMemory.capture(project,request);
+  if(request?.operation==='reportEvidence')return evidenceMemory.report(project,request);
   if(['settings','rule','candidate','candidates','resolve'].includes(request?.operation))return memoryModes({store,current,approve,readSource,files},project,request);
   const req=structuredClone(request),fields={create:'operation,scope,sourceId,text',search:'operation,query',edit:'id,operation,revision,text',delete:'id,operation,revision',derive:'id,operation,revision'};
   if(!req||Array.isArray(req)||!fields[req.operation]||Object.keys(req).sort().join()!==fields[req.operation])fail('INVALID_INPUT');
@@ -29,13 +33,17 @@ export function createMemory({store,current,approve,readSource,files}){
   if(original&&original.revision!==req.revision)fail('REVISION_CONFLICT');
   // A shared preference may be viewed anywhere, but only its owning project edits it.
   if(original&&original.project!==project)fail('MEMORY_SCOPE');
+  if(op==='edit'&&evidenceSnapshot(original?.evidence))fail('EVIDENCE_IMMUTABLE');
   const decisions=[];if(original)decisions.push(allowed(project,original,'memory_read'));
   const target=original??{scope:req.scope??'project'},tool=op==='search'?'memory_read':'memory_write';decisions.push(allowed(project,target,tool));
   if(op==='search')decisions.push(allowed(project,{scope:'global'},tool));
   if(decisions.includes('ask')&&(typeof approve!=='function'||(await approve(structuredClone({kind:'MemoryConsent',project,request:req,evidence:original?.evidence??null,revision:original?.revision??null,scope:target.scope,tool})))!==true))fail('APPROVAL_DENIED');
   guard();allowed(project,target,tool);
+  const proofs=[];
+  const withEvidence=use=>proofs.reduceRight((next,run)=>()=>run(next),use)();
   async function fresh(r,seen=new Set()){
    guard();allowed(project,r,'memory_read');if(seen.has(r.id))return;seen.add(r.id);
+   if(evidenceSnapshot(r.evidence))proofs.push(await evidenceMemory.prepare(project,r,{guard}));
    if(r.evidence.kind==='source'){
     const source=store.project(project).sources.find(s=>s.id===r.evidence.sourceId&&s.enabled),root=store.project(project).roots.find(x=>x.folder===source?.root&&x.enabled);
     if(!source||!root)fail('SOURCE_REVOKED');
@@ -44,13 +52,13 @@ export function createMemory({store,current,approve,readSource,files}){
     const snapshot=await readSource(project,source);guard();
     if(snapshot.revision!==r.evidence.sourceRevision)fail('REVISION_CONFLICT');
    }
-   for(const e of [...db.prepare('select parent,revision from memory_edges where child=?').all(r.id),...(r.evidence.parents??[]).map(p=>({parent:p.id,revision:p.revision}))]){const p=get(project,e.parent);if(p.revision!==e.revision)fail('REVISION_CONFLICT');await fresh(p,seen)}
+   for(const e of [...db.prepare('select parent,revision from memory_edges where child=?').all(r.id),...(r.evidence.parents??[]).map(p=>({parent:p.id,revision:p.revision})),...(r.evidence.kind==='derived'?[{parent:r.evidence.parent,revision:r.evidence.parentRevision}]:[])]){const p=get(project,e.parent);if(p.revision!==e.revision)fail('REVISION_CONFLICT');await fresh(p,seen)}
   }
   if(op==='search'){
    // Scope is a SQL constraint before FTS ranking, never a renderer-side filter.
    const tokens=req.query.match(/[\p{L}\p{N}_]+/gu)??[],query=tokens.map(t=>'"'+t+'"').join(' AND ');
    const rows=query?db.prepare("select r.* from memory_records r join memory_index i on i.id=r.id where memory_index match ? and r.status='active' and (r.project=? or r.scope='global') order by r.updated desc,r.id limit 50").all(query,project):db.prepare("select * from memory_records where status='active' and (project=? or scope='global') order by updated desc,id limit 50").all(project);
-   const out=[];for(const row of rows){const r=decode(row);try{await fresh(r);out.push(r.scope==='global'&&r.project!==project?{...r,project:null}:r)}catch(e){if(!['POLICY_DENIED','SOURCE_REVOKED','REVISION_CONFLICT','MEMORY_SCOPE'].includes(e.code))throw e}}guard();return out;
+   const out=[];for(const row of rows){const r=decode(row),count=proofs.length;try{await fresh(r);out.push(r.scope==='global'&&r.project!==project?{...r,project:null}:r)}catch(e){proofs.length=count;if(!['POLICY_DENIED','SOURCE_REVOKED','REVISION_CONFLICT','MEMORY_SCOPE','APPROVAL_DENIED','STALE_SOURCE'].includes(e.code)&&!e.code?.startsWith('EVIDENCE_'))throw e}}guard();return withEvidence(()=>out);
   }
   // Deletion reduces disclosure and must remain possible after source revocation.
   // It still requires exact revision, current scope and memory policy/consent.
@@ -64,7 +72,7 @@ export function createMemory({store,current,approve,readSource,files}){
    const snapshot=await readSource(project,source);evidence.sourceRevision=snapshot.revision;
   }
   guard();allowed(project,target,tool);
-  return store.transaction(()=>{
+  return withEvidence(()=>store.transaction(()=>{
    guard();const now=Date.now();
    if(op==='delete'){
     tombstoneMemory(db,original,now);invalidate(original.id);db.prepare("update memory_records set text='',status='deleted',revision=revision+1,updated=? where id=?").run(now,original.id);db.prepare('delete from memory_index where id=?').run(original.id);db.prepare('insert into memory_changes(id,revision,operation,at) values(?,?,?,?)').run(original.id,original.revision+1,op,now);bump(original);return {id:original.id,revision:original.revision+1,status:'deleted'};
@@ -75,7 +83,7 @@ export function createMemory({store,current,approve,readSource,files}){
    else db.prepare('insert into memory_records(id,project,scope,text,evidence,revision,mode,status,created,updated) values(?,?,?,?,?,?,?,?,?,?)').run(id,project,scope,text,JSON.stringify(evidence),revision,mode,'active',now,now);
    if(op==='derive')db.prepare('insert into memory_edges values(?,?,?)').run(original.id,id,original.revision);
    db.prepare('insert into memory_index(id,text) values(?,?)').run(id,text);db.prepare('insert into memory_changes(id,revision,operation,at) values(?,?,?,?)').run(id,revision,op,now);bump({project,scope});return get(project,id);
-  });
+  }));
  }
- return {execute};
+ return {execute,prepareEvidenceUse:evidenceMemory.prepareEvidenceUse};
 }
