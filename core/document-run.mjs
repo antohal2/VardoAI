@@ -6,7 +6,8 @@ import {createToolBroker} from './broker.mjs';
 import {makeRun} from './contracts.mjs';
 import {createFilesService,fail,MAX_BYTES,checkCancelled} from './files.mjs';
 import {connection,complete} from './lmstudio.mjs';
-export async function runDocument({folder,file,prompt,model,approve,signal,onEvent,runId=randomUUID(),currentEpochs=()=>({contextEpoch:1,capabilityEpoch:1}),initialEpochs,projectContext,policy,onContract=()=>{}}={}){
+import selection from './source-selection.cjs';
+export async function runDocument({folder,file,sourceSelection,prompt,model,approve,signal,onEvent,runId=randomUUID(),currentEpochs=()=>({contextEpoch:1,capabilityEpoch:1}),initialEpochs,projectContext,policy,onContract=()=>{}}={}){
  let broker,providerActive=false;
  const journal=m=>{const r=onContract(m);if(r&&typeof r.then==='function')throw fail('ASYNC_JOURNAL','Contract journal must be synchronous')};
  const emit=(type,fields={})=>{try{Promise.resolve(onEvent?.({type,runId,...fields})).catch(()=>{})}catch{}};
@@ -14,13 +15,13 @@ export async function runDocument({folder,file,prompt,model,approve,signal,onEve
   checkCancelled(signal);if(typeof prompt!=='string'||!prompt.trim()||prompt.length>32000||typeof approve!=='function'||typeof projectContext!=='function')throw fail('INVALID_INPUT','Explicit project, bounded task and consent required');
   const config=connection(model),snapshot=makeRun({runId,projectId:folder,model:config.id,...(initialEpochs??currentEpochs())});journal(snapshot);
   broker=createToolBroker({snapshot,currentEpochs,policy,signal,journal,approve:async preview=>{emit('waiting_approval',preview);return approve(preview)}});
-  let sourceId;
-  const selected=()=>{broker.fresh();const p=projectContext();if(p?.projectId!==folder||p.connection?.id!==config.id)throw fail('SCOPE_DENIED','Project or model binding changed');const s=p.sources.find(s=>s.project===folder&&s.root===folder&&s.file===file&&s.enabled&&(!sourceId||s.id===sourceId));if(!s||!p.roots.some(r=>r.project===folder&&r.folder===folder&&r.enabled))throw fail('SCOPE_DENIED','Selected document is not an enabled project source');return s};
+  let sourceId;const ref=sourceSelection?selection.validateSourceSelection(sourceSelection):null,sourceRoot=ref?.rootId??folder;
+  const selected=()=>{broker.fresh();const p=projectContext();if(p?.projectId!==folder||p.connection?.id!==config.id)throw fail('SCOPE_DENIED','Project or model binding changed');const s=ref?selection.resolveSourceSelection(p,file,ref).source:p.sources.find(s=>s.project===folder&&s.root===folder&&s.file===file&&s.enabled&&(!sourceId||s.id===sourceId));if(!s||!p.roots.some(r=>r.project===folder&&r.folder===sourceRoot&&r.enabled))throw fail('SCOPE_DENIED','Selected document is not an enabled project source');return s};
   sourceId=selected().id;
   const files=createFilesService({broker,projectId:folder,projectContext,signal});
-  const request={operation:'extract_document',rootId:folder,path:file,expectedRevision:null};
+  const request={operation:'extract_document',rootId:sourceRoot,path:file,expectedRevision:ref?.revision??null};
   const extracted=await files.execute(request);selected();
-  const lineage=[{sourceId,rootId:folder,path:file,revision:extracted.revision,document:true,readTool:'files_extract_document',completeness:extracted.completeness,status:extracted.status,truncated:extracted.truncated,warnings:extracted.warnings,units:extracted.units.map(u=>u.source)}];
+  const lineage=[{sourceId,rootId:sourceRoot,path:file,revision:extracted.revision,document:true,readTool:'files_extract_document',completeness:extracted.completeness,status:extracted.status,truncated:extracted.truncated,warnings:extracted.warnings,units:extracted.units.map(u=>u.source)}];
   const document={lineage,completeness:extracted.completeness,warnings:extracted.warnings,truncated:extracted.truncated,basis:'local model analysis of emitted supported units only; not proof the entire document was studied'};
   journal({kind:'ExtractionSnapshot',version:1,runId,projectId:folder,request,result:extracted,lineage});emit('document_extracted',{lineage});
   if(!extracted.units.length)throw fail('DOCUMENT_NO_CONTENT','No supported text units; no inference or analysis artifact created');

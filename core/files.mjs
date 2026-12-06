@@ -17,7 +17,7 @@ const same = (a,b) => a.dev === b.dev && a.ino === b.ino;
 
 // This is an application scope, NOT an OS sandbox. Sync dispatch intentionally
 // leaves no JS callback/await between final validation and filesystem open.
-export function scopedFiles(folder, file) {
+export function scopedFiles(folder, file, {outputFolder=folder}={}) {
   if (typeof folder !== 'string' || !path.isAbsolute(folder) || folder.includes('\0')) throw fail('SCOPE_DENIED','Absolute selected folder required');
   if (typeof file !== 'string' || !file || path.isAbsolute(file) || file.includes('\\') || file.includes('\0') || file.split('/').some(p => !p || p === '.' || p === '..')) throw fail('SCOPE_DENIED','File must be a plain relative path inside selected folder');
   if (!['.txt','.md','.markdown','.csv','.json','.log','.yaml','.yml'].includes(path.extname(file).toLowerCase())) throw fail('UNSUPPORTED_FILE','Only bounded UTF-8 text files are supported in this slice');
@@ -36,6 +36,7 @@ export function scopedFiles(folder, file) {
     });
   }
   ancestors.push(...directorySnapshot(path.dirname(source)));
+  if(outputFolder!==folder)ancestors.push(...directorySnapshot(outputFolder));
   function validate() {
     for (const saved of ancestors) {
       let now; try {now = fs.lstatSync(saved.path);} catch {throw fail('SCOPE_DENIED','Scope disappeared');}
@@ -82,7 +83,7 @@ export function scopedFiles(folder, file) {
     const current = readSource();
     if (!same(current.identity, snapshot.identity) || current.sha256 !== snapshot.sha256) throw fail('STALE_SOURCE','Source changed after read; a fresh run and approval are required');
     checkCancelled(signal); validate();
-    const destination = path.join(folder,name);
+    const destination = path.join(outputFolder,name);
     let fd;
     beforeCreate();
     try {
@@ -104,7 +105,7 @@ export function scopedFiles(folder, file) {
       }
       if (!saved.equals(expected) || created.size !== expected.length) throw new Error('Read-back mismatch');
       fs.closeSync(fd); fd = undefined;
-      const directory=fs.openSync(folder,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);
+      const directory=fs.openSync(outputFolder,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);
       try{fs.fsyncSync(directory)}finally{fs.closeSync(directory)}
       return {path:destination, markdown, fileIdentity:`${created.dev}:${created.ino}`};
     } catch (e) {
@@ -182,7 +183,7 @@ export function createFilesService({broker,projectId,projectContext,signal,docum
      const source=snapshot(),parsed=await parseDocument({base64:source.base64,format,signal,helper:documentHelper});
      // Do not publish a result for a revoked, replaced or modified source.
      guard();const after=snapshot();if(after.identity!==source.identity||after.sha256!==source.sha256)throw fail('STALE_SOURCE','Selected source changed while parsing; retry explicitly');guard();
-     return {...parsed,path:resource,sha256:source.sha256,revision:source.revision,units:parsed.units.map(unit=>({...unit,source:{...unit.source,locator:resource,rootId:request.rootId,path:request.path,revision:source.revision}}))};
+     return {...parsed,path:resource,identity:source.identity,sha256:source.sha256,revision:source.revision,units:parsed.units.map(unit=>({...unit,source:{...unit.source,locator:resource,rootId:request.rootId,path:request.path,revision:source.revision}}))};
     });
    }
    if(request.operation==='read_text'||request.operation==='write_text'||request.operation==='move'){

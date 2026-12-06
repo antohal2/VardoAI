@@ -169,7 +169,7 @@
      if(!array(fresh.projects).includes(target.projectId))throw Error('Проект больше недоступен.');await api.select(target.projectId);await refresh();fresh=await getState();if(fresh.folder!==target.projectId)throw Error('Выбор проекта не подтверждён Core.');
     }
     if(!validateTarget(fresh,target))throw Error('Объект изменился или больше недоступен. Обновите Core.');
-    if(target.source){const expected=root.Stage4Shell.transferSource(fresh,target);if(snapshot.folder!==expected.project||snapshot.dialogState?.activeDialogId!==expected.dialog)throw Error('Диалог изменился. Источник не добавлен.');const saved=await api.draftUpdate(expected.project,expected.dialog,expected.request);if(!saved?.ok)throw Error('Черновик изменился. Его источник не заменён.');await refresh();fresh=await getState();root.Stage4Shell.transferSource(fresh,target);if(fresh.dialogState.activeDialogId!==expected.dialog||fresh.draft.file!==expected.request.patch.file)throw Error('Источник не подтверждён в текущем диалоге.');}
+    if(target.source){const expected=root.Stage4Shell.transferSource(fresh,target);if(snapshot.folder!==expected.project||snapshot.dialogState?.activeDialogId!==expected.dialog)throw Error('Диалог изменился. Источник не добавлен.');const saved=await api.draftUpdate(expected.project,expected.dialog,expected.request);if(!saved?.ok)throw Error('Черновик изменился. Его источник не заменён.');await refresh();fresh=await getState();root.Stage4Shell.transferSource(fresh,target);if(fresh.dialogState.activeDialogId!==expected.dialog||fresh.draft.file!==expected.request.patch.file||JSON.stringify(fresh.draft.source)!==JSON.stringify(expected.request.patch.source))throw Error('Источник не подтверждён в текущем диалоге.');}
     if(root.Stage4Shell&&root.Stage4Shell.scope(snapshot)!==root.Stage4Shell.scope(fresh))clearHistoryScope();snapshot=fresh;
     if(context?.returnTo?.view==='wizard'){returnWizard=true;openSettings(CONTROLS[target.route]||target.focus);return;}
     setRoute(target,{focus:true,remember:context?.remember!==false});
@@ -199,6 +199,7 @@
    // The actual draft schema selects ONE project-root file, not all project
    // sources. A model label/default is not the active dialog's connection ID.
    const context={projectId:snapshot.folder,dialogId:snapshot.dialogState?.activeDialogId,file:$('file').value,modelFamily:$('modelFamily').value};
+   if(snapshot.draft?.source)throw Error('Точная привязка файла остаётся в чате. Для задачи выберите источники в форме задачи явно.');
    const priorDialog=array(snapshot.dialogState?.dialogs).find(d=>d.id===context.dialogId),priorSources=sources(snapshot).filter(s=>s.root===context.projectId&&s.file===context.file);
    context.connectionId=priorDialog?.connectionId;context.sourceId=priorSources.length===1?priorSources[0].id:null;
    await beforeNavigate();const fresh=await getState();if(!validateTarget(fresh,{route:'tasks',projectId:context.projectId,draftText:draft})||!context.dialogId||fresh.dialogState?.activeDialogId!==context.dialogId||fresh.draft?.prompt!==draft||fresh.draft?.file!==context.file||$('prompt').value!==draft||$('file').value!==context.file)throw Error('Контекст сообщения или черновик изменился. Черновик чата сохранён.');

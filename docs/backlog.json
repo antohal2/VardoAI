@@ -4,6 +4,16 @@
   "timezone": "Asia/Novosibirsk",
   "target_project": "/Users/apetrenko/dev/VardoAI",
   "implementation_status": "PASS_LOCAL",
+  "ui_v09_source_selection": {
+    "status": "PASS_LOCAL",
+    "asar_sha256": "9205b9876f2946361c2b67d7b8f46e98cce23320b504062dc29e07daeeb31369",
+    "verification": "LM Studio и подписочный Codex live, exact-source readback; B052–B054; B040 parity; QA39 LM slice + separate subscription parity; QA40 installed-copy; QA05 suite 1349/1349 без пропусков; shell smoke PASS",
+    "scope": "S06 → S02: явный выбранный источник второго разрешённого корня; отдельное улучшение после MVP",
+    "base_commit": "02b4f2dff1f7edd32cc4445f17702bee263d0948",
+    "report": "docs/reports/S06_S02_SELECTED_SOURCE.md",
+    "evidence": "/Users/apetrenko/VardoAI-QA-evidence/s06-s02-PdMdt3",
+    "changes_mvp_gates": false
+  },
   "core_lm_preview": {
     "date": "2026-12-03",
     "report": "docs/reports/HERMES_CODEX_CORE_LM_PREVIEW_2026-12-03_5wwhIB.md",

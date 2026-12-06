@@ -48,5 +48,5 @@ test('Core transport loss hides cached content and mutation transport loss never
  const g=fixture(state(),{route:'files'});await g.click('new-file');await g.input('new-path','uncertain.md');await g.input('new-text','keep text');g.handlers.files=async()=>{throw Error('IPC lost after dispatch')};await g.click('create');await g.click('create');assert.equal(g.calls.filter(x=>x.name==='files').length,1);assert.equal(g.key('new-text').value,'keep text');assert.match(g.text(),/Исход записи неизвестен/);
 });
 test('passing a file to chat transfers reference only, explicitly without launching',async()=>{
- const f=fixture(state(),{route:'files'});await f.click('list');await f.click('file-0');await f.click('attach');assert.deepEqual(f.calls.at(-1),{name:'navigate',target:{route:'chat',projectId:project,source:{rootId:project,path:'original.md',revision:'b'.repeat(64)},launch:false}});assert.equal(f.calls.filter(x=>x.name==='files').length,2);
+ const f=fixture(state(),{route:'files'});await f.click('list');await f.click('file-0');await f.click('attach');assert.deepEqual(f.calls.at(-1),{name:'navigate',target:{route:'chat',projectId:project,source:{rootId:project,path:'original.md',revision:'b'.repeat(64),sourceId:ids.source,identity:'1:2:26:1:0:1:0'},launch:false}});assert.equal(f.calls.filter(x=>x.name==='files').length,2);
 });

@@ -84,3 +84,5 @@ body.compact #mainCard button{min-height:var(--height-small)}
 /* Give a reviewed checkpoint room before the composer; never hide the draft. */
 body:not(.compact) #mainCard:has(#requestView:not([hidden])) #conversation{min-height:min(65vh,26rem)}
 @media(max-width:620px){.inspector-body{overflow:visible}}
+#draftSourceBinding{font-size:12px;line-height:1.4;white-space:normal;overflow-wrap:anywhere;max-height:8rem;overflow:auto;margin:0 0 6px}
+#clearDraftSource{font-size:12px;margin:0 0 8px}

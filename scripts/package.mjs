@@ -23,6 +23,7 @@ try {
  const helper=path.join(stage,'core','files-helper');
  await fs.copyFile('core/stage4-file-compare.mjs',path.join(stage,'core','stage4-file-compare.mjs'));
  await fs.copyFile('core/codex-selected-source.mjs',path.join(stage,'core','codex-selected-source.mjs'));
+ for(const name of ['selected-source.mjs','source-selection.cjs'])await fs.copyFile(path.join('core',name),path.join(stage,'core',name));
  await fs.copyFile('core/evidence-memory.mjs',path.join(stage,'core','evidence-memory.mjs'));
  await fs.mkdir(path.join(stage,'spikes/codex-prod'),{recursive:true});
  for(const name of ['connect-proxy.mjs','tls-gate.mjs'])await fs.copyFile(path.join('spikes/codex-prod',name),path.join(stage,'spikes/codex-prod',name));

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {randomUUID,createHash} from 'node:crypto';
 import bindings from './bindings.cjs';
+import {pinSelectedSource} from './selected-source.mjs';
 import {createToolBroker} from './broker.mjs';
 import {makeRun,validate} from './contracts.mjs';
 import {scopedFiles,createFilesService,fail,checkCancelled,MAX_BYTES} from './files.mjs';
@@ -12,7 +13,7 @@ export const PROPOSAL_CREATED='Создана предложенная реда�
 // A proposal never owns write access to the original. Reads are actual, bounded
 // extractions made once; subsequent model rounds use only those immutable bytes.
 // Live identity/permission checks intentionally do NOT require old content hashes.
-export async function runProposal({folder,file,prompt,model,approve,signal,onEvent,runId=randomUUID(),currentEpochs=()=>({contextEpoch:1,capabilityEpoch:1}),initialEpochs,projectContext,policy,onContract=()=>{},destination,skillContext=()=>[]}={}){
+export async function runProposal({folder,file,sourceSelection,prompt,model,approve,signal,onEvent,runId=randomUUID(),currentEpochs=()=>({contextEpoch:1,capabilityEpoch:1}),initialEpochs,projectContext,policy,onContract=()=>{},destination,skillContext=()=>[]}={}){
  let broker,providerActive=false,seq=0;
  const journal=m=>{const r=onContract(m);if(r&&typeof r.then==='function')throw fail('ASYNC_JOURNAL','Synchronous durable journal required')};
  const emit=(type,fields={})=>{try{Promise.resolve(onEvent?.(Object.freeze({type,runId,seq:++seq,at:new Date().toISOString(),...fields}))).catch(()=>{})}catch{}};
@@ -21,10 +22,11 @@ export async function runProposal({folder,file,prompt,model,approve,signal,onEve
   if(typeof prompt!=='string'||!prompt.trim()||prompt.length>32000||typeof approve!=='function'||typeof projectContext!=='function')throw fail('INVALID_INPUT','Bound project, bounded prompt and trusted approval required');
   const config=connection(model),run=makeRun({runId,projectId:folder,model:config.id,...(initialEpochs??currentEpochs())});journal(run);
   broker=createToolBroker({snapshot:run,currentEpochs,policy,signal,journal,approve:async preview=>{emit('waiting_approval',preview);return approve(preview)}});
-  const project=structuredClone(projectContext());
+  const lease=sourceSelection?pinSelectedSource({projectId:folder,file,source:sourceSelection,projectContext,signal}):null;
+  const project=structuredClone(lease?lease.context():projectContext());
   if(project?.projectId!==folder)throw fail('SCOPE_DENIED','Project binding mismatch');
   if(project.connection?.id!==config.id)throw fail('MODEL_REQUIRED','Explicit project connection required');
-  const selected=project.sources.find(s=>s.project===folder&&s.enabled&&s.root===folder&&s.file===file);
+  const selected=project.sources.find(s=>s.project===folder&&s.enabled&&s.root===(lease?.rootId??folder)&&s.file===file);
   if(!selected)throw fail('SCOPE_DENIED','Selected source is not enabled for project');
   const stem=path.basename(file,path.extname(file)).replace(/[^\p{L}\p{N}_-]/gu,'-').slice(0,60)||'source';
   const name=destination??`${stem}-proposal-${runId}.md`;
@@ -32,7 +34,7 @@ export async function runProposal({folder,file,prompt,model,approve,signal,onEve
   const skillData=JSON.stringify(skillContext());if(Buffer.byteLength(skillData)>140000)throw fail('SKILL_LIMIT','Skill context too large');
   const snapshots=[];
   function fresh(){
-   broker.fresh();if(JSON.stringify(skillContext())!==skillData)throw fail('STALE_SKILL','Skill context changed');const now=projectContext();
+   broker.fresh();lease?.fresh();if(JSON.stringify(skillContext())!==skillData)throw fail('STALE_SKILL','Skill context changed');const now=projectContext();
    if(now?.projectId!==folder||now.connection?.id!==config.id)throw fail('SCOPE_DENIED','Project/connection binding changed');
    for(const saved of snapshots){
     const source=now.sources.find(s=>s.id===saved.sourceId&&s.project===folder&&s.root===saved.root&&s.file===saved.path&&s.enabled);
@@ -47,7 +49,7 @@ export async function runProposal({folder,file,prompt,model,approve,signal,onEve
    if(source.project!==folder||!source.enabled)continue;const root=project.roots.find(r=>r.project===folder&&r.folder===source.root&&r.enabled);if(!root)continue;
    bindings.verifyRoot(root);const sourcePath=bindings.sourcePath(root,source.file);if(fs.realpathSync.native(sourcePath)!==sourcePath)throw fail('SCOPE_DENIED','Non-canonical source spelling denied');
    const parents=[];let parent=path.dirname(sourcePath);while(parent.startsWith(root.folder)){const st=fs.lstatSync(parent);parents.push({path:parent,dev:String(st.dev),ino:String(st.ino)});if(parent===root.folder)break;parent=path.dirname(parent)}
-   const read=await broker.execute('files_read',{path:source.file},sourcePath,()=>{fresh();return scopedFiles(root.folder,source.file).read(signal,true)},{purpose:'Read immutable source snapshot for proposed edition'});
+   const read=await broker.execute('files_read',{path:source.file},sourcePath,()=>{fresh();return lease?lease.read():scopedFiles(root.folder,source.file).read(signal,true)},{purpose:'Read immutable source snapshot for proposed edition'});
    snapshots.push(Object.freeze({sourceId:source.id,root:root.folder,path:source.file,sourcePath,text:read.text,sha256:read.sha256,dev:String(read.identity.dev),ino:String(read.identity.ino),parents:Object.freeze(parents)}));
   }
   fresh();const source=snapshots.find(s=>s.sourceId===selected.id);if(!source)throw fail('SCOPE_DENIED','Selected snapshot unavailable');

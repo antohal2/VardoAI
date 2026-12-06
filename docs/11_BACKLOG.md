@@ -1,5 +1,7 @@
 # Backlog для Hermes
 
+**После MVP · S06 → S02, второй разрешённый корень:** PASS_LOCAL. [Точный selector, матрица двух реальных AI, доказательства и воспроизведение](reports/S06_S02_SELECTED_SOURCE.md). На candidate-03 прошли LM Studio и подписочный Codex, B052–B054, B040 parity, QA39 LM-срез с отдельной подписочной parity, QA40 installed-copy, полный QA05-enabled suite 1349/1349 без пропусков и shell smoke. Отдельное улучшение на базе `02b4f2d`; историческую приёмку MVP и неповторённые lifecycle gates не пересматривает.
+
 Текущие статусы сверены с машиночитаемым backlog. Для B006 см. [контракты v1](B006_CONTRACTS.md) и [фактическую трассу](reports/B006_TRACE.json). Машиночитаемая версия — [backlog.json](backlog.json).
 
 Актуальная [матрица оставшихся Core/LM-сценариев и следующий шаг B042](reports/HERMES_CODEX_MARKER_FOUR_S60FdQ.md#7-матрица-corelm-mvp).

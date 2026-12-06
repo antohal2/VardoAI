@@ -6,6 +6,7 @@ import http from 'node:http';
 import {createHash} from 'node:crypto';
 import {nativeHarness} from './native-harness.mjs';
 import {Store} from '../desktop/store.cjs';
+import selection from '../core/source-selection.cjs';
 const native=nativeHarness({runtime:true});after(native.cleanup);
 const {run}=await import(native.runURL);
 const sha=s=>createHash('sha256').update(s).digest('hex');
@@ -36,3 +37,9 @@ test('explicit allow does not ask and receipt journal failure after real effect 
 test('read deny prevents actual extraction and transport',()=>fixture(async({folder,store,invoke,bodies})=>{store.setPolicy(folder,{project:folder,scope:'project',resource:'',tool:'files_read',decision:'deny'});await assert.rejects(invoke(),{code:'POLICY_DENIED'});assert.equal(bodies.length,0)}));
 test('concurrent writer during snapshot extraction is not accepted as a stable snapshot',()=>fixture(async({source,invoke,bodies})=>{const read=fs.readSync;let changed=false;fs.readSync=function(...args){const n=read.apply(this,args);if(!changed&&Buffer.isBuffer(args[1])&&args[1].subarray(0,n).includes('OLD_SNAPSHOT_731975')){changed=true;fs.writeFileSync(source,'READ_RACE_EXTERNAL')}return n};try{await assert.rejects(invoke(),{code:'STALE_SOURCE'});assert.equal(bodies.length,0);assert.equal(fs.readFileSync(source,'utf8'),'READ_RACE_EXTERNAL')}finally{fs.readSync=read}}));
 test('source revocation after first provider response prevents tool-result round',()=>fixture(async({store,folder,invoke,bodies})=>{await assert.rejects(invoke({onEvent:e=>{if(e.type==='tool_succeeded')store.revokeSource(folder,store.project(folder).sources[0].id)}}),{code:'STALE_EPOCH'});assert.equal(bodies.length,1)}));
+for(const deny of [false,true])test('explicit second-root proposal preserves exact snapshot and '+(deny?'denies before transport':'excludes primary neighbor'),()=>fixture(async({folder,source,original,store,invoke,bodies})=>{
+ const root=path.join(folder,'second'),target=path.join(root,'brief.txt');fs.mkdirSync(root);fs.writeFileSync(target,'SECOND_ROOT_PROPOSAL');store.addRoot(folder,root);const registered=store.addSource(folder,root,'brief.txt');
+ const sourceSelection={version:1,projectId:folder,rootId:root,sourceId:registered.id,path:'brief.txt',revision:sha('SECOND_ROOT_PROPOSAL'),identity:selection.identity(fs.statSync(target,{bigint:true}))};
+ if(deny){await assert.rejects(invoke({sourceSelection,policy:()=>({mode:'confirm',rules:[]}),approve:()=>false}),{code:'APPROVAL_DENIED'});assert.equal(bodies.length,0)}else{const out=await invoke({sourceSelection});assert.equal(bodies.length,2);assert.ok(bodies.every(b=>JSON.stringify(b).includes('SECOND_ROOT_PROPOSAL')&&!JSON.stringify(b).includes(original.trim())));assert.equal(out.proposal.sourcePath,target);assert.equal(out.proposal.sourceBindingId,registered.id);assert.equal(out.proposal.sourceHash,sourceSelection.revision);assert.equal(path.dirname(out.path),folder)}
+ assert.equal(fs.readFileSync(source,'utf8'),original);assert.equal(fs.readFileSync(target,'utf8'),'SECOND_ROOT_PROPOSAL');
+}));

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';import vm from 'node:vm';import {createRequire} from 'node:module';
 const summary=createRequire(import.meta.url)('../desktop/result-summary.js');
 const source=fs.readFileSync(new URL('../desktop/ui.js',import.meta.url),'utf8');
-class Element{constructor(){this.value='';this.checked=false;this.children=[];this.dataset={};this.textContent='';this.disabled=false;this.hidden=false;this.id=''}replaceChildren(...nodes){this.children=nodes;if(nodes[0]?.value!==undefined)this.value=nodes[0].value}append(...nodes){this.children.push(...nodes)}setAttribute(name,value){this[name]=value}querySelectorAll(){return []}focus(){this.focused=true}scrollIntoView(){this.scrolled=true}}
+class Element{constructor(){this.value='';this.checked=false;this.children=[];this.dataset={};this.textContent='';this.disabled=false;this.hidden=false;this.id=''}replaceChildren(...nodes){this.children=nodes;if(nodes[0]?.value!==undefined)this.value=nodes[0].value}append(...nodes){this.children.push(...nodes)}after(...nodes){this.siblings=(this.siblings??[]).concat(nodes)}setAttribute(name,value){this[name]=value}querySelectorAll(){return []}focus(){this.focused=true}scrollIntoView(){this.scrolled=true}}
 async function renderer(){
  const elements=new Map(),get=id=>{if(!elements.has(id)){const e=new Element();e.id=id;elements.set(id,e)}return elements.get(id)},run={id:'origin',prompt:'original task',status:'Завершено',result:'/result.md',artifacts:[{id:'artifact',format:'md'}]};
  const state={folder:'/synthetic',project:{roots:[],sources:[]},projects:['/synthetic'],artifactEpochs:{context:1},queue:{limit:1,running:0,jobs:[]},policy:{rules:[]},dialogState:{dialogs:[],connections:[]},runs:[run],dialogRuns:[run]};
