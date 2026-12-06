@@ -76,7 +76,7 @@ export function createProjectTasks({store,queue,changed=()=>{},clock=Date.now,ge
   const live=jobs.get(runId);if(live)live.ac=ac;
   try{
    guard();lease=queue.create({id:runId,signal:ac.signal,resources:[{key:'task:'+a.taskId,mode:'exclusive'},...(codex.isCodex(a.snapshot.route)?[{key:'codex:subscription',mode:'exclusive'}]:[])],check:guard});await lease.enter();guard();
-   store.db.prepare("update task_dispatches set state='running',startedAt=? where id=?").run(a.created,runId);store.update(runId,'Выполняется');changed();
+   store.db.prepare("update task_dispatches set state='running',startedAt=? where id=?").run(a.snapshot.event?a.snapshot.event.deadline-14400000:a.created,runId);store.update(runId,'Выполняется');changed();
    watch=setInterval(()=>{try{guard()}catch(error){interruption=error;ac.abort()}},50);watch.unref?.();
    const occurrence=store.db.prepare('select * from task_dispatches where id=?').get(runId);
    const result=await e.execute({schedule:e.schedule,occurrence,epochs:a.snapshot.epochs,signal:ac.signal,beforeDispatch:guard});setOutcome(runId,result);
@@ -87,18 +87,24 @@ export function createProjectTasks({store,queue,changed=()=>{},clock=Date.now,ge
    store.update(runId,unknown?'Нужна проверка результата':['CANCELLED','STALE_SCOPE','SOURCE_REVOKED','DEADLINE_EXPIRED'].includes(code)?'Остановлено':['POLICY_DENIED','APPROVAL_DENIED'].includes(code)?'Отклонено':'Ошибка',code);store.record(runId,'task:failed',JSON.stringify({code}));
   }finally{clearInterval(watch);lease?.close();jobs.delete(runId);changed()}
  }
- function start(project,request){
+ function start(project,request,event){
   if(stopped)throw fail('CANCELLED');
   if(!exact(request,'id,previousRunId,revision')||!uuid(request.id)||!Number.isSafeInteger(request.revision)||request.revision<1||request.previousRunId!==null&&!uuid(request.previousRunId))throw fail('INVALID_TASK_START');
   const task=store.task(project,request.id),previous=store.taskAttempts(project,task.id).find(a=>a.previousRunId===request.previousRunId);
   // An old Start packet is a lookup only. Revocation/changed prerequisites must
   // not turn a duplicate packet into another attempt (or provider request).
-  if(previous)return {taskId:task.id,runId:previous.runId,reused:true};
+  if(previous){if(event)throw fail('EVENT_CONCURRENT_TASK_SKIP');return {taskId:task.id,runId:previous.runId,reused:true}}
   if(task.revision!==request.revision)throw fail('STALE_TASK_REVISION');
   if(store.newWorkPaused?.())throw fail('NEW_WORK_PAUSED');
   const resolved=selection(project,task,{starting:true});
-  const snapshot={version:1,projectId:project,taskId:task.id,taskRevision:task.revision,prompt:task.prompt,sourceIds:[...task.sourceIds],...resolved,epochs:{...store.epochs(project)}};
-  const claimed=store.claimTaskRun(project,request,snapshot,time());
+  const snapshot={version:1,projectId:project,taskId:task.id,taskRevision:task.revision,prompt:task.prompt,sourceIds:[...task.sourceIds],...resolved,epochs:{...store.epochs(project)},...(event?{event:{...event}}:{})};
+  const claimed=store.claimTaskRun(project,request,snapshot,time(),(runId,reused)=>{
+   if(!event)return;
+   if(reused)throw fail('EVENT_CONCURRENT_TASK_SKIP');
+   const changed=store.db.prepare("update managed_event_deliveries set state='claimed',runId=? where id=? and projectId=? and ruleId=? and ruleRevision=? and state='pending' and runId is null").run(runId,event.deliveryId,project,event.ruleId,event.ruleRevision);
+   if(changed.changes!==1)throw fail('EVENT_ALREADY_CLAIMED');
+   store.record(runId,'event:binding',JSON.stringify(event));
+  });
   if(!claimed.reused){engine(claimed.runId);const live={ac:null,promise:null};jobs.set(claimed.runId,live);live.promise=Promise.resolve().then(()=>execute(claimed.runId));changed()}
   return claimed;
  }
@@ -114,7 +120,16 @@ export function createProjectTasks({store,queue,changed=()=>{},clock=Date.now,ge
   const promise=engine(row.occurrenceId).background.respond(project,request);responses.add(promise);promise.then(()=>responses.delete(promise),()=>responses.delete(promise));return promise;
  }
  const settled=async()=>{while(jobs.size||responses.size)await Promise.allSettled([...jobs.values()].map(j=>j.promise).concat([...responses]))};
- return Object.freeze({create,update,start,cancel,respond,inspect,approvals,list:project=>store.taskDefinitions(project).map(view),ownsCheckpoint:id=>!!store.db.prepare('select 1 from task_checkpoints where id=?').get(id),ownsRun:(project,id)=>!!store.db.prepare('select 1 from task_attempts where projectId=? and runId=?').get(project,id),
+ return Object.freeze({create,update,start,cancel,respond,inspect,approvals,
+  // Host-only: no event identity is accepted by taskStart IPC.
+  startEvent(project,request,event){
+   const d=store.db.prepare('select * from managed_event_deliveries where id=? and projectId=?').get(event.deliveryId,project);
+   if(!d)throw fail('EVENT_BINDING_INVALID');if(d.runId)return {runId:d.runId,reused:true};
+   if(d.state!=='pending')throw fail('EVENT_ALREADY_CLAIMED');
+   const previousRunId=store.taskAttempts(project,request.id).at(-1)?.runId??null;
+   return start(project,{...request,previousRunId},event);
+  },
+  list:project=>store.taskDefinitions(project).map(view),ownsCheckpoint:id=>!!store.db.prepare('select 1 from task_checkpoints where id=?').get(id),ownsRun:(project,id)=>!!store.db.prepare('select 1 from task_attempts where projectId=? and runId=?').get(project,id),
   cancelRun(project,runId){const row=store.db.prepare('select taskId from task_attempts where projectId=? and runId=?').get(project,runId);return row?cancel(project,{id:row.taskId,runId}).cancelled:false},
   settled,async stop(){stopped=true;for(const e of engines.values())e.background.stop();for(const live of jobs.values())live.ac?.abort();await settled()}
  });

@@ -15,11 +15,11 @@ import {createToolBroker} from '../core/broker.mjs';
 import {createFilesService} from '../core/files.mjs';
 import {makeRun} from '../core/contracts.mjs';
 const fail=code=>Object.assign(Error(code),{code});
-export function registerHubs({store,scheduler,bind,selected,refresh,isQuitting,review,windowFor,main,userData,mcp,skills,installer,artifactsFor,privacy,getCodexStatus,observeCatalogue=()=>false}){
+export function registerHubs({store,scheduler,bind,selected,refresh,isQuitting,review,windowFor,main,userData,mcp,skills,installer,artifactsFor,privacy,getCodexStatus,observeCatalogue=()=>false,onManagedCommitted}){
  const project=()=>store.db.prepare('select folder from selection where id=1').get()?.folder??null;
  const live=p=>{selected(p);if(project()!==p||isQuitting())throw fail('STALE_PROJECT')};
  let owner=project(),epochKey=owner?JSON.stringify(store.epochs(owner)):null,generation=0,route=false,routeRevision=0;
- const documents=createStage4Documents({store}),improve=createStage4Improve({store,currentProject:project,changed:refresh});
+ const documents=createStage4Documents({store,onManagedCommitted}),improve=createStage4Improve({store,currentProject:project,changed:refresh});
  registerStage4Improve({bind,service:improve,currentProject:project,selected:live});
  registerStage4Extensions({bind,selected:live,service:createStage4Extensions({store,installer,managedRoot:path.join(userData,'managed-modules'),skills,mcp,currentProject:project,isQuitting})});
  const connections=createStage4Connections({store,selectedProject:project,scopeVersion:()=>generation,guard:(p,r)=>privacy.guard(p,r),getCodexStatus:()=>getCodexStatus(),review:(e,v)=>review(windowFor(e),'Маршрут AI',JSON.stringify(v,null,2)),changed:refresh});

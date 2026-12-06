@@ -7,7 +7,7 @@ const page=pathToFileURL(path.join(__dirname,'index.html')).href;
 let runNavigation,mcpOAuth,appearanceHealth,hubs,stage4Secrets,privacy,gateIPC,retentionTimer,quickAccess;
 let drafts;
 function submitDraft(send){return async(e,req)=>{try{return await drafts.submit(req?.folder,req?.dialogId,req?.prompt,async()=>{refresh();return send(e,req)})}finally{refresh()}}}
-let projectTasks,projectTaskHost;
+let projectTasks,projectTaskHost,managedEvents;
 let store,main,panel,tray,installedModels,textModule,terminalModule,mcp,skills,moduleInstaller,moduleUI,moduleInstalling=false,scheduler,backgroundLifecycle,backgroundApproval,filesResources,fileResource,shortcut=false,quitting=false,shutdownComplete=false;
 const composerReturn=require('./composer-return.cjs').createComposerReturn({context:()=>{const project=store?.state().folder;return {project,dialog:project?store.dialogState(project).activeDialogId:null}}});
 const nativeAnswers=new WeakMap();
@@ -300,11 +300,15 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   app.once('will-quit',()=>{void codexHost.close()});
   const {registerHubs}=await import('./stage4-host.mjs');
   const stageReview=async(w,title,detail,signal)=>{const a=await approval(w,{type:'question',title,message:title,detail,buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal});return a.response===1&&!quitting&&!w.isDestroyed()&&!signal?.aborted};
-  hubs=registerHubs({store,scheduler,bind,selected,refresh,isQuitting:()=>quitting,review:stageReview,windowFor:e=>BrowserWindow.fromWebContents(e.sender),main,userData:app.getPath('userData'),installer:moduleInstaller,mcp,skills,artifactsFor,privacy,observeCatalogue:appearanceHealth.observeCatalogue,getCodexStatus:()=>({available:codexHost.available(),authenticated:codexHost.isAuthenticated()})});
+  hubs=registerHubs({store,scheduler,bind,selected,refresh,isQuitting:()=>quitting,review:stageReview,windowFor:e=>BrowserWindow.fromWebContents(e.sender),main,userData:app.getPath('userData'),installer:moduleInstaller,mcp,skills,artifactsFor,privacy,observeCatalogue:appearanceHealth.observeCatalogue,getCodexStatus:()=>({available:codexHost.available(),authenticated:codexHost.isAuthenticated()}),onManagedCommitted:()=>managedEvents?.notify()});
   bind('checkAI',async(_,...args)=>{if(args.length>1||args.length&&(!Number.isSafeInteger(args[0])||args[0]<1))throw Error('INVALID_INPUT');const p=store.state().folder;const s=await appearanceHealth.snapshot({folder:p,dialogState:p?store.dialogState(p):null},{probe:true,expectedRevision:args[0]});refresh();return s.aiStatus});
   const {createProjectTasks,registerProjectTasks}=await import('./project-tasks.mjs');
   projectTasks=createProjectTasks({store,queue:scheduler.queue,changed:refresh,getCodexService:p=>p?privacy.codexFor(p,codexHost):codexHost});
   projectTaskHost=registerProjectTasks({service:projectTasks,bind,selected,currentProject:()=>store.state().folder,refresh,dialog,windowFor:e=>BrowserWindow.fromWebContents(e.sender),isQuitting:()=>quitting});
+  const {createManagedEvents,registerManagedEvents}=await import('./managed-events.mjs');
+  managedEvents=createManagedEvents({store,tasks:projectTasks,changed:refresh,getCodexService:()=>codexHost,guardRoute:privacy.guard});
+  registerManagedEvents({bind,service:managedEvents,selected,review:(e,v)=>stageReview(BrowserWindow.fromWebContents(e.sender),'Событийное правило · сохранить и включить',JSON.stringify(v,null,2)),isQuitting:()=>quitting});
+  app.on('before-quit',()=>managedEvents.stop());
   registerDialogHost({store,bind,selected,refresh,guardRoute:privacy.guard,reviewDefault:async(e,p,id)=>{const view=hubs.connections.snapshot(p);if(view.defaultId===id)return {ok:true};await hubs.connections.request(e,{operation:'default',projectId:p,connectionId:id,key:view.key});return {ok:true}},codexAvailable:codexHost.available,confirm:(e,options)=>approval(BrowserWindow.fromWebContents(e.sender),options)});
   bind('send',submitDraft(routeDialogSend({store,project:()=>scheduler.project(),withRoute:withLocalLMRoute,send:async(e,req)=>{
    const folder=scheduler.project();

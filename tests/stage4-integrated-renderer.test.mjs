@@ -21,6 +21,7 @@ function install(){
  case 'improve':if(op==='list')return {ok:true,result:{projectId:s.folder,diagnostics:{},proposals:[],history:[],executionAvailable:false}};break;
  case 'knowledge':if(op==='list'&&window.holdList)return await new Promise(resolve=>window.releaseList=()=>resolve({collections:[{id:'late',name:'PRIVATE_LATE_COLLECTION'}]}));if(op==='list')return {collections:[]};if(op==='draft')return {attachments:[]};break;
  case 'automationStatus':return {projectId:s.folder,scenarios:[]};case 'automationHistory':return [];
+ case 'eventStatus':return {projectId:s.folder,rules:[],tasks:[],connections:[]};case 'eventHistory':return [];
  case 'focusRun':s.backgroundOpen={projectId:s.folder,runId:a};return;
  case 'artifact':return {ok:true,artifact:s.runs[0].artifacts[0],epochs:s.artifactEpochs,text:'Synthetic result.'};
  case 'files':if(op==='read_text')return await new Promise(resolve=>window.releaseFile=()=>resolve({ok:true,text:'OLD_PRIVATE_BYTES',revision:'old'}));break;
@@ -36,7 +37,7 @@ test('renderer: real routes, scope, B040 entries and resolved VDS tokens',{skip:
  await t.test('all destinations from ordinary navigation and indexed palette; no implicit actions',async()=>{
  for(const id of Object.keys(routes)){if(id==='recovery'){await page.locator('#openSettings').click();await page.locator('[data-settings-route="recovery"]').click();}else await show(id);const view=page.locator(`[data-stage4-route="${id}"]`);await view.waitFor();assert.ok(await view.locator('h1,h2').count(),id);assert.doesNotMatch(await view.innerText(),/Специализированное представление не загружено|Не удалось открыть представление/);}
  await page.keyboard.press('Control+k');for(const [id,title] of Object.entries(routes)){await page.locator('#shellSearch').fill(title);assert.ok(await page.locator('#shellSearchResults [role=option] strong').allTextContents().then(xs=>xs.includes(title)),id);}await page.keyboard.press('Enter');await page.locator('[data-stage4-route="recovery"]').waitFor();
- const calls=await page.evaluate(()=>requests);const passive={recoveryRoute:[null],recovery:['list'],knowledge:['list','draft'],privacy:['list','cancel'],secrets:['list'],automationHistory:[null],automationStatus:[null],improve:['list']};assert.deepEqual(calls.filter(([k,o])=>!passive[k]?.includes(o)),[]);assert.ok(await page.evaluate(()=>[...native].every(([id,[n,c,h]])=>document.getElementById(id)===n&&n.onclick===c&&n.onchange===h)));
+ const calls=await page.evaluate(()=>requests);const passive={recoveryRoute:[null],recovery:['list'],knowledge:['list','draft'],privacy:['list','cancel'],secrets:['list'],automationHistory:[null],automationStatus:[null],eventStatus:[null],eventHistory:[null],improve:['list']};assert.deepEqual(calls.filter(([k,o])=>!passive[k]?.includes(o)),[]);assert.ok(await page.evaluate(()=>[...native].every(([id,[n,c,h]])=>document.getElementById(id)===n&&n.onclick===c&&n.onchange===h)));
  });
  await t.test('960/1280 light/dark: loading AND settled knowledge text; dark docs on first frame',async()=>{
  for(const width of [960,1280]){await page.setViewportSize({width,height:820});for(const theme of ['light','dark']){

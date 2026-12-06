@@ -20,12 +20,12 @@ const methods={
  taskAttempts(project,id){this.task(project,id);return this.db.prepare('select * from task_attempts where projectId=? and taskId=? order by created,rowid').all(project,id).map(r=>({...r,snapshot:JSON.parse(r.snapshot)}))},
  // Build/pin before this transaction, then atomically compare the exact Task
  // revision and previous Run cursor and insert both the real Run and its binding.
- claimTaskRun(project,request,snapshot,now=Date.now()){
+ claimTaskRun(project,request,snapshot,now=Date.now(),onClaim=()=>{}){
   if(!exact(request,'id,previousRunId,revision')||!uuid(request.id)||!Number.isSafeInteger(request.revision)||request.revision<1||request.previousRunId!==null&&!uuid(request.previousRunId))throw fail('INVALID_TASK_START');
   return this.transaction(()=>{
    const task=this.task(project,request.id),attempts=this.taskAttempts(project,task.id);
    const existing=attempts.find(a=>a.previousRunId===request.previousRunId);
-   if(existing)return {taskId:task.id,runId:existing.runId,reused:true};
+   if(existing){onClaim(existing.runId,true);return {taskId:task.id,runId:existing.runId,reused:true}}
    if(task.revision!==request.revision)throw fail('STALE_TASK_REVISION');
    const previous=attempts.at(-1);if((previous?.runId??null)!==request.previousRunId)throw fail('STALE_TASK_ATTEMPT');
    const rows=attempts.map(a=>this.db.prepare('select status from runs where id=?').get(a.runId));
@@ -35,8 +35,9 @@ const methods={
    const runId=this.begin(snapshot.prompt,snapshot.route.model,snapshot.sources[0].file,project);
    this.update(runId,'В очереди');
    this.db.prepare('insert into task_attempts values(?,?,?,?,?,?,?)').run(runId,task.id,project,request.previousRunId,task.revision,JSON.stringify(snapshot),now);
-   this.db.prepare("insert into task_dispatches values(?,?,?,?,?,?,?,'queued','',?,NULL)").run(runId,runId,project,task.revision,now,now+14400000,runId,JSON.stringify(snapshot.epochs));
+   this.db.prepare("insert into task_dispatches values(?,?,?,?,?,?,?,'queued','',?,NULL)").run(runId,runId,project,task.revision,now,snapshot.event?.deadline??now+14400000,runId,JSON.stringify(snapshot.epochs));
    this.record(runId,'task:binding',JSON.stringify({taskId:task.id,taskRevision:task.revision,previousRunId:request.previousRunId,route:snapshot.route,sourceIds:snapshot.sourceIds}));
+   onClaim(runId);
    return {taskId:task.id,runId,reused:false};
   });
  }

@@ -3,6 +3,7 @@ import {createBackgroundApproval} from '../core/background-approval.mjs';
 import {createBackgroundLMExecutor} from '../core/background-lm.mjs';
 import {createScheduledCodex} from './background-codex.mjs';
 import codex from './codex-route.cjs';
+import {assertManagedEventAttempt} from './managed-events.mjs';
 const fail=code=>Object.assign(Error(code),{code});
 // Trusted, per-attempt compatibility adapter for the unchanged B040 engines.
 // This is NOT a schedule: timer definitions, cursors, occurrences, lifecycle
@@ -23,6 +24,7 @@ export function createTaskExecution({store,attempt,queue,clock,changed,getCodexS
   return Object.fromEntries(['get','all','run'].map(method=>[method,(...args)=>statement[method](...args,...(scoped?[runId]:[]))]));
  }};
  function routeFresh(){
+  assertManagedEventAttempt(store,attempt,clock);
   const live=store.dialogState(projectId).connections.find(c=>c.connectionId===s.route.connectionId);
   if(!live||!isDeepStrictEqual({...live},s.route))throw fail('TASK_ROUTE_CHANGED');
  }
@@ -36,7 +38,7 @@ export function createTaskExecution({store,attempt,queue,clock,changed,getCodexS
   epochs:p=>{facade.requireProject(p);routeFresh();return store.epochs(p)},
   policy:p=>store.policy(p),transaction:fn=>store.transaction(fn),record:(id,type,detail)=>{
    if(type==='artifact:Artifact'){
-    const artifact=JSON.parse(detail);artifact.basis='Manual project Task result from verified UTF-8 sources (B040 executor)';detail=JSON.stringify(artifact);
+    const artifact=JSON.parse(detail);artifact.basis=s.event?'Managed receipt event → pinned project Task from independently authorized UTF-8 source (B040 executor)':'Manual project Task result from verified UTF-8 sources (B040 executor)';detail=JSON.stringify(artifact);
    }
    return store.record(id,type,detail);
   },update:(...args)=>store.update(...args)

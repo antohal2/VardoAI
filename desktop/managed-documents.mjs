@@ -8,7 +8,7 @@ import {effectivePermission} from '../core/broker.mjs';
 import {fail} from '../core/files.mjs';
 const sha=x=>createHash('sha256').update(x).digest('hex'),json=JSON.stringify;
 const check=(x,c)=>{if(!x)throw fail(c,c)};
-export function createManagedDocuments({store,clock,context,rawDoc,version,draft,drafts,writeDraft,metadata}){
+export function createManagedDocuments({store,clock,context,rawDoc,version,draft,drafts,writeDraft,metadata,onCommitted=()=>{}}){
  const db=store.db;
  db.exec(`CREATE TABLE IF NOT EXISTS stage4_managed_text(version TEXT PRIMARY KEY,document TEXT NOT NULL,project TEXT NOT NULL,text TEXT NOT NULL,receipt TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS stage4_managed_commands(project TEXT NOT NULL,id TEXT NOT NULL,digest TEXT NOT NULL,document TEXT NOT NULL,version TEXT NOT NULL,PRIMARY KEY(project,id));`);
@@ -85,13 +85,19 @@ export function createManagedDocuments({store,clock,context,rawDoc,version,draft
    if(d){check(rawDoc(p,d.id)?.headVersionId===parent.id,'VERSION_CONFLICT');const latest=draft(p,d,dr.id);check(latest.revision===dr.revision&&latest.text===body&&latest.baseVersionId===parent.id&&['editing','conflict'].includes(latest.state),'DRAFT_CONFLICT');}
   };
   guard();store.record(runId,'managed:Action',json({...exact,actionDigest}));
-  const accepted=await approve(Object.freeze({...exact,actionDigest,kind:'ManagedDocumentAction',purpose:parent?'Применить редакцию к управляемому документу':'Создать управляемый документ во внутреннем хранилище',boundary:'Обычные файлы и опубликованные копии не изменяются. AI не вызывается.',before,after:body}));
+  const eventType=parent?'managed_version':'managed_created';
+  const eventRules=()=>db.prepare("select 1 from sqlite_schema where type='table' and name='managed_event_rules'").get()?db.prepare('select id,revision from managed_event_rules where projectId=? and type=? and enabled=1 order by id').all(p,eventType):[];
+  const reviewedRules=Object.freeze(eventRules().map(Object.freeze));
+  const boundary='Обычные файлы и опубликованные копии не изменяются. Само сохранение локальное, без AI. '+(reviewedRules.length?'После успешного сохранения событие может запустить отдельно включённый сценарий S09 с его выбранным источником и маршрутом. Его чтение, передача AI и запись подчиняются независимым правам и согласиям. Текст, черновик и история этого документа не передаются событием.':'Подходящих включённых событийных правил нет: AI этим действием не вызывается.');
+  const accepted=await approve(Object.freeze({...exact,actionDigest,kind:'ManagedDocumentAction',purpose:parent?'Применить редакцию к управляемому документу':'Создать управляемый документ во внутреннем хранилище',boundary,eventRules:reviewedRules,before,after:body}));
   if(accepted!==true){store.record(runId,'managed:Denied',json({...exact,actionDigest}));throw fail('APPROVAL_DENIED','Managed document change was not approved')}
   guard();
+  check(json(eventRules())===json(reviewedRules),'EVENT_RULES_CHANGED');
   const v={id:versionId,documentId:base.id,projectId:p,ordinal:(parent?.ordinal??0)+1,parentVersionId:parent?.id??null,creatorRunId:runId,storage:'sqlite-v1',sha256:sha(body),created:clock()};
   const receipt={kind:'ManagedDocumentReceipt',version:1,receiptId:randomUUID(),runId,projectId:p,documentId:base.id,versionId,parentVersionId:v.parentVersionId,baseSHA256:parent?.sha256??null,sha256:v.sha256,commandId,actionDigest,outcome:'succeeded',created:clock()};
   store.transaction(()=>{
    guard();
+   check(json(eventRules())===json(reviewedRules),'EVENT_RULES_CHANGED');
    check(!db.prepare('select 1 from stage4_managed_commands where project=? and id=?').get(p,commandId),'REQUEST_CONFLICT');
    db.prepare('insert into stage4_document_versions values(?,?,?,?,?)').run(v.id,base.id,p,v.ordinal,json(v));
    db.prepare('insert into stage4_managed_text values(?,?,?,?,?)').run(v.id,base.id,p,body,json(receipt));
@@ -103,6 +109,8 @@ export function createManagedDocuments({store,clock,context,rawDoc,version,draft
    store.record(runId,'managed:Receipt',json(receipt));
    check(db.prepare("update runs set status='Завершено',result=? where id=? and folder=?").run('Управляемый документ · версия '+v.ordinal,runId,p).changes===1,'DOCUMENT_RUN_SCOPE');
   });
+  // Wakeup only: receipt/outbox have committed; notification is not authority.
+  try{onCommitted()}catch{}
   return result(p,rawDoc(p,base.id),v);
  }
  return {access,execute};

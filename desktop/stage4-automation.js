@@ -14,6 +14,10 @@
   const doc=container.ownerDocument,api=helpers.api||window.vardo;
   let snapshot=initial,project=null,dead=false,generation=0,scope=0,status=null,history=[],loadError='',notice='',loading=false;
   const drafts=new Map(),busy=new Set();
+  const shell=container,heading=doc.createElement('h1'),eventContainer=doc.createElement('section');
+  heading.textContent='Автоматизация';container=doc.createElement('section');
+  shell.replaceChildren(heading,eventContainer,container);shell.className='stage4-automation';
+  const eventUI=window.ManagedEvents?.mount(eventContainer,initial,helpers);
   const array=x=>Array.isArray(x)?x:[];
   const el=(tag,text,key)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=text;if(key)n.setAttribute('data-automation-key',key);return n};
   const valid=bound=>!dead&&project===bound&&snapshot?.folder===bound;
@@ -56,7 +60,7 @@
    if(dead)return;
    const focused=container.contains(doc.activeElement)?doc.activeElement?.getAttribute('data-automation-key'):null;
    container.replaceChildren();container.className='stage4-automation';
-   container.append(el('h1','Автоматизация'),el('p','Ограниченный сценарий: разрешённые UTF-8 источники → выбранная модель → отдельный Markdown. Время, зона, модель, инструменты и допуск задаются в существующей форме расписания.'));
+   container.append(el('h2','Расписания и пробуждение'),el('p','Ограниченный сценарий: разрешённые UTF-8 источники → выбранная модель → отдельный Markdown. Время, зона, модель, инструменты и допуск задаются в существующей форме расписания.'));
    container.append(el('p','«Только пробуждение» проверяет наступивший срок, а не запускает работу при каждом wake. «Таймер + пробуждение» также проверяет каждые 30 секунд. Приложение должно работать. Включение не выдаёт tool-права и не включает Login Item.'));
    const bound=project;
    if(!bound){container.append(el('p','Выберите проект'));return}
@@ -91,12 +95,13 @@
   }
   function update(state){
    if(dead)return;const next=state?.folder||null;snapshot=state;
+   eventUI?.update(state);
    if(project!==next){++scope;project=next;drafts.clear();busy.clear();status=null;history=[];notice='';loadError='';++generation}
    if(!available()){++generation;status=null;history=[];loading=false;draw();return}
    draw();void reload();
   }
   update(initial);
-  return {update,destroy(){dead=true;++generation;drafts.clear();history=[];status=null;container.replaceChildren()}};
+  return {update,destroy(){dead=true;++generation;eventUI?.destroy();drafts.clear();history=[];status=null;shell.replaceChildren()}};
  }
  window.Stage4Automation=Object.freeze({mount});
 })();

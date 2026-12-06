@@ -40,7 +40,7 @@ export function migrateStage4Documents(db){
  CREATE INDEX IF NOT EXISTS stage4_documents_project ON stage4_documents(project);
  CREATE INDEX IF NOT EXISTS stage4_document_drafts_document ON stage4_document_drafts(project,document);`);
 }
-export function createStage4Documents({store,clock=()=>Date.now()}){
+export function createStage4Documents({store,clock=()=>Date.now(),onManagedCommitted}){
  const db=store.db;migrateStage4Documents(db);
  // A process death between native publication and metadata commit is not a
  // clean failure. Recover its durable intent before permitting another write.
@@ -90,7 +90,7 @@ export function createStage4Documents({store,clock=()=>Date.now()}){
   });
  }
  const proof=(p,draftVersion)=>{permitted(p,draftVersion.source);for(const s of draftVersion.lineage??[])permitted(p,s)};
- const managed=createManagedDocuments({store,clock,context,rawDoc,version,draft,drafts,writeDraft,metadata});
+ const managed=createManagedDocuments({store,clock,context,rawDoc,version,draft,drafts,writeDraft,metadata,onCommitted:onManagedCommitted});
  async function execute(p,input,io={}){
   const r=validateStage4DocRequest(input);context(p);
   if(r.operation==='list')return {ok:true,documents:list(p)};

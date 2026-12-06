@@ -1,5 +1,7 @@
 # M0 — целевой Mac, 2 декабря 2026
 
+**После MVP, B058, 6 декабря 2026:** [два локальных receipt-события S09](B058_MANAGED_EVENTS.md), PASS_LOCAL по B058-ACCEPTED.txt на финальном ASAR `be3dd2b6a4ada2f344feb38351bee13f555944e2849c03a5153dacbe799f4181`. Packaged fixture обоих типов, live LM, layout/smoke, SQLite/wire/readback; QA05 suite 1429 PASS без отказов/пропусков. Оператор подтвердил B040 обоих реальных AI/12 файлов, B041 и S09 AppKit, QA40 live/restart; QA39 только LM-срез, не полный QA39. B055 остаётся BLOCKED. Историческая приёмка MVP и исходная v0.9 не изменены. Commit/remote SHA — внешняя PUBLISHED.txt; посткоммитный suite оператора отдельно. Предыдущие записи ниже сохраняют собственную дату и область.
+
 **Актуализация B003, 5 декабря 2026:** подписочный ход и QA-04 приняты на закреплённом `parity-02`, а не на прежнем app-server spike. См. [ADR-002](../adr/002_CODEX_EXECUTION.md) и [общий отчёт](B040_FINAL_RU.md). Старые наблюдения ниже сохраняют собственную дату и область.
 
 

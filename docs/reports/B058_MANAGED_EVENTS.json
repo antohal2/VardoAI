@@ -1,0 +1,505 @@
+{
+  "schema": "b058-managed-events-report-v1",
+  "status": "PASS_LOCAL",
+  "description": "Два локальных события от успешной managed:Receipt, приняты оператором на точном финальном ASAR",
+  "base_commit": "40dbc6e28b4649cb76ef56dde3bf3715a4e3b49d",
+  "evidence_root": "/Users/apetrenko/VardoAI-QA-evidence/b058-PHHxW7",
+  "app": "/Users/apetrenko/VardoAI-QA-evidence/b058-PHHxW7/package-final/VardoAI-darwin-arm64/VardoAI.app",
+  "asar_sha256": "be3dd2b6a4ada2f344feb38351bee13f555944e2849c03a5153dacbe799f4181",
+  "scope": {
+    "types": [
+      "managed_created",
+      "managed_version"
+    ],
+    "authority": "Успешная атомарная B041 receipt, не renderer/watcher/timer",
+    "scenario": "Закреплённый одноисточниковый S05 Task через прежний Core/B040",
+    "event_document_context": false,
+    "fallback": false,
+    "closed_app_execution": "NOT_PROMISED",
+    "B055": "BLOCKED, не зависимость",
+    "ordinary_files": "Отдельная редакция, не событие",
+    "subscription_B058_live": "NOT_RUN; Core fixture отдельно от принятой операторской B040 parity"
+  },
+  "verification": {
+    "qa05_full_suite": {
+      "tests": 1429,
+      "passed": 1429,
+      "failed": 0,
+      "skipped": 0,
+      "log": "full-suite-final-02.log"
+    },
+    "focused": {
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "log": "focused-final.log"
+    },
+    "packaged_fixture": {
+      "status": "PASS",
+      "checks": 15,
+      "report": "fixture-final/report.json",
+      "model": "local HTTP fixture, not live inference",
+      "events": 8,
+      "deliveries": 7,
+      "attempts": 5,
+      "outputs": 2,
+      "posts": 5,
+      "successful_posts": 4
+    },
+    "packaged_live": {
+      "status": "PASS",
+      "checks": 6,
+      "report": "live-final/report.json",
+      "provider": "LM Studio",
+      "attempts": 1,
+      "outputs": 1,
+      "posts": 2
+    },
+    "layout": {
+      "status": "PASS",
+      "rows": 8,
+      "report": "layout-final-02/report.json",
+      "native_bounds": [
+        "960x640",
+        "640x520"
+      ],
+      "zoom": [
+        1,
+        1.5
+      ],
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "measurement": "whole form/elements/glyph Ranges and ancestor clips; native PNG; getMinimumSize=0,0 is not a measured window size"
+    },
+    "saved_readback": {
+      "status": "PASS_SAVED_EVIDENCE",
+      "report": "readback-final.json",
+      "negative_controls": 8,
+      "positive_controls": 1,
+      "controls_report": "readback-controls-final.json",
+      "new_provider_requests": 0
+    },
+    "packaged_smoke": {
+      "status": "PASS",
+      "log": "smoke-final.log"
+    },
+    "runtime_source_match": "runtime-source-readback.json",
+    "input": "Playwright DOM/IPC; synthetic picker/native consent/clock; Electron Tab; SIGKILL own process; not physical AppKit",
+    "handoff": "GUI-FREE.txt; operator owns GUI; APP.txt/ASAR.txt are one-line operator format",
+    "operator_regressions": {
+      "B040": {
+        "status": "PASS_LOCAL",
+        "providers": [
+          "LM Studio",
+          "subscription Codex"
+        ],
+        "parity_scenarios": 6,
+        "physical_files": 12,
+        "report": "b040-disk.json",
+        "scope": "Прежняя принятая область B040, не новая универсальная матрица"
+      },
+      "B041": {
+        "status": "PASS",
+        "cases": 10,
+        "managed_versions": 4,
+        "provider_posts": 0,
+        "report": "b041-readback.json",
+        "appkit": "b041-appkit/report.json",
+        "scope": "managed only; обычный оригинал неизменён"
+      },
+      "S09_native": {
+        "status": "PASS",
+        "report": "native-rule-review/report.json",
+        "input": "process-local AppKit Escape, not physical keyboard",
+        "unchanged_rules_deliveries_attempts_runs": true,
+        "posts": 0
+      },
+      "QA39": {
+        "status": "VERIFIED_CAPTURE_NOT_FULL_QA39",
+        "scope": "LM-срез; Codex отдельно в B040",
+        "interactive": 9,
+        "scheduled": 1,
+        "posts": 17,
+        "report": "qa39-readback.json"
+      },
+      "QA40": {
+        "status": "PASS",
+        "mode": "live",
+        "runs": 2,
+        "posts": 4,
+        "module_calls": 2,
+        "idle_restart_rows_unchanged": true,
+        "report": "qa40-readback.json"
+      },
+      "saved_verification": "hermes-operator-readback.json"
+    },
+    "acceptance": {
+      "status": "PASS_LOCAL",
+      "at": "2026-12-06T21:15:20+07:00",
+      "report": "B058-ACCEPTED.txt",
+      "sha256": "d2093b3eff4571f6ab6c089e8ff8a84f6e873ded31be8f883d4c189a7e8db086"
+    },
+    "publication": "AUTHORIZED; exact commit and remote SHA recorded in external PUBLISHED.txt",
+    "postcommit_suite": "Отдельный прогон оператора на HEAD после коммита; не приписывается precommit suite",
+    "remaining": []
+  },
+  "saved_readback": {
+    "status": "PASS_SAVED_EVIDENCE",
+    "newProviderRequests": 0,
+    "archiveSHA256": "be3dd2b6a4ada2f344feb38351bee13f555944e2849c03a5153dacbe799f4181",
+    "lanes": [
+      {
+        "lane": "fixture-final",
+        "status": "PASS_SAVED_EVIDENCE",
+        "sqliteSHA256": "834314a6c466aff5c3b743b53ea908e419c9c6d1153f06f860b5b5091460d1b3",
+        "reportSHA256": "1982c77c09e1806b653930e3251b3c187d5189817e582f1057a59c375a4608cd",
+        "eventCount": 8,
+        "deliveryCount": 7,
+        "attemptCount": 5,
+        "posts": 5,
+        "successfulPosts": 4,
+        "outputs": [
+          {
+            "runId": "811d6a3c-8dd8-4cb2-a8a1-36cdaf9ddbf2",
+            "output": "/Users/apetrenko/VardoAI-QA-evidence/b058-PHHxW7/fixture-final/Project-A/source-result-811d6a3c-8dd8-4cb2-a8a1-36cdaf9ddbf2.md",
+            "sha256": "73ed7c555860964fde8341c5eec6637483a44f34bc74d225b28a8277c876ab13",
+            "writeReceipt": "9dd87475-f6cd-4031-bcbd-bd2d97a97fc9",
+            "modelCallId": "b058-read",
+            "successfulReadReceipts": 5,
+            "requestSHA256": [
+              "a06265a2bb1d8c39860aa2fdd23204ab6338ecf9bf42517aa82c9c3fd2fdb960",
+              "c5f85f60281186190c3de3390f6e8a91776b1434ffa687dd751e615ec534abef"
+            ]
+          },
+          {
+            "runId": "edb5fcf6-ad46-41e0-8aac-ffc058b6f7fe",
+            "output": "/Users/apetrenko/VardoAI-QA-evidence/b058-PHHxW7/fixture-final/Project-A/source-result-edb5fcf6-ad46-41e0-8aac-ffc058b6f7fe.md",
+            "sha256": "73ed7c555860964fde8341c5eec6637483a44f34bc74d225b28a8277c876ab13",
+            "writeReceipt": "3cfa820b-4b3d-475e-be6e-4874faa67786",
+            "modelCallId": "b058-read",
+            "successfulReadReceipts": 5,
+            "requestSHA256": [
+              "a06265a2bb1d8c39860aa2fdd23204ab6338ecf9bf42517aa82c9c3fd2fdb960",
+              "c5f85f60281186190c3de3390f6e8a91776b1434ffa687dd751e615ec534abef"
+            ]
+          }
+        ],
+        "deliveries": [
+          {
+            "id": "0d09d81e-accd-401a-9bf2-644226022131:43d8118e-4716-4e9d-bb98-d64cd150d66d",
+            "receiptId": "0d09d81e-accd-401a-9bf2-644226022131",
+            "ruleId": "43d8118e-4716-4e9d-bb98-d64cd150d66d",
+            "ruleRevision": 1,
+            "projectId": "/Users/apetrenko/VardoAI-QA-evidence/b058-PHHxW7/fixture-final/Project-A",
+            "state": "claimed",
+            "reason": "",
+            "runId": "dd892f5d-8a1b-4e12-9f9a-46fa76fed60c"
+          },
+          {
+            "id": "1e06fd49-da3c-4d05-82fa-56131c02bc96:43d8118e-4716-4e9d-bb98-d64cd150d66d",
+            "receiptId": "1e06fd49-da3c-4d05-82fa-56131c02bc96",
+            "ruleId": "43d8118e-4716-4e9d-bb98-d64cd150d66d",
+            "ruleRevision": 2,
+            "projectId": "/Users/apetrenko/VardoAI-QA-evidence/b058-PHHxW7/fixture-final/Project-A",
+            "state": "claimed",
+            "reason": "",
+            "runId": "9d2167d0-3576-44a9-8226-3b87b40640c5"
+          },
+          {
+            "id": "52e21d60-19db-4a9e-8f80-2bd3f4bd3560:43d8118e-4716-4e9d-bb98-d64cd150d66d",
+            "receiptId": "52e21d60-19db-4a9e-8f80-2bd3f4bd3560",
+            "ruleId": "43d8118e-4716-4e9d-bb98-d64cd150d66d",
+            "ruleRevision": 1,
+            "projectId": "/Users/apetrenko/VardoAI-QA-evidence/b058-PHHxW7/fixture-final/Project-A",
+            "state": "skipped",
+            "reason": "STALE_EVENT_CONFIGURATION",
+            "runId": null
+          },
+          {
+            "id": "bbe94e6d-a76a-4ad4-9d48-1b037b93e224:8368de34-3a3b-449a-915e-765b4dd734f0",
+            "receiptId": "bbe94e6d-a76a-4ad4-9d48-1b037b93e224",
+            "ruleId": "8368de34-3a3b-449a-915e-765b4dd734f0",
+            "ruleRevision": 2,
+            "projectId": "/Users/apetrenko/VardoAI-QA-evidence/b058-PHHxW7/fixture-final/Project-A",
+            "state": "skipped",
+            "reason": "RULE_DISABLED",
+            "runId": null
+          },
+          {
+            "id": "c2dd9fd5-df0f-417e-8057-1fae712f5bd4:8368de34-3a3b-449a-915e-765b4dd734f0",
+            "receiptId": "c2dd9fd5-df0f-417e-8057-1fae712f5bd4",
+            "ruleId": "8368de34-3a3b-449a-915e-765b4dd734f0",
+            "ruleRevision": 1,
+            "projectId": "/Users/apetrenko/VardoAI-QA-evidence/b058-PHHxW7/fixture-final/Project-A",
+            "state": "claimed",
+            "reason": "",
+            "runId": "811d6a3c-8dd8-4cb2-a8a1-36cdaf9ddbf2"
+          },
+          {
+            "id": "dd1d6519-d5c0-4264-b7a1-37eefc9109a8:43d8118e-4716-4e9d-bb98-d64cd150d66d",
+            "receiptId": "dd1d6519-d5c0-4264-b7a1-37eefc9109a8",
+            "ruleId": "43d8118e-4716-4e9d-bb98-d64cd150d66d",
+            "ruleRevision": 1,
+            "projectId": "/Users/apetrenko/VardoAI-QA-evidence/b058-PHHxW7/fixture-final/Project-A",
+            "state": "claimed",
+            "reason": "",
+            "runId": "dc75c822-cfb1-4bfc-b2a2-fbee6ed86e83"
+          },
+          {
+            "id": "e9398d9e-f534-499b-a762-bd246eadf593:43d8118e-4716-4e9d-bb98-d64cd150d66d",
+            "receiptId": "e9398d9e-f534-499b-a762-bd246eadf593",
+            "ruleId": "43d8118e-4716-4e9d-bb98-d64cd150d66d",
+            "ruleRevision": 1,
+            "projectId": "/Users/apetrenko/VardoAI-QA-evidence/b058-PHHxW7/fixture-final/Project-A",
+            "state": "claimed",
+            "reason": "",
+            "runId": "edb5fcf6-ad46-41e0-8aac-ffc058b6f7fe"
+          }
+        ]
+      },
+      {
+        "lane": "live-final",
+        "status": "PASS_SAVED_EVIDENCE",
+        "sqliteSHA256": "660ae45674c9a67375ba7cac45b642ea9b6f2e0fe917091366061e169afd3aee",
+        "reportSHA256": "4097af8e397efe9f30a4df265e263cf8a7adfa9b2d2b3cf38b8fad2f6fc1423e",
+        "eventCount": 2,
+        "deliveryCount": 1,
+        "attemptCount": 1,
+        "posts": 2,
+        "successfulPosts": 2,
+        "outputs": [
+          {
+            "runId": "8b965376-1920-4f02-b947-3664a8283f04",
+            "output": "/Users/apetrenko/VardoAI-QA-evidence/b058-PHHxW7/live-final/Project-A/source-result-8b965376-1920-4f02-b947-3664a8283f04.md",
+            "sha256": "7f88bab3b35c3b12c40a5914dd46e35b7b801a9cd0e15e86e27523fc0f3324b1",
+            "writeReceipt": "a306bf90-e00c-4b9b-9952-a8ac4b57ee00",
+            "modelCallId": "2kQAuNIvYPgl8TTWPenLMtoIzTXx5qTl",
+            "successfulReadReceipts": 5,
+            "requestSHA256": [
+              "4ed60efe481973396a8f85d4cc272e1e3b9c47a683ef4b43ddcd2c11c1817026",
+              "6ad90830b90e08428f33eb8d0b6f220cfb27c6400a9974e9f5180ef5feeb43d1"
+            ]
+          }
+        ],
+        "deliveries": [
+          {
+            "id": "6d7674a2-dc4a-461d-bc28-8dfcf4d03272:9492a794-c8ee-4fc7-92cb-c9ea5bf76681",
+            "receiptId": "6d7674a2-dc4a-461d-bc28-8dfcf4d03272",
+            "ruleId": "9492a794-c8ee-4fc7-92cb-c9ea5bf76681",
+            "ruleRevision": 1,
+            "projectId": "/Users/apetrenko/VardoAI-QA-evidence/b058-PHHxW7/live-final/Project-A",
+            "state": "claimed",
+            "reason": "",
+            "runId": "8b965376-1920-4f02-b947-3664a8283f04"
+          }
+        ]
+      }
+    ]
+  },
+  "runtime_source": {
+    "status": "PASS",
+    "archiveSHA256": "be3dd2b6a4ada2f344feb38351bee13f555944e2849c03a5153dacbe799f4181",
+    "files": [
+      {
+        "path": "desktop/index.html",
+        "sha256": "f89d1297afc25740d4ea6200222e324a5eb41b8ea7cee4a06893d18d8d57c50e"
+      },
+      {
+        "path": "desktop/main.cjs",
+        "sha256": "b03f33a84ead2618d1b667e6102fbcf9c5d27c45c046a5804e7b757aedf2ec14"
+      },
+      {
+        "path": "desktop/managed-documents.mjs",
+        "sha256": "ba010b7a146bda583b26da1d727065c0b43b9cf80105383c92414f6c9cf3771b"
+      },
+      {
+        "path": "desktop/preload.cjs",
+        "sha256": "bcd93a7ad378f538eec6323701e39cab71876e93672917e516f22adee5949422"
+      },
+      {
+        "path": "desktop/project-tasks.mjs",
+        "sha256": "92dfb49e3affdbdb7b40630fd6aee7ee218d86296538604f2d21ff00041102af"
+      },
+      {
+        "path": "desktop/stage4-automation.css",
+        "sha256": "89d48ce129a9356c03efb8466c4ded085a16ca34abb577b29dc56958d415213c"
+      },
+      {
+        "path": "desktop/stage4-automation.js",
+        "sha256": "ea06031bb65d72b1762f03f59e588f7805a18497de481c6f987763d606c2a59c"
+      },
+      {
+        "path": "desktop/stage4-documents.mjs",
+        "sha256": "9307a322bb5b3403f66965f9e3777e921f979d393066ba321b4faec851094d69"
+      },
+      {
+        "path": "desktop/stage4-host.mjs",
+        "sha256": "8944ed9526a8ae8bfc13431a654164ad2ea6327833c72e0332cce2fd1fd7ff68"
+      },
+      {
+        "path": "desktop/stage4-shell.js",
+        "sha256": "20199cfecc9321e053ba792eff5b661d1bd25988568803fd97281a2f9ab594f2"
+      },
+      {
+        "path": "desktop/task-b040-adapter.mjs",
+        "sha256": "a2038ddd18b950667bb9d3422830cd888b4a94cff3e91f4aec0e724cdd63e7ca"
+      },
+      {
+        "path": "desktop/tasks-store.cjs",
+        "sha256": "cd23a7130ce318781b0ff9b0ed5b4b4630cc3a7d9cb8e28b62f92781e15dd783"
+      },
+      {
+        "path": "desktop/managed-events-ui.js",
+        "sha256": "f91e68e2a7ffb082e2941301f80c784d522adbc5b0b069291cea0007c999a590"
+      },
+      {
+        "path": "desktop/managed-events.mjs",
+        "sha256": "661f47a532cab4b5b1d257d5907891223ae731c4abbf753365985eee5043386d"
+      }
+    ]
+  },
+  "layout": {
+    "rows": 8,
+    "controls_per_row": 6,
+    "measure": "Вся форма/элементы/Range каждого видимого непробельного глифа; clipping предков; reachability и hit tests",
+    "input": "Playwright focus/selectors; native bounds/zoom; native capturePage; не физический AppKit",
+    "native_minimum_api": [
+      0,
+      0
+    ],
+    "explicit_native_bounds": [
+      [
+        960,
+        640
+      ],
+      [
+        640,
+        520
+      ]
+    ],
+    "zoom": [
+      1,
+      1.5
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "historical_red_control": "layout-red-02 also PASS; not evidence of old-runtime red→green"
+  },
+  "pngs": {
+    "count": 64,
+    "manifest": "png-audit.json"
+  },
+  "evidence": [
+    {
+      "path": "build-03.log",
+      "sha256": "4b7443598c15b3e3686af2cce7cf91074e8ebd7e105c7b8e095fa535b069b052"
+    },
+    {
+      "path": "full-suite-final-02.log",
+      "sha256": "75ba8ecb020fc44f0c1ba2ca34af18f82905fbec1e838b5040a743f5e92b794f"
+    },
+    {
+      "path": "focused-final.log",
+      "sha256": "b2608dd641cedf46f4f531ad575fab9acbc9f5b15e76e35683f32a08c51e2753"
+    },
+    {
+      "path": "smoke-final.log",
+      "sha256": "fdfdc7db45c5c0a2619ae9232b3e1f8e27ef407e68d4b92bbe6988ed2db6fff6"
+    },
+    {
+      "path": "readback-final.json",
+      "sha256": "b7f29ff01b4c2f5492bceea7aac0b82654db7adaf5c91b8549707e3ed5648379"
+    },
+    {
+      "path": "readback-controls-final.json",
+      "sha256": "a8955171dd4a20a5825fc3d74d6cbf77203eb4eb02ec2a030eb727a734165fb3"
+    },
+    {
+      "path": "runtime-source-readback.json",
+      "sha256": "894dc6350fb86cadc083f69ac600e84f881f851912606a35170371ac3994956d"
+    },
+    {
+      "path": "png-audit.json",
+      "sha256": "dc9c008d48e2cffb191e3762e7188c455c2785d832d43146f3e771d9524a77e9"
+    },
+    {
+      "path": "fixture-final/report.json",
+      "sha256": "1982c77c09e1806b653930e3251b3c187d5189817e582f1057a59c375a4608cd"
+    },
+    {
+      "path": "fixture-final/vardo.sqlite",
+      "sha256": "834314a6c466aff5c3b743b53ea908e419c9c6d1153f06f860b5b5091460d1b3"
+    },
+    {
+      "path": "live-final/report.json",
+      "sha256": "4097af8e397efe9f30a4df265e263cf8a7adfa9b2d2b3cf38b8fad2f6fc1423e"
+    },
+    {
+      "path": "live-final/vardo.sqlite",
+      "sha256": "660ae45674c9a67375ba7cac45b642ea9b6f2e0fe917091366061e169afd3aee"
+    },
+    {
+      "path": "layout-final-02/report.json",
+      "sha256": "26fae479e0f8861ce4cb770acf0e050c2ea01a043083f93e4f3f073c1b059e53"
+    },
+    {
+      "path": "B058-ACCEPTED.txt",
+      "sha256": "d2093b3eff4571f6ab6c089e8ff8a84f6e873ded31be8f883d4c189a7e8db086"
+    },
+    {
+      "path": "b058-events-verified.json",
+      "sha256": "a3f34a430be40e5b4640d684808893e09ea6683229a484156b780957ae598c93"
+    },
+    {
+      "path": "native-rule-review/report.json",
+      "sha256": "3e011612b211e302b7f23ab38ce6f49a6f101db45760290b174c95ed21fd2b04"
+    },
+    {
+      "path": "b040-disk.json",
+      "sha256": "63180d5c8870b281d6a40d2ea7b4443ec367c3783023f5b172dd710e093646c5"
+    },
+    {
+      "path": "b041-readback.json",
+      "sha256": "82b995915a79a1a5327e93c75252b11d02c04285d42726fbfd87ebe9a34c4014"
+    },
+    {
+      "path": "b041-appkit/report.json",
+      "sha256": "8b521690a0f81feefbe3844232f40f95ee16e0e047fd2e48171e867ebb1c56d2"
+    },
+    {
+      "path": "qa39-readback.json",
+      "sha256": "76ac46c2364a4412e1d4923d7226e989d75a07fd79c09ac006a33ed22733835e"
+    },
+    {
+      "path": "qa40-readback.json",
+      "sha256": "84382023a1798ee3b73bc0a0eebafab08cc9f35cb643e06fb4435e7dfde8fe6f"
+    },
+    {
+      "path": "hermes-operator-readback.json",
+      "sha256": "9cf302433fb4e5ea63b08601f7be597c79d8bf1a8c993488c9398cf81db2301c"
+    }
+  ],
+  "preserved_backlog_entries": [
+    "B040",
+    "B041",
+    "B055",
+    "B056",
+    "B057"
+  ],
+  "acceptance": {
+    "status": "PASS_LOCAL",
+    "at": "2026-12-06T21:15:20+07:00",
+    "report": "B058-ACCEPTED.txt",
+    "sha256": "d2093b3eff4571f6ab6c089e8ff8a84f6e873ded31be8f883d4c189a7e8db086"
+  },
+  "publication": {
+    "status": "AUTHORIZED_RECEIPT_EXTERNAL",
+    "receipt": "PUBLISHED.txt",
+    "postcommit_suite": "Отдельный прогон оператора на HEAD после коммита"
+  }
+}

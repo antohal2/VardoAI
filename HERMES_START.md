@@ -12,6 +12,8 @@
 
 ## Первый рабочий заход
 
+Принятый отдельный срез: [B058 — S09, два события managed receipt](docs/reports/B058_MANAGED_EVENTS.md), **PASS_LOCAL** по B058-ACCEPTED.txt от 06.12.2026 21:15:20 +07. Финальный пакет и primary evidence: `$HOME/VardoAI-QA-evidence/b058-PHHxW7/package-final/`, SHA в `ASAR.txt`, состояние в `STATUS.md`, commit/remote SHA в `PUBLISHED.txt`. GUI был передан оператору; не запускать новый GUI без координации. APP.txt и ASAR.txt — однострочный формат проверяющего комплекта, не перезаписывать описаниями. На том же пакете приняты операторские B040 обоих AI, B041/реальный AppKit и S09/AppKit; QA39 только LM-срез, QA40 live/restart. Команды реального запуска и offline readback находятся в отчёте. B055 BLOCKED, обычная установка/профиль не участвуют. Посткоммитный suite оператора на HEAD — отдельное подтверждение.
+
 Принятый отдельный этап после B056: [B057 — S05/⌘K, native минимум и крупный текст](docs/reports/B057_LARGE_TEXT.md), PASS_LOCAL по операторскому `B057-ACCEPTED.txt` от 06.12.2026. Точный QA-пакет и команды теста/readback находятся там; оперативные документы — `$HOME/VardoAI-QA-evidence/b057-8qqrWd/STATUS.md`, `APP.txt`, `ASAR.txt`, `GUI-FREE.txt`. Квитанция commit/push и сверки private origin/development — `PUBLISHED.txt`. Не запускать повторный GUI без передачи слота и не заменять обычную установленную программу QA-пакетом. B040/B041/B056 остаются в прежних границах, B055 BLOCKED.
 
 ### 1. Установи фактическое состояние — B001
