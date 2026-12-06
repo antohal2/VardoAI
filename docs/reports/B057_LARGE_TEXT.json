@@ -1,0 +1,959 @@
+{
+  "schema": "b057-summary-v1",
+  "date": "2026-12-06",
+  "status": "PASS_LOCAL",
+  "scope": "Свежая native Electron-матрица S05/⌘K; не физический ввод, не live inference",
+  "baseCommit": "6d15d0705c6d918588e7028c07dbf4187b673942",
+  "evidenceRoot": "$HOME/VardoAI-QA-evidence/b057-8qqrWd",
+  "package": {
+    "relativePath": "package/candidate-01/VardoAI-darwin-arm64/VardoAI.app",
+    "asarSHA256": "eb0812cdc503523b85f93c52f6c0d58d3f3735f533fd6e08757253f6b8d8adff",
+    "executableSHA256": "9ec9053859ce3f177e3ae954b37ac1c79517cc28db77bcca5144022ca040c787",
+    "codesign": "PASS",
+    "runtimeSourcesMatched": 150,
+    "changedRuntimeFiles": [
+      "desktop/stage3-task-ui.css",
+      "desktop/stage3-task-ui.js"
+    ],
+    "identity": "identity-hermes.json"
+  },
+  "baseline": {
+    "asarSHA256": "13c2147b33ecd916babca281f12a26ca5207767a6683e251bd8d6e9ae81cbd0b",
+    "report": "tails-baseline-03/report.json",
+    "status": "FAIL",
+    "wheelSteps": 65,
+    "observedResetTransitions": [
+      {
+        "before": 180,
+        "after": 0
+      },
+      {
+        "before": 720,
+        "after": 0
+      },
+      {
+        "before": 758.5,
+        "after": 0
+      },
+      {
+        "before": 758.5,
+        "after": 0
+      },
+      {
+        "before": 758.5,
+        "after": 0
+      }
+    ],
+    "titleFocusFailure": "tails-baseline-04/report.json"
+  },
+  "matrix": {
+    "report": "matrix-03/report.json",
+    "totals": {
+      "pass": 282,
+      "fail": 0,
+      "rows": 12
+    },
+    "resizeEventCount": 16,
+    "rows": [
+      {
+        "id": "light-960x640-100",
+        "theme": "light",
+        "actualOuterBounds": {
+          "x": 256,
+          "y": 81,
+          "width": 960,
+          "height": 640
+        },
+        "actualContentBounds": {
+          "x": 256,
+          "y": 113,
+          "width": 960,
+          "height": 608
+        },
+        "actualZoom": 1,
+        "cssViewport": {
+          "width": 960,
+          "height": 608,
+          "dpr": 2
+        },
+        "beforeResize": {
+          "outer": {
+            "x": 256,
+            "y": 81,
+            "width": 1440,
+            "height": 900
+          },
+          "zoom": 1,
+          "cssViewport": {
+            "width": 1440,
+            "height": 868,
+            "dpr": 2
+          }
+        },
+        "views": [
+          "board",
+          "calendar",
+          "table"
+        ],
+        "counterDelta": {
+          "runs": 0,
+          "events": 0,
+          "opens": 0,
+          "helpers": 0,
+          "native": 0,
+          "blocked": 0,
+          "posts": 0,
+          "executions": 0
+        },
+        "keyboardReading": []
+      },
+      {
+        "id": "light-960x640-125",
+        "theme": "light",
+        "actualOuterBounds": {
+          "x": 256,
+          "y": 81,
+          "width": 960,
+          "height": 640
+        },
+        "actualContentBounds": {
+          "x": 256,
+          "y": 113,
+          "width": 960,
+          "height": 608
+        },
+        "actualZoom": 1.25,
+        "cssViewport": {
+          "width": 768,
+          "height": 486,
+          "dpr": 2.5
+        },
+        "beforeResize": {
+          "outer": {
+            "x": 256,
+            "y": 81,
+            "width": 960,
+            "height": 640
+          },
+          "zoom": 1,
+          "cssViewport": {
+            "width": 960,
+            "height": 608,
+            "dpr": 2
+          }
+        },
+        "views": [
+          "board",
+          "calendar",
+          "table"
+        ],
+        "counterDelta": {
+          "runs": 0,
+          "events": 0,
+          "opens": 0,
+          "helpers": 0,
+          "native": 0,
+          "blocked": 0,
+          "posts": 0,
+          "executions": 0
+        },
+        "keyboardReading": []
+      },
+      {
+        "id": "light-960x640-200",
+        "theme": "light",
+        "actualOuterBounds": {
+          "x": 256,
+          "y": 81,
+          "width": 960,
+          "height": 640
+        },
+        "actualContentBounds": {
+          "x": 256,
+          "y": 113,
+          "width": 960,
+          "height": 608
+        },
+        "actualZoom": 2,
+        "cssViewport": {
+          "width": 480,
+          "height": 304,
+          "dpr": 4
+        },
+        "beforeResize": {
+          "outer": {
+            "x": 256,
+            "y": 81,
+            "width": 960,
+            "height": 640
+          },
+          "zoom": 1.25,
+          "cssViewport": {
+            "width": 768,
+            "height": 486,
+            "dpr": 2.5
+          }
+        },
+        "views": [
+          "board",
+          "calendar",
+          "table"
+        ],
+        "counterDelta": {
+          "runs": 0,
+          "events": 0,
+          "opens": 0,
+          "helpers": 0,
+          "native": 0,
+          "blocked": 0,
+          "posts": 0,
+          "executions": 0
+        },
+        "keyboardReading": [
+          {
+            "phase": "середина",
+            "before": {
+              "top": 1170.5,
+              "height": 122,
+              "total": 2592,
+              "draws": 99,
+              "connected": true
+            },
+            "after": {
+              "top": 1170.5,
+              "height": 122,
+              "total": 2592,
+              "draws": 101,
+              "connected": true,
+              "focusVisible": true,
+              "fullyVisible": true,
+              "hit": true
+            },
+            "exactKeyUnchanged": true,
+            "textSHA256": "7e03efc5b51efc6aa711dea19f90884305ab218f21462c573df30534ded81fe3"
+          },
+          {
+            "phase": "конец",
+            "before": {
+              "top": 2470.5,
+              "height": 122,
+              "total": 2592,
+              "draws": 102,
+              "connected": true
+            },
+            "after": {
+              "top": 2470.5,
+              "height": 122,
+              "total": 2592,
+              "draws": 104,
+              "connected": true,
+              "focusVisible": true,
+              "fullyVisible": true,
+              "hit": true
+            },
+            "exactKeyUnchanged": true,
+            "textSHA256": "7e03efc5b51efc6aa711dea19f90884305ab218f21462c573df30534ded81fe3"
+          }
+        ]
+      },
+      {
+        "id": "light-1440x900-100",
+        "theme": "light",
+        "actualOuterBounds": {
+          "x": 256,
+          "y": 81,
+          "width": 1440,
+          "height": 900
+        },
+        "actualContentBounds": {
+          "x": 256,
+          "y": 113,
+          "width": 1440,
+          "height": 868
+        },
+        "actualZoom": 1,
+        "cssViewport": {
+          "width": 1440,
+          "height": 868,
+          "dpr": 2
+        },
+        "beforeResize": {
+          "outer": {
+            "x": 256,
+            "y": 81,
+            "width": 960,
+            "height": 640
+          },
+          "zoom": 2,
+          "cssViewport": {
+            "width": 480,
+            "height": 304,
+            "dpr": 4
+          }
+        },
+        "views": [
+          "board",
+          "calendar",
+          "table"
+        ],
+        "counterDelta": {
+          "runs": 0,
+          "events": 0,
+          "opens": 0,
+          "helpers": 0,
+          "native": 0,
+          "blocked": 0,
+          "posts": 0,
+          "executions": 0
+        },
+        "keyboardReading": []
+      },
+      {
+        "id": "light-1440x900-125",
+        "theme": "light",
+        "actualOuterBounds": {
+          "x": 256,
+          "y": 81,
+          "width": 1440,
+          "height": 900
+        },
+        "actualContentBounds": {
+          "x": 256,
+          "y": 113,
+          "width": 1440,
+          "height": 868
+        },
+        "actualZoom": 1.25,
+        "cssViewport": {
+          "width": 1152,
+          "height": 694,
+          "dpr": 2.5
+        },
+        "beforeResize": {
+          "outer": {
+            "x": 256,
+            "y": 81,
+            "width": 1440,
+            "height": 900
+          },
+          "zoom": 1,
+          "cssViewport": {
+            "width": 1440,
+            "height": 868,
+            "dpr": 2
+          }
+        },
+        "views": [
+          "board",
+          "calendar",
+          "table"
+        ],
+        "counterDelta": {
+          "runs": 0,
+          "events": 0,
+          "opens": 0,
+          "helpers": 0,
+          "native": 0,
+          "blocked": 0,
+          "posts": 0,
+          "executions": 0
+        },
+        "keyboardReading": []
+      },
+      {
+        "id": "light-1440x900-200",
+        "theme": "light",
+        "actualOuterBounds": {
+          "x": 256,
+          "y": 81,
+          "width": 1440,
+          "height": 900
+        },
+        "actualContentBounds": {
+          "x": 256,
+          "y": 113,
+          "width": 1440,
+          "height": 868
+        },
+        "actualZoom": 2,
+        "cssViewport": {
+          "width": 720,
+          "height": 434,
+          "dpr": 4
+        },
+        "beforeResize": {
+          "outer": {
+            "x": 256,
+            "y": 81,
+            "width": 1440,
+            "height": 900
+          },
+          "zoom": 1.25,
+          "cssViewport": {
+            "width": 1152,
+            "height": 694,
+            "dpr": 2.5
+          }
+        },
+        "views": [
+          "board",
+          "calendar",
+          "table"
+        ],
+        "counterDelta": {
+          "runs": 0,
+          "events": 0,
+          "opens": 0,
+          "helpers": 0,
+          "native": 0,
+          "blocked": 0,
+          "posts": 0,
+          "executions": 0
+        },
+        "keyboardReading": [
+          {
+            "phase": "середина",
+            "before": {
+              "top": 817.5,
+              "height": 174,
+              "total": 1926,
+              "draws": 216,
+              "connected": true
+            },
+            "after": {
+              "top": 817.5,
+              "height": 174,
+              "total": 1926,
+              "draws": 218,
+              "connected": true,
+              "focusVisible": true,
+              "fullyVisible": true,
+              "hit": true
+            },
+            "exactKeyUnchanged": true,
+            "textSHA256": "7e03efc5b51efc6aa711dea19f90884305ab218f21462c573df30534ded81fe3"
+          },
+          {
+            "phase": "конец",
+            "before": {
+              "top": 1752.5,
+              "height": 174,
+              "total": 1926,
+              "draws": 218,
+              "connected": true
+            },
+            "after": {
+              "top": 1752.5,
+              "height": 174,
+              "total": 1926,
+              "draws": 220,
+              "connected": true,
+              "focusVisible": true,
+              "fullyVisible": true,
+              "hit": true
+            },
+            "exactKeyUnchanged": true,
+            "textSHA256": "7e03efc5b51efc6aa711dea19f90884305ab218f21462c573df30534ded81fe3"
+          }
+        ]
+      },
+      {
+        "id": "dark-960x640-100",
+        "theme": "dark",
+        "actualOuterBounds": {
+          "x": 256,
+          "y": 81,
+          "width": 960,
+          "height": 640
+        },
+        "actualContentBounds": {
+          "x": 256,
+          "y": 113,
+          "width": 960,
+          "height": 608
+        },
+        "actualZoom": 1,
+        "cssViewport": {
+          "width": 960,
+          "height": 608,
+          "dpr": 2
+        },
+        "beforeResize": {
+          "outer": {
+            "x": 256,
+            "y": 81,
+            "width": 1440,
+            "height": 900
+          },
+          "zoom": 2,
+          "cssViewport": {
+            "width": 720,
+            "height": 434,
+            "dpr": 4
+          }
+        },
+        "views": [
+          "board",
+          "calendar",
+          "table"
+        ],
+        "counterDelta": {
+          "runs": 0,
+          "events": 0,
+          "opens": 0,
+          "helpers": 0,
+          "native": 0,
+          "blocked": 0,
+          "posts": 0,
+          "executions": 0
+        },
+        "keyboardReading": []
+      },
+      {
+        "id": "dark-960x640-125",
+        "theme": "dark",
+        "actualOuterBounds": {
+          "x": 256,
+          "y": 81,
+          "width": 960,
+          "height": 640
+        },
+        "actualContentBounds": {
+          "x": 256,
+          "y": 113,
+          "width": 960,
+          "height": 608
+        },
+        "actualZoom": 1.25,
+        "cssViewport": {
+          "width": 768,
+          "height": 486,
+          "dpr": 2.5
+        },
+        "beforeResize": {
+          "outer": {
+            "x": 256,
+            "y": 81,
+            "width": 960,
+            "height": 640
+          },
+          "zoom": 1,
+          "cssViewport": {
+            "width": 960,
+            "height": 608,
+            "dpr": 2
+          }
+        },
+        "views": [
+          "board",
+          "calendar",
+          "table"
+        ],
+        "counterDelta": {
+          "runs": 0,
+          "events": 0,
+          "opens": 0,
+          "helpers": 0,
+          "native": 0,
+          "blocked": 0,
+          "posts": 0,
+          "executions": 0
+        },
+        "keyboardReading": []
+      },
+      {
+        "id": "dark-960x640-200",
+        "theme": "dark",
+        "actualOuterBounds": {
+          "x": 256,
+          "y": 81,
+          "width": 960,
+          "height": 640
+        },
+        "actualContentBounds": {
+          "x": 256,
+          "y": 113,
+          "width": 960,
+          "height": 608
+        },
+        "actualZoom": 2,
+        "cssViewport": {
+          "width": 480,
+          "height": 304,
+          "dpr": 4
+        },
+        "beforeResize": {
+          "outer": {
+            "x": 256,
+            "y": 81,
+            "width": 960,
+            "height": 640
+          },
+          "zoom": 1.25,
+          "cssViewport": {
+            "width": 768,
+            "height": 486,
+            "dpr": 2.5
+          }
+        },
+        "views": [
+          "board",
+          "calendar",
+          "table"
+        ],
+        "counterDelta": {
+          "runs": 0,
+          "events": 0,
+          "opens": 0,
+          "helpers": 0,
+          "native": 0,
+          "blocked": 0,
+          "posts": 0,
+          "executions": 0
+        },
+        "keyboardReading": [
+          {
+            "phase": "середина",
+            "before": {
+              "top": 1136.5,
+              "height": 122,
+              "total": 2592,
+              "draws": 332,
+              "connected": true
+            },
+            "after": {
+              "top": 1136.5,
+              "height": 122,
+              "total": 2592,
+              "draws": 334,
+              "connected": true,
+              "focusVisible": true,
+              "fullyVisible": true,
+              "hit": true
+            },
+            "exactKeyUnchanged": true,
+            "textSHA256": "7e03efc5b51efc6aa711dea19f90884305ab218f21462c573df30534ded81fe3"
+          },
+          {
+            "phase": "конец",
+            "before": {
+              "top": 2470.25,
+              "height": 122,
+              "total": 2592,
+              "draws": 335,
+              "connected": true
+            },
+            "after": {
+              "top": 2470.25,
+              "height": 122,
+              "total": 2592,
+              "draws": 337,
+              "connected": true,
+              "focusVisible": true,
+              "fullyVisible": true,
+              "hit": true
+            },
+            "exactKeyUnchanged": true,
+            "textSHA256": "7e03efc5b51efc6aa711dea19f90884305ab218f21462c573df30534ded81fe3"
+          }
+        ]
+      },
+      {
+        "id": "dark-1440x900-100",
+        "theme": "dark",
+        "actualOuterBounds": {
+          "x": 256,
+          "y": 81,
+          "width": 1440,
+          "height": 900
+        },
+        "actualContentBounds": {
+          "x": 256,
+          "y": 113,
+          "width": 1440,
+          "height": 868
+        },
+        "actualZoom": 1,
+        "cssViewport": {
+          "width": 1440,
+          "height": 868,
+          "dpr": 2
+        },
+        "beforeResize": {
+          "outer": {
+            "x": 256,
+            "y": 81,
+            "width": 960,
+            "height": 640
+          },
+          "zoom": 2,
+          "cssViewport": {
+            "width": 480,
+            "height": 304,
+            "dpr": 4
+          }
+        },
+        "views": [
+          "board",
+          "calendar",
+          "table"
+        ],
+        "counterDelta": {
+          "runs": 0,
+          "events": 0,
+          "opens": 0,
+          "helpers": 0,
+          "native": 0,
+          "blocked": 0,
+          "posts": 0,
+          "executions": 0
+        },
+        "keyboardReading": []
+      },
+      {
+        "id": "dark-1440x900-125",
+        "theme": "dark",
+        "actualOuterBounds": {
+          "x": 256,
+          "y": 81,
+          "width": 1440,
+          "height": 900
+        },
+        "actualContentBounds": {
+          "x": 256,
+          "y": 113,
+          "width": 1440,
+          "height": 868
+        },
+        "actualZoom": 1.25,
+        "cssViewport": {
+          "width": 1152,
+          "height": 694,
+          "dpr": 2.5
+        },
+        "beforeResize": {
+          "outer": {
+            "x": 256,
+            "y": 81,
+            "width": 1440,
+            "height": 900
+          },
+          "zoom": 1,
+          "cssViewport": {
+            "width": 1440,
+            "height": 868,
+            "dpr": 2
+          }
+        },
+        "views": [
+          "board",
+          "calendar",
+          "table"
+        ],
+        "counterDelta": {
+          "runs": 0,
+          "events": 0,
+          "opens": 0,
+          "helpers": 0,
+          "native": 0,
+          "blocked": 0,
+          "posts": 0,
+          "executions": 0
+        },
+        "keyboardReading": []
+      },
+      {
+        "id": "dark-1440x900-200",
+        "theme": "dark",
+        "actualOuterBounds": {
+          "x": 256,
+          "y": 81,
+          "width": 1440,
+          "height": 900
+        },
+        "actualContentBounds": {
+          "x": 256,
+          "y": 113,
+          "width": 1440,
+          "height": 868
+        },
+        "actualZoom": 2,
+        "cssViewport": {
+          "width": 720,
+          "height": 434,
+          "dpr": 4
+        },
+        "beforeResize": {
+          "outer": {
+            "x": 256,
+            "y": 81,
+            "width": 1440,
+            "height": 900
+          },
+          "zoom": 1.25,
+          "cssViewport": {
+            "width": 1152,
+            "height": 694,
+            "dpr": 2.5
+          }
+        },
+        "views": [
+          "board",
+          "calendar",
+          "table"
+        ],
+        "counterDelta": {
+          "runs": 0,
+          "events": 0,
+          "opens": 0,
+          "helpers": 0,
+          "native": 0,
+          "blocked": 0,
+          "posts": 0,
+          "executions": 0
+        },
+        "keyboardReading": [
+          {
+            "phase": "середина",
+            "before": {
+              "top": 817.5,
+              "height": 174,
+              "total": 1926,
+              "draws": 453,
+              "connected": true
+            },
+            "after": {
+              "top": 817.5,
+              "height": 174,
+              "total": 1926,
+              "draws": 455,
+              "connected": true,
+              "focusVisible": true,
+              "fullyVisible": true,
+              "hit": true
+            },
+            "exactKeyUnchanged": true,
+            "textSHA256": "7e03efc5b51efc6aa711dea19f90884305ab218f21462c573df30534ded81fe3"
+          },
+          {
+            "phase": "конец",
+            "before": {
+              "top": 1752.5,
+              "height": 174,
+              "total": 1926,
+              "draws": 455,
+              "connected": true
+            },
+            "after": {
+              "top": 1752.5,
+              "height": 174,
+              "total": 1926,
+              "draws": 457,
+              "connected": true,
+              "focusVisible": true,
+              "fullyVisible": true,
+              "hit": true
+            },
+            "exactKeyUnchanged": true,
+            "textSHA256": "7e03efc5b51efc6aa711dea19f90884305ab218f21462c573df30534ded81fe3"
+          }
+        ]
+      }
+    ]
+  },
+  "readback": {
+    "report": "readback.json",
+    "status": "PASS_SAVED_ELECTRON_EVIDENCE",
+    "controls": "readback-controls.json",
+    "negativeRejected": 12,
+    "positiveAccepted": 1
+  },
+  "images": {
+    "count": 93,
+    "captions": "matrix-03/CAPTIONS.md",
+    "audit": "png-audit.json",
+    "allOpaque": true
+  },
+  "zeroEffects": {
+    "before": {
+      "runs": 3,
+      "events": 14,
+      "policies": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "opens": 0,
+      "helpers": 0,
+      "native": 3,
+      "blocked": 0,
+      "posts": 0,
+      "executions": 6
+    },
+    "after": {
+      "runs": 3,
+      "events": 14,
+      "policies": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "opens": 0,
+      "helpers": 0,
+      "native": 3,
+      "blocked": 0,
+      "posts": 0,
+      "executions": 6
+    },
+    "unchangedDraftAndDialog": true
+  },
+  "explicitLifecycle": {
+    "scope": "Вне интервала просмотра: Stop, новый Start, выбор новой попытки, отзыв источника",
+    "newRequestScrollTop": 0,
+    "oldRequestHiddenAfterRevoke": true,
+    "newRuns": 1,
+    "providerPOSTs": 0
+  },
+  "regressions": {
+    "qa05FullSuite": {
+      "log": "full-test-02.log",
+      "passed": 1410,
+      "failed": 0,
+      "skipped": 0
+    },
+    "focused": {
+      "log": "focused-final-02.log",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0
+    },
+    "packaged": {
+      "report": "regressions.json",
+      "passed": 6,
+      "failed": 0
+    },
+    "B056": "Настройки → ⌘K → Escape: сохранённый/активный shortcut, регистрация и точный фокус неизменны; не свежий полный OS06"
+  },
+  "inputAttribution": {
+    "source": "headless Chrome, синтетический Core",
+    "packaged": "Electron.sendInputEvent/insertText; обычный Playwright wheel",
+    "physical": "NOT_RUN",
+    "newOSShortcutTest": "NOT_RUN"
+  },
+  "handoff": {
+    "gui": "FREE_FOR_OPERATOR",
+    "coordination": "Конкретную B057 выбрал оператор Codex по поручению пользователя; передачу GUI и уточнения проверок координировал оператор, не отдельное утверждение технического шага пользователем",
+    "operatorB041": {"status": "PASS", "scope": "managed only", "readback": "b041-readback.json", "independent": "b041-independent.json", "appkit": "b041-appkit/report.json", "managedVersions": 4, "providerPOSTs": 0},
+    "markers": [
+      "APP.txt",
+      "ASAR.txt",
+      "GUI-FREE.txt",
+      "STATUS.md"
+    ],
+    "acceptance": {"status": "PASS_LOCAL", "operator": "Codex", "date": "2026-12-06", "report": "B057-ACCEPTED.txt", "sha256": "a8a1eded685520bd6b8ad14a1e01f3b82156c7ba53a3dd6a51cbeb68a8e74a3c", "matrixReadback": "operator-matrix.json"},
+    "operatorB040": {"status": "PASS_LOCAL", "scope": "Прежняя принятая область, оба AI; не расширенная приёмка", "providers": ["LM Studio", "subscription Codex"], "physicalFiles": 12, "parityScenarios": 6, "expectedDenialsIncluded": true, "diskReport": "b040-disk.json", "verified": "operator-parity/live-820i7ee9/one-pass-live-GIHW6S/verified.json", "captureStatus": "PASS_SUBSCRIPTION_SELECTED_FILES_ONLY", "restartAuthenticated": false},
+    "operatorQA39": {"status": "VERIFIED_CAPTURE_NOT_FULL_QA39", "scope": "LM-срез; подписочный Codex проверен отдельно", "interactive": 9, "scheduled": 1, "capturedPOSTs": 17, "newProviderRequestsAtReadback": 0, "report": "qa39-readback.json"},
+    "operatorQA40": {"status": "PASS", "mode": "live", "runs": 2, "capturedPOSTs": 4, "moduleCalls": 2, "idleRestartRowsUnchanged": true, "newProviderRequestsAtReadback": 0, "report": "qa40-readback.json"},
+    "publicationReceipt": "PUBLISHED.txt",
+    "publicationVerifier": "verify-publication.py",
+    "remaining": []
+  },
+  "unchangedBoundaries": [
+    "B040",
+    "B041",
+    "B055",
+    "B056"
+  ]
+}

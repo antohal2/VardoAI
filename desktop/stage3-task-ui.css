@@ -76,7 +76,7 @@
 .stage3-tasks-prompt {white-space:pre-wrap;user-select:text}
 .stage3-tasks-inspector details {margin:12px 0;font-size:12px}
 .stage3-tasks-inspector summary {cursor:pointer;color:var(--muted,#555e6e);text-underline-offset:3px}
-.stage3-tasks-inspector pre {font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;max-height:320px;overflow:auto;margin:8px 0}
+.stage3-tasks-inspector pre {font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;max-height:min(320px,40vh);overflow:auto;margin:8px 0}
 .stage3-tasks-attempts {display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .stage3-tasks-attempts button {text-align:left;font-size:12px}
 .stage3-tasks-attempts button[aria-pressed=true] {border-color:var(--selected-line,#7154b0);background:var(--selection,#e4defa);color:var(--selection-ink,#51369b)}

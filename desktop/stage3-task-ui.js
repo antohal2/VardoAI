@@ -102,7 +102,7 @@
       if(selected&&!find(selected)){selected=null;selectedRun=null;}
     }
     function capture(){
-      return {projectId:snapshot?.folder,selected,selectedRun,view,query,filter,month,scroll:[{top:host.scrollTop,left:host.scrollLeft},...Array.from(host.querySelectorAll('[data-task-scroll]')).map(n=>({key:n.getAttribute('data-task-scroll'),top:n.scrollTop,left:n.scrollLeft}))]};
+      return {projectId:snapshot?.folder,selected,selectedRun,view,query,filter,month,disclosures:Array.from(host.querySelectorAll('[data-task-disclosure]')).map(n=>({key:n.getAttribute('data-task-disclosure'),open:n.open===true})),scroll:[{top:host.scrollTop,left:host.scrollLeft},...Array.from(host.querySelectorAll('[data-task-scroll]')).map(n=>({key:n.getAttribute('data-task-scroll'),top:n.scrollTop,left:n.scrollLeft}))]};
     }
     function restore(b,{state=false}={}){
       if(!b||b.projectId!==snapshot?.folder)return;
@@ -112,11 +112,14 @@
         const changed=Object.entries(next).some(([k,v])=>({selected,selectedRun,view,query,filter,month})[k]!==v);
         ({selected,selectedRun,view,query,filter,month}=next);if(changed)draw();
       }
+      for(const disclosure of array(b.disclosures)){const n=Array.from(host.querySelectorAll('[data-task-disclosure]')).find(n=>n.getAttribute('data-task-disclosure')===disclosure.key);if(n)n.open=disclosure.open===true;}
       for(const position of array(b.scroll)){const n=position.key===undefined?host:Array.from(host.querySelectorAll('[data-task-scroll]')).find(n=>n.getAttribute('data-task-scroll')===position.key);if(n){n.scrollTop=position.top;n.scrollLeft=position.left;}}
     }
     function render(state){++renderVersion;accept(state);draw();}
     function select(id){const row=find(id);if(!row||editor||busy)return false;selected=id;selectedRun=latest(row)?.runId??null;notice='';revealInspector();draw();focus('inspector-title');return true;}
-    function focus(id){Array.from(host.querySelectorAll('[data-task-key]')).find(n=>n.dataset.taskKey===id)?.focus?.({preventScroll:true});}
+    // Explicit selection/editing must reveal its target. Passive redraw/history
+    // restoration below still preserves the reader's existing scroll position.
+    function focus(id){Array.from(host.querySelectorAll('[data-task-key]')).find(n=>n.dataset.taskKey===id)?.focus?.();}
     function createFromDraft(draft,options={}) {
       if(typeof draft!=='string'||!options||typeof options!=='object'||Array.isArray(options)||!available()||editor||busy||(options.projectId??snapshot.folder)!==snapshot.folder)return false;
       selected=null;selectedRun=null;editor={projectId:snapshot.folder,id:null,revision:null,unknown:false,values:{title:options.title??draft.split('\n')[0].slice(0,200),prompt:draft,sourceIds:[...array(options.sourceIds)],connectionId:options.connectionId??null,priority:options.priority??'normal',dueDate:options.dueDate??null,boardStatus:'todo'}};
@@ -273,11 +276,16 @@
       const a=rows.find(a=>a.runId===selectedRun)??last,c=pending(row,a);paragraph(aside,'Run · '+a.runId,'stage3-tasks-id');paragraph(aside,'Статус Run: '+a.status);paragraph(aside,'Редакция задачи при запуске: '+a.taskRevision,'stage3-tasks-meta');
       aside.append(button('Открыть Run','open-run-'+a.runId,()=>openRun(row,a,c),{disabled:busy||!available()}));
       if(ACTIVE.has(a.status))aside.append(button('Остановить Run','cancel-'+a.runId,()=>cancel(row,a),{disabled:busy||!available()}));
-      const snapshotDetails=el('details');snapshotDetails.append(el('summary','Снимок входа и маршрута этой попытки'),el('pre',json(a.snapshot??{})));aside.append(snapshotDetails);
+      // Reading state contains no cached text. Identity includes the project,
+      // Task and attempt; a request also includes its exact ID AND digest.
+      const readingId=json([row.projectId,row.id,a.runId,a.taskRevision]);
+      const snapshotDetails=el('details');snapshotDetails.setAttribute('data-task-disclosure','snapshot-'+readingId);
+      const snapshotText=key(el('pre',json(a.snapshot??{})),'snapshot-text-'+readingId);snapshotText.tabIndex=0;snapshotText.setAttribute('aria-label','Полный снимок входа и маршрута попытки');snapshotText.setAttribute('data-task-scroll','snapshot-'+readingId);
+      snapshotDetails.append(key(el('summary','Снимок входа и маршрута этой попытки'),'snapshot-toggle-'+readingId),snapshotText);aside.append(snapshotDetails);
       aside.append(el('h3','Результат попытки'));paragraph(aside,a.result||'Результат пока не зарегистрирован.','stage3-tasks-prompt');
       for(const artifact of array(a.artifacts)){const item=el('div',undefined,'stage3-tasks-artifact');paragraph(item,artifact.path??artifact.name??artifact.id??'Артефакт');if(artifact.basis)paragraph(item,artifact.basis,'stage3-tasks-meta');paragraph(item,'Открытие и проверка результата — в связанном Run.','stage3-tasks-muted');aside.append(item);}
       if(a.status==='Нужна проверка результата')paragraph(aside,'Неизвестный исход внешнего действия — не ошибка для автоматического повтора. Сверьте результат в Run.','stage3-tasks-warning');
-      if(c){const request=el('section',undefined,'stage3-tasks-checkpoint');request.setAttribute('data-checkpoint-id',c.id);request.append(el('h3','Нужно ваше решение'));paragraph(request,'Просмотр не разрешает действие. Решение относится только к этому точному запросу.');request.append(el('pre',json(c)));request.append(button('Проверить точное действие…','review-'+c.id,()=>review(row,a,c),{disabled:busy||!available()}));aside.append(request);}
+      if(c){const request=el('section',undefined,'stage3-tasks-checkpoint');request.setAttribute('data-checkpoint-id',c.id);request.append(el('h3','Нужно ваше решение'));paragraph(request,'Просмотр не разрешает действие. Решение относится только к этому точному запросу.');const requestId=json([row.projectId,row.id,a.runId,c.id,c.digest]),requestText=key(el('pre',json(c)),'request-text-'+requestId);requestText.tabIndex=0;requestText.setAttribute('aria-label','Полные параметры точного запроса');requestText.setAttribute('data-task-scroll','request-'+requestId);request.append(requestText);request.append(button('Проверить точное действие…','review-'+c.id,()=>review(row,a,c),{disabled:busy||!available()}));aside.append(request);}
     }
     function draw() {
       const bookmark=capture(),focused=host.contains(doc.activeElement)?doc.activeElement:null,focusedKey=focused?.getAttribute('data-task-key'),selection=focused&&typeof focused.selectionStart==='number'?[focused.selectionStart,focused.selectionEnd]:null;
