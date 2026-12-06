@@ -25,6 +25,7 @@ function install(){
  case 'artifact':return {ok:true,artifact:s.runs[0].artifacts[0],epochs:s.artifactEpochs,text:'Synthetic result.'};
  case 'files':if(op==='read_text')return await new Promise(resolve=>window.releaseFile=()=>resolve({ok:true,text:'OLD_PRIVATE_BYTES',revision:'old'}));break;
  }throw Error('Unexpected fixture operation '+k);};}});
+ window.vardo.onQuickAccessSettings=()=>{};
 }
 function contrast(selector){const n=document.querySelector(selector);const fg=getComputedStyle(n).color;let bg;for(let p=n;p;p=p.parentElement){bg=getComputedStyle(p).backgroundColor;if(bg!=='rgba(0, 0, 0, 0)')break;}const l=color=>color.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>x/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);return {ratio:(Math.max(l(fg),l(bg))+.05)/(Math.min(l(fg),l(bg))+.05),fg,bg};}
 test('renderer: real routes, scope, B040 entries and resolved VDS tokens',{skip:!fs.existsSync(chrome)},async t=>{

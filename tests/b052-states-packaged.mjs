@@ -40,7 +40,7 @@ for(const mode of ['deny','expiry']){
   app=await launchPanelObserved(bundle,f.profile,[path.join(f.P,'source.txt'),path.join(f.Q,'source.txt')]);
   await until(()=>{main=app.windows().find(p=>p.url().startsWith('file:')&&!p.url().endsWith('#panel'));return main},'exact main renderer');
   const panel=await until(()=>app.windows().find(p=>p.url().endsWith('#panel')),'exact panel renderer');
-  await main.locator('#projects').waitFor();await main.context().tracing.start({screenshots:true,snapshots:true});
+  await main.locator('#projects').waitFor({state:'attached'});await until(async()=>(await main.evaluate(()=>window.vardo.state())).folder===f.P,'initial project');await main.context().tracing.start({screenshots:true,snapshots:true});
   await app.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith('#panel'));w.show();w.focus()});
   await until(async()=>await panel.locator('#activeTask').getAttribute('data-run-id')===f.B.runId,'exact pending Run');
   row.beforeNavigation=core(f);row.probeBeforeNavigation=await probe(app);

@@ -43,6 +43,7 @@ test('source renderer: global Back from Task Run is a single read-only return',{
     models:async()=>{record('models',[]);return [];},changed:fn=>window.listeners.push(fn),onComposerFocus:()=>{},backgroundApprovals:async()=>{record('backgroundApprovals',[]);return [];},scheduleHistory:async()=>{record('scheduleHistory',[]);return [];},lifecycleStatus:async()=>{record('lifecycleStatus',[]);return {loginItem:{openAtLogin:false},loginItemMutable:false};},
     focusRun:async(id,cp)=>{record('focusRun',[id,...(cp?[cp]:[])]);window.snapshot.backgroundOpen={projectId:window.snapshot.folder,runId:id,...(cp?{checkpointId:cp}:{}),navigation:(window.snapshot.backgroundOpen?.navigation??0)+1};await Promise.all(window.listeners.map(fn=>fn()));},
    },{get:(target,key)=>target[key]??(async(...args)=>{record(key,args);return {};})});
+   window.vardo.onQuickAccessSettings=()=>{};
   },snapshot());
   await page.goto('https://vardo.synthetic/index.html');await page.waitForSelector('body.stage3-shell');
   return {page,errors};

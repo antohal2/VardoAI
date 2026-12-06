@@ -1947,6 +1947,45 @@
       "definition_of_done": "В собранной .app выбрать более раннее из двух завершённых поручений одного синтетического проекта с разными Markdown-результатами. AI Inspector показывает имя файла и действие «Открыть результат», а происхождение и квитанцию — в подробностях выбранного Run. Навигация не создаёт Runs и не обращается к модели. Один явный клик открывает штатный просмотрщик; байты совпадают с хешем квитанции создавшего Run, отдельно учтён аудируемый Run чтения. «Назад к поручению» возвращает фокус на исходную карточку. Без подтверждённого файла виден доступный итог без действия открытия. Сохранены обе системные темы и маршрут B052; приложены снимки, Run ID, квитанция и результаты регрессии."
     },
     {
+      "id": "B056",
+      "milestone": "POST_MVP",
+      "title": "S08/S18: переназначение системного сочетания Быстрого доступа и восстановление при конфликте",
+      "status": "PASS_LOCAL",
+      "owner": "Hermes",
+      "depends_on": ["B040"],
+      "requirements": ["FR-01", "FR-02"],
+      "qa": ["QA-01", "QA-40"],
+      "base_commit": "28a0a76f89a7851c21fb915f2b055c59c55aa059",
+      "evidence_root": "$HOME/VardoAI-QA-evidence/b056-avVD0I",
+      "scope_decision": "docs/adr/008_QUICK_ACCESS_VERIFICATION.md",
+      "report": "docs/reports/B056_QUICK_ACCESS.md",
+      "verification_status": "PASS_LOCAL",
+      "verification": {
+        "qa05_full_suite": {"tests": 1394, "passed": 1394, "failed": 0, "skipped": 0, "log": "full-test-05.log"},
+        "focused": {"tests": 24, "passed": 24, "log": "quick-access-07.log"},
+        "packaged_regressions": {"passed": 6, "failed": 0, "report": "regressions-05.json"},
+        "asar_sha256": "13c2147b33ecd916babca281f12a26ca5207767a6683e251bd8d6e9ae81cbd0b",
+        "identical_bundle_entries_04_05": 297,
+        "os04": "Original FAIL retained: final broad journal comparison; 16 OS steps including tray/menu/default observed; strict saved-trace revalidation now PASS",
+        "offline_verification": {"operator": "b056-independent.json", "hermes": "hermes-saved-trace-review.json", "status": "STRICT_SAVED_TRACE_REVALIDATION_PASS", "new_os_input": false, "new_inference": false},
+        "os05": "FAIL: TIMEOUT tray-settings; non-empty Unicode selection 0..2 and earlier OS shortcut/conflict/restart checks confirmed",
+        "handoff": "Codex operator determined revision.md, GUI handoff and acceptance implementation within the user commission; not separate user decisions",
+        "acceptance": {"status": "PASS_LOCAL", "operator": "Codex", "report": "B056-ACCEPTED.txt", "at": "2026-12-06T18:38+07:00", "supplement": "B056-MANUAL-FINAL.txt"},
+        "direct_right_click": {"os04": "PASS: actual event, exact menu item and settings focus", "os05": "FAIL: automated right-click not delivered", "targeted_repeat": "FAIL: automated right-click not delivered; tray-targeted/report.json", "manual_final": "PASS: user physically selected item; observer confirmed right-click, exact item and focus; zero effects; menu-manual/report.json"},
+        "menu_fallback": {"status": "PASS", "report": "menu-fallback/report.json", "route": "AXPress -> tray.click -> Основное окно -> Настройки -> Tab -> quickAccessChoice", "choices": 4, "effects": {"post": 0, "opens": 0, "native": 0, "helpers": 0}, "screenshots": ["menu-fallback/panel.png", "menu-fallback/settings.png"]},
+        "operator_regressions": {
+          "B040": {"status": "PASS_LOCAL", "providers": ["LM Studio", "subscription Codex"], "physical_files": 12, "parity_scenarios": 6, "expected_denials_included": true, "disk_report": "b040-disk.json"},
+          "QA39": {"status": "VERIFIED_CAPTURE_NOT_FULL_QA39", "scope": "LM slice; subscription parity separately in B040", "interactive": 9, "scheduled": 1, "posts": 17, "report": "qa39-readback.json"},
+          "QA40": {"status": "PASS", "mode": "live", "runs": 2, "posts": 4, "module_calls": 2, "clean_profile": true, "idle_restart_rows_unchanged": true, "report": "qa40-readback.json"},
+          "B041": {"status": "PASS", "scope": "managed documents only", "cases": 10, "versions": 4, "sqlite_integrity": "ok", "negative_controls": 4, "positive_controls": 2, "original_unchanged": true, "readback": "b041-readback.json", "appkit": "b041-appkit/report.json", "appkit_posts": 0}
+        },
+        "publication_receipt": "PUBLISHED.txt",
+        "publication_verifier": "verify-publication.py",
+        "remaining": []
+      },
+      "definition_of_done": "v0.9 AC08, уточнение оператора Codex по поручению пользователя 06.12.2026: клавиатурный выбор, честное установленное/сохранённое значение, default ⌘⇧Space. Неэксклюзивная регистрация кандидата, реальная доставка проверочного нажатия в main без открытия панели, затем явное подтверждение и SQLite transaction/readback до освобождения прежней. Отмена/тайм-аут/ошибка сохраняют прежнее; все чужие наблюдатели автоматически не обнаруживаются. Packaged Mac: callback эксклюзивного конкурента до/после, подавленный кандидат не сохраняется; совместная доставка и отказ; положительная OS-проверка/открытие, restart/default/tray, Unicode/selection/focus/pending/⌘K, нулевые AI/Run/consent/read эффекты, screenshots/readback. B040 не переоткрывается; B055 BLOCKED, обычные файлы — отдельная редакция, managed — B041. Свежие QA05-enabled suite, smoke, B052–054; операторские B040/B041/QA39/40 в точных проверенных областях и B056-ACCEPTED на том же финальном SHA до commit/push."
+    },
+    {
       "id": "B054",
       "milestone": "UX",
       "title": "UI Kit v0.6: выбранное поручение и другие поручения проекта",

@@ -1,5 +1,6 @@
 const v=window.vardo,$=id=>document.getElementById(id);let state={},catalog=[],compact=location.hash==='#panel',filesProject=null,filesPage=null,artifactBinding=null;
 let productShell=null,incomingDraft=null;
+const quickAccessUI=window.vardoQuickAccess?.create({document,api:v,compact,openSettings});
 
 let drawGeneration=0,editGeneration=0,submitting=false,draftConflict=null,currentDraftKey=null;
 const draftFields=['prompt','file','runMode','proposalDestination','modelFamily','mcpConnection','mcpModelTool','moduleModelChoice'],localDrafts=new Map();
@@ -38,7 +39,7 @@ async function returnComposer(completion,ticket){
  if(eligible()&&await v.claimComposerReturn(completion.composerReturn)&&eligible())$('prompt').focus?.({preventScroll:true});
 }
 function openSettings(target){productShell?.settingsOpened();composerIntent++;resultIntent++;$('settingsDrawer').hidden=false;const el=target?$(target):$('closeSettings');if(el){let parent=el;while(parent&&parent!==$('settingsDrawer')){if(parent.tagName==='DETAILS')parent.open=true;parent=parent.parentElement}el.focus?.();el.scrollIntoView?.({block:'nearest'})}}
-function closeSettings(){$('settingsDrawer').hidden=true;if(!productShell?.settingsClosed())$('prompt').focus?.()}
+function closeSettings(){quickAccessUI?.close();$('settingsDrawer').hidden=true;if(!productShell?.settingsClosed())$('prompt').focus?.()}
 // Capture before navigation/async redraws: a textarea selection is local UI state,
 // not a Core contract or permission. Keep the bookmark only in its owning panel.
 let draftBookmark=null;
@@ -413,7 +414,7 @@ options($('mcpConnection'),(state.mcp??[]).map(c=>c.id),$('mcpConnection').value
  $('runs').replaceChildren(...($('dialogHistory').value==='project'?state.runs:[...(state.dialogRuns??[]),...state.runs.filter(r=>r.id===state.backgroundOpen?.runId&&!(state.dialogRuns??[]).some(d=>d.id===r.id))]).filter(r=>r.id!==activePanel?.id).map(renderRun));applySharedDraft(editing);drawWorkspace();enable();
  if(artifactOrigin?.current&&!artifactOrigin.current())clearArtifact();
  reconcileResultReturn();drawOtherTasks();
- window.vardoStage3Shell?.applyAppearance(document,state);productShell?.render(state);
+ window.vardoStage3Shell?.applyAppearance(document,state);productShell?.render(state);quickAccessUI?.render(state.quickAccess);
  const target=state.backgroundOpen;if(!compact&&target&&openedBackgroundRun!==JSON.stringify(target)){const article=!$('requestView').hidden?$('requestView'):[...$('runs').children].find(a=>a.dataset.runId===target.runId);if(article){openedBackgroundRun=JSON.stringify(target);article.dataset.backgroundOpened='true';const obsoleteReturn=resultReturn?.phase==='returning'&&resultReturn.origin.runId===target.runId&&resultReturn.intent!==resultIntent;if(!obsoleteReturn){$('settingsDrawer').hidden=true;article.tabIndex=-1;article.scrollIntoView?.({block:'start'});article.focus?.({preventScroll:true})}}}
  productShell?.restore(shellBookmark);
 }
@@ -431,6 +432,7 @@ if(document.body)document.body.classList.toggle('compact',compact);
 $('prompt').onkeydown=event=>{if((event.metaKey||event.ctrlKey)&&event.key==='Enter'&&!event.isComposing){event.preventDefault();if(!$('send').disabled)$('send').onclick()}};
 if(document.addEventListener)document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!$('settingsDrawer').hidden)closeSettings();else $('runOptions').open=false}});
 v.onComposerFocus?.(guard(focusDraft));
+v.onQuickAccessSettings?.(()=>openSettings('quickAccessChoice'));
 // The main shell retains existing B052–B054 DOM/handlers and draft ownership.
 // Compact Quick Access never instantiates it. All object opens use existing IPC.
 if(!compact&&window.vardoStage3Shell?.create){

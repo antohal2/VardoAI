@@ -66,6 +66,7 @@ try{
  await page.context().tracing.start({screenshots:true,snapshots:true});
  report.nativeDefault=await app.evaluate(({nativeTheme})=>({source:nativeTheme.themeSource,dark:nativeTheme.shouldUseDarkColors}));
  originalTheme=report.nativeDefault.source;assert.equal(originalTheme,'system');assert.equal(await page.evaluate(()=>matchMedia('(prefers-color-scheme: dark)').matches),report.nativeDefault.dark);
+ await page.locator('[data-shell-route="chat"]').click();
  report.setup=[];
  for(phase=0;phase<names.length;phase++){
   const prompt=names[phase];await page.locator('#file').fill('source.txt');await page.locator('#prompt').fill(prompt);

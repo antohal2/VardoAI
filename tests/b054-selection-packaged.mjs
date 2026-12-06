@@ -30,6 +30,7 @@ const counters=async()=>({...await app.evaluate(()=>{const s=globalThis.__panelS
 function difference(label,before,after,fixtureRuns=0){const d=report.effects[label]=Object.fromEntries(Object.keys(before).map(k=>[k,after[k]-before[k]]));assert.deepEqual(d,Object.fromEntries(Object.keys(d).map(k=>[k,k==='runs'?fixtureRuns:0])),label)}
 async function shot(name){await page.screenshot({path:path.join(out,name+'.png'),scale:'css'})}
 async function theme(value){await app.evaluate(({nativeTheme},v)=>{nativeTheme.themeSource=v},value);await until(()=>page.evaluate(v=>matchMedia('(prefers-color-scheme: '+v+')').matches,value),'theme '+value)}
+async function selectProject(project){await $('[data-shell-route="projects"]').click();await $('#shellHub .shell-hub-card').filter({hasText:project}).getByRole('button',{name:'Открыть чат',exact:true}).click();await until(async()=>(await state()).folder===project,'selected project');}
 async function visibleOnScreen(locator){return locator.evaluate(el=>{const box=el.getBoundingClientRect(),r=box.toJSON();if(r.x<0||r.y<0||r.right>innerWidth||r.bottom>innerHeight||!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))throw Error('Clipped or obscured: '+el.textContent+' '+JSON.stringify(r));return r})}
 async function openA(id){
  const before=await counters();await card(id).locator('[data-focus-run]').click();await until(async()=>await $('#taskInspector').getAttribute('data-run-id')===id,'selected A');difference('select before explicit open '+before.runs,before,await counters());
@@ -50,7 +51,7 @@ try{
  page=await until(()=>app.windows().find(p=>p.url().startsWith('file:')&&!p.url().includes('#')),'main window');page.on('pageerror',e=>report.errors.push(e.stack));
  await page.emulateMedia({colorScheme:null});await page.context().tracing.start({screenshots:true,snapshots:true});originalTheme=await app.evaluate(({nativeTheme})=>nativeTheme.themeSource);assert.equal(originalTheme,'system');
  await refreshFixture(app,(_,p)=>globalThis.__panelStore.setPolicy(p,{project:p,tool:'files_read_text',scope:'project',resource:'',decision:'allow'}),fixture.P);
- await $('#file').fill('source.txt');await $('#prompt').fill(A);await until(async()=>{const s=await state();return s.draft?.prompt===A&&s.draft?.file==='source.txt'},'draft');await $('#send').click();
+ await $('[data-shell-route="chat"]').click();await $('#file').fill('source.txt');await $('#prompt').fill(A);await until(async()=>{const s=await state();return s.draft?.prompt===A&&s.draft?.file==='source.txt'},'draft');await $('#send').click();
  const a=await until(async()=>{const s=await state();return s.runs.find(r=>r.prompt===A&&r.status==='Завершено'&&r.artifacts?.length)},'saved A');const [artifact]=a.artifacts;report.creator={id:a.id,artifact,receipt:a.technicalEvidence.find(x=>x.kind==='Receipt'&&x.detail?.sha256===artifact.sha256&&x.outcome==='succeeded')};assert.equal(artifact.creatorRunId,a.id);assert.equal(report.creator.receipt.runId,a.id);
  await theme('light');await openA(a.id);assert.equal(await viewer().getByRole('heading',{name:path.basename(artifact.path),exact:true}).count(),1,'B054 viewer heading must name the exact file');
  assert.match(await viewer().innerText(),/A · Обзор проекта/);assert.equal(await card(a.id).getAttribute('aria-current'),'true');assert.equal(await $('#taskInspector').getAttribute('data-run-id'),a.id);
@@ -81,9 +82,9 @@ try{
  const outerAfter=await viewer().evaluate(el=>el.scrollTop);assert.equal(outerAfter,outerBefore);report.outerScroll={before:outerBefore,after:outerAfter};
  difference('B and back to expanded viewer outer scroll',beforeOuter,await counters());
  await goB(b);await mutateGuard();const beforeProject=await counters();
- await $('#projects').selectOption(fixture.Q);await until(async()=> (await state()).folder===fixture.Q,'switched project');await until(async()=>!await $('#resultReturn').isVisible(),'return removed');await absent();
+ await selectProject(fixture.Q);await until(async()=>!await $('#resultReturn').isVisible(),'return removed');await absent();
  report.projectSwitch={selected:await $('#projects').inputValue(),staleMutations:await page.evaluate(()=>window.__staleB054)};assert.equal(report.projectSwitch.selected,fixture.Q);await shot('06-project-cache-cleared');
- await $('#projects').selectOption(fixture.P);await until(async()=> (await state()).folder===fixture.P,'switched back');await absent();difference('project change and back',beforeProject,await counters());
+ await selectProject(fixture.P);await absent();difference('project change and back',beforeProject,await counters());
  assert.equal(await $('#resultReturn').isVisible(),false);
  // A new explicit opening starts a separate revocation interval.
  await openA(a.id);await goB(b);await mutateGuard();const beforeRevoke=await counters();

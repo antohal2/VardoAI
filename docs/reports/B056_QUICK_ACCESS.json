@@ -1,0 +1,289 @@
+{
+  "status": "PASS_LOCAL",
+  "asar": "13c2147b33ecd916babca281f12a26ca5207767a6683e251bd8d6e9ae81cbd0b",
+  "evidenceRoot": "$HOME/VardoAI-QA-evidence/b056-avVD0I",
+  "pathConvention": "Evidence paths are relative to evidenceRoot; command evidence arguments use $E. Raw profiles and screenshots are not committed.",
+  "bundle": "package/candidate-05/VardoAI-darwin-arm64/VardoAI.app",
+  "qa05Suite": {
+    "tests": 1394,
+    "passed": 1394,
+    "failed": 0,
+    "skipped": 0,
+    "log": "full-test-05.log"
+  },
+  "focused": {
+    "tests": 24,
+    "passed": 24,
+    "log": "quick-access-07.log"
+  },
+  "regressions": [
+    {
+      "name": "smoke-05",
+      "command": [
+        "npm",
+        "run",
+        "smoke"
+      ],
+      "startedAt": "2026-12-06T11:18:48.967166+00:00",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "b052-route-05",
+      "command": [
+        "node",
+        "tests/b052-route-packaged.mjs",
+        "$E/package/candidate-05/VardoAI-darwin-arm64/VardoAI.app",
+        "$E/b052-route-05"
+      ],
+      "startedAt": "2026-12-06T11:18:52.601780+00:00",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "b052-appearance-05",
+      "command": [
+        "node",
+        "tests/b052-appearance-packaged.mjs",
+        "$E/package/candidate-05/VardoAI-darwin-arm64/VardoAI.app",
+        "$E/b052-appearance-05"
+      ],
+      "startedAt": "2026-12-06T11:18:56.183311+00:00",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "b052-states-05",
+      "command": [
+        "node",
+        "tests/b052-states-packaged.mjs",
+        "$E/package/candidate-05/VardoAI-darwin-arm64/VardoAI.app",
+        "$E/b052-states-05"
+      ],
+      "startedAt": "2026-12-06T11:19:00.660405+00:00",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "b053-05",
+      "command": [
+        "node",
+        "tests/b053-result-inspector-packaged.mjs",
+        "$E/package/candidate-05/VardoAI-darwin-arm64/VardoAI.app",
+        "$E/b053-05"
+      ],
+      "startedAt": "2026-12-06T11:19:06.695626+00:00",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "b054-05",
+      "command": [
+        "node",
+        "tests/b054-selection-packaged.mjs",
+        "$E/package/candidate-05/VardoAI-darwin-arm64/VardoAI.app",
+        "$E/b054-05"
+      ],
+      "startedAt": "2026-12-06T11:19:12.058522+00:00",
+      "exitCode": 0,
+      "status": "PASS"
+    }
+  ],
+  "identity": {
+    "candidate04Entries": 297,
+    "candidate05Entries": 297,
+    "differences": [],
+    "asar": "13c2147b33ecd916babca281f12a26ca5207767a6683e251bd8d6e9ae81cbd0b",
+    "executable": "f2dd93d2c343cf17c3f2602f6d6482fe46268151cc3b84099c0c6567e6903dcb",
+    "codesign": "PASS --verify --deep --strict",
+    "runtimeSourceMatch": {
+      "desktop/main.cjs": "64bec1f8fda2734b0428b09e97abd92997f057ec9e678f2bb78cfcd90570928b",
+      "desktop/preload.cjs": "4e4dae11c8a33c14b6bf2648c85cf01a53bcd0b6b1d4ae2e9b4fe08ac03bee04",
+      "desktop/ui.js": "dcd2b5737e4a24064bcfe8dd734792dae2ca067eafc2326bc108bb0f9d8b2ce0",
+      "desktop/index.html": "48d38fdcbaca163712790e47bf513f9f924aee77dea98f5cd48c4d2bcd8d491b",
+      "desktop/ui.css": "f5bf7c244faecc744c146fc8c3007c5abdd1b0150fdd3c6a4de21c92f1010269",
+      "desktop/quick-access.cjs": "9dabd701e056503f985bb75044e459973a5600ace1626fee6b093e3c4eefcefd",
+      "desktop/quick-access-ui.js": "ad9067691df11a13e57d8eae3794c2d661ac2cef54e5592bc717140f07ef08e1"
+    },
+    "exclusiveProductFiles": [],
+    "comparison": "Fresh Hermes byte-hash and symlink-target comparison, not inference from ASAR alone"
+  },
+  "osRuns": {
+    "os-04": {
+      "status": "FAIL",
+      "checks": [
+        {
+          "name": "exclusive competitor receives OS key before VardoAI starts",
+          "status": "PASS"
+        },
+        {
+          "name": "legacy default, no preference write, standard application menus preserved",
+          "status": "PASS"
+        },
+        {
+          "name": "keyboard alternative: no save before real delivery and explicit confirmation",
+          "status": "PASS"
+        },
+        {
+          "name": "actual hotkey from another app: one callback, focus, Unicode cursor/selection",
+          "status": "PASS"
+        },
+        {
+          "name": "old shortcut released; foreign non-exclusive owner still receives",
+          "status": "PASS"
+        },
+        {
+          "name": "exclusive conflict: register=true is not delivery; timeout retains old disk/registration",
+          "status": "PASS"
+        },
+        {
+          "name": "release/retry succeeds without auto-save; explicit cancel preserves old",
+          "status": "PASS"
+        },
+        {
+          "name": "shared delivery to two apps: explicit refusal, no claim of automatic detection",
+          "status": "PASS"
+        },
+        {
+          "name": "save failure after real delivery rolls back candidate only",
+          "status": "PASS"
+        },
+        {
+          "name": "synthetic false registration and strict IPC sender/schema; no delivery bypass",
+          "status": "PASS"
+        },
+        {
+          "name": "saved alternative survives restart without automatic verification or writes",
+          "status": "PASS"
+        },
+        {
+          "name": "saved startup conflict: explicit test times out; OS tray/menu remains usable",
+          "status": "PASS"
+        },
+        {
+          "name": "default restore requires real verification + confirmation; old is released",
+          "status": "PASS"
+        },
+        {
+          "name": "zero AI/Run/consent/protected-file effects, pending checkpoint unchanged",
+          "status": "FAIL"
+        }
+      ],
+      "osSteps": 16,
+      "report": "os-04/report.json"
+    },
+    "os-05": {
+      "status": "FAIL",
+      "checks": [
+        {
+          "name": "exclusive competitor receives OS key before VardoAI starts",
+          "status": "PASS"
+        },
+        {
+          "name": "legacy default, no preference write, standard application menus preserved",
+          "status": "PASS"
+        },
+        {
+          "name": "keyboard alternative: no save before real delivery and explicit confirmation",
+          "status": "PASS"
+        },
+        {
+          "name": "actual hotkey from another app: one callback, focus, Unicode cursor/selection",
+          "status": "PASS"
+        },
+        {
+          "name": "old shortcut released; foreign non-exclusive owner still receives",
+          "status": "PASS"
+        },
+        {
+          "name": "exclusive conflict: register=true is not delivery; timeout retains old disk/registration",
+          "status": "PASS"
+        },
+        {
+          "name": "release/retry succeeds without auto-save; explicit cancel preserves old",
+          "status": "PASS"
+        },
+        {
+          "name": "shared delivery to two apps: explicit refusal, no claim of automatic detection",
+          "status": "PASS"
+        },
+        {
+          "name": "save failure after real delivery rolls back candidate only",
+          "status": "PASS"
+        },
+        {
+          "name": "synthetic false registration and strict IPC sender/schema; no delivery bypass",
+          "status": "PASS"
+        },
+        {
+          "name": "saved alternative survives restart without automatic verification or writes",
+          "status": "PASS"
+        },
+        {
+          "name": "saved startup conflict: explicit test times out; OS tray/menu remains usable",
+          "status": "FAIL"
+        }
+      ],
+      "osSteps": 13,
+      "report": "os-05/report.json"
+    }
+  },
+  "gui": "OPERATOR_ACCEPTANCE_COMPLETED",
+  "authorization": "operator-after-os05.md",
+  "attribution": "Codex operator determined revision.md, GUI handoff and acceptance implementation within the user commission; not separate user decisions",
+  "acceptance": {
+    "status": "PASS_LOCAL",
+    "operator": "Codex",
+    "at": "2026-12-06T18:38+07:00",
+    "report": "B056-ACCEPTED.txt",
+    "supplement": "B056-MANUAL-FINAL.txt",
+    "runtimeFrozen": true,
+    "B040Unchanged": true,
+    "B041ScopeUnchanged": true,
+    "B055": "BLOCKED"
+  },
+  "menuAcceptance": {
+    "directRightClick": {
+      "os04": "PASS: actual right-click, exact menu item and settings focus",
+      "os05": "FAIL: automated right-click not delivered",
+      "targetedRepeat": {"status": "FAIL", "report": "tray-targeted/report.json", "error": "TIMEOUT actual menu selection", "rightClickObserved": false},
+      "manualFinal": {
+        "status": "PASS",
+        "report": "menu-manual/report.json",
+        "witness": "B056-MANUAL-FINAL.txt",
+        "userConfirmedPhysicalSelection": true,
+        "observedRightClick": true,
+        "observedMenuItem": "Настройки Быстрого доступа…",
+        "settingsFocusConfirmed": true,
+        "effects": {"post": 0, "opens": 0, "native": 0, "helpers": 0},
+        "screenshot": "menu-manual/settings.png"
+      },
+      "boundary": "Final physical menu choice supersedes the earlier lack-of-human-input caveat for this action only. Automated failures remain FAIL; no guarantee of every synthetic click."
+    },
+    "fallback": {
+      "status": "PASS",
+      "report": "menu-fallback/report.json",
+      "route": "AXPress -> tray.click -> Основное окно -> Настройки -> Tab -> quickAccessChoice",
+      "choices": 4,
+      "humanPhysicalInput": false,
+      "effects": {"post": 0, "opens": 0, "native": 0, "helpers": 0},
+      "screenshots": ["menu-fallback/panel.png", "menu-fallback/settings.png"]
+    },
+    "originalFailReportsPreserved": true
+  },
+  "operatorRegressions": {
+    "B040": {"status": "PASS_LOCAL", "providers": ["LM Studio", "subscription Codex"], "physicalFiles": 12, "parityScenarios": 6, "expectedDenialsIncluded": true, "diskReport": "b040-disk.json", "parityEvidence": "operator-parity/", "subscriptionAdapterUnchanged": true},
+    "QA39": {"status": "VERIFIED_CAPTURE_NOT_FULL_QA39", "capturedStatus": "PARTIAL_QA39_LM_SLICE_CAPTURED", "scope": "LM slice; subscription parity separately in B040, not full QA39", "interactiveRuns": 9, "scheduledRuns": 1, "posts": 17, "offlineNewRequests": 0, "report": "qa39-readback.json", "controls": "qa39-controls.json", "realMail": "NOT_RUN"},
+    "QA40": {"status": "PASS", "mode": "live", "runs": 2, "posts": 4, "moduleCalls": 2, "cleanProfile": true, "idleRestartRowsUnchanged": true, "activationAfterRestart": "session reset; explicit new approval verified", "report": "qa40-readback.json", "controls": "qa40-controls.json"},
+    "B041": {"status": "PASS", "scope": "managed documents only", "cases": 10, "versions": 4, "sqliteIntegrity": "ok", "ordinaryOriginalUnchanged": true, "readback": "b041-readback.json", "independent": "b041-independent.json", "controls": {"report": "b041-verifier-controls.json", "total": 6, "negativeRejected": 4, "positivePassed": 2}, "syntheticNativeAnswersSeparated": true, "appkit": {"status": "PASS", "report": "b041-appkit/report.json", "actualNativeSheetsAndDecisions": true, "posts": 0}}
+  },
+  "gitPublication": {"receipt": "PUBLISHED.txt", "verifier": "verify-publication.py", "rule": "External receipt written only after ordinary private-origin push and local/remote/GitHub SHA equality"},
+  "offlineVerification": {
+    "operator": "b056-independent.json",
+    "hermes": "hermes-saved-trace-review.json",
+    "status": "STRICT_SAVED_TRACE_REVALIDATION_PASS",
+    "newOSInput": false,
+    "newInference": false,
+    "originalFailReportsPreserved": true
+  }
+}

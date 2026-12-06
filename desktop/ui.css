@@ -86,3 +86,7 @@ body:not(.compact) #mainCard:has(#requestView:not([hidden])) #conversation{min-h
 @media(max-width:620px){.inspector-body{overflow:visible}}
 #draftSourceBinding{font-size:12px;line-height:1.4;white-space:normal;overflow-wrap:anywhere;max-height:8rem;overflow:auto;margin:0 0 6px}
 #clearDraftSource{font-size:12px;margin:0 0 8px}
+#quickAccessSettings{padding:12px 0;border-bottom:1px solid var(--line)}
+#quickAccessSettings h3{margin:0 0 8px}#quickAccessSettings button{margin:8px 8px 0 0}
+#quickAccessStatus{line-height:1.5;overflow-wrap:anywhere}#quickAccessWarning{flex:none;padding:10px 18px;background:var(--task-bg);border-bottom:1px solid var(--task-line)}
+#quickAccessWarning p{margin:0 0 6px;font-size:12px;line-height:1.4}

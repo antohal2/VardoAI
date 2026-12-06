@@ -9,7 +9,7 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url),{Store}=require('../desktop/store.cjs');
 const source=fs.readFileSync(new URL('../desktop/main.cjs',import.meta.url),'utf8');
 const line=prefix=>{const found=source.split('\n').find(l=>l.trimStart().startsWith(prefix));assert.ok(found,prefix);return found;};
-const ipcScope=()=>({mainOnly:new Set(),gateIPC:null,hubs:undefined,selectionScope:new (require('node:async_hooks').AsyncLocalStorage)()});
+const ipcScope=()=>({mainOnly:new Set(),gateIPC:null,hubs:undefined,quickAccess:undefined,selectionScope:new (require('node:async_hooks').AsyncLocalStorage)()});
 function service(options){const file=new URL('../desktop/appearance-health.cjs',import.meta.url);assert.ok(fs.existsSync(file),'host appearance/health service is implemented');return require(file.pathname).createAppearanceHealth(options);}
 function native(){const n=new EventEmitter();let mode='system';n.osDark=false;Object.defineProperties(n,{themeSource:{get:()=>mode,set:value=>{mode=value;n.emit('updated');}},shouldUseDarkColors:{get:()=>mode==='dark'||mode==='system'&&n.osDark}});return n;}
 function fixture(t,options={}){
@@ -31,8 +31,8 @@ test('cold launch and ordinary main opens preserve the current route; explicit c
  vm.runInNewContext(line('function show('),context);
  vm.runInNewContext(line('main=win('),context);startup();assert.equal(main.visible,true);assert.equal(main.focused,true);assert.equal(main.sent.length,0,'startup must not force chat');
  vm.runInNewContext(line("app.on('second-instance'"),context);events.get('second-instance')();assert.equal(main.sent.length,0);
- vm.runInNewContext(line('shortcut=globalShortcut.register'),{...context,globalShortcut:{register:()=>true},activation:{begin(){}}});events.get('activate')();assert.equal(main.sent.length,0);
- let trayMenu;vm.runInNewContext(line('const mark=nativeImage.'),{...context,nativeImage:{createFromPath:()=>({setTemplateImage(){}})},path,__dirname:'synthetic',Tray:class{setToolTip(){}on(){}},Menu:{buildFromTemplate:rows=>(trayMenu=rows)},openPanelFromUser(){}});trayMenu[0].click();assert.equal(main.sent.length,0);
+ vm.runInNewContext(line("app.on('activate'"),context);events.get('activate')();assert.equal(main.sent.length,0);
+ let trayMenu;vm.runInNewContext(line('const mark=nativeImage.'),{...context,quickMenu:()=>[],nativeImage:{createFromPath:()=>({setTemplateImage(){}})},path,__dirname:'synthetic',Tray:class{setToolTip(){}on(){}},Menu:{buildFromTemplate:rows=>(trayMenu=rows)},openPanelFromUser(){}});trayMenu.find(i=>i.label==='Основное окно').click();assert.equal(main.sent.length,0);
  vm.runInNewContext(line("bind('panel'"),context);handlers.get('panel')();assert.deepEqual(panel.sent,[['v:composer-focus']]);handlers.get('main')();assert.deepEqual(main.sent,[['v:composer-focus']]);
 });
 

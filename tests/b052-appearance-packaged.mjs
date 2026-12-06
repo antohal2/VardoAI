@@ -33,7 +33,7 @@ try{
  server=http.createServer(async(req,res)=>{report.requests.push({method:req.method,url:req.url});res.setHeader('content-type','application/json');res.statusCode=req.method==='POST'?500:200;res.end(JSON.stringify(req.method==='POST'?{error:'No dispatch allowed'}:{data:[{id:'panel-fixture'}]}))});await new Promise(r=>server.listen(0,'127.0.0.1',r));
  fixture=await seedPanelFixture(bundle,root,`http://127.0.0.1:${server.address().port}`);
  app=await launchPanelObserved(bundle,fixture.profile,[path.join(fixture.P,'source.txt'),path.join(fixture.Q,'source.txt')]);main=app.windows().find(p=>!p.url().endsWith('#panel'));panel=app.windows().find(p=>p.url().endsWith('#panel'));
- await main.locator('#projects').waitFor();await until(async()=>(await state()).folder===fixture.P,'initial project');await main.context().tracing.start({screenshots:true,snapshots:true});
+ await main.locator('#projects').waitFor({state:'attached'});await until(async()=>(await state()).folder===fixture.P,'initial project');await main.context().tracing.start({screenshots:true,snapshots:true});
  // Playwright defaults to forced light. null explicitly DISABLES its media emulation.
  for(const page of [main,panel])await page.emulateMedia({colorScheme:null});
  originalTheme=await app.evaluate(({nativeTheme})=>({source:nativeTheme.themeSource,dark:nativeTheme.shouldUseDarkColors}));report.nativeDefault=originalTheme;

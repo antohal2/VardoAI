@@ -70,7 +70,7 @@ try{
  report.projectFilesBefore=Object.fromEntries(await Promise.all([fixture.P,fixture.Q].map(async p=>[p,{entries:await fs.readdir(p),sourceHash:await hash(path.join(p,'source.txt'))}])));
  app=await launchPanelObserved(bundle,fixture.profile,[path.join(fixture.P,'source.txt'),path.join(fixture.Q,'source.txt')]);
  main=app.windows().find(p=>!p.url().endsWith('#panel'));panel=app.windows().find(p=>p.url().endsWith('#panel'));
- await main.locator('#projects').waitFor();await until(async()=>(await state()).folder===fixture.P,'initial P');
+ await main.locator('#projects').waitFor({state:'attached'});await until(async()=>(await state()).folder===fixture.P,'initial P');
  await main.context().tracing.start({screenshots:true,snapshots:true});
  // Bootstrap presentation only: no route callback, test-only draft mutation or focus after return.
  await app.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith('#panel'));w.setContentSize(540,618);w.show();w.focus()});
