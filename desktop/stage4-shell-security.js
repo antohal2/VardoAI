@@ -13,7 +13,7 @@
  const MODES = {rules:'По правилам', confirm:'С подтверждением', autonomous:'Автономный'};
  const DECISIONS = {allow:'Разрешено', ask:'Нужно подтверждение', deny:'Заблокировано'};
  const SCOPES = {global:'Все проекты', project:'Проект', root:'Папка', resource:'Ресурс'};
- const TOOLS = new Set(['*','module_settings','module_model_invoke','memory_read','memory_write','skills_read','mcp_call','terminal_execute','text_summarize','files_read','files_create_markdown','files_read_text','files_extract_document','files_write_text','files_move','files_list','files_search_paths','files_search_text']);
+ const TOOLS = new Set(['*','managed_document_read','managed_document_write','module_settings','module_model_invoke','memory_read','memory_write','skills_read','mcp_call','terminal_execute','text_summarize','files_read','files_create_markdown','files_read_text','files_extract_document','files_write_text','files_move','files_list','files_search_paths','files_search_text']);
  const TABS = [['overview','Обзор'],['permissions','Разрешения'],['approvals','Подтверждения'],['audit','Аудит'],['isolation','Изоляция']];
  const REQUESTS = {waiting_approval:'Ожидает решения', denied:'Отклонён', cancelled:'Отменён', invalidated:'Больше не действует', succeeded:'Действие завершено', responding:'Решение проверяется Core', dispatched:'Действие выполняется', unknown:'Исход неизвестен — нужна проверка'};
  const OUTCOMES = {prepared:'Подготовлено', dispatched:'Отправлено', succeeded:'Подтверждён успех', failed:'Ошибка', denied:'Отклонено', cancelled:'Отменено', cancelled_before_dispatch:'Отменено до отправки', unknown:'Исход неизвестен', tool_error:'Ошибка инструмента', protocol_error:'Ошибка протокола'};

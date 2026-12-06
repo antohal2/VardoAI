@@ -24,7 +24,7 @@ export function registerHubs({store,scheduler,bind,selected,refresh,isQuitting,r
  registerStage4Extensions({bind,selected:live,service:createStage4Extensions({store,installer,managedRoot:path.join(userData,'managed-modules'),skills,mcp,currentProject:project,isQuitting})});
  const connections=createStage4Connections({store,selectedProject:project,scopeVersion:()=>generation,guard:(p,r)=>privacy.guard(p,r),getCodexStatus:()=>getCodexStatus(),review:(e,v)=>review(windowFor(e),'Маршрут AI',JSON.stringify(v,null,2)),changed:refresh});
  bind('connectionsHub',async(e,...a)=>{if(e.sender!==main.webContents||a.length!==1)throw fail('INVALID_INPUT');const r=await connections.request(e,a[0]);if(a[0].operation==='probe'&&observeCatalogue(r))refresh();return r});
- const consent=(e,preview,signal)=>review(windowFor(e),'Точное действие Core',JSON.stringify(preview,null,2),signal);
+ const consent=(e,preview,signal)=>review(windowFor(e),preview.kind==='ManagedDocumentAction'&&preview.operation==='save'?'Применить редакцию':preview.kind==='ManagedDocumentAction'&&['createManaged','importManaged'].includes(preview.operation)?'Создать управляемый документ':'Точное действие Core',JSON.stringify(preview,null,2),signal);
  const knowledge=createStage4KnowledgeHost({store,scheduler,bind,selected:live,approve:consent,refresh,isQuitting});
  async function localRun(e,p,label,lock,use){
   live(p);const ticket=generation,id=store.begin(label,'Core local','',p),ac=new AbortController();scheduler.activate({id,ac});

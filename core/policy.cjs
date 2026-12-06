@@ -1,5 +1,5 @@
 const path=require('node:path');
-const tools=['*','module_settings','module_model_invoke','memory_read','memory_write','skills_read','mcp_call','terminal_execute','text_summarize','files_read','files_create_markdown','files_read_text','files_extract_document','files_write_text','files_move','files_list','files_search_paths','files_search_text'];
+const tools=['*','managed_document_read','managed_document_write','module_settings','module_model_invoke','memory_read','memory_write','skills_read','mcp_call','terminal_execute','text_summarize','files_read','files_create_markdown','files_read_text','files_extract_document','files_write_text','files_move','files_list','files_search_paths','files_search_text'];
 const modes=['rules','confirm','autonomous'];
 const canonical=value=>JSON.stringify(value&&typeof value==='object'?Array.isArray(value)?value.map(v=>JSON.parse(canonical(v))):Object.fromEntries(Object.keys(value).sort().map(k=>[k,JSON.parse(canonical(value[k]))])):value);
 function validateAction(action){
