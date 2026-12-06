@@ -45,7 +45,7 @@ function createAppearanceHealth({store,nativeTheme,broadcast=()=>{},version,now=
    if(!status.available)return result('no_adapter','AI_ADAPTER_UNAVAILABLE','Подписочный адаптер Codex отсутствует в этой сборке.');
    if(!status.authenticated)return result('auth_required','AI_AUTH_REQUIRED','Нет подтверждённого активного сеанса Codex. Проверка не запускает вход и не читает учётные данные.');
    const receipt=store.db.prepare("select f.run from privacy_facts f join run_dialog_bindings b on b.run=f.run where f.project=? and b.connection=? and f.recipient='codex-subscription' and f.fact='provider_completed' order by f.at desc limit 1").get(selected.projectId,route.connectionId);
-   return receipt?{...result('ready','AI_COMPLETION_OBSERVED','Host подтверждает сеанс и ранее завершённую обработку для этого подключения.'),runId:receipt.run}:result('unverified','AI_SESSION_OBSERVED','Сеанс авторизован, но завершённый инференс этого подключения не подтверждён.');
+   return receipt?{...result('ready','AI_COMPLETION_OBSERVED','Вход подтверждён. В журнале есть завершённый ответ обычного диалога этого проекта с этим подключением. Это не проверка сохранения результата или текущей доступности AI.'),runId:receipt.run}:result('unverified','AI_SESSION_OBSERVED','Вход подтверждён. Этот статус ищет в журнале завершённый ответ обычного диалога этого проекта с этим подключением; такой записи нет. AI-брифинги учитываются отдельно.');
   }
   try{validateLocalRoute({model:route.model,origin:route.origin});}catch{return result('no_adapter','AI_ADAPTER_UNAVAILABLE','Маршрут не поддерживается доступным локальным AI-адаптером.');}
   const signal=AbortSignal.timeout(timeout);let response;

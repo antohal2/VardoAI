@@ -71,7 +71,7 @@
     if(result.wizard.mode==='quick'&&[5,6].includes(result.wizard.step))result.wizard.step=7;
     return result;
   }
-  function create({mount,storage,getSnapshot,checkAI,navigate,setTheme,profileReady}={}) {
+  function create({mount,storage,getSnapshot,checkAI,generateBriefing,cancelBriefing,openBriefingRun,navigate,setTheme,profileReady}={}) {
     if(!mount?.ownerDocument || typeof getSnapshot!=='function' || typeof navigate!=='function') throw Error('stage3-home requires mount, getSnapshot and navigate');
     const doc=mount.ownerDocument;
     let saved=defaults(), saveError='', notice='', snapshot=null, failed=false, coreFailure='', checking=false, generation=0, dead=false, view=null, selectedProject=null, quickText='', actionBusy=false, returnStep=null;
@@ -292,6 +292,69 @@
       copy.append(label,node('p',request?'Нужно ваше решение · просмотр не разрешает действие':text(row.status)||'Нет данных'));
       paragraph('Проект: '+target.projectId,copy);parent.append(copy);
     }
+    let pendingBriefing=null,cancellingBriefing=null,briefingNotice='',briefingNoticeProject=null;
+    const briefingDetails=new Map();
+    async function formBriefing(view) {
+      if(dead||!available()||view.projectId!==snapshot.folder||!view.canGenerate||pendingBriefing?.projectId===view.projectId||typeof generateBriefing!=='function')return;
+      const owner={projectId:view.projectId,key:view.key};pendingBriefing=owner;briefingNotice='';briefingNoticeProject=owner.projectId;draw();
+      try {await generateBriefing(owner);}
+      catch {if(snapshot?.folder===owner.projectId){briefingNotice='Не удалось сформировать брифинг. Обновите обзор: контекст мог измениться. Автоповтора нет.';briefingNoticeProject=owner.projectId;}}
+      finally {if(pendingBriefing===owner)pendingBriefing=null;if(!dead&&snapshot?.folder===owner.projectId)await refresh();}
+    }
+    async function briefingRun(projectId,runId) {
+      const next=await getSnapshot();if(dead||snapshot?.folder!==projectId||next.folder!==projectId)return;
+      accept(next);if(typeof openBriefingRun==='function')await openBriefingRun({projectId,runId});
+    }
+    function briefingSource(f,parent,prefix) {
+      const p=snapshot.folder;if(f.projectId!==p)return;
+      const label=(f.kind==='task'?'Задача: ':'Поручение: ')+(f.localTitle||f.id);
+      parent.append(button(label,prefix+f.factId,()=>f.kind==='task'?go({route:'tasks',projectId:p,taskId:f.id}):briefingRun(p,f.id)));
+      paragraph('Точная запись: '+f.id+' · название показано только на этом Mac',parent);
+    }
+    function briefingDetail(label,key,parent) {
+      const d=node('details'),summary=keyed(node('summary',label),key);d.open=briefingDetails.get(key)===true;d.ontoggle=()=>briefingDetails.set(key,d.open);d.append(summary);parent.append(d);return d;
+    }
+    function briefingBody(box) {
+      const b=available()&&snapshot.briefing?.projectId===snapshot.folder?snapshot.briefing:null;
+      if(!b){paragraph(available()?'Брифинг ещё не создан. Выберите проект.':'Брифинг недоступен без Core.',box);return;}
+      // Historical read-only host input remains inert; it never acquires the
+      // new generation contract or a fabricated current timestamp.
+      if(!b.projection&&typeof b.text==='string'){
+        if(b.text){paragraph(b.text,box);paragraph((b.stale?'Устаревший брифинг · ':'Брифинг · ')+(text(b.updatedAt)||'Время не указано'),box);}
+        else paragraph('Брифинг ещё не создан. Генерация не запускается автоматически.',box);
+        return;
+      }
+      const last=b.last?.projectId===snapshot.folder?b.last:null,working=!!b.busy||pendingBriefing?.projectId===snapshot.folder;
+      box.setAttribute('aria-busy',String(working));
+      if(!last)paragraph('Брифинг ещё не создан. Генерация не запускается автоматически.',box);
+      if(b.hiddenReason)paragraph(b.hiddenReason,box);
+      if(last){
+        box.setAttribute('data-briefing-run',last.runId);
+        paragraph((last.stale?'Устаревший брифинг · ':'Брифинг · ')+new Date(last.asOf).toISOString(),box);
+        if(last.staleReason)paragraph(last.staleReason+'. Обновление — только вручную.',box);
+        paragraph('Сформирован: '+new Date(last.generatedAt).toISOString()+' · '+last.recipient.model+' · '+last.recipient.origin,box);
+        paragraph('AI выбрал записи и их порядок. Формулировки проверены Core по метаданным; это не решения AI и не анализ содержимого.',box);
+        const items=node('ol');for(const item of list(last.items)){const source=list(last.sources).find(f=>f.factId===item.factId&&f.projectId===snapshot.folder);if(!source)continue;const row=node('li');row.setAttribute('data-briefing-fact',item.factId);briefingSource(source,row,'briefing-result-');paragraph(item.text,row);items.append(row)}box.append(items);
+        const evidence=briefingDetail('Происхождение и квитанция','briefing-evidence-'+last.runId,box);
+        evidence.append(button('Открыть Run брифинга','briefing-run-'+last.runId,()=>briefingRun(snapshot.folder,last.runId)));
+        paragraph('Квитанция: '+last.receiptId+'\nSHA-256 фактов: '+last.digest+'\nSHA-256 ответа AI: '+last.answerSHA,evidence);
+        paragraph('Выбранные AI ссылки в исходном порядке: '+list(last.factIds).join(', '),evidence);
+        paragraph('Физические файлы не читались и не создавались. Успех сохранён в локальном журнале Core.',evidence);
+      }
+      const recipient=b.recipient;paragraph('Получатель нового брифинга: '+(recipient?recipient.model+' · '+recipient.origin+' · '+(recipient.kind==='lmstudio'?'локально':'внешняя обработка Codex по подписке'):'AI не выбран'),box);
+      paragraph('Передаются только ID, статусы, приоритеты, сроки и время записей этого проекта. Без названий, путей, содержимого файлов, истории чата, памяти, секретов и чужих проектов. Нет резервного маршрута.',box);
+      if(recipient?.kind==='codex-subscription')paragraph('Codex получит проекцию из памяти через виртуальный callback files_read/source.txt. Это не чтение реального файла и не файловое разрешение.',box);
+      if(b.projection){const preview=briefingDetail('Какие записи будут переданы ('+list(b.sources).length+')','briefing-preview-'+snapshot.folder,box);
+        paragraph('Не включено в ограниченную выборку: задач '+b.projection.omitted.tasks+', поручений '+b.projection.omitted.runs+'. Максимум 12 записей каждого типа. Брифинг не охватывает весь проект.',preview);
+        for(const f of list(b.sources)){const row=node('div',undefined,'stage3-home-row');briefingSource(f,row,'briefing-source-');paragraph(f.kind==='task'?'Статус: '+f.status+' · приоритет: '+f.priority+' · срок: '+(f.dueDate??'не задан'):'Статус: '+f.status,row);preview.append(row)}
+        const raw=briefingDetail('Точная передаваемая проекция (время фиксируется при запуске)','briefing-json-'+snapshot.folder,preview);paragraph(JSON.stringify(b.projection,null,2),raw);
+      }
+      const status=paragraph(working?(b.busy?.status??'Подготовка запроса…'):(b.reason||b.lastAttempt?.reason||'Запуск только по вашей команде. Затем — отдельное согласие на точный состав.'),box);status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+      if(briefingNoticeProject===snapshot.folder&&briefingNotice)paragraph(briefingNotice,box).setAttribute('role','alert');
+      box.append(button(last?'Обновить':'Сформировать','briefing-generate',()=>formBriefing(b),{disabled:working||!b.canGenerate||typeof generateBriefing!=='function',reason:b.reason}));
+      if(b.busy&&typeof cancelBriefing==='function'){const id=b.busy.runId;box.append(button('Отменить запрос','briefing-cancel',async()=>{if(cancellingBriefing===id)return;cancellingBriefing=id;draw();try{await cancelBriefing(id)}finally{cancellingBriefing=null;await refresh()}},{disabled:cancellingBriefing===id||b.busy.status==='Останавливается'}));}
+      setup('Выбрать или проверить AI…','briefing-ai','provider',box);
+    }
     function widgetBody(id,box) {
       const runs=scopedRuns();
       if(!available()&&!['briefing','resources'].includes(id)){paragraph('Не удалось загрузить: Core недоступен. Повторите проверку.',box);return;}
@@ -320,10 +383,7 @@
         for(const row of results){runLink(row,box);paragraph('Открытие файла и проверка квитанции доступны в этом поручении.',box);}
       }
       if(id==='briefing') {
-        // A briefing must be scoped by the trusted host just like a Run.
-        const briefing=available()&&snapshot.briefing?.projectId===snapshot.folder?snapshot.briefing:null;
-        if(!briefing?.text)paragraph('Брифинг ещё не создан. Генерация не запускается автоматически.',box);
-        else {paragraph(briefing.text,box);paragraph((briefing.stale?'Устаревший брифинг · ':'Брифинг · ')+(text(briefing.updatedAt)||'Время не указано'),box);}
+        briefingBody(box);
       }
       if(id==='resources') {
         const resource=available()?snapshot.resources:null;

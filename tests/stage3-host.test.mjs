@@ -9,7 +9,7 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url),{Store}=require('../desktop/store.cjs');
 const source=fs.readFileSync(new URL('../desktop/main.cjs',import.meta.url),'utf8');
 const line=prefix=>{const found=source.split('\n').find(l=>l.trimStart().startsWith(prefix));assert.ok(found,prefix);return found;};
-const ipcScope=()=>({mainOnly:new Set(),gateIPC:null,hubs:undefined,quickAccess:undefined,selectionScope:new (require('node:async_hooks').AsyncLocalStorage)()});
+const ipcScope=()=>({mainOnly:new Set(),gateIPC:null,hubs:undefined,quickAccess:undefined,projectBriefing:undefined,selectionScope:new (require('node:async_hooks').AsyncLocalStorage)()});
 function service(options){const file=new URL('../desktop/appearance-health.cjs',import.meta.url);assert.ok(fs.existsSync(file),'host appearance/health service is implemented');return require(file.pathname).createAppearanceHealth(options);}
 function native(){const n=new EventEmitter();let mode='system';n.osDark=false;Object.defineProperties(n,{themeSource:{get:()=>mode,set:value=>{mode=value;n.emit('updated');}},shouldUseDarkColors:{get:()=>mode==='dark'||mode==='system'&&n.osDark}});return n;}
 function fixture(t,options={}){
@@ -115,7 +115,14 @@ test('health rejects unsafe route spellings before transport and treats empty mo
 
 test('Codex reports adapter/auth observations without starting, signing in, or dispatching a request',async t=>{
  let available=false,authenticated=false;const f=fixture(t,{getCodexStatus:()=>({available,authenticated})}),r=route(f);const c=f.store.addCodexConnection(r.project);f.store.createDialog(r.project);
- let s=await f.s.snapshot(f.store.state());assert.equal(s.aiStatus.connectionId,c.connectionId);assert.equal(s.aiStatus.state,'no_adapter');available=true;s=await f.s.snapshot(f.store.state());assert.equal(s.aiStatus.state,'auth_required');authenticated=true;s=await f.s.snapshot(f.store.state());assert.equal(s.aiStatus.state,'unverified');assert.match(s.aiStatus.reason,/инференс|сеанс/i);
+ let s=await f.s.snapshot(f.store.state());assert.equal(s.aiStatus.connectionId,c.connectionId);assert.equal(s.aiStatus.state,'no_adapter');available=true;s=await f.s.snapshot(f.store.state());assert.equal(s.aiStatus.state,'auth_required');authenticated=true;s=await f.s.snapshot(f.store.state());assert.equal(s.aiStatus.state,'unverified');assert.match(s.aiStatus.reason,/Вход подтверждён/);assert.match(s.aiStatus.reason,/завершённый ответ обычного диалога/);assert.match(s.aiStatus.reason,/AI-брифинги учитываются отдельно/);assert.doesNotMatch(s.aiStatus.reason,/инференс.*не подтверждён/);
+});
+test('B060 status wording follows exact dialog provider_completed query, not S01 success or saved artifact',async t=>{
+ const f=fixture(t,{getCodexStatus:()=>({available:true,authenticated:true})}),r=route(f),c=f.store.addCodexConnection(r.project),d=f.store.createDialog(r.project);
+ const briefing=f.store.begin('synthetic briefing',c.model,'',r.project);f.store.record(briefing,'briefing:Success',JSON.stringify({runId:briefing,projectId:r.project,recipient:c}));f.store.update(briefing,'Завершено');
+ let s=await f.s.snapshot(f.store.state(),{probe:false});assert.equal(s.aiStatus.code,'AI_SESSION_OBSERVED');assert.match(s.aiStatus.reason,/AI-брифинги учитываются отдельно/);
+ const other=f.store.createDialog(r.project),run=f.store.beginDialogRun(r.project,{dialogId:other.id,prompt:'fixture',model:c.model,file:''});f.store.db.prepare('insert into privacy_facts values(?,?,?,?,?,?)').run(r.project,run,42,1000,'codex-subscription','provider_completed');
+ f.store.selectDialog(r.project,d.id);s=await f.s.snapshot(f.store.state(),{probe:false});assert.equal(s.aiStatus.code,'AI_COMPLETION_OBSERVED');assert.equal(s.aiStatus.runId,run);assert.match(s.aiStatus.reason,/обычного диалога этого проекта с этим подключением/);assert.match(s.aiStatus.reason,/не проверка сохранения результата или текущей доступности/);
 });
 
 test('a delayed probe cannot bless an obsolete project/dialog/route snapshot',async t=>{

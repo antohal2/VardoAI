@@ -20,6 +20,7 @@ try {
  for(const name of ['index.mjs','worker.mjs','contract.mjs'])await fs.copyFile(path.join('modules/terminal',name),path.join(stage,'modules/terminal',name));
  await fs.mkdir(path.join(stage,'core'));
  await fs.copyFile('core/ai-observation.mjs',path.join(stage,'core','ai-observation.mjs'));
+ await fs.copyFile('core/project-briefing.mjs',path.join(stage,'core','project-briefing.mjs'));
  for(const name of ['background-approval.mjs','background-lm.mjs','occurrences.mjs','live-memory.mjs','live-memory-run.mjs','document-run.mjs','recovery.cjs','model-tools.mjs','schedule-rules.cjs','queue.mjs','memory-modes.mjs','memory-tombstones.mjs','memory.mjs','artifacts.mjs','documents.mjs','skills.mjs','mcp.mjs','mcp-schema.mjs','mcp-client.mjs','terminal.mjs','module-ui-broker.mjs','module-broker.mjs','broker.mjs','policy.cjs','action-grant.mjs','contracts.mjs','run.mjs','proposal.mjs','files.mjs','lmstudio.mjs','context.mjs','bindings.cjs'])await fs.copyFile(path.join('core',name),path.join(stage,'core',name));
  const helper=path.join(stage,'core','files-helper');
  await fs.copyFile('core/stage4-file-compare.mjs',path.join(stage,'core','stage4-file-compare.mjs'));

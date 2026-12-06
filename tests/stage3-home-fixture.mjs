@@ -39,12 +39,12 @@ export function load() {
   if (fs.existsSync(path)) vm.runInNewContext(fs.readFileSync(path, 'utf8'), {window, console}, {filename: path.pathname});
   return {api: window.vardoStage3Home, document};
 }
-export function fixture({snapshot = cleanState(), saved = storage(), profileReady, setTheme, checkAI} = {}) {
+export function fixture({snapshot = cleanState(), saved = storage(), profileReady, setTheme, checkAI, generateBriefing, cancelBriefing, openBriefingRun} = {}) {
   const {api, document} = load();
   if (!api?.create) throw new Error('stage3-home create export is missing');
   const mount = document.createElement('section'); document.body.append(mount);
   const calls = [], navigationContexts = []; let current = snapshot, read = async () => structuredClone(current), reads = 0;
-  const home = api.create({mount, storage: saved, profileReady, setTheme, checkAI, getSnapshot: () => {reads++; return read();}, navigate: async (target, context) => {calls.push(JSON.parse(JSON.stringify(target)));navigationContexts.push(context ? JSON.parse(JSON.stringify(context)) : null);}});
+  const home = api.create({mount, storage: saved, profileReady, setTheme, checkAI, generateBriefing, cancelBriefing, openBriefingRun, getSnapshot: () => {reads++; return read();}, navigate: async (target, context) => {calls.push(JSON.parse(JSON.stringify(target)));navigationContexts.push(context ? JSON.parse(JSON.stringify(context)) : null);}});
   const key = name => Array.from(mount.querySelectorAll('[data-home-key]')).find(node => node.dataset.homeKey === name);
   const click = async name => { const node = key(name); if (!node) throw Error('Missing button: ' + name); if (node.disabled) return; return node.onclick?.({preventDefault() {}}); };
   return {home, mount, document, saved, calls, navigationContexts, key, click, get reads() {return reads;}, setState(value) {current = value;}, setRead(fn) {read = fn;}, text: () => mount.textContent};

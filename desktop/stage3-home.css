@@ -45,6 +45,10 @@
 .stage3-home p {margin:0; white-space:pre-wrap;}
 .stage3-home ul {margin:0; padding-inline-start:24px;}
 .stage3-home li+li {margin-top:8px;}
+.stage3-home-widget[data-widget="briefing"] ol {padding-inline-start:24px; margin:0;}
+.stage3-home-widget[data-widget="briefing"] li {min-width:0; overflow-wrap:anywhere;}
+.stage3-home-widget[data-widget="briefing"] details {min-width:0;}
+.stage3-home-widget[data-widget="briefing"] [data-briefing-fact]>p {margin-top:8px;}
 .stage3-home button,.stage3-home input,.stage3-home textarea,.stage3-home select {
   font:inherit; line-height:1.5; color:var(--s3-text); background:var(--s3-surface);
   border:1px solid var(--s3-line); border-radius:6px; min-width:0;

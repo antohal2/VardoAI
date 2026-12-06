@@ -7,7 +7,7 @@ const page=pathToFileURL(path.join(__dirname,'index.html')).href;
 let runNavigation,mcpOAuth,appearanceHealth,hubs,stage4Secrets,privacy,gateIPC,retentionTimer,quickAccess;
 let drafts;
 function submitDraft(send){return async(e,req)=>{try{return await drafts.submit(req?.folder,req?.dialogId,req?.prompt,async()=>{refresh();return send(e,req)})}finally{refresh()}}}
-let projectTasks,projectTaskHost,managedEvents;
+let projectTasks,projectTaskHost,managedEvents,projectBriefing;
 let store,main,panel,tray,installedModels,textModule,terminalModule,mcp,skills,moduleInstaller,moduleUI,moduleInstalling=false,scheduler,backgroundLifecycle,backgroundApproval,filesResources,fileResource,shortcut=false,quitting=false,shutdownComplete=false;
 const composerReturn=require('./composer-return.cjs').createComposerReturn({context:()=>{const project=store?.state().folder;return {project,dialog:project?store.dialogState(project).activeDialogId:null}}});
 const nativeAnswers=new WeakMap();
@@ -22,8 +22,8 @@ function win(compact){const w=new BrowserWindow({title:compact?'VardoAI · Бы�
 function show(w,composer=false){w.show();w.focus();if(composer)w.webContents.send('v:composer-focus')}
 function refresh(){appearanceHealth?.reconcile();privacy?.reconcileContext();stage4Secrets?.reconcileContext();hubs?.reconcile();installedModels?.reconcileProject(store?.state().folder);moduleUI?.reconcileProject(store?.state().folder);for(const w of [main,panel])if(w&&!w.isDestroyed())w.webContents.send('v:changed')}
 const selectionScope=new (require('node:async_hooks').AsyncLocalStorage)();
-const mainOnly=new Set(['quickAccessSet','quickAccessConfirm','quickAccessCancel','privacy','secrets','connectionsHub','checkAI','extensionsInspect','memoryHub','knowledge','improve','stage4Files','stage4Docs','securityPause','recovery','recoveryRoute','automationConfigure']);
-function bind(k,f){ipcMain.handle('v:'+k,(e,...a)=>{if(quitting||mainOnly.has(k)&&e.sender!==main?.webContents||![main?.webContents,panel?.webContents].includes(e.sender)||!e.senderFrame||e.senderFrame!==e.sender.mainFrame||e.senderFrame.url.split('#')[0]!==page)throw Error('Недоверенный источник');if(['select','choose','dialogSelect','dialogCreate','focusRun','main','panel'].includes(k)||k==='connectionsHub'&&a[0]?.operation==='dialog')composerReturn.invalidate();const call=()=>selectionScope.run(hubs?.generation(),()=>scheduler.scoped(f)(e,...a));const result=gateIPC?gateIPC(store.db.prepare('select folder from selection where id=1').get()?.folder,k,a,call):call();return k==='state'?Promise.resolve(result).then(state=>appearanceHealth.snapshot({...state,...hubs?.extra(state),quickAccess:quickAccess?.snapshot()},{probe:false})):result})}
+const mainOnly=new Set(['briefingGenerate','quickAccessSet','quickAccessConfirm','quickAccessCancel','privacy','secrets','connectionsHub','checkAI','extensionsInspect','memoryHub','knowledge','improve','stage4Files','stage4Docs','securityPause','recovery','recoveryRoute','automationConfigure']);
+function bind(k,f){ipcMain.handle('v:'+k,(e,...a)=>{if(quitting||mainOnly.has(k)&&e.sender!==main?.webContents||![main?.webContents,panel?.webContents].includes(e.sender)||!e.senderFrame||e.senderFrame!==e.sender.mainFrame||e.senderFrame.url.split('#')[0]!==page)throw Error('Недоверенный источник');if(['select','choose','dialogSelect','dialogCreate','focusRun','main','panel'].includes(k)||k==='connectionsHub'&&a[0]?.operation==='dialog')composerReturn.invalidate();const call=()=>selectionScope.run(hubs?.generation(),()=>scheduler.scoped(f)(e,...a));const result=gateIPC?gateIPC(store.db.prepare('select folder from selection where id=1').get()?.folder,k,a,call):call();return k==='state'?Promise.resolve(result).then(state=>appearanceHealth.snapshot({...state,...hubs?.extra(state),briefing:projectBriefing?.snapshot(state.folder),quickAccess:quickAccess?.snapshot()},{probe:false})):result})}
 function selected(project){if(typeof project!=='string'||scheduler.project()!==project||store.db.prepare('select folder from selection where id=1').get()?.folder!==project||selectionScope.getStore()!==undefined&&selectionScope.getStore()!==hubs?.generation())throw Error('Проект изменился');return store.project(project)}
 function beginRun(...args){return store.begin(...args,scheduler.project())}
 const approval=(w,o)=>scheduler.approval(w,o,dialog);
@@ -311,6 +311,9 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   managedEvents=createManagedEvents({store,tasks:projectTasks,changed:refresh,getCodexService:()=>codexHost,guardRoute:privacy.guard});
   registerManagedEvents({bind,service:managedEvents,selected,review:(e,v)=>stageReview(BrowserWindow.fromWebContents(e.sender),'Событийное правило · сохранить и включить',JSON.stringify(v,null,2)),isQuitting:()=>quitting});
   app.on('before-quit',()=>managedEvents.stop());
+  const {createProjectBriefing}=await import('./project-briefing-host.mjs');
+  projectBriefing=createProjectBriefing({store,scheduler,selected,scopeVersion:()=>hubs.generation(),privacy,getCodexService:p=>privacy.codexFor(p,codexHost),changed:refresh,isQuitting:()=>quitting,review:(e,v,signal)=>stageReview(BrowserWindow.fromWebContents(e.sender),'AI-брифинг · передача метаданных',JSON.stringify(v,null,2),signal)});
+  bind('briefingGenerate',projectBriefing.generate);
   registerDialogHost({store,bind,selected,refresh,guardRoute:privacy.guard,reviewDefault:async(e,p,id)=>{const view=hubs.connections.snapshot(p);if(view.defaultId===id)return {ok:true};await hubs.connections.request(e,{operation:'default',projectId:p,connectionId:id,key:view.key});return {ok:true}},codexAvailable:codexHost.available,confirm:(e,options)=>approval(BrowserWindow.fromWebContents(e.sender),options)});
   bind('send',submitDraft(routeDialogSend({store,project:()=>scheduler.project(),withRoute:withLocalLMRoute,send:async(e,req)=>{
    const folder=scheduler.project();
