@@ -44,3 +44,4 @@ Object.assign(Store.prototype,require('./dialogs-store.cjs').methods,require('./
 const legacySetConnection=Store.prototype.setConnection;
 Store.prototype.setConnection=function(project,model){legacySetConnection.call(this,project,model);this.addLocalConnection(project,{model,origin:'http://127.0.0.1:1234'});if(!this.dialogState(project).activeDialogId)this.createDialog(project)};
 exports.Store=Store;
+Store.prototype.newWorkPaused=function(){return this.db.prepare("select value from preferences where key='stage4.agentAdmission'").get()?.value%2===1};

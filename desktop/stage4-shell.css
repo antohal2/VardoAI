@@ -1,0 +1,19 @@
+/* Main window only. Keep the existing drawer and artifact viewer in their own layout. */
+.stage3-shell #stage4SettingsLinks,.stage4-shell-security [role="tablist"]{display:flex;flex-wrap:wrap;gap:.45rem;margin:.75rem 0}
+.stage4-shell-page,.stage4-shell-body{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.stage4-shell-page>button{margin:0 0 .65rem}
+.stage4-shell-page pre{max-width:100%;overflow:auto;white-space:pre-wrap}
+.stage4-shell-page :focus-visible,#stage4SettingsLinks :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.stage4-shell-security,.stage4-shell-page .stage4-recovery{background:var(--surface);color:var(--ink);padding:clamp(12px,2vw,24px);border:1px solid var(--line);border-radius:12px}
+.stage4-shell-security [role="tab"][aria-selected="true"]{background:var(--selection);color:var(--selection-ink);border-color:var(--selected-line)}
+.stage4-shell-security [role="tabpanel"]>section{padding:.75rem 0;border-top:1px solid var(--line)}
+.stage4-shell-security h2{font-size:1rem;margin:.3rem 0}.stage4-shell-security p{max-width:85ch;line-height:1.45}
+#stage4KnowledgeDraft{color:var(--muted);font-size:.875rem}
+/* Use the active VDS theme rather than the component's standalone dark fallback. */
+.stage4-shell-page .stage4-knowledge{color:var(--ink)}
+.stage4-shell-page .stage4-knowledge-excerpt{color:var(--ink);background:var(--soft)}
+.stage4-shell-page .stage4-knowledge :focus-visible{outline-color:var(--focus)}
+.stage4-shell-page .stage4-secrets{--text:var(--ink);--border:var(--line);--input-bg:var(--surface)}
+/* Theme changes switch ink and background together, including during navigation. */
+body.stage3-shell button{transition:none}
+@media(max-width:1000px){.stage4-shell-body :is(input,textarea,select){max-width:100%;min-width:0}.stage4-shell-page>button{white-space:normal}}

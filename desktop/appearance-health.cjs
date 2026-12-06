@@ -28,7 +28,7 @@ function createAppearanceHealth({store,nativeTheme,broadcast=()=>{},version,now=
   const receipt=appearance();broadcast(receipt);return receipt;
  }
  function selection(snapshot){
-  const projectId=snapshot?snapshot.folder:store.state().folder;
+  const projectId=snapshot?snapshot.folder:store.db.prepare('select folder from selection where id=1').get()?.folder;
   if(!projectId)return {projectId:null,dialogId:null,route:null};
   const state=snapshot?.dialogState??store.dialogState(projectId),dialog=state.dialogs.find(d=>d.id===state.activeDialogId);
   // An existing legacy/inert dialog must not silently use the default route.
@@ -44,7 +44,8 @@ function createAppearanceHealth({store,nativeTheme,broadcast=()=>{},version,now=
    const status=getCodexStatus();
    if(!status.available)return result('no_adapter','AI_ADAPTER_UNAVAILABLE','Подписочный адаптер Codex отсутствует в этой сборке.');
    if(!status.authenticated)return result('auth_required','AI_AUTH_REQUIRED','Нет подтверждённого активного сеанса Codex. Проверка не запускает вход и не читает учётные данные.');
-   return result('ready','AI_SESSION_OBSERVED','Host подтверждает активный авторизованный сеанс Codex; завершённый инференс не проверялся.');
+   const receipt=store.db.prepare("select f.run from privacy_facts f join run_dialog_bindings b on b.run=f.run where f.project=? and b.connection=? and f.recipient='codex-subscription' and f.fact='provider_completed' order by f.at desc limit 1").get(selected.projectId,route.connectionId);
+   return receipt?{...result('ready','AI_COMPLETION_OBSERVED','Host подтверждает сеанс и ранее завершённую обработку для этого подключения.'),runId:receipt.run}:result('unverified','AI_SESSION_OBSERVED','Сеанс авторизован, но завершённый инференс этого подключения не подтверждён.');
   }
   try{validateLocalRoute({model:route.model,origin:route.origin});}catch{return result('no_adapter','AI_ADAPTER_UNAVAILABLE','Маршрут не поддерживается доступным локальным AI-адаптером.');}
   const signal=AbortSignal.timeout(timeout);let response;
@@ -66,14 +67,31 @@ function createAppearanceHealth({store,nativeTheme,broadcast=()=>{},version,now=
    return response?result('unavailable','AI_PROTOCOL_ERROR','Выбранный AI endpoint вернул некорректный или слишком большой каталог.'):result('unavailable','AI_UNREACHABLE','Не удалось связаться с выбранным AI endpoint.');
   }
  }
- async function snapshot(state){
+ let observed=null,scopeKey=null,scopeRevision=0,probeSerial=0;
+ // The revision is an optimistic precondition, never a renderer-supplied destination.
+ function reconcile(selected=selection()){
+  const key=JSON.stringify(selected);
+  if(scopeKey!==key){scopeKey=key;scopeRevision++;observed=null;}
+  return scopeRevision;
+ }
+ // A user-triggered S10 catalogue probe already made the exact GET. Project its
+ // measured result only onto the same currently selected immutable connection.
+ function observeCatalogue(r){const s=selection(),c=s.route;if(!c||s.projectId!==r.projectId||c.connectionId!==r.connectionId||r.method!=='catalogue')return false;
+  const reasons={ready:['AI_CATALOGUE_OBSERVED','Модель найдена в каталоге выбранного подключения. Это не доказательство завершённого инференса.'],no_model:['AI_MODEL_NOT_FOUND','В каталоге выбранного подключения модель не найдена.'],auth_required:['AI_AUTH_REQUIRED','Для каталога требуется авторизация.'],unavailable:['AI_UNREACHABLE','Каталог выбранного подключения недоступен.']};if(!Object.hasOwn(reasons,r.state))return false;
+  reconcile(s);++probeSerial;const [code,reason]=reasons[r.state];observed={key:JSON.stringify(s),status:{state:r.state,code,reason,origin:c.origin,model:c.model,connectionId:c.connectionId,projectId:s.projectId,checkedAt:r.checkedAt}};return true;
+ }
+ async function snapshot(state,{probe=true,expectedRevision}={}){
   const selected=selection();
   if(state.folder!==selected.projectId||state.dialogState&&JSON.stringify(selection(state))!==JSON.stringify(selected))throw Error('STALE_STATE');
-  const aiStatus=await aiHealth(selected);
+  const revision=reconcile(selected),routeKey=scopeKey;
+  if(expectedRevision!==undefined&&expectedRevision!==revision)throw Error('STALE_STATE');
+  const serial=probe?++probeSerial:probeSerial;
+  const aiStatus=probe||!selected.route||isCodex(selected.route)?await aiHealth(selected):observed?.key===routeKey?observed.status:{state:'not_checked',code:'AI_NOT_CHECKED',reason:'Подключение не проверено. Выполните явную проверку.',model:selected.route.model,origin:selected.route.origin,projectId:selected.projectId,connectionId:selected.route.connectionId,checkedAt:null};
   // No cached success from a different project/dialog/connection after an await.
-  if(JSON.stringify(selection())!==JSON.stringify(selected))throw Error('STALE_STATE');
-  return {...state,appearance:appearance(),core:{available:true,version,dataState:'current',code:'CORE_STATE_OK',reason:'Текущий снимок Core успешно получен host из Store и служб приложения.',checkedAt:now()},aiStatus};
+  if(reconcile()!==revision||probe&&serial!==probeSerial)throw Error('STALE_STATE');
+  if(probe)observed={key:routeKey,status:aiStatus};
+  return {...state,appearance:appearance(),core:{available:true,version,dataState:'current',code:'CORE_STATE_OK',reason:'Текущий снимок Core успешно получен host из Store и служб приложения.',checkedAt:now()},aiStatus:{...aiStatus,scopeRevision:revision}};
  }
- return {appearance,setTheme,snapshot};
+ return {appearance,setTheme,snapshot,observeCatalogue,reconcile};
 }
 module.exports={createAppearanceHealth};

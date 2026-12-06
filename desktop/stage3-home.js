@@ -71,7 +71,7 @@
     if(result.wizard.mode==='quick'&&[5,6].includes(result.wizard.step))result.wizard.step=7;
     return result;
   }
-  function create({mount,storage,getSnapshot,navigate,setTheme,profileReady}={}) {
+  function create({mount,storage,getSnapshot,checkAI,navigate,setTheme,profileReady}={}) {
     if(!mount?.ownerDocument || typeof getSnapshot!=='function' || typeof navigate!=='function') throw Error('stage3-home requires mount, getSnapshot and navigate');
     const doc=mount.ownerDocument;
     let saved=defaults(), saveError='', notice='', snapshot=null, failed=false, coreFailure='', checking=false, generation=0, dead=false, view=null, selectedProject=null, quickText='', actionBusy=false, returnStep=null;
@@ -200,9 +200,21 @@
     }
     function setup(label,key,route,parent=host) {parent.append(button(label,key,()=>go({route})));}
     function retry(parent=host) {parent.append(button(checking?'Проверяется…':'Повторить проверку состояния','retry',refresh,{disabled:checking}));}
+    let pendingAI=null;
+    async function retryAI(){
+      const revision=aiHealth()?.scopeRevision;
+      if(dead||mount.hidden||view!=='wizard'||saved.wizard.step!==3||!Number.isSafeInteger(revision)||pendingAI===revision)return;
+      const ticket=++generation;pendingAI=revision;draw();
+      const current=()=>!dead&&!mount.hidden&&view==='wizard'&&saved.wizard.step===3&&ticket===generation&&aiHealth()?.scopeRevision===revision;
+      try {
+        await checkAI(revision);
+        if(current()){const next=await getSnapshot();if(current()&&next.aiStatus?.scopeRevision===revision){accept(next);notice='';}}
+      }catch{if(current())notice='Не удалось подтвердить состояние выбранного подключения. Обновите состояние и повторите проверку.';}
+      finally{if(pendingAI===revision){pendingAI=null;if(!dead)draw();}}
+    }
     function steps() {return saved.wizard.mode==='quick'?[1,2,3,4,7,8]:[1,2,3,4,5,6,7,8];}
     function focus(key) {Array.from(host.querySelectorAll('[data-home-key]')).find(el=>el.dataset.homeKey===key)?.focus?.({preventScroll:true});}
-    function changeStep(step) {saved.wizard.step=step;saved.wizard.started=true;notice='';persist();draw();focus('wizard-title');}
+    function changeStep(step) {++generation;checking=false;saved.wizard.step=step;saved.wizard.started=true;notice='';persist();draw();focus('wizard-title');}
     function moveStep(delta,defer=false) {
       const route=steps(),current=saved.wizard.step;
       if(defer&&!saved.wizard.deferred.includes(current))saved.wizard.deferred.push(current);
@@ -245,7 +257,8 @@
       if(step===3){
         paragraph(aiLabel());aiDiagnostic(host);paragraph('LM Studio — выбранный сервер. Codex — внешняя обработка по подписке. Автопереключения нет.');
         const origin=available()?(aiHealth()?.origin??connection()?.origin):null;if(origin)paragraph('Подключение: '+origin);
-        setup('Выбрать AI и проверить соединение…','setup-ai','provider');retry();paragraph('Модель и вход — в настройках подключения. Можно продолжить без AI. Мастер не отправляет запрос модели.');
+        setup('Выбрать AI и проверить соединение…','setup-ai','provider');const revision=aiHealth()?.scopeRevision,busy=pendingAI!==null&&pendingAI===revision;
+        host.append(button(busy?'Проверяется…':'Повторить проверку состояния','retry',retryAI,{disabled:busy||typeof checkAI!=='function'||!Number.isSafeInteger(revision)}));paragraph('Проверяется только выбранное подключение. Запрос на генерацию не отправляется. Можно продолжить без AI.');
       }
       if(step===4){
         paragraph('Режим правил: '+(available()?({rules:'По правилам',ask:'С подтверждением',autonomous:'Автономный'}[snapshot?.policy?.mode]??snapshot?.policy?.mode??'Нет данных'):'Нет данных'));

@@ -127,10 +127,12 @@ export function createOccurrenceScheduler({store,queue,clock=Date.now,authorize=
   try{
    store.transaction(()=>{
     let r=get(original.id);
+    if(!r.runId&&store.newWorkPaused?.()){state(r.id,'skipped','NEW_WORK_PAUSED');return}
     if(!r.runId){const s=schedule(r.scheduleId),runId=store.begin(s.definition.prompt,s.definition.model,'schedule:'+s.id,r.projectId);
      db.prepare('update schedule_occurrences set runId=?,epochs=? where id=?').run(runId,JSON.stringify(store.epochs(r.projectId)),r.id);r=get(r.id);log(r,'origin',{definitionRevision:r.definitionRevision,deadline:r.deadline,missedCount:r.missedCount,timezone:r.slot.timezone,localDate:r.slot.localDate,localTime:r.slot.localTime,offsetMinutes:r.slot.offsetMinutes});}
     state(r.id,'queued');
    });
+   if(get(original.id).state==='skipped')return;
    let r=get(original.id),context=binding(r,ac.signal),choice=decision(context);
    if(choice!=='allow')throw fail(choice==='ask'?'AUTHORIZATION_ASK':'AUTHORIZATION_DENIED');
    lease=queue.create({id:r.runId,resources:[{key:'schedule:'+r.scheduleId,mode:'exclusive'}],signal:ac.signal,check:()=>binding(r,ac.signal)});

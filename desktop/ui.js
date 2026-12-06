@@ -283,6 +283,10 @@ async function artifactCall(request,current=null){
   const project=state.folder;if(navigationContext().run?.id!==request.runId){await v.focusRun(request.runId);await settledDraw()}
   current=()=>state.folder===project&&navigationContext().run?.id===request.runId;
   if(!current())return;
+  // The legacy schedule history can reopen an already-selected Run from a
+  // different hub. No new focusRun broadcast is guaranteed in that case.
+  if(productShell&&$('shellConversation').hidden)await productShell.navigate({route:'runs',projectId:project,runId:request.runId},{restore:true});
+  if(!current())return;$('settingsDrawer').hidden=true;
  }
  const result=await v.artifact(request);if(current&&!current())return;if(!result.ok)throw Error(result.code);
  let refresh=draw();await refresh;
@@ -321,24 +325,35 @@ $('memoryEdit').onclick=guard(()=>memoryCall({operation:'edit',id:memorySelected
 $('memoryClear').onclick=clearMemory;
 const filesControls=['filesRoot','filesPath','filesRead','filesExtract','filesList','filesRevision','filesText','filesWrite','filesDestinationRoot','filesDestination','filesMove','filesQuery','filesSearchPaths','filesSearchText'];
 function filesEnable(){for(const id of filesControls)$(id).disabled=!state.folder;$('filesNext').disabled=!filesPage;}
+let legacyBinding=null,legacyGeneration=0;
+const legacyScope=s=>JSON.stringify([s?.folder,s?.artifactEpochs,s?.core?.available!==false]);
+function reconcileLegacy(s){const key=legacyScope(s);if(key===legacyBinding)return;
+ const prior=legacyBinding;legacyBinding=key;legacyGeneration++;if(prior===null)return;
+ filesPage=null;for(const id of ['filesResult','skillsResult','terminalResult','mcpResult'])$(id).textContent='';
+ for(const id of ['filesRevision','filesText'])$(id).value='';$('skillsInclude').checked=false;clearMemory();clearArtifact();
+ incomingDraft=null;const transfer=$('shellDraftTransfer');if(transfer){transfer.hidden=true;transfer.replaceChildren();}
+}
+async function scopedResult(invoke){const owner=legacyScope(state),generation=legacyGeneration,result=await invoke(),fresh=await v.state();
+ if(generation!==legacyGeneration||fresh.core?.available===false||legacyScope(fresh)!==owner)throw Error('Контекст изменился. Результат скрыт; операция не повторялась.');return result;
+}
 async function filesCall(operation,cursor=null){
  let request=cursor?{...filesPage,cursor}:{operation,rootId:$('filesRoot').value};
  if(!cursor){if(['extract_document','read_text','write_text','move','list'].includes(operation))request.path=$('filesPath').value;if(operation==='extract_document')request.expectedRevision=$('filesRevision').value||null;if(operation==='write_text')Object.assign(request,{text:$('filesText').value,expectedRevision:$('filesRevision').value||null});if(operation==='move')Object.assign(request,{destinationRootId:$('filesDestinationRoot').value,destination:$('filesDestination').value,expectedRevision:$('filesRevision').value});if(['list','search_paths','search_text'].includes(operation))Object.assign(request,{limit:25,cursor:null});if(operation.startsWith('search_'))request.query=$('filesQuery').value;}
- const result=await v.files(request);$('filesResult').textContent=JSON.stringify(result,null,2);filesPage=result.ok&&result.continuation?{...request,cursor:result.continuation}:null;
+ const result=await scopedResult(()=>v.files(request));$('filesResult').textContent=JSON.stringify(result,null,2);filesPage=result.ok&&result.continuation?{...request,cursor:result.continuation}:null;
  if(result.ok&&operation==='read_text'){$('filesText').value=result.text;$('filesRevision').value=result.revision;}
  if(result.ok&&operation==='write_text')$('filesRevision').value=result.revision;
  filesEnable();if(!result.ok)throw Error(result.code+' · '+result.message);
 }
 for(const [id,operation] of Object.entries({filesExtract:'extract_document',filesRead:'read_text',filesList:'list',filesWrite:'write_text',filesMove:'move',filesSearchPaths:'search_paths',filesSearchText:'search_text'}))$(id).onclick=guard(()=>filesCall(operation));
 $('skillsImport').onclick=guard(async()=>{$('skillsResult').textContent=JSON.stringify(await v.skillsImport(),null,2);await draw()});
-$('skillsRead').onclick=guard(async()=>{$('skillsResult').textContent=JSON.stringify(await v.skillsRead($('skillsChoice').value,$('skillsPath').value),null,2)});
-$('skillsRun').onclick=guard(async()=>{$('skillsResult').textContent=JSON.stringify(await v.skillsScript({id:$('skillsChoice').value,path:$('skillsPath').value,argv:JSON.parse($('skillsArgv').value),cwd:state.folder}),null,2);await draw()});
+$('skillsRead').onclick=guard(async()=>{$('skillsResult').textContent=JSON.stringify(await scopedResult(()=>v.skillsRead($('skillsChoice').value,$('skillsPath').value)),null,2)});
+$('skillsRun').onclick=guard(async()=>{$('skillsResult').textContent=JSON.stringify(await scopedResult(()=>v.skillsScript({id:$('skillsChoice').value,path:$('skillsPath').value,argv:JSON.parse($('skillsArgv').value),cwd:state.folder})),null,2);await draw()});
 $('diagnosticRule').onclick=guard(async()=>{$('skillsResult').textContent=JSON.stringify(await v.skillDiagnosticRule({file:$('file').value,id:$('skillsChoice').value,path:$('skillsPath').value,decision:$('diagnosticDecision').value}),null,2);await draw()});
 $('skillsStop').onclick=guard(()=>v.cancel());
-$('terminalRun').onclick=guard(async()=>{const result=await v.terminal({executable:$('terminalExecutable').value,argv:JSON.parse($('terminalArgv').value),cwd:$('terminalCwd').value,env:JSON.parse($('terminalEnv').value),timeoutMs:Number($('terminalTimeout').value),maxOutputBytes:Number($('terminalOutputLimit').value)});$('terminalResult').textContent=JSON.stringify(result,null,2);await draw()});
+$('terminalRun').onclick=guard(async()=>{const result=await scopedResult(()=>v.terminal({executable:$('terminalExecutable').value,argv:JSON.parse($('terminalArgv').value),cwd:$('terminalCwd').value,env:JSON.parse($('terminalEnv').value),timeoutMs:Number($('terminalTimeout').value),maxOutputBytes:Number($('terminalOutputLimit').value)}));$('terminalResult').textContent=JSON.stringify(result,null,2);await draw()});
 $('mcpConnect').onclick=guard(async()=>{const r=await v.mcpConnect(JSON.parse($('mcpConfig').value));$('mcpResult').textContent=JSON.stringify(r,null,2);await draw()});
  $('mcpCredentialImport').onclick=guard(async()=>{const config=JSON.parse($('mcpConfig').value);const r=await (config.auth?.type==='oauth'?v.mcpOAuthAuthorize(config):v.mcpCredentialImport(config));if(r.ok)$('mcpConfig').value=JSON.stringify(r.configuration,null,2);$('mcpResult').textContent=JSON.stringify(r,null,2);await draw()});
-$('mcpCall').onclick=guard(async()=>{const r=await v.mcpCall({connectionId:$('mcpConnection').value,tool:$('mcpTool').value,args:JSON.parse($('mcpArgs').value)});$('mcpResult').textContent=JSON.stringify(r,null,2);await draw()});
+$('mcpCall').onclick=guard(async()=>{const r=await scopedResult(()=>v.mcpCall({connectionId:$('mcpConnection').value,tool:$('mcpTool').value,args:JSON.parse($('mcpArgs').value)}));$('mcpResult').textContent=JSON.stringify(r,null,2);await draw()});
 $('mcpCancel').onclick=guard(()=>v.cancel());
 $('terminalCancel').onclick=guard(()=>v.cancel());
 $('filesNext').onclick=guard(()=>filesCall(filesPage.operation,filesPage.cursor));
@@ -371,7 +386,7 @@ function draw(){return latestDraw=drawState()}
 async function drawState(){
  const shellBookmark=productShell?.capture();
  const generation=++drawGeneration,editing=editGeneration;let next;try{next=await v.state();}catch(error){if(generation===drawGeneration)productShell?.unavailable();throw error;}if(generation!==drawGeneration)return;state=next;drawDialogs();window.scheduleEditor.render(state);$('queueLimit').value=String(state.queue.limit);$('queueState').textContent='Исполняются: '+state.queue.running+' / '+state.queue.limit+' · ожидают: '+state.queue.jobs.filter(j=>j.state!=='running').length;$('queueJobs').replaceChildren(...state.queue.jobs.map(j=>{const row=document.createElement('div');row.dataset.queueRun=j.id;row.textContent=j.id+' · '+j.state;row.append(action('Остановить Run',()=>v.cancel(j.id),j.projectId!==state.folder));return row}));if(memoryBinding&&memoryBinding!==JSON.stringify({project:state.folder,epochs:state.artifactEpochs}))clearMemory();for(const id of ['memoryRuleLevel','memoryRuleMode','memoryRule','memorySettings','memoryAssertion','memoryCandidate','memoryCandidates','memorySearch','memoryCreate','memoryScope','memorySource','memoryText','memoryQuery'])$(id).disabled=!state.folder;$('memoryAccept').disabled=!memoryCandidateSelected;$('memoryEdit').disabled=!memorySelected||memorySelected.project!==state.folder;const memSources=(state.project?.sources??[]).filter(s=>s.enabled);const oldSource=$('memorySource').value;$('memorySource').replaceChildren(new Option('Ручное утверждение пользователя',''),...memSources.map(s=>new Option(s.file+' · '+s.root,s.id)));if(memSources.some(s=>s.id===oldSource))$('memorySource').value=oldSource;if(filesProject!==state.folder)clearMemory();if(artifactBinding&&artifactBinding!==JSON.stringify({project:state.folder,epochs:state.artifactEpochs}))clearArtifact();
- options($('skillsChoice'),(state.skills??[]).filter(s=>s.active).map(s=>s.id),$('skillsChoice').value);
+ reconcileLegacy(state);options($('skillsChoice'),(state.skills??[]).filter(s=>s.active).map(s=>s.id),$('skillsChoice').value);
  options($('moduleModelChoice'),(state.moduleModel??[]).filter(m=>m.state==='ready').map(m=>m.id),$('moduleModelChoice').value);
  $('skillsList').replaceChildren(...(state.skills??[]).map(s=>{const row=document.createElement('pre');row.textContent=s.info.name+' · '+(s.active?'активен в этом проекте':'отключён')+'\n'+s.info.description+'\nSHA-256: '+s.revision+'\n'+JSON.stringify(s.origin)+'\n'+s.manifest.map(f=>f.path+' · '+f.sha256).join('\n');row.append(document.createElement('br'),action(s.active?'Отозвать навык':'Включить навык…',()=>s.active?v.skillsRevoke(s.id):v.skillsActivate(s.id),!state.folder||(!s.active&&!!state.busy)));return row}));
  for(const id of ['skillsImport','skillsChoice','skillsPath','skillsArgv','skillsRead','skillsRun','diagnosticRule','diagnosticDecision'])$(id).disabled=!state.folder;$('skillsStop').disabled=!state.busy;
@@ -423,7 +438,9 @@ if(!compact&&window.vardoStage3Shell?.create){
   $('prompt').value=text;draftEdited('prompt');await flushDraft();$('prompt').focus?.();return true;
  }});
 }
-v.changed(guard(draw));guard(draw)();guard(models)();
+// Opening either window is not a request to probe a provider. The existing
+// «Обновить модели» control remains the explicit catalogue refresh.
+v.changed(guard(draw));guard(draw)();
 // Metadata-only Core refresh keeps an open panel truthful as requests expire.
 // This never starts work and draw() never focuses the composer on an arrival.
 if(typeof setInterval==='function')setInterval(()=>{if(!document.hidden&&(state.runs??[]).some(r=>r.waitingApproval))guard(draw)()},1000);

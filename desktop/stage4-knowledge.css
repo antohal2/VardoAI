@@ -1,0 +1,17 @@
+.stage4-knowledge{display:grid;gap:12px;min-width:0;color:var(--fg,#e9edf4)}
+.stage4-knowledge h2,.stage4-knowledge h3,.stage4-knowledge p{margin:0}
+.stage4-knowledge h2{font-size:21px}.stage4-knowledge h3{font-size:15px}
+.stage4-knowledge-muted,.stage4-knowledge-fragment>p{color:var(--muted,#9ba5b5);font-size:13px}
+.stage4-knowledge-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stage4-knowledge-toolbar input{flex:1 1 200px;min-width:0}.stage4-knowledge-toolbar select{max-width:100%;flex:1 1 200px}
+.stage4-knowledge button,.stage4-knowledge input,.stage4-knowledge select{font:inherit;min-height:32px;max-width:100%;box-sizing:border-box}
+.stage4-knowledge button{white-space:normal}.stage4-knowledge button:focus-visible,.stage4-knowledge input:focus-visible,.stage4-knowledge select:focus-visible,.stage4-knowledge summary:focus-visible{outline:2px solid var(--accent,#a28af2);outline-offset:3px}
+.stage4-knowledge fieldset{display:grid;gap:8px;margin:12px 0;min-width:0;border:1px solid var(--line,#373d48);border-radius:8px}
+.stage4-knowledge fieldset label{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}.stage4-knowledge fieldset input{flex:none}
+.stage4-knowledge details>label{display:grid;gap:4px;margin-top:8px}.stage4-knowledge details>button{margin:4px}
+.stage4-knowledge-results,.stage4-knowledge-draft{display:grid;gap:12px;min-width:0}
+.stage4-knowledge-fragment{display:grid;gap:8px;background:var(--surface,#20242d);border:1px solid var(--line,#373d48);border-radius:10px;padding:16px;min-width:0;overflow-wrap:anywhere}
+.stage4-knowledge-excerpt{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;margin:0;padding:12px;background:var(--sub,#292e38);border-radius:6px}
+.stage4-knowledge code{word-break:break-all}.stage4-knowledge-fragment button{justify-self:start}
+.stage4-knowledge [role=status]{min-height:1.5em;overflow-wrap:anywhere}.stage4-knowledge-draft>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.stage4-knowledge *{animation:none!important;transition:none!important}}

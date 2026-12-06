@@ -20,9 +20,9 @@
 (function(root){
  'use strict';
  const array=v=>Array.isArray(v)?v:[],text=v=>typeof v==='string'?v:'',name=v=>text(v).split('/').filter(Boolean).at(-1)||text(v);
- const GROUPS=[['Рабочее пространство',[['home','Главная','⌂'],['chat','Чат','◌'],['projects','Проекты','▱'],['tasks','Задачи','☑'],['runs','Запуски','▷']]],['Инструменты',[['files','Файлы','▤'],['terminal','Terminal','›_'],['modules','Модули','◇'],['mcp','MCP','⇄'],['skills','Навыки','✧']]],['Система',[['memory','Память и знания','◈'],['schedules','Расписания','◷'],['resources','Ресурсы','▥'],['security','Безопасность','♧'],['journal','Журнал','≡'],['settings','Настройки','⚙']]]];
+ const GROUPS=[['Рабочее пространство',[['home','Главная','⌂'],['chat','Чат','◌'],['projects','Проекты','▱'],['tasks','Задачи','☑'],['runs','Запуски','▷'],['files','Файлы','▤'],['docs','Документы','▧'],['automation','Автоматизация','◷']]],['AI и расширения',[['provider','Подключения AI','⇆'],['modules','Модули','◇'],['mcp','MCP','⇄'],['skills','Навыки','✧'],['memory','Память','◈'],['knowledge','Знания','▦'],['terminal','Terminal','›_']]],['Система',[['security','Безопасность','♧'],['privacy','Конфиденциальность','◎'],['secrets','Секреты','⚿'],['improve','Саморазвитие','△'],['resources','Ресурсы','▥'],['journal','Журнал','≡'],['settings','Настройки','⚙']]]];
  const LABELS=Object.fromEntries(GROUPS.flatMap(([,rows])=>rows.map(([id,label])=>[id,label])));
- LABELS.provider='AI-подключения';
+ LABELS.schedules='Расписания';LABELS.recovery='Резервные копии и восстановление';
  const CONTROLS={projects:'choose',provider:'localModel',security:'autonomy',memory:'memoryQuery',modules:'installPanel',files:'filesPath',terminal:'terminalExecutable',skills:'skillsChoice',mcp:'mcpConfig',schedules:'schedulePanel',resources:'queueLimit',settings:'closeSettings'};
  function runs(s){return array(s.runs).filter(r=>r.folder===s.folder&&typeof r.id==='string');}
  function tasks(s){return array(s.tasks).filter(t=>t.projectId===s.folder&&typeof t.id==='string');}
@@ -73,7 +73,7 @@
   if(!doc?.getElementById||typeof getState!=='function'||typeof refresh!=='function')throw Error('stage3-shell requires document, getState and refresh');
   const $=id=>doc.getElementById(id),main=$('mainCard'),workspace=$('workspace');
   let snapshot={},route='home',currentTarget={route:'home'},lastHost=null,initialized=false,navigating=false,returnWizard=false,settingsBookmark=null,themeDirty=false;
-  let sidebarCollapsed=false,inspectorCollapsed=false;
+  let sidebarCollapsed=false,inspectorCollapsed=false,scopeSerial=0,drawerReturn=null;
   try{const p=JSON.parse(storage?.getItem('vardo.stage3.shell.v1')||'null');sidebarCollapsed=p?.sidebarCollapsed===true;inspectorCollapsed=p?.inspectorCollapsed===true;}catch{/* Visual defaults remain usable. */}
   const history=[],bookmarks=new Map(),routeButtons=new Map();let contentBookmark=null;
   function el(tag,copy,id){const n=doc.createElement(tag);if(copy!==undefined)n.textContent=copy;if(id)n.id=id;return n;}
@@ -101,18 +101,25 @@
   const themeLabel=el('label','Тема приложения'),themeSelect=el('select',undefined,'shellTheme');for(const [id,label]of [['system','Системная'],['light','Светлая'],['dark','Тёмная']]){const n=el('option',label);n.value=id;themeSelect.append(n);}themeSelect.onchange=()=>{themeDirty=true;};themeLabel.append(themeSelect);
   const applyTheme=button('Применить тему',async()=>{if(!themeDirty)return;applyTheme.disabled=true;try{const theme=themeSelect.value;if(typeof api.stage3Theme!=='function')throw Error('Сохранение темы недоступно в host.');const receipt=await api.stage3Theme(theme);if(receipt?.theme!==theme)throw Error('Тема не подтверждена host.');await refresh();const fresh=await getState();if(fresh.appearance?.theme!==theme)throw Error('Сохранение темы не подтверждено Core.');themeDirty=false;applyAppearance(doc,fresh);notice('');}finally{applyTheme.disabled=false;}},'shellThemeApply');
   const coreInfo=el('pre',undefined,'shellCoreInfo');coreInfo.tabIndex=-1;themeSection.append(themeLabel,applyTheme,coreInfo);$('settingsDrawer').querySelector('.drawer-heading').after(themeSection);
+  const destinations=['provider','modules','memory','knowledge','automation','security','privacy','secrets','improve','recovery'];
+  const entrances=el('nav',undefined,'stage4SettingsLinks');entrances.setAttribute('aria-label','Разделы настроек');for(const id of destinations){const b=button(LABELS[id],async()=>{const wasWizard=returnWizard;await navigate({route:id});$('settingsDrawer').hidden=true;returnWizard=false;settingsBookmark=null;if(wasWizard&&route==='home')await home.resumeWizard();});b.dataset.settingsRoute=id;entrances.append(b)}themeSection.after(entrances);
+  const knowledgeLinks=el('p',undefined,'stage4KnowledgeDraft');knowledgeLinks.hidden=true;$('composer').prepend(knowledgeLinks);
+  function openSchedule(id){const editor=id===null?$('scheduleNew'):Array.from($('scheduleList').children).find(n=>n.dataset.scheduleId===id)?.querySelector('button:not([data-action])');if(!editor||editor.disabled)throw Error('Это расписание больше недоступно.');editor.click();openSettings('scheduleTime');}
+  async function exactRun({projectId,runId}){if(!projectId||!runId||snapshot.folder!==projectId)throw Error('Контекст Run изменился.');if(!runs(snapshot).some(x=>x.id===runId)&&!attempt(snapshot,runId)){await api.focusRun(runId);await refresh();if(snapshot.folder!==projectId||snapshot.backgroundOpen?.runId!==runId)throw Error('Выбранный Run недоступен.');}await navigate({route:'runs',projectId,runId},{restore:true});const card=Array.from($('runs').children).find(n=>n.dataset.runId===runId);if(card){card.tabIndex=-1;card.focus({preventScroll:true});}}
+  const stage4=root.Stage4Shell?.create({doc,api,getSnapshot:()=>snapshot,getState,refresh,navigate,flushDraft:beforeNavigate,openRun:exactRun,openSchedule,openLegacy:id=>{if(id==='dialogSelect'){return navigate({route:'chat',focus:id})}openSettings(id)}});
   let home,tasksUI;
-  home=root.vardoStage3Home.create({mount:homeMount,storage,getSnapshot:getState,navigate,setTheme:async theme=>{if(typeof api.stage3Theme!=='function')throw Error('THEME_HOST_UNAVAILABLE');const result=await api.stage3Theme(theme);await refresh();return result;}});
+  home=root.vardoStage3Home.create({mount:homeMount,storage,getSnapshot:getState,checkAI:revision=>api.checkAI(revision),navigate,setTheme:async theme=>{if(typeof api.stage3Theme!=='function')throw Error('THEME_HOST_UNAVAILABLE');const result=await api.stage3Theme(theme);await refresh();return result;}});
   tasksUI=root.stage3Tasks.create({mount:tasksMount,getState,refresh,navigate,api,onInspectorOpen:()=>{inspectorCollapsed=false;persist();layout();},onContextChange:context=>{
    const recipient=context.recipient;taskConnectionSummary.textContent='Получатель задачи'+(context.editing?' (форма)':'')+': '+(recipient?[recipient.model,recipient.origin,recipient.connectionId].join(' · '):context.connectionId?'Подключение недоступно · '+context.connectionId:'не выбран');taskConnectionSummary.title=taskConnectionSummary.textContent;
   }});
   function persist(){try{storage?.setItem('vardo.stage3.shell.v1',JSON.stringify({sidebarCollapsed,inspectorCollapsed}));}catch{notice('Раскладка доступна только в этом окне.');}}
   function capture(active=doc.activeElement){
    const scope=keyTarget(currentTarget),locator=active?.id?{id:active.id}:active?.dataset?.focusRun?{attr:'data-focus-run',value:active.dataset.focusRun}:active?.dataset?.artifactId?{attr:'data-artifact-id',value:active.dataset.artifactId}:active?.dataset?.taskKey?{attr:'data-task-key',value:active.dataset.taskKey}:active?.dataset?.homeKey?{attr:'data-home-key',value:active.dataset.homeKey}:active?.dataset?.shellKey?{attr:'data-shell-key',value:active.dataset.shellKey}:null;
-   return {scope,active,locator,inspectorCollapsed,tasks:route==='tasks'?tasksUI?.capture():null,value:active?.value,start:active?.selectionStart,end:active?.selectionEnd,direction:active?.selectionDirection,main:main.scrollTop,conversation:$('conversation').scrollTop,viewer:$('artifactViewer').scrollTop,text:$('artifactText').scrollTop};
+   const field=root.Stage4Shell?.focusKey(active,hub);
+   return {scope,serial:scopeSerial,active,locator:field&&field[0]!=='id'?{attr:field[0],value:field[1]}:locator,inspectorCollapsed,tasks:route==='tasks'?tasksUI?.capture():null,value:active?.value,start:active?.selectionStart,end:active?.selectionEnd,direction:active?.selectionDirection,main:main.scrollTop,conversation:$('conversation').scrollTop,viewer:$('artifactViewer').scrollTop,text:$('artifactText').scrollTop};
   }
   function restore(b,{focus=false,navigation=false}={}){
-   if(!b||b.scope!==keyTarget(currentTarget))return;
+   if(!b||b.serial!==scopeSerial||b.scope!==keyTarget(currentTarget))return;
    if(navigation){inspectorCollapsed=b.inspectorCollapsed;tasksUI?.restore(b.tasks,{state:true});layout();}else tasksUI?.restore(b.tasks);
    main.scrollTop=b.main;$('conversation').scrollTop=b.conversation;$('artifactViewer').scrollTop=b.viewer;$('artifactText').scrollTop=b.text;
    if(!focus&&doc.activeElement!==doc.body&&doc.activeElement!==b.active)return;
@@ -144,7 +151,7 @@
     if(!main.contains(doc.activeElement)&&contentBookmark?.scope===b.scope)for(const k of ['active','locator','value','start','end','direction'])b[k]=contentBookmark[k];
     bookmarks.set(b.scope,b);if(remember)history.push(routeTarget(currentTarget));
    }
-   currentTarget={...t};route=t.route;layout();if(!hub.hidden)drawHub();
+   currentTarget={...t};route=t.route;if(!root.Stage4Shell?.routes[route])stage4?.leave();layout();if(!hub.hidden)drawHub();
    const saved=bookmarks.get(keyTarget(currentTarget));if(saved)restore(saved,{focus:true,navigation:true});else if(focus){const heading=(route==='tasks'?tasksMount:route==='home'?homeMount:route==='chat'?$('prompt'):route==='runs'?conversation:hub).querySelector?.('h1')??(route==='chat'?$('prompt'):title);heading.tabIndex=-1;heading.focus({preventScroll:true});}
   }
   async function navigate(target,context){
@@ -152,13 +159,18 @@
    if(!target||!Object.hasOwn(LABELS,target.route))throw Error('Неизвестный раздел.');
    navigating=true;notice('');
    try{
-    await beforeNavigate();let fresh;
+    const serial=scopeSerial;await stage4?.flush();await beforeNavigate();let fresh;
     try{fresh=await getState();}catch{if(Object.keys(target).some(k=>!['route','focus'].includes(k)))throw Error('Не удалось проверить актуальный доступ.');fresh={...snapshot,core:{available:false}};}
+    if(serial!==scopeSerial)throw Error('Контекст изменился во время перехода. Откройте раздел заново.');
+    if(root.Stage4Shell&&root.Stage4Shell.scope(fresh)!==root.Stage4Shell.scope(snapshot))render(fresh);
+    if(context?.boundScope&&root.Stage4Shell.scope(fresh)!==context.boundScope)throw Error('Контекст изменился во время перехода. Откройте раздел заново.');
     if(target.projectId&&target.projectId!==fresh.folder){
-     if(['runId','taskId','artifactId','sourceId','dialogId','checkpointId','draftText'].some(k=>Object.hasOwn(target,k)))throw Error('Сначала явно выберите нужный проект.');
+     if(['runId','taskId','artifactId','source','sourceId','dialogId','checkpointId','draftText'].some(k=>Object.hasOwn(target,k)))throw Error('Сначала явно выберите нужный проект.');
      if(!array(fresh.projects).includes(target.projectId))throw Error('Проект больше недоступен.');await api.select(target.projectId);await refresh();fresh=await getState();if(fresh.folder!==target.projectId)throw Error('Выбор проекта не подтверждён Core.');
     }
-    if(!validateTarget(fresh,target))throw Error('Объект изменился или больше недоступен. Обновите Core.');snapshot=fresh;
+    if(!validateTarget(fresh,target))throw Error('Объект изменился или больше недоступен. Обновите Core.');
+    if(target.source){const expected=root.Stage4Shell.transferSource(fresh,target);if(snapshot.folder!==expected.project||snapshot.dialogState?.activeDialogId!==expected.dialog)throw Error('Диалог изменился. Источник не добавлен.');const saved=await api.draftUpdate(expected.project,expected.dialog,expected.request);if(!saved?.ok)throw Error('Черновик изменился. Его источник не заменён.');await refresh();fresh=await getState();root.Stage4Shell.transferSource(fresh,target);if(fresh.dialogState.activeDialogId!==expected.dialog||fresh.draft.file!==expected.request.patch.file)throw Error('Источник не подтверждён в текущем диалоге.');}
+    if(root.Stage4Shell&&root.Stage4Shell.scope(snapshot)!==root.Stage4Shell.scope(fresh))clearHistoryScope();snapshot=fresh;
     if(context?.returnTo?.view==='wizard'){returnWizard=true;openSettings(CONTROLS[target.route]||target.focus);return;}
     setRoute(target,{focus:true,remember:context?.remember!==false});
     if(target.route==='chat'&&target.dialogId&&fresh.dialogState?.activeDialogId!==target.dialogId){await api.dialogSelect(fresh.folder,target.dialogId);await refresh();}
@@ -172,7 +184,7 @@
     if(Object.hasOwn(target,'draftText'))await transferDraft(target.draftText);
     if(target.sourceId){const source=array(fresh.project?.sources).find(s=>s.id===target.sourceId);$('filesRoot').value=source.root;$('filesPath').value=source.file;openSettings('filesPath');}
     else if(target.focus){const control=$(target.focus);if(control&&$('settingsDrawer').contains(control))openSettings(target.focus);else if(control&&!control.closest('[hidden]'))control.focus({preventScroll:true});}
-    else if(target.route==='provider'||target.route==='settings')openSettings(CONTROLS[target.route]);
+    else if(target.route==='settings')openSettings(CONTROLS.settings);
     layout();
     // Task render/select and awaited host draws replace nodes AFTER setRoute.
     // Apply history state/focus last, never to the pre-redraw Inspector heading.
@@ -198,13 +210,21 @@
    snapshot=fresh;tasksUI.render(fresh);if(!tasksUI.createFromDraft(draft,{projectId:fresh.folder,connectionId:connection.connectionId,sourceIds:[selectedSources[0].id]})){notice('В Задачах уже открыта несохранённая форма либо Core недоступен. Черновик чата сохранён.');return false;}
    setRoute({route:'tasks'});tasksMount.querySelector('[data-task-key="title"]')?.focus();return true;
   }
-  function settingsOpened(){settingsBookmark=capture();if(route==='home'&&homeMount.querySelector('[data-home-key="wizard-title"]'))returnWizard=true;}
+  function settingsOpened(){settingsBookmark=capture();drawerReturn=null;if(route==='home'&&homeMount.querySelector('[data-home-key="wizard-title"]'))returnWizard=true;}
+  // The legacy drawer is also a real way into the conversation/history. Merely
+  // opening or dismissing it still returns to the original wizard step/route.
+  function rememberDrawerRoute(target){drawerReturn={route:target,project:snapshot.folder,dialog:snapshot.dialogState?.activeDialogId};}
+  $('settingsDrawer').addEventListener('change',e=>{if(e.target.id==='dialogHistory')rememberDrawerRoute(e.target.value==='project'?'runs':'chat');});
+  $('settingsDrawer').addEventListener('click',e=>{if(route==='home'&&e.target.id==='addSource'&&snapshot.dialogState?.activeDialogId)rememberDrawerRoute('chat');});
   function settingsClosed(){
+   const target=drawerReturn;drawerReturn=null;
+   if(target&&snapshot.core?.available!==false&&target.project===snapshot.folder&&target.dialog===snapshot.dialogState?.activeDialogId){settingsBookmark=null;returnWizard=false;navigate({route:target.route}).catch(e=>notice(e.message));return true;}
    if(returnWizard){returnWizard=false;setRoute({route:'home'},{remember:false});home.resumeWizard().catch(()=>notice('Не удалось обновить состояние Core.'));settingsBookmark=null;return true;}
    if(settingsBookmark){restore(settingsBookmark,{focus:true});settingsBookmark=null;return true;}return false;
   }
   function hubCard(title,copy,actions=[]){const card=el('section');card.className='shell-hub-card';card.append(el('h2',title),el('p',copy));for(const [label,fn]of actions){const action=button(label,fn);action.dataset.shellKey=JSON.stringify([route,title,copy,label]);card.append(action);}hub.append(card);}
   function drawHub(){
+   if(stage4?.show(hub,route,snapshot))return;
    const old=hub.scrollTop;hub.replaceChildren(el('h1',LABELS[route]));
    if(route==='projects'){
     hubCard('Проекты','Контекст, источники и задачи принадлежат конкретному проекту.',[['Добавить проект…',async()=>{await beforeNavigate();await api.choose();await refresh();}]]);
@@ -253,9 +273,10 @@
    else if(event.key==='Enter'&&event.target===search&&!event.isComposing){event.preventDefault();event.stopImmediatePropagation();void chooseSearch(selected);}
    else if(event.key==='Tab'){event.preventDefault();(doc.activeElement===search?closeSearch:search).focus();}
   },true);
+  function clearHistoryScope(){scopeSerial++;stage4?.invalidate();hub.replaceChildren();results.replaceChildren();paletteRows=[];selected=0;search.value='';bookmarks.clear();history.length=0;contentBookmark=null;settingsBookmark=null;paletteBookmark=null;currentTarget={route};}
   function render(next){
-   if(!next||typeof next!=='object')return;const oldProject=snapshot.folder;snapshot=next;applyAppearance(doc,next);
-   if(initialized&&oldProject!==next.folder){history.length=0;bookmarks.clear();currentTarget={route};}
+   if(!next||typeof next!=='object')return;if(initialized&&(snapshot.folder!==next.folder||root.Stage4Shell&&root.Stage4Shell.scope(snapshot)!==root.Stage4Shell.scope(next)))clearHistoryScope();snapshot=next;applyAppearance(doc,next);
+   const refs=next.core?.available===false?[]:array(next.knowledgeDraft?.attachments);knowledgeLinks.hidden=!refs.length;knowledgeLinks.textContent=refs.length?'Ссылки из Знаний в текущем черновике: '+refs.length+'. Проверка и удаление — в разделе «Знания».':'';
    home.render(next);tasksUI.render(next);
    metrics.replaceChildren();const pending=runs(next).filter(r=>r.waitingApproval?.state==='waiting_approval').length;
    for(const [label,value,destination]of [['Проекты',array(next.projects).length,'projects'],['Запуски проекта',runs(next).length,'runs'],['Задачи',tasks(next).length,'tasks'],['Ожидают решения',pending,'runs']]){const n=button('',()=>navigate({route:destination})),count=next.core?.available===false?'—':String(value);n.dataset.shellKey='metric-'+label;n.setAttribute('aria-label',label+': '+count);n.append(el('span',label+': '),el('strong',count));metrics.append(n);}

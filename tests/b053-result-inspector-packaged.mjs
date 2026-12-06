@@ -9,6 +9,7 @@ import {createRequire} from 'node:module';
 import {DatabaseSync} from 'node:sqlite';
 import {seedPanelFixture,sha} from './b038-panel-fixture.mjs';
 import {launchPanelObserved,until} from './b038-panel-observer.mjs';
+import {verifySnapshotReads,verifyOpenReceipts} from './stage4-artifact-readback.mjs';
 
 assert.equal(process.argv.length,4);
 assert.ok(process.argv.slice(2).every(p=>path.isAbsolute(p)));
@@ -98,15 +99,13 @@ try{
  await fs.writeFile(path.join(out,'viewer-bytes.md'),displayed);
  await shot('viewer-dark');await theme('light');await shot('viewer-light');
  const opened=await snapshot();report.opening=delta(navigated,opened);
- assert.deepEqual({...report.opening,protectedOpens:0,helperDispatches:0},{...zero,runs:1,artifactIPC:1});
+ assert.deepEqual(report.opening,{...zero,runs:1,artifactIPC:1,helperDispatches:4});
  const helpers=opened.probe.helpers.slice(navigated.probe.helpers.length).map(x=>x.request);
- const targetReads=helpers.filter(x=>x.operation==='read_text');assert.equal(targetReads.length,2);
- assert.ok(targetReads.every(x=>path.join(x.root.folder,x.path)===artifact.path));
+ const project=fixture.P,context=(await state()).project;verifySnapshotReads(helpers,{project,root:context.roots.find(r=>r.folder===project),source:context.sources.find(s=>s.root===project&&s.file==='source.txt'),sourceHash:sha(await fs.readFile(path.join(project,'source.txt'))),artifact});
  assert.deepEqual(opened.probe.artifactIPC.at(-1).args,[{operation:'open',runId:earlier.id,artifactId:artifact.id}]);
  const newRuns=opened.core.runs.filter(r=>!before.core.runs.some(x=>x.id===r.id));assert.equal(newRuns.length,1);
  const [readRun]=newRuns;assert.equal(readRun.prompt,'Artifact · open');assert.equal(readRun.model,'Core artifacts v1');assert.equal(readRun.status,'Завершено');assert.equal(readRun.file,earlier.id);assert.equal(readRun.result,artifact.path);
- const readEvents=eventsFor(readRun.id,opened.core),reads=readEvents.filter(e=>e.kind==='ToolInvocation');
- const readReceipts=readEvents.filter(e=>e.kind==='Receipt'&&e.outcome==='succeeded');assert.ok(reads.some(i=>i.tool==='files_read_text'&&readReceipts.some(r=>r.invocationId===i.invocationId&&r.runId===readRun.id&&r.detail?.sha256===artifact.sha256)));
+ const readEvents=eventsFor(readRun.id,opened.core);verifyOpenReceipts(readEvents,readRun,artifact);
  assert.deepEqual(eventsFor(earlier.id,opened.core),originalEvents);
  report.viewer={readRun,readEvents,meta,displayedSHA256:sha(displayed),diskSHA256:sha(file),helperOperations:helpers,protectedOpens:opened.probe.opens.slice(navigated.probe.opens.length)};
  await page.locator('#artifactBack').click();await until(()=>card(earlier.id).evaluate(el=>el===document.activeElement&&document.hasFocus()),'exact creator focus on back');

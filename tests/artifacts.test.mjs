@@ -27,6 +27,8 @@ import {createToolBroker} from '../core/broker.mjs';
 import {makeRun} from '../core/contracts.mjs';
 import bindings from '../core/bindings.cjs';
 import {fixtures,pdf} from './document-fixtures.mjs';
+import childProcess from 'node:child_process';
+import {verifySnapshotReads,verifyOpenReceipts} from './stage4-artifact-readback.mjs';
 function setup(t){
  const root=fs.realpathSync(fs.mkdtempSync(path.join(process.env.HOME,'.hermes/cache/scratch/b023-unit-')));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));fixtures(root);
  const project={projectId:root,roots:[{project:root,folder:root,enabled:1,...bindings.rootIdentity(root)}],sources:[]},runs=new Map(),journal=new Map();let approve=async()=>true,policy={mode:'rules',rules:[]};
@@ -35,6 +37,17 @@ function setup(t){
  return {root,project,journal,artifacts,begin,approve:fn=>approve=fn,policy:p=>policy=p};
 }
 const helperDirectory=fs.realpathSync(fs.mkdtempSync(path.join(process.env.HOME,'.hermes/cache/scratch/b023-unit-helpers-'))),artifactBinary=path.join(helperDirectory,'files-helper'),artifactDocumentBinary=path.join(helperDirectory,'documents-helper');
+test('B053/B054 explicit artifact opening: exact authorized lineage, ordered native snapshots and verified output',async t=>{
+ const f=setup(t),creator=f.begin(),source={id:creator.id,root:f.root,file:'source.txt',project:f.root,enabled:1},sourceBytes=Buffer.from('synthetic source\n');fs.writeFileSync(path.join(f.root,source.file),sourceBytes);f.project.sources.push(source);
+ const sourceHash=createHash('sha256').update(sourceBytes).digest('hex'),content='# Résumé 🧭\n',saved=await creator.files.execute({operation:'write_text',rootId:f.root,path:'result.md',text:content,expectedRevision:null});
+ const artifact=f.artifacts.register(creator.id,saved,{lineage:[{sourceId:source.id,rootId:f.root,path:source.file,revision:sourceHash,document:false,readTool:'files_read'}]});
+ const opened=f.begin(),requests=[],spawn=childProcess.spawnSync;t.mock.method(childProcess,'spawnSync',function(file,args,opts){if(file===artifactBinary)requests.push(JSON.parse(opts.input));return spawn.call(this,file,args,opts)});
+ const result=await f.artifacts.open(creator.id,artifact.id,opened.files);assert.equal(result.text,content);assert.deepEqual(Buffer.from(result.text),fs.readFileSync(artifact.path));assert.equal(createHash('sha256').update(result.text).digest('hex'),artifact.sha256);
+ const expected={project:f.root,root:f.project.roots[0],source,sourceHash,artifact};verifySnapshotReads(requests,expected);const events=f.journal.get(opened.id),run={id:opened.id,folder:f.root,file:creator.id,result:artifact.path,status:'Завершено'};verifyOpenReceipts(events,run,artifact);
+ for(const change of [r=>r.pop(),r=>r.push(r[0]),r=>{[r[0],r[1]]=[r[1],r[0]]},r=>r[0].operation='read_text',r=>r[3].path='another.md',r=>r[1].root.folder+='/other',r=>r[2].expectedRevision=null]){const rows=structuredClone(requests);change(rows);assert.throws(()=>verifySnapshotReads(rows,expected));}
+ assert.throws(()=>verifyOpenReceipts(events.filter(e=>e.outcome!=='authorized'),run,artifact));
+});
+
 test('one comparison binds distinct authorized PDF, DOCX and XLSX units; stale inputs cannot be republished',async t=>{
  const f=setup(t),ids=[],names=['mixed.pdf','text.docx','text.xlsx'];fs.writeFileSync(path.join(f.root,names[0]),pdf(['Document alpha','']));
  for(const name of names){const s=f.begin(),request={operation:'extract_document',rootId:f.root,path:name,expectedRevision:null};f.project.sources.push({id:s.id,enabled:true,root:f.root,file:name});const r=await s.files.execute(request);f.artifacts.captureExtraction(s.id,request,r);ids.push(s.id)}

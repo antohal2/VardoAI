@@ -1,0 +1,15 @@
+/* S17 inherits the shell's light/dark semantic tokens; no fixed theme override. */
+.stage4-improve{display:grid;gap:12px;min-width:0;max-width:100%;color:var(--ink);font:inherit;overflow-wrap:anywhere}
+.stage4-improve h2,.stage4-improve h3,.stage4-improve h4,.stage4-improve p{margin:0}
+.stage4-improve h2{font-size:21px}.stage4-improve h3{font-size:17px}.stage4-improve h4{font-size:14px}
+.stage4-improve>div,.stage4-improve>section{min-width:0}.stage4-improve [aria-label="Предложения"],.stage4-improve [aria-label="История рассмотрения"]{display:grid;gap:12px}
+.stage4-improve-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stage4-improve button{font:inherit;min-height:32px;max-width:100%;white-space:normal;overflow-wrap:anywhere;color:var(--ink);background:var(--surface);border:1px solid var(--prompt-line);border-radius:6px;padding:8px 12px}
+.stage4-improve button:hover:not(:disabled){background:var(--soft)}.stage4-improve button:disabled{opacity:1;color:var(--muted);background:var(--soft);cursor:default}
+.stage4-improve button:focus-visible,.stage4-improve summary:focus-visible,.stage4-improve article:focus{outline:3px solid var(--focus);outline-offset:3px}
+.stage4-improve-card{display:grid;gap:8px;background:var(--surface);border:1px solid var(--prompt-line);border-radius:10px;padding:16px;min-width:0;max-width:100%}
+.stage4-improve-card button{justify-self:start}.stage4-improve ul{margin:0;padding-inline-start:24px}.stage4-improve li+li{margin-top:4px}
+.stage4-improve details{margin-top:8px}.stage4-improve summary{min-height:32px;cursor:pointer;font-weight:600}.stage4-improve details p{padding:8px 0}.stage4-improve details button{display:block;margin-top:8px}
+.stage4-improve [role="status"],.stage4-improve [role="alert"]{min-height:1.5em}.stage4-improve [role="alert"]{color:var(--error)}
+.stage4-improve-later{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.stage4-improve *{animation:none!important;transition:none!important}}

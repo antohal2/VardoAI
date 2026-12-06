@@ -95,6 +95,7 @@ export function createProjectTasks({store,queue,changed=()=>{},clock=Date.now,ge
   // not turn a duplicate packet into another attempt (or provider request).
   if(previous)return {taskId:task.id,runId:previous.runId,reused:true};
   if(task.revision!==request.revision)throw fail('STALE_TASK_REVISION');
+  if(store.newWorkPaused?.())throw fail('NEW_WORK_PAUSED');
   const resolved=selection(project,task,{starting:true});
   const snapshot={version:1,projectId:project,taskId:task.id,taskRevision:task.revision,prompt:task.prompt,sourceIds:[...task.sourceIds],...resolved,epochs:{...store.epochs(project)}};
   const claimed=store.claimTaskRun(project,request,snapshot,time());

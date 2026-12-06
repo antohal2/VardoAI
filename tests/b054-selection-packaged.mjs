@@ -8,6 +8,7 @@ import {execFileSync} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {appendPanelWaiting,seedPanelFixture,sha} from './b038-panel-fixture.mjs';
 import {launchPanelObserved,refreshFixture,until} from './b038-panel-observer.mjs';
+import {verifySnapshotReads} from './stage4-artifact-readback.mjs';
 
 assert.equal(process.argv.length,4);assert.ok(process.argv.slice(2).every(path.isAbsolute));
 const bundle=await fs.realpath(process.argv[2]),out=process.argv[3];await fs.mkdir(out,{recursive:true});assert.deepEqual(await fs.readdir(out),[]);
@@ -30,7 +31,14 @@ function difference(label,before,after,fixtureRuns=0){const d=report.effects[lab
 async function shot(name){await page.screenshot({path:path.join(out,name+'.png'),scale:'css'})}
 async function theme(value){await app.evaluate(({nativeTheme},v)=>{nativeTheme.themeSource=v},value);await until(()=>page.evaluate(v=>matchMedia('(prefers-color-scheme: '+v+')').matches,value),'theme '+value)}
 async function visibleOnScreen(locator){return locator.evaluate(el=>{const box=el.getBoundingClientRect(),r=box.toJSON();if(r.x<0||r.y<0||r.right>innerWidth||r.bottom>innerHeight||!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))throw Error('Clipped or obscured: '+el.textContent+' '+JSON.stringify(r));return r})}
-async function openA(id){await card(id).locator('[data-focus-run]').click();await until(async()=>await $('#taskInspector').getAttribute('data-run-id')===id,'selected A');await $('#taskInspector').getByRole('button',{name:'Открыть результат',exact:true}).click();await viewer().waitFor();return sha(Buffer.from(await text().textContent(),'utf8'))}
+async function openA(id){
+ const before=await counters();await card(id).locator('[data-focus-run]').click();await until(async()=>await $('#taskInspector').getAttribute('data-run-id')===id,'selected A');difference('select before explicit open '+before.runs,before,await counters());
+ await $('#taskInspector').getByRole('button',{name:'Открыть результат',exact:true}).click();await viewer().waitFor();
+ const after=await counters(),requests=await app.evaluate((_,n)=>globalThis.__panelProbe.helpers.slice(n).map(h=>h.request),before.helper);
+ const project=fixture.P,context=(await state()).project,{artifact,receipt}=report.creator;verifySnapshotReads(requests,{project,root:context.roots.find(r=>r.folder===project),source:context.sources.find(s=>s.root===project&&s.file==='source.txt'),sourceHash:sha(await fs.readFile(path.join(project,'source.txt'))),artifact});
+ for(const [k,n] of Object.entries({runs:1,helper:4,opens:0,native:0,artifactIPC:1,reviewIPC:0,posts:0,receiverPosts:0}))assert.equal(after[k]-before[k],n,k);
+ const bytes=Buffer.from(await text().textContent(),'utf8');assert.deepEqual(bytes,await fs.readFile(artifact.path));assert.equal(sha(bytes),receipt.detail.sha256);assert.equal(receipt.detail.path,artifact.path);(report.explicitOpens??=[]).push({requests,before,after,sha256:sha(bytes)});
+}
 async function mutateGuard(){await page.evaluate(token=>{const el=document.querySelector('#artifactText');window.__staleB054=[];new MutationObserver(records=>{for(const r of records){if(el.textContent.includes(token)||[...r.addedNodes].some(n=>n.textContent.includes(token)))window.__staleB054.push(r.type)}}).observe(el,{childList:true,subtree:true,characterData:true,characterDataOldValue:true});},marker)}
 async function absent(){assert.equal(await viewer().isVisible(),false);assert.equal(await text().textContent(),'');assert.deepEqual(await page.evaluate(()=>window.__staleB054),[])}
 async function goB(checkpoint){await $('#otherPending').getByRole('button',{name:'Перейти к поручению',exact:true}).click();await until(async()=>await $('#requestView').getAttribute('data-checkpoint-id')===checkpoint.id,'exact B checkpoint');assert.equal(await $('#taskInspector').getAttribute('data-run-id'),checkpoint.runId);assert.equal(await $('#requestView').getAttribute('data-run-id'),checkpoint.runId);assert.equal(await viewer().isVisible(),false);assert.equal(await text().textContent(),'')}

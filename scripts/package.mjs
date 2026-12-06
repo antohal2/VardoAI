@@ -12,7 +12,7 @@ try {
  const manifest=JSON.parse(await fs.readFile('package.json'));
  await stageMCPDependencies(process.cwd(),stage);
  await fs.writeFile(path.join(stage,'package.json'),JSON.stringify({name:manifest.name,version:manifest.version,main:manifest.main,productName:manifest.productName}));
- await fs.cp('desktop',path.join(stage,'desktop'),{recursive:true});
+ await fs.cp('desktop',path.join(stage,'desktop'),{recursive:true,filter:file=>!file.endsWith('.md')});
  await fs.mkdir(path.join(stage,'sdk'));await fs.mkdir(path.join(stage,'modules/text'),{recursive:true});await fs.mkdir(path.join(stage,'modules/terminal'),{recursive:true});
  // Build-owned runtime allowlist, not a local/external module discovery mechanism.
  for(const name of ['install.mjs','settings.mjs','ui.mjs','protocol.mjs','host.mjs','bootstrap.mjs','broker.mjs','electron-transport.mjs'])await fs.copyFile(path.join('sdk',name),path.join(stage,'sdk',name));
@@ -21,6 +21,7 @@ try {
  await fs.mkdir(path.join(stage,'core'));
  for(const name of ['background-approval.mjs','background-lm.mjs','occurrences.mjs','live-memory.mjs','live-memory-run.mjs','document-run.mjs','recovery.cjs','model-tools.mjs','schedule-rules.cjs','queue.mjs','memory-modes.mjs','memory-tombstones.mjs','memory.mjs','artifacts.mjs','documents.mjs','skills.mjs','mcp.mjs','mcp-schema.mjs','mcp-client.mjs','terminal.mjs','module-ui-broker.mjs','module-broker.mjs','broker.mjs','policy.cjs','action-grant.mjs','contracts.mjs','run.mjs','proposal.mjs','files.mjs','lmstudio.mjs','context.mjs','bindings.cjs'])await fs.copyFile(path.join('core',name),path.join(stage,'core',name));
  const helper=path.join(stage,'core','files-helper');
+ await fs.copyFile('core/stage4-file-compare.mjs',path.join(stage,'core','stage4-file-compare.mjs'));
  await fs.copyFile('core/codex-selected-source.mjs',path.join(stage,'core','codex-selected-source.mjs'));
  await fs.copyFile('core/evidence-memory.mjs',path.join(stage,'core','evidence-memory.mjs'));
  await fs.mkdir(path.join(stage,'spikes/codex-prod'),{recursive:true});
@@ -36,7 +37,10 @@ try {
  await fs.writeFile(path.join(stage,'core','documents-build.json'),JSON.stringify(build));
  // Workers get physical paths, not ASAR virtual paths or a system Node binary.
  // SDK also remains inside ASAR for the Core adapter's shared schema/broker imports.
- const [out]=await packager({dir:stage,out:output,overwrite:true,ignore:[/^\/vardo-codex(?:\/|$)/],extraResource:[path.join(stage,'sdk'),path.join(stage,'modules'),...codexResources],asar:{unpack:'{files-helper,documents-helper}'},platform:'darwin',arch:'arm64',name:'VardoAI',appBundleId:'local.vardoai.desktop',electronVersion:manifest.devDependencies.electron,prune:false});
+ const electronZipDir=process.env.VARDO_ELECTRON_ZIP_DIR;
+ if(electronZipDir){const name=`electron-v${manifest.devDependencies.electron}-darwin-arm64.zip`,expected=JSON.parse(await fs.readFile('node_modules/electron/checksums.json'))[name];if(!expected||sha(await fs.readFile(path.join(electronZipDir,name)))!==expected)throw Error('ELECTRON_DISTRIBUTION_SHA_MISMATCH')}
+ for(const match of (await fs.readFile(path.join(stage,'desktop/index.html'),'utf8')).matchAll(/(?:src|href)="([\w.-]+\.(?:js|css))"/g))await fs.access(path.join(stage,'desktop',match[1]));
+ const [out]=await packager({...(electronZipDir?{electronZipDir}:{}),dir:stage,out:output,overwrite:true,ignore:[/^\/vardo-codex(?:\/|$)/],extraResource:[path.join(stage,'sdk'),path.join(stage,'modules'),...codexResources],asar:{unpack:'{files-helper,documents-helper}'},platform:'darwin',arch:'arm64',name:'VardoAI',appBundleId:'local.vardoai.desktop',electronVersion:manifest.devDependencies.electron,prune:false});
  const app=path.join(out,'VardoAI.app');
  execFileSync('codesign',['--force','--deep','--sign','-',app],{stdio:'inherit'});
  execFileSync('codesign',['--verify','--deep','--strict',app],{stdio:'inherit'});

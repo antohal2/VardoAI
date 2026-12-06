@@ -36,7 +36,7 @@ export function createScheduledCodex({store,background,validate,getService}){
   try{
    const source=selectedCodexSource({snapshot,file,signal,broker,journal,projectContext:()=>store.project(project)});
    const lease={fresh:source.fresh,reply:(frame,deliver)=>source.reply(frame,r=>{fresh();revision=r.result.sha256;deliver(r)})};
-   const host=getService();fresh();const answer=await host.run({signal,lease,prompt:schedule.definition.prompt,observe:(name,value)=>store.record(id,'background-codex:'+name,JSON.stringify(value))});
+   const host=getService(project);fresh();const answer=await host.run({signal,lease,prompt:schedule.definition.prompt,observe:(name,value)=>store.record(id,'background-codex:'+name,JSON.stringify(value))});
    fresh();journal(broker.event('provider_completed'));const out=await source.save(answer);registerScheduledArtifact(store,occurrence,out,out.document.lineage);return {outcome:'succeeded',result:out.path};
   }catch(error){broker.cancelPending(error);if(error.code==='BACKGROUND_CHECKPOINT_PARKED'&&checkpoint)return {outcome:'waiting_approval',checkpointId:checkpoint.id};if(error.code==='POLICY_DENIED')return {outcome:'failed',result:error.code};throw error}
  };

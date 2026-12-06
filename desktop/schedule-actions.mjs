@@ -54,7 +54,7 @@ export function registerScheduleActions({bind,store,scheduler,selected,refresh,a
  bind('scheduleHistory',(_,...args)=>{if(args.length!==1)throw fail('INVALID_SCHEDULE_HISTORY_REQUEST');selected(args[0]);return actions.history(args[0])});
  bind('scheduleRunNow',async(e,...args)=>{
   if(args.length!==2)throw fail('INVALID_SCHEDULE_RUN_REQUEST');
-  const [project,request]=args;selected(project);const b=actions.prepare(project,request);
+  const [project,request]=args;selected(project);if(store.newWorkPaused?.())throw fail('NEW_WORK_PAUSED');const b=actions.prepare(project,request);
   const id=store.begin(b.row.definition.prompt,b.row.definition.model,'manual schedule:'+b.row.id,project),ac=new AbortController();
   actions.recordOrigin(id,b);scheduler.activate({id,ac});refresh();
   try{
