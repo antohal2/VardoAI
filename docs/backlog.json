@@ -1632,14 +1632,17 @@
       "id": "B055",
       "milestone": "POST_MVP",
       "title": "Условная замена общего файла без потери конкурирующей записи — прежний объём B041",
-      "status": "PLANNED",
+      "status": "BLOCKED",
+      "research_status": "PASS_LOCAL",
+      "research_review": "ACCEPTED — /Users/apetrenko/VardoAI-QA-evidence/b055-adG7J8/B055-REVIEWED.txt",
+      "evidence_report": "docs/reports/B055_RESEARCH.md",
       "owner": "Hermes",
       "depends_on": ["B040", "B012"],
       "requirements": ["FR-25"],
       "qa": [],
       "definition_of_done": "До замены проверены ожидаемая ревизия, конкурирующая запись, метаданные и права; подтверждены отсутствие потери чужой правки, исходы при сбое и восстановление. Без доказательства операция остаётся запрещённой.",
       "scope_decision": "docs/adr/005_PROPOSED_EDITION.md",
-      "verification_note": "Перенос прежнего DoD по явному решению владельца 06.12.2026. Общий файл, включая открытый штатным редактором, не подменяется управляемым видом; advisory lock и последовательные проверки не доказательство атомарной условной замены. История: docs/reports/B012_UPDATE.md. Не gate согласованного B041 managed."
+      "verification_note": "06.12.2026 исследование PASS_LOCAL принято оператором через B055-REVIEWED.txt: macOS 27.2.1 / APFS / SDK 27.2, независимый повтор 11 native-сценариев и physical readback. Свежая сохранённая правка TextEdit между check/rename, Vim внутри accessor, два сотрудничающих клиента, dirty NSFilePresenter, rename flags, NSFileManager/NSFileVersion, metadata и остановки: native-04 11 сценариев плюс свежий B012 11 дополнительных. Контроли не закрывают строгий DoD: продуктовая B055 BLOCKED, overwrite запрещён, остаётся отдельная редакция. Production-код, права и принятая сборка не изменены; универсальная невозможность не утверждается. Операторские регрессии на ASAR bfe4a1a5b8dcb70f5ab1c1502a40de3905430941654c355296d4bb8a0096b8e0: B040 LM Studio/подписочный Codex и 12 файлов/receipts; B041 10 сценариев/20 кадров/4 managed-версии, реальный AppKit/SQLite; QA40; npm test с QA05 1370 PASS, 0 FAIL/SKIP. QA39 — LM slice, Codex отдельно, restartAuthenticated=false. TextEdit/Vim документы локальны; live AI использовали отдельно разрешённые synthetic fixtures. Это не PASS B055 overwrite и не gate B041 managed. История: docs/reports/B012_UPDATE.md; точные пути/ограничения: B055_RESEARCH."
     },
     {
       "id": "B042",

@@ -1,0 +1,102 @@
+{
+  "base": "d5c809ce058d5d8bc3700df321b7980cd1d63dff",
+  "research_status": "PASS_LOCAL",
+  "operator_review": "ACCEPTED",
+  "product_B055": "BLOCKED",
+  "overwrite_enabled": false,
+  "evidence_root": "/Users/apetrenko/VardoAI-QA-evidence/b055-adG7J8",
+  "verification": {
+    "result": "PASS",
+    "product_B055": "BLOCKED",
+    "native_case_count": 11,
+    "fresh_B012_case_count": 11,
+    "B012_copied_files_checked": 30,
+    "screenshots": [
+      {
+        "path": "research/gui/01-base-in-TextEdit.png",
+        "width": 1312,
+        "height": 844,
+        "sha256": "8085ada20e50a0a62e94150348c4c38e6fa442060d5b1481c24a260ddc96be93"
+      },
+      {
+        "path": "research/gui/02-real-editor-new-buffer.png",
+        "width": 1312,
+        "height": 844,
+        "sha256": "5ca14bc4357e5a83cbc79e2a5dad2668c6499cb693b0d2191fde711d2dff0930"
+      },
+      {
+        "path": "research/gui/03-external-save-before-attempt.png",
+        "width": 1312,
+        "height": 844,
+        "sha256": "87d93a54d6b332f5de5b0f01cb2db5a4c135c2b855ee171c6a37363510d40e8b"
+      },
+      {
+        "path": "research/gui/04-open-buffer-after-unsafe-rename.png",
+        "width": 1312,
+        "height": 844,
+        "sha256": "87d93a54d6b332f5de5b0f01cb2db5a4c135c2b855ee171c6a37363510d40e8b"
+      },
+      {
+        "path": "research/gui/05-reopened-physical-source.png",
+        "width": 1312,
+        "height": 844,
+        "sha256": "890fca209c219e1691eefb5f50a8a58017d92b52b3f22ed9940087b37e8aeb8a"
+      }
+    ],
+    "gui_event_count": 6,
+    "DoD_unchanged": true,
+    "other_backlog_entries_unchanged": true,
+    "tracked_change_scope": [
+      "docs/11_BACKLOG.md",
+      "docs/backlog.json"
+    ],
+    "operator_QA_package_asar": "bfe4a1a5b8dcb70f5ab1c1502a40de3905430941654c355296d4bb8a0096b8e0",
+    "sources": {
+      "spikes/b055-research/README.md": "6f822e78e8613260f4c7287a6e74c07ebb8e181de9abeea6119a17c8fe3b743c",
+      "spikes/b055-research/capture-sdk.py": "96372e5c35032db9aff06def866fe15011081b24b49a8389e615156806eb80d0",
+      "spikes/b055-research/gui-step.py": "aaa15d8e0b505db8115671bbcf6a8bea9f61b2339e7005701bc7516936a75445",
+      "spikes/b055-research/init-gui.py": "227816733bdab18dec4e548e4334dc6c804639a4a447b7d4ed66299fbb2200bd",
+      "spikes/b055-research/native-probe.m": "acb9f4b7193f5d1fd5c728e4748b09162ce0a2fe7f6a9747b187b25bae314d27",
+      "spikes/b055-research/probe.py": "ed8c192ad59d443397910532c468dda2c8b1234177f489fc9c66627e3a73711d",
+      "spikes/b055-research/verify.py": "609289e21f87ba674ac3961fd0864ead7a11de9f6e1e2604d21fe1b4825d84ba"
+    },
+    "evidence_hashes": {
+      "research/native-04/summary.json": "de91710b394b527cfa2cf96b45eccdd91df8f5418eef9dc27e272ccf84293abf",
+      "research/native-04/environment.json": "381071bd378747ace8193f8d6336462eaf4fbc92c4d0a4336d5692fe3adfafb2",
+      "research/native-04/build.json": "aa5f5b0b1d675fb2b620aadb74090e551f1be4d2263ef0f56a6bd7d13c2cd453",
+      "research/b012-fresh/evidence.json": "f9a6cd2fbdb54c5655f8f5d19999de62f54201a9ac03a6d9f664fd50a9c6de97",
+      "research/gui/events.jsonl": "ed85f6d84bc83a56b3d185e9b1574d2b402c1eb88b42dd06f0fabf6380dda390",
+      "research/sdk-final/sdk-index.json": "5a15687ace702923d7c776cdd22d4d40a4db274530c392f936486b2f2771844e"
+    }
+  },
+  "targeted_files_tests": {
+    "command": "node --test tests/files.test.mjs",
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0,
+    "log": "research/files-unit.log"
+  },
+  "operator_evidence": [
+    "B055-REVIEWED.txt",
+    "native-independent.json",
+    "native-replayed.json",
+    "textedit-independent.json",
+    "operator-edit.json",
+    "cooperative/result.json",
+    "b041-readback.json",
+    "b041-independent.json",
+    "b041-appkit/report.json",
+    "operator-parity/live-7tdiw1zh/one-pass-live-nYhmXN/verified.json",
+    "b040-disk.json",
+    "qa39-readback.json",
+    "qa40-readback.json",
+    "full-test.log"
+  ],
+  "limitations": [
+    "Research PASS_LOCAL is not product replacement PASS",
+    "Only specified API calls on this local APFS/macOS environment",
+    "SIGKILL is not power failure",
+    "Dirty presenter is synthetic; TextEdit GUI proved a saved intervening edit",
+    "QA39 is LM slice; Codex path separate; restartAuthenticated=false in subscription evidence"
+  ]
+}
