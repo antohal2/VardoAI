@@ -78,7 +78,7 @@ function createAppearanceHealth({store,nativeTheme,broadcast=()=>{},version,now=
  // measured result only onto the same currently selected immutable connection.
  function observeCatalogue(r){const s=selection(),c=s.route;if(!c||s.projectId!==r.projectId||c.connectionId!==r.connectionId||r.method!=='catalogue')return false;
   const reasons={ready:['AI_CATALOGUE_OBSERVED','Модель найдена в каталоге выбранного подключения. Это не доказательство завершённого инференса.'],no_model:['AI_MODEL_NOT_FOUND','В каталоге выбранного подключения модель не найдена.'],auth_required:['AI_AUTH_REQUIRED','Для каталога требуется авторизация.'],unavailable:['AI_UNREACHABLE','Каталог выбранного подключения недоступен.']};if(!Object.hasOwn(reasons,r.state))return false;
-  reconcile(s);++probeSerial;const [code,reason]=reasons[r.state];observed={key:JSON.stringify(s),status:{state:r.state,code,reason,origin:c.origin,model:c.model,connectionId:c.connectionId,projectId:s.projectId,checkedAt:r.checkedAt}};return true;
+  reconcile(s);++probeSerial;const [code,reason]=reasons[r.state];observed={key:JSON.stringify(s),status:{state:r.state,code,reason,origin:c.origin,model:c.model,connectionId:c.connectionId,projectId:s.projectId,checkedAt:r.checkedAt,...(Number.isFinite(r.latencyMs)&&r.latencyMs>=0?{catalogueLatencyMs:r.latencyMs}:{})}};return true;
  }
  async function snapshot(state,{probe=true,expectedRevision}={}){
   const selected=selection();

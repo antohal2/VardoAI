@@ -11,7 +11,7 @@ function routeKind(c) {
   if (codex.isCodex(c)) return 'codex-subscription';
   try { dialogs.validateLocalRoute({origin:c.origin,model:c.model}); return 'lmstudio'; } catch { return 'unsupported'; }
 }
-export function createStage4Connections({store,selectedProject,scopeVersion,guard,getCodexStatus,review,changed}) {
+export function createStage4Connections({store,selectedProject,scopeVersion,guard,getCodexStatus,review,changed,aiObservations}) {
   if (!store?.db || [selectedProject,scopeVersion,guard,getCodexStatus,review,changed].some(f=>typeof f!=='function')) fail('CONNECTIONS_HOST_REQUIRED');
   const db=store.db;
   // Only additive host-owned metadata; no provider discovery or profile activation at startup.
@@ -24,7 +24,8 @@ export function createStage4Connections({store,selectedProject,scopeVersion,guar
     const reserveId=db.prepare('SELECT connection FROM stage4_ai_reserve WHERE project=?').get(p)?.connection??null;
     const policy=db.prepare('SELECT revision,localOnly FROM privacy_policy WHERE project=?').get(p);
     const view={projectId:p,activeDialogId:ds.activeDialogId,activeConnectionId:active?.connectionId??null,defaultId:ds.defaultConnectionId,reserveId,localOnly:policy?.localOnly===1,profiles};
-    return {...view,key:createHash('sha256').update(JSON.stringify([view,store.epochs(p),policy?.revision??0,scopeVersion()])).digest('hex')};
+    // Measurements never change route authority/key or invalidate catalogue checks.
+    return {...view,key:createHash('sha256').update(JSON.stringify([view,store.epochs(p),policy?.revision??0,scopeVersion()])).digest('hex'),profiles:profiles.map(c=>({...c,observation:aiObservations?.latest(p,c)??null}))};
   }
   function permit(p,c) {
     if(c.kind==='lmstudio') guard(p,{kind:c.kind,origin:c.origin});

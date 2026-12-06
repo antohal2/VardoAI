@@ -12,7 +12,7 @@ class Element {
   getAttribute(name) {return this.attributes[name]??null;}
   focus() {this.ownerDocument.activeElement=this;}
   contains(node) {return this===node||this.children.some(child=>child.contains(node));}
-  querySelectorAll(selector) {const result=[];for(const child of this.children){const a=selector.match(/^\[([^=\]]+)(?:="([^"]*)")?\]$/);if(a?child.getAttribute(a[1])!==null&&(a[2]===undefined||child.getAttribute(a[1])===a[2]):child.tagName.toLowerCase()===selector)result.push(child);result.push(...child.querySelectorAll(selector));}return result;}
+  querySelectorAll(selector) {const result=[];for(const child of this.children){const a=selector.match(/^([a-z]+)?\[([^=\]]+)(?:="([^"]*)")?\]$/);if(a?(!a[1]||child.tagName.toLowerCase()===a[1])&&child.getAttribute(a[2])!==null&&(a[3]===undefined||child.getAttribute(a[2])===a[3]):child.tagName.toLowerCase()===selector)result.push(child);result.push(...child.querySelectorAll(selector));}return result;}
   querySelector(selector) {return this.querySelectorAll(selector)[0]??null;}
 }
 export const ids={task:'00000000-0000-4000-8000-000000000001',other:'00000000-0000-4000-8000-000000000002',source:'00000000-0000-4000-8000-000000000003',run:'00000000-0000-4000-8000-000000000004',next:'00000000-0000-4000-8000-000000000005',checkpoint:'00000000-0000-4000-8000-000000000006'};

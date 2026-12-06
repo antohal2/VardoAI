@@ -1,5 +1,6 @@
 import {AsyncLocalStorage} from 'node:async_hooks';
 import {fail, checkCancelled} from './files.mjs';
+import {beginAIObservation} from './ai-observation.mjs';
 
 export const DEFAULT_BASE_URL = 'http://127.0.0.1:1234/v1';
 const localLMRoute = new AsyncLocalStorage();
@@ -38,11 +39,13 @@ export function connection(model) {
   if (url.protocol !== 'http:' || !['127.0.0.1','[::1]','localhost'].includes(url.hostname) || url.username || url.password || url.search || url.hash || url.pathname.replace(/\/$/,'') !== '/v1') throw fail('LOCAL_ENDPOINT_REQUIRED','Only a loopback HTTP LM Studio /v1 endpoint is allowed');
   return {id:config.id, baseURL:url.href.replace(/\/$/,'')};
 }
-export async function requestJSON(url, {body,signal,timeout=120000} = {}) {
+export async function requestJSON(url, {body,signal,timeout=120000,observeFinal=false} = {}) {
   checkCancelled(signal);
   const effective = signal ? AbortSignal.any([signal, AbortSignal.timeout(timeout)]) : AbortSignal.timeout(timeout);
   try {
-    const response = await fetch(url,{method:body ? 'POST':'GET', headers:{'content-type':'application/json'}, ...(body ? {body:JSON.stringify(body)} : {}), signal:effective, redirect:'error'});
+    const options={method:body ? 'POST':'GET', headers:{'content-type':'application/json'}, ...(body ? {body:JSON.stringify(body)} : {}), signal:effective, redirect:'error'};
+    const timing=observeFinal?beginAIObservation('lmstudio',body.model):null;
+    const response = await fetch(url,options);
     if (!response.ok) throw fail('PROVIDER_HTTP_ERROR',`LM Studio HTTP ${response.status}`);
     // Bound a malformed/erroring provider instead of collecting unbounded text.
     let bytes = 0; const chunks = [];
@@ -50,6 +53,7 @@ export async function requestJSON(url, {body,signal,timeout=120000} = {}) {
       bytes += chunk.length; if (bytes > 4*1024*1024) {await response.body.cancel().catch(() => {}); throw fail('PROTOCOL_ERROR','Provider response exceeds 4 MiB');}
       chunks.push(chunk);
     }
+    timing?.finish();
     checkCancelled(signal);
     try {return JSON.parse(Buffer.concat(chunks).toString('utf8'));} catch {throw fail('PROTOCOL_ERROR','LM Studio returned invalid JSON');}
   } catch (e) {
@@ -79,7 +83,7 @@ export async function complete(config,messages,tools,signal,onIncomplete,{maxTok
   }
   // Catalogue verification awaited above; Core source/epoch/consent guards must
   // dispatch the POST themselves after that boundary, not before the probe.
-  const data = await authorizeSend(() => requestJSON(`${config.baseURL}/chat/completions`, {signal,body:{model:config.id,messages,stream:false,temperature:0,max_tokens:maxTokens,tools,tool_choice:tools.length ? 'auto':'none'}}));
+  const data = await authorizeSend(() => requestJSON(`${config.baseURL}/chat/completions`, {signal,observeFinal:tools.length===0,body:{model:config.id,messages,stream:false,temperature:0,max_tokens:maxTokens,tools,tool_choice:tools.length ? 'auto':'none'}}));
   if (route && data.model !== route.model) throw fail('LOCAL_LM_MODEL_MISMATCH','Completion model does not match the pinned local LM connection');
   if (!Array.isArray(data.choices) || data.choices.length !== 1 || data.choices[0].message?.role !== 'assistant') throw fail('PROTOCOL_ERROR','Expected exactly one assistant completion');
   const choice = data.choices[0];

@@ -296,11 +296,13 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   bind('queueLimit',(_,...args)=>{if(args.length!==1)throw Error('INVALID_INPUT');const [n]=args;store.setPreference('parallelLimit',n);scheduler.queue.setLimit(n);refresh();return scheduler.queue.state()});
   const {registerDialogHost,routeDialogSend,dialogProjectContext}=await import('./dialog-host.mjs');
   const {withLocalLMRoute}=await import('../core/lmstudio.mjs');
+  const {createAIObservations,supportsAIObservation}=await import('../core/ai-observation.mjs'),aiObservations=createAIObservations();
+  app.once('will-quit',()=>aiObservations.close());
   const codexRoute=require('./codex-route.cjs'),codexHost=(await import('./codex-host.mjs')).codexService(process.resourcesPath);
   app.once('will-quit',()=>{void codexHost.close()});
   const {registerHubs}=await import('./stage4-host.mjs');
   const stageReview=async(w,title,detail,signal)=>{const a=await approval(w,{type:'question',title,message:title,detail,buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal});return a.response===1&&!quitting&&!w.isDestroyed()&&!signal?.aborted};
-  hubs=registerHubs({store,scheduler,bind,selected,refresh,isQuitting:()=>quitting,review:stageReview,windowFor:e=>BrowserWindow.fromWebContents(e.sender),main,userData:app.getPath('userData'),installer:moduleInstaller,mcp,skills,artifactsFor,privacy,observeCatalogue:appearanceHealth.observeCatalogue,getCodexStatus:()=>({available:codexHost.available(),authenticated:codexHost.isAuthenticated()}),onManagedCommitted:()=>managedEvents?.notify()});
+  hubs=registerHubs({store,scheduler,bind,selected,refresh,isQuitting:()=>quitting,review:stageReview,windowFor:e=>BrowserWindow.fromWebContents(e.sender),main,userData:app.getPath('userData'),installer:moduleInstaller,mcp,skills,artifactsFor,privacy,aiObservations,observeCatalogue:appearanceHealth.observeCatalogue,getCodexStatus:()=>({available:codexHost.available(),authenticated:codexHost.isAuthenticated()}),onManagedCommitted:()=>managedEvents?.notify()});
   bind('checkAI',async(_,...args)=>{if(args.length>1||args.length&&(!Number.isSafeInteger(args[0])||args[0]<1))throw Error('INVALID_INPUT');const p=store.state().folder;const s=await appearanceHealth.snapshot({folder:p,dialogState:p?store.dialogState(p):null},{probe:true,expectedRevision:args[0]});refresh();return s.aiStatus});
   const {createProjectTasks,registerProjectTasks}=await import('./project-tasks.mjs');
   projectTasks=createProjectTasks({store,queue:scheduler.queue,changed:refresh,getCodexService:p=>p?privacy.codexFor(p,codexHost):codexHost});
@@ -336,6 +338,8 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    if(mcpSelection){const c=mcp.list(folder).find(c=>c.id===mcpSelection.connectionId);if(c?.state!=='ready'||c.catalogueRevision!==mcpSelection.catalogueRevision||!c.tools.some(t=>t.name===mcpSelection.tool&&t.modelEligible===true))throw Error('UNSUPPORTED_MODEL_TOOL')}
    const focusTicket=composerReturn.begin(BrowserWindow.fromWebContents(e.sender),folder,req.dialogId);
    const id=store.beginDialogRun(folder,{dialogId:req.dialogId,prompt,model,file}),ac=new AbortController(),liveStatus=require('./live-run-status.cjs').createLiveRunStatus({store,id,signal:ac.signal,refresh});drafts.consume(folder,req.dialogId,prompt);scheduler.activate({id,ac});refresh();
+   const measuredRoute=store.runRoute(id),measuredEpochs=store.epochs(folder);
+   const execute=async()=>{
    try{
     if(sourceSelection)store.record(id,'source:Selection',JSON.stringify(sourceSelection));
     await scheduler.start([...(refs.length?[]:[fileResource(sourceSelection?.rootId??folder,file)]),...(codex?[{key:'codex:subscription',mode:'exclusive'}]:[]),...(req.memory!==undefined?[{key:'memory:'+folder,mode:'exclusive'}]:[]),...(mode==='proposal'&&destination?[fileResource(folder,destination,'exclusive')]:[])]);
@@ -399,6 +403,10 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    }catch(err){liveStatus.failed(err)}
    finally{scheduler.finish();refresh()}
    return {composerReturn:!ac.signal.aborted?composerReturn.complete(focusTicket):null};
+   };
+   if(!supportsAIObservation(req,refs))return execute();
+   const result=await aiObservations.capture({projectId:folder,...measuredRoute,model,kind:codex?'codex-subscription':'lmstudio',runId:id,signal:ac.signal},()=>!quitting&&store.db.prepare('select status from runs where id=?').get(id)?.status==='Завершено'&&require('node:util').isDeepStrictEqual(store.epochs(folder),measuredEpochs)&&require('node:util').isDeepStrictEqual(store.runRoute(id),measuredRoute),execute);
+   refresh();return result;
   }})));
  });
 }

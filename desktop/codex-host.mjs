@@ -5,6 +5,7 @@ import {spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
 import {createClosedConnectProxy} from '../spikes/codex-prod/connect-proxy.mjs';
 import {fail} from '../core/files.mjs';
+import {beginAIObservation} from '../core/ai-observation.mjs';
 const model='gpt-6.2-sol';
 import {newCodexRuntime} from './codex-runtime.mjs';
 // One app-owned AuthManager; each task gets a distinct thread and startup ceiling.
@@ -30,10 +31,17 @@ export function codexService(resources){
   const stop=()=>session?.child.kill('SIGKILL');const abort=()=>{if(!awaitingGrant)stop()};const guard=()=>{if(expired||signal.aborted)throw fail('CANCELLED','Codex run stopped');session?.fresh();lease.fresh()};signal.addEventListener('abort',abort,{once:true});const timer=setTimeout(()=>{expired=true;stop()},660000);
   try{guard();const s=session??await start(guard);guard();if(!s.ready)throw fail('CODEX_STATE','Engine not idle');s.ready=false;s.send(lease.catalogue?{kind:'begin',catalogue:lease.catalogue}:{kind:'begin'});
    const started=await s.read();guard();if(started.kind!=='session_started'||started.model!==model||started.isolation!=='isolated')throw fail('CODEX_STATE','Unexpected thread');observe('thread',{model,pid:s.child.pid,namespace:started.direct_only_namespace});guard();s.send({kind:'task',prompt});
-   let callbacks=0,answer='',terminal=false,denied;const complete=()=>lease.complete?lease.complete():callbacks===1;
-   while(true){const f=await s.read();if(f.kind==='cleanup'){if(!terminal||f.remaining_sessions!==0||(await s.read()).kind!=='ready')throw fail('CODEX_STATE','Incomplete thread disposal');s.ready=true;break}
+   let callbacks=0,answer='',terminal=false,denied,timing,lastCallback;const complete=()=>lease.complete?lease.complete():callbacks===1;
+   while(true){
+    // Only the final protocol wait, AFTER tool consent/read/delivery and its
+    // journal write. Not startup, tool time, cleanup, output saving or CPU time.
+    if(lastCallback&&!timing&&!terminal&&!denied)timing=beginAIObservation('codex-subscription',model,lastCallback);
+    const f=await s.read();
+    if(f.kind==='turn_complete')timing?.finish();
+    if(f.kind==='callback'){timing?.discard();timing=null;lastCallback=null}
+    if(f.kind==='cleanup'){if(!terminal||f.remaining_sessions!==0||(await s.read()).kind!=='ready')throw fail('CODEX_STATE','Incomplete thread disposal');s.ready=true;break}
     if(terminal)throw fail('CODEX_STATE','Frame after terminal state');
-    if(f.kind==='callback'&&!complete()&&!denied){try{guard();awaitingGrant=true;await lease.reply(f,r=>{guard();s.send(r)});callbacks++;observe('delivered',{callId:f.callId,tool:f.tool})}catch(e){denied=e;s.send({kind:'interrupt'})}finally{awaitingGrant=false}}
+    if(f.kind==='callback'&&!complete()&&!denied){try{guard();awaitingGrant=true;await lease.reply(f,r=>{guard();s.send(r)});callbacks++;observe('delivered',{callId:f.callId,tool:f.tool});lastCallback=f.callId}catch(e){denied=e;s.send({kind:'interrupt'})}finally{awaitingGrant=false}}
     else if(f.kind==='answer'){if(complete()&&!denied)answer=f.text}
     else if(f.kind==='turn_complete'||f.kind==='turn_aborted'){terminal=true;if(f.kind==='turn_aborted')denied??=fail('CANCELLED','Codex task aborted')}
     else throw fail('CODEX_STATE','Unexpected tool or frame');
