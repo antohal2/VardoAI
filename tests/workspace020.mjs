@@ -9,11 +9,19 @@ const personal=createPersonal({db:store.db,userData:dir},{lm:{models:async()=>['
 const connectionId=await personal.request({action:'connect',provider:'lm',model:'Qwen'});
 const chat=await personal.request({action:'send',connectionId,dialogId:null,text:'Что осталось до выпуска?',mode:'chat'});store.db.close();
 const shot=async(p,name)=>{if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,name+'.png')})};
-for(const pass of [1,2]){
+for(const pass of [1,2,3]){
  const app=await _electron.launch({executablePath:process.env.VARDO_APP_PATH||path.resolve('node_modules/electron/dist/Electron.app/Contents/MacOS/Electron'),args:[...process.env.VARDO_APP_PATH?[]:['.'],'--user-data-dir='+dir]});
  try{
  await app.firstWindow();await new Promise(r=>setTimeout(r,600));const win=app.windows().find(p=>p.url().endsWith('index.html'));win.setDefaultTimeout(4500);
  const ui=win.locator('#surface020'),side=ui.locator('aside');const text=t=>side.getByText(t,{exact:true});
+ if(pass===3){
+  await ui.locator('.answer').waitFor();assert.equal((await win.evaluate(()=>window.vardo.personal({action:'state'}))).dialogs[0].id,chat);
+  assert.equal((await win.evaluate(()=>window.vardo.personal({action:'state'}))).projects.find(p=>p.folder===b).dialogs.filter(x=>x.id===id).length,1);
+  await win.emulateMedia({contrast:'more',reducedMotion:'reduce'});await win.setViewportSize({width:700,height:580});
+
+  await win.evaluate(()=>document.documentElement.style.fontSize='18px');
+  assert(await ui.locator('textarea').isVisible());assert(await ui.evaluate(e=>e.scrollWidth<=e.clientWidth));await shot(win,'narrow');continue;
+ }
  await ui.locator('textarea').fill('Вернуться сюда');
  if(pass===1){
   await side.getByLabel(/^Закрепить · Что/).click();await text('Закреплённые').waitFor();
@@ -22,6 +30,7 @@ for(const pass of [1,2]){
  }
  await text('Что осталось до выпуска?').click();await ui.locator('.answer').waitFor();await shot(win,'chat');
  await side.getByText(/^Qwen ·/).first().click();await win.locator('#return020').waitFor();
+ assert.equal(await side.locator('.command:visible').count(),3);await shot(win,'project-chat');
  const s=await win.evaluate(()=>window.vardo.state());assert.equal(s.folder,a);assert.equal(s.dialogState.activeDialogId,id);
  await win.locator('#return020').click();await side.getByLabel(/^Открепить · Qwen/).click();await side.getByLabel(/^Открепить · Что/).click();await text('Закреплённые').waitFor({state:'hidden'});
  await ui.getByLabel('Боковая панель').click();await win.keyboard.press('Meta+k');await ui.locator('input').fill('выпуска');await ui.locator('.stream').getByText(/Что осталось/).waitFor();
@@ -39,5 +48,7 @@ for(const pass of [1,2]){
  await preview.locator('pre').filter({hasText:'Исследования'}).waitFor({timeout:4000});await preview.locator('button').click();
  await ui.getByText('Чат перемещён').waitFor();
  const after=await win.evaluate(()=>window.vardo.personal({action:'state'}));assert.deepEqual(after.projects.filter(p=>p.dialogs.some(x=>x.id===id)).map(p=>p.folder),[b]);console.log('move and cancel OK (native answer injected)');
+ await text('Что осталось до выпуска?').click();await ui.getByLabel('Настройки',{exact:true}).click();await win.waitForTimeout(500);
+ const settings=app.windows().find(p=>p.url().includes('settings020'));await settings.getByLabel('При запуске').selectOption('last');await settings.close();
  }finally{await app.close()}
 }

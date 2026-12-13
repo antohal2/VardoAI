@@ -5,7 +5,7 @@ const secrets=require('./secrets.cjs').initializeSecretService(require('electron
 const mcpCredentials=new (require('./mcp-credentials.cjs').MCPCredentials)(secrets);
 const page=pathToFileURL(path.join(__dirname,'index.html')).href;
 let runNavigation,mcpOAuth,appearanceHealth,hubs,stage4Secrets,privacy,gateIPC,retentionTimer,quickAccess;
-let drafts;
+let drafts,notifyPreferences;
 function submitDraft(send){return async(e,req)=>{try{return await drafts.submit(req?.folder,req?.dialogId,req?.prompt,async()=>{refresh();return send(e,req)})}finally{refresh()}}}
 let projectTasks,projectTaskHost,managedEvents,projectBriefing;
 let store,main,panel,tray,installedModels,textModule,terminalModule,mcp,skills,moduleInstaller,moduleUI,moduleInstalling=false,scheduler,backgroundLifecycle,backgroundApproval,filesResources,fileResource,shortcut=false,quitting=false,shutdownComplete=false;
@@ -47,7 +47,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   store=new Store(path.join(app.getPath('userData'),'vardo.sqlite'));
   const {resolveSourceSelection}=require('../core/source-selection.cjs');
   drafts=require('./draft-session.cjs').createDraftSession({db:store.db,validateSource:(p,f,s)=>resolveSourceSelection(store.project(p),f,s)});
-  appearanceHealth=require('./appearance-health.cjs').createAppearanceHealth({store,nativeTheme,version:app.getVersion(),getCodexStatus:()=>({available:codexHost.available(),authenticated:codexHost.isAuthenticated()}),broadcast:appearance=>{for(const w of [main,panel])if(w&&!w.isDestroyed())w.webContents.send('v:appearance',appearance);refresh()}});
+  appearanceHealth=require('./appearance-health.cjs').createAppearanceHealth({store,nativeTheme,version:app.getVersion(),getCodexStatus:()=>({available:codexHost.available(),authenticated:codexHost.isAuthenticated()}),broadcast:appearance=>{notifyPreferences?.(appearance);for(const w of [main,panel])if(w&&!w.isDestroyed())w.webContents.send('v:appearance',appearance);refresh()}});
   runNavigation=require('./run-navigation.cjs').createRunNavigation({store,filename:path.join(app.getPath('userData'),'run-navigation.json')});
   const queueModule=await import('./run-queue.mjs');({filesResources,fileResource}=queueModule);scheduler=queueModule.createRunScheduler({store,changed:refresh,isQuitting:()=>quitting});
   bind('stage3Theme',(_, ...args)=>appearanceHealth.setTheme(...args));
@@ -79,6 +79,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    finally{if(input.action!=='models')refresh()}
   });
   main=win(false);panel=win(true);main.once('ready-to-show',()=>show(main));
+  notifyPreferences=require('./settings020.cjs').install({store,main,panel,bind,personal,appearance:appearanceHealth,refresh,quitting:()=>quitting});
   const modalOpen=()=>composerReturn.hasNative()||BrowserWindow.getAllWindows().some(w=>w.isModal()&&w.isVisible());
   const canOpenPanel=()=>!quitting&&!panel.isDestroyed()&&panel.isEnabled()&&!modalOpen();
   const openPanelFromUser=()=>{activation.cancel();if(canOpenPanel()){app.focus({steal:true});show(panel,true)}};

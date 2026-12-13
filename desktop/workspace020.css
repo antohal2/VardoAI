@@ -20,7 +20,7 @@ body.modern020 > :not(#surface020){display:none!important}
 #surface020 .bubble{margin-left:auto;background:var(--soft);border-radius:20px;padding:.65rem 1.1rem;width:fit-content;max-width:85%}
 #surface020 .issue{color:var(--error);margin-inline:1rem;overflow-wrap:anywhere}
 #surface020 :focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-#surface020 [aria-current=page]{background:var(--selection);color:var(--selection-ink);font-weight:550}
+#surface020 [aria-current=page]{background:var(--blue);color:white;font-weight:550}
 #surface020 .railRow{display:flex;align-items:center;min-width:0}
 #surface020 .railRow button:first-child:not([aria-label]),#surface020 .railRow button:last-child:not(.pin){flex:1}
 #surface020 .pin{opacity:.55;padding:.2rem .4rem}
@@ -30,7 +30,16 @@ body.modern020 > :not(#surface020){display:none!important}
 #surface020 .group[aria-expanded=false]::after{content:'›'}
 #surface020 .nested{padding-left:12px}
 #surface020 .command{font-weight:510}
-#surface020 .command:before{content:attr(data-icon);display:inline-block;width:2rem;color:var(--blue);font-size:1.28rem}
+#surface020 svg{width:1.28rem;height:1.28rem;vertical-align:-.24rem;margin-right:.7rem;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#surface020 .avatar{background:var(--blue);color:white;padding:.45rem;border-radius:50%;font-weight:550;font-size:.88rem;margin-right:.65rem}
+#surface020 aside .foot strong{flex:1}
+#surface020 aside .foot button:last-child{flex:0 0 2.5rem;padding:.2rem;font-size:1.55rem;text-align:center}
+#surface020 .bar strong{text-align:center;font-size:1.12rem}
+#surface020 .answer strong:before{content:'V';font-style:italic;display:inline-block;color:var(--blue);font-weight:900;margin-right:.7rem;font-size:1.25rem}
+#surface020 .entry .primary{border-radius:24px;font-weight:650;font-size:1.2rem;padding:.3rem}
+#surface020 .entry select{width:auto;field-sizing:content}
+#surface020 .bar select{width:auto;field-sizing:content}
+#surface020 button.activity{margin:.65rem 1rem 0;text-align:left;background:var(--selection)}
 #surface020 .foot{margin-top:auto;border-top:1px solid var(--line);padding:.6rem;justify-content:space-between}
 #surface020 .foot button:last-child{flex:0;font-size:1.3rem}
 #surface020 .line{width:100%;margin:.3rem 0;border-radius:10px;flex-wrap:wrap}
@@ -48,3 +57,23 @@ body.modern020 > :not(#surface020){display:none!important}
 #surface020 h2{font-size:1.12rem;margin:1.5rem 0 .45rem}
 #surface020 .muted{color:var(--muted);font-size:.92rem}
 #surface020 .stream .line{white-space:normal;overflow-wrap:anywhere;border:1px solid var(--line);margin:.4rem 0}
+#surface020.preferences:not([hidden]){display:flex}
+#surface020.preferences .page{width:100%}
+#surface020.preferences .bar{flex-wrap:wrap;background:var(--header);gap:.2rem}
+#surface020.preferences .stream{padding:1.6rem}
+#surface020.preferences select{max-width:65%}
+#surface020.preferences h1{font-size:1.45rem}
+@media(prefers-reduced-transparency:reduce){#surface020 aside{backdrop-filter:none;background:var(--header)}}
+@media(prefers-contrast:more){#surface020{--muted:var(--ink);--line:currentColor}#surface020 button{border:1px solid currentColor}}
+@media(prefers-reduced-motion:reduce){#surface020 *{transition:none!important;animation:none!important;scroll-behavior:auto}}
+:root[data-effective-theme=dark] #surface020{--blue:#1262bf}
+body.stage3-shell:has(#surface020[data-project-dialog]){padding-left:clamp(175px,20vw,265px)}
+body.stage3-shell #surface020[data-project-dialog]{width:clamp(175px,20vw,265px);display:flex;z-index:5}
+body.stage3-shell #surface020[data-project-dialog] aside{visibility:visible;width:100%}
+body.stage3-shell #surface020[data-project-dialog] .page,body:has(#surface020[data-project-dialog]) :is(#shellSidebar,#shellSidebarToggle,#shellCoreStatus){display:none!important}
+body:has(#surface020[data-project-dialog]) #shellHeader{flex-wrap:wrap;height:auto;min-height:54px;padding:6px;gap:6px}
+body:has(#surface020[data-project-dialog]) #shellHeader .shell-header-start{min-width:auto;flex:none}
+body:has(#surface020[data-project-dialog]) #shellHeader .shell-header-center{flex:1 1 190px}
+body:has(#surface020[data-project-dialog]) #shellSearchButton{min-width:80px}
+#surface020 aside .foot button[aria-label]{min-width:2.4rem}
+#surface020 .stream .railRow button[aria-current]{background:var(--blue);color:white}

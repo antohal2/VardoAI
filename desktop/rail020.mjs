@@ -2,7 +2,11 @@ import {el,button,failure} from './surface020.mjs';
 const folded=new Set(),expanded=new Set(),tabs=new Map();
 const name=p=>p.split('/').pop()||p;
 export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,settings}){
- const {screen,key}=nav.current;
+ const {screen,key}=root.hasAttribute('data-project-dialog')?{screen:'chat',key:root.dataset.projectDialog||'legacy'}:nav.current;
+ function icon(path){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(svg.namespaceURI,'path');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');p.setAttribute('d',path);svg.append(p);return svg;
+ }
  const items=data.dialogs.slice().reverse().map(d=>({...d,kind:'personal',open:()=>enter('chat',d.id)}));
  for(const {folder,dialogs} of data.projects)for(const d of dialogs)items.push({...d,folder,kind:'project',title:d.title||(d.legacy?'Архив':d.model+' · '+new Date(d.created).toLocaleString('ru')),open:()=>legacy('chat',{projectId:folder,dialogId:d.id})});
  const pinKey=x=>x.kind+':'+x.id,pinned=x=>data.pins.includes(pinKey(x));
@@ -55,15 +59,16 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
   const body=el('div'),head=button(title,()=>{body.hidden=!body.hidden;if(body.hidden)folded.add(title);else folded.delete(title);head.setAttribute('aria-expanded',String(!body.hidden))},'group');
   body.hidden=folded.has(title);head.setAttribute('aria-expanded',String(!body.hidden));body.append(...rows);side.append(head,body);
  }
+ const symbol=id=>icon({chat:'M13 4H5Q3 4 3 6V19Q3 21 5 21H18Q20 21 20 19V11 M9 15L10 11 19 2 22 5 13 14Z',search:'M17 10A7.5 7.5 0 1 1 2 10A7.5 7.5 0 1 1 17 10 M15 15L22 22',overview:'M3 3H10V10H3Z M14 3H21V10H14Z M3 14H10V21H3Z M14 14H21V21H14Z'}[id]);
  side.replaceChildren();
- for(const [id,title,icon] of [['chat','Новый чат','✎'],['search','Поиск','⌕'],['overview','Обзор','⊞']]){
-  const b=button(title,()=>enter(id),'command');b.dataset.icon=icon;b.title=title;
+ for(const [id,title] of [['chat','Новый чат'],['search','Поиск'],['overview','Обзор']]){
+  const b=button(title,()=>enter(id),'command');b.title=title;b.prepend(symbol(id));
   if(screen===id&&!key)b.setAttribute('aria-current','page');side.append(b);
  }
  group('Закреплённые',items.filter(pinned).map(row));
  group('Проекты',data.projects.map(({folder})=>{
   const line=el('div',null,'railRow'),box=el('div'),list=el('div',null,'nested');
-  const show=button(name(folder),()=>enter('project',folder));show.title=folder;
+  const show=button(name(folder),()=>enter('project',folder));show.title=folder;show.prepend(icon('M2 7V5Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18Z M2 10H22'));
   const twist=button(expanded.has(folder)?'⌄':'›',()=>{if(expanded.has(folder))expanded.delete(folder);else expanded.add(folder);list.hidden=!expanded.has(folder);twist.textContent=list.hidden?'›':'⌄'});
   twist.setAttribute('aria-label','Чаты · '+name(folder));list.hidden=!expanded.has(folder);
   if(screen==='project'&&key===folder)show.setAttribute('aria-current','page');
@@ -71,7 +76,7 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
  }));
  side.append(button('＋ Создать проект',()=>api.choose(),'create'));
  group('Недавние',items.filter(x=>!x.folder&&!pinned(x)).map(row));
- const foot=el('div',null,'railRow foot');foot.append(el('strong','Антон'),button('⚙',settings));foot.lastChild.setAttribute('aria-label','Настройки');side.append(foot);
+ const foot=el('div',null,'railRow foot');foot.append(el('span','АП','avatar'),el('strong','Антон'),button('⚙',settings));foot.lastChild.setAttribute('aria-label','Настройки');side.append(foot);
  const fold=button('◫',()=>root.classList.toggle('folded'));fold.setAttribute('aria-label','Боковая панель');bar.prepend(fold);
  if(screen==='search'){
   bar.append(button('К чату',resume));const q=el('input'),results=el('div');q.type='search';q.placeholder='Чаты, проекты, разделы';stream.append(q,results);
@@ -90,8 +95,9 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
   else for(const [title,route] of tab==='Файлы'?[['Файлы','files'],['Документы','docs'],['Знания','knowledge']]:[['Сводка и AI-брифинг','home'],['Задачи','tasks'],['Подключения','provider'],['Разрешения','security'],['Инструменты · Terminal','terminal']])stream.append(button(title,()=>legacy(route,{projectId:key}),'line'));
  }
  const {requests,active,history,schedules}=data.overview;
+ root.querySelector('.activity')?.remove();
  const count=requests.length+active.length+Number(data.busy);
- if(count&&screen!=='overview')bar.append(button('Активность · '+count,()=>enter('overview'),'activity'));
+ if(!root.hasAttribute('data-project-dialog')&&count&&screen!=='overview')bar.after(button('〽   В работе: '+(active.length+Number(data.busy))+'   ·   Ждут решения: '+requests.length+'     Обзор ›',()=>enter('overview'),'activity'));
  if(screen==='overview'){
   bar.append(button('К чату',resume));stream.append(el('h1','Обзор','overview'));
   const commands=el('div',null,'line');commands.append(button('Задачи',()=>legacy('tasks')),button('История запусков',()=>legacy('runs')),button('Автоматизация',()=>legacy('automation')));stream.append(commands);
