@@ -15,6 +15,30 @@ function enter(screen,key=null){
  issue.textContent='';nav.open(screen,key);if(screen==='chat'&&key)localStorage.setItem('vardo.last020',JSON.stringify({id:key}));render();
 }
 function resume(){nav.resume();enter('chat',nav.current.key)}
+function projectChrome(){
+ const main=$('mainCard');if(!main||!$('shellConversation'))return;
+ main.classList.remove('expanded021');
+ if($('project021'))return;
+ const head=el('div'),title=el('strong'),modelButton=button('',()=>legacy('provider',{projectId:state.folder}));
+ head.id='project021';
+ const toggle=button('•••',()=>{const open=main.classList.toggle('expanded021');toggle.setAttribute('aria-expanded',String(open))});
+ toggle.setAttribute('aria-label','Параметры, история и Inspector');
+ const add=button('＋',()=>{main.classList.add('expanded021');toggle.setAttribute('aria-expanded','true');$('file').focus()});
+ add.title='Источник и параметры поручения';add.id='source021';$('composer').prepend(add);
+ const source=el('small');source.id='attachment021';$('composer').append(source);
+ const sync=()=>{
+  const id=state.dialogState?.activeDialogId;
+  title.textContent=(state.folder?.split('/').pop()||'Проект')+'  /  '+($('dialogSelect').selectedOptions[0]?.textContent?.split(' · ')[0]||'Чат');
+  title.title=title.textContent;modelButton.textContent=dialogRoute()?.model||'Подключить модель';modelButton.title=modelButton.textContent;
+  source.textContent=$('file').value?'Источник: '+$('file').value:'';
+  if(!back.hidden&&main.dataset.shellView==='chat'&&id&&root.dataset.projectDialog!==id){root.dataset.projectDialog=id;render()}
+ };
+ head.append(button('‹',()=>back.click()),title,modelButton,toggle);head.firstChild.title='К личному чату';
+ $('conversationHeading').before(head);$('file').addEventListener('input',sync);
+ const observer=new MutationObserver(sync);
+ for(const field of ['connectionSummary','dialogSelect','projects'])observer.observe($(field),{childList:true,subtree:true,characterData:true});
+ sync();
+}
 async function legacy(route='home',context={}){
  await flushDraft();
  if(context.projectId){
@@ -23,7 +47,7 @@ async function legacy(route='home',context={}){
  }
  document.body.classList.remove('modern020');root.hidden=panel;back.hidden=false;root.dataset.projectDialog=context.dialogId||'';localStorage.setItem('vardo.active020','project');render();
  if(panel)return;
- try{await productShell.navigate({route,...context})}catch(e){back.click();throw e}
+ try{await productShell.navigate({route,...context});projectChrome()}catch(e){back.click();throw e}
 }
 const back=button('‹ Вернуться к чату',()=>{reveal();resume()});
 back.id='return020';back.hidden=true;document.body.append(root,back);document.body.classList.add('modern020');

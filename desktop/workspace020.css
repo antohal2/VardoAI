@@ -79,3 +79,29 @@ body:has(#surface020[data-project-dialog]) #shellSearchButton{min-width:80px}
 #surface020 .stream .railRow button[aria-current]{background:var(--blue);color:white}
 @media(max-width:720px){#surface020 aside .foot{padding:.35rem 0}#surface020 .foot .avatar{display:none}#surface020 .command{padding-inline:.25rem;font-size:.88rem}#surface020 .command svg{margin-right:.4rem}}
 #surface020 .railRow button[aria-current=page]{background:var(--blue);color:white}
+
+#project021,#source021,#attachment021{display:none}
+body.stage3-shell:has(#surface020[data-project-dialog]):has(#mainCard[data-shell-view=chat] #project021){
+ #project021{display:flex;align-items:center;gap:.55rem;border-bottom:1px solid var(--line);padding:.7rem 1rem;font:1rem/1.5 system-ui}
+ #project021 strong{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #project021 button{max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--soft);border:0;border-radius:9px;font:inherit}
+ #return020{display:none!important}
+ #mainCard:not(.expanded021) #source021{display:block;background:transparent;font-size:1.35rem;border:0}
+ &:not(:has(#mainCard.expanded021)){
+  #shellHeader,#quickAccessWarning,#taskInspector,#contextBar,#conversationHeading,#runOptions,#createTaskFromMessage,#composer .keyboard-hint,#composer label:has(#file),#composerHint{display:none!important}
+  #workspace{display:flex!important;flex:1;min-height:0;padding:0}
+  #mainCard,#shellConversation{flex:1;min-width:0;min-height:0;padding:0;margin:0;background:var(--surface);border:0;border-radius:0;gap:0;display:flex;flex-direction:column}
+  #conversation{flex:1;padding:1rem max(1.5rem,calc(50% - 32rem));font:1.06rem/1.62 system-ui}
+  #runs article{background:none;border:none;padding:0;margin:1.3rem 0}
+  #runs article h3{margin-left:auto;background:var(--soft);border-radius:20px;padding:.65rem 1.1rem;width:fit-content;max-width:85%;font:inherit}
+  #runs .result-summary{font:inherit;white-space:pre-wrap}
+  #runs .run-status{font-size:.9rem;color:var(--muted)}
+  #setupNotice:not([hidden]){margin:.75rem 1rem;background:none;border:none;font-size:.94rem;color:var(--muted)}
+  #composer{margin:1rem;padding:.55rem;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;background:var(--bg);border:1px solid var(--line);border-radius:24px}
+  #composer label:has(#prompt){flex:1;min-width:5rem;font-size:0;display:block;margin:0}
+  #composer #prompt{width:100%;font:1rem/1.5 system-ui;background:none;border:0;resize:vertical;min-height:2.6rem;height:2.6rem;max-height:30vh;padding:.55rem}
+  #composer .composer-footer{margin:0;flex:none}
+  #composer #send{background:#0766dc;color:white;border:0;border-radius:10px}
+  #composer :is(#attachment021:not(:empty),#msg:not(:empty),#draftConflict:not([hidden])){display:block;flex-basis:100%;padding-inline:.8rem;overflow-wrap:anywhere}
+ }
+}
