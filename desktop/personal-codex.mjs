@@ -17,7 +17,7 @@ export function personalCodex(host,login){
  function check(){if(!host().available())throw Error('Для Codex нужна сборка с подписочным адаптером')}
  return {
   async models(){check();if(!await login.authenticated())throw Error('Войдите в Codex через выделенный профиль подписки');return [route.model]},
-  async login(){check();login.reveal();return 'Откройте выделенный Codex-login.command в Терминале, затем нажмите «Проверить».'},
+  async login(){check();login.reveal();return 'Откройте Codex-login.command вручную без записи в Терминале, затем нажмите «Проверить».'},
   async complete({model,messages,mode,signal}){
    check();if(model!==route.model||Buffer.byteLength(JSON.stringify(messages))>58000)throw Error('Проверьте модель или начните новый чат: превышен размер контекста Codex');
    const lease=briefingCodexLease({projection:messages,fresh:()=>signal.throwIfAborted(),delivered:()=>{}});

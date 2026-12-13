@@ -1,4 +1,5 @@
 """B003: separate user-operated auth-only gate from blocked model execution."""
+import gzip
 import hashlib
 import json
 import os
@@ -47,7 +48,7 @@ def verify_skill_receipt(expected, actual):
             'Skill/config drift; stop and repeat review before execution')
 
 DIGEST = 'c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2'
-SOURCE = Path('/Users/apetrenko/.hermes/cache/scratch/vardo-b003-umi0y9st/codex')
+SOURCE = Path(sys.executable if getattr(sys, 'frozen', False) else __file__).resolve().with_name('codex-cli.gz')
 REAL_HOME = pwd.getpwuid(os.getuid()).pw_dir
 BASE = Path(REAL_HOME) / 'Library/Application Support/VardoAI/CodexSubscription'
 CONFIG = ('cli_auth_credentials_store = "keyring"\nforced_login_method = "chatgpt"\n'
@@ -86,7 +87,7 @@ def setup(install=False):
     binary = paths['bin'] / 'codex-0.173.0'
     if install and not binary.exists():
         require(not SOURCE.is_symlink(), 'Source symlink refused')
-        data = SOURCE.read_bytes()
+        data = gzip.decompress(SOURCE.read_bytes()) if SOURCE.suffix == '.gz' else SOURCE.read_bytes()
         require(hashlib.sha256(data).hexdigest() == DIGEST, 'Source binary hash mismatch')
         with binary.open('xb') as f:
             f.write(data)
@@ -106,14 +107,21 @@ def setup(install=False):
     require(not os.path.lexists(paths['state'] / 'auth.json'), 'Unexpected file credentials; stop for review')
     env = {'HOME': REAL_HOME, 'CODEX_HOME': str(paths['state']),
            'PATH': '/usr/bin:/bin:/usr/sbin:/sbin', 'TMPDIR': str(paths['tmp']), 'LANG': 'en_US.UTF-8'}
+    # A private, empty repository boundary without invoking the Xcode git shim.
     cwd = paths['workspace']
-    if install and not (cwd / '.git').exists():
-        subprocess.run(['/usr/bin/git', '-c', 'init.templateDir=', 'init', '--quiet', str(cwd)],
-                       env=env, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    private(cwd / '.git')
-    root = subprocess.run(['/usr/bin/git', 'rev-parse', '--show-toplevel'], cwd=cwd,
-                          env=env, capture_output=True, text=True, check=True).stdout.strip()
-    require(root == str(cwd), 'Dedicated Git root mismatch')
+    repo = cwd / '.git'
+    if install and not repo.exists():
+        repo.mkdir(mode=0o700)
+        for name in ('objects', 'refs', 'refs/heads'):
+            (repo / name).mkdir(mode=0o700)
+        with (repo / 'HEAD').open('x') as out:
+            out.write('ref: refs/heads/main\n')
+    private(repo)
+    for name in ('objects', 'refs'):
+        private(repo / name)
+    private(repo / 'HEAD', False)
+    require((repo / 'HEAD').read_text().strip().startswith('ref: refs/heads/'), 'Invalid Git boundary')
+    require(cwd.resolve() == cwd, 'Dedicated Git root mismatch')
     require(not any(os.path.lexists(cwd / name) for name in
                     ('.codex', '.agents', 'AGENTS.md', 'AGENTS.override.md')),
             'Unexpected workspace instructions/config; stop for review')
@@ -370,17 +378,29 @@ def auth_command(binary):
 
 
 def main():
-    actions = ('prepare', 'check', 'status', 'login', 'prepare-skills', 'skills-check')
+    global REAL_HOME, BASE
+    if sys.argv[1:] == ['test-bootstrap']:
+        # Cannot target an existing profile or enter any credential branch.
+        import tempfile
+        with tempfile.TemporaryDirectory() as isolated:
+            REAL_HOME = str(Path(isolated).resolve())
+            BASE = Path(REAL_HOME) / 'Library/Application Support/VardoAI/CodexSubscription'
+            sys.argv[1] = 'bootstrap'
+            return main()
+    actions = ('bootstrap', 'prepare', 'check', 'status', 'login', 'prepare-skills', 'skills-check')
     require(len(sys.argv) == 2 and sys.argv[1] in actions,
-            'Usage: vardo-codex {prepare|check|status|login|prepare-skills|skills-check}; no extra flags')
+            'Usage: vardo-codex {bootstrap|prepare|check|status|login|prepare-skills|skills-check}; no extra flags')
     action = sys.argv[1]
     if action == 'login':
         require(sys.stdin.isatty() and sys.stdout.isatty() and sys.stderr.isatty(),
                 'Login must run directly in your unrecorded local terminal')
-    binary, cwd, env = setup(install=action == 'prepare')
+    binary, cwd, env = setup(install=action in ('prepare', 'bootstrap'))
     version = subprocess.run([str(binary), '--version'], env=env, cwd=cwd,
                              capture_output=True, text=True, check=True, timeout=10)
     require(version.stdout.strip() == 'codex-cli 0.173.0', 'Version mismatch')
+    if action == 'bootstrap':
+        print('Codex CLI 0.173.0: профиль подготовлен. Вход не начат.')
+        return 0
     inventory = config_check(binary, cwd, env)
     report = {'binary': 'codex-cli 0.173.0', 'sha256': DIGEST,
               'home_mode': 'real_macos_home', 'separate_codex_home': True,
