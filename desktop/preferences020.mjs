@@ -6,9 +6,44 @@ const tabs=['Основные','Модели','Расширения','Прива
 const labels={settings:'Быстрый доступ и дополнительные параметры',provider:'Подключения текущего проекта',modules:'Модули',mcp:'MCP',skills:'Навыки',terminal:'Terminal',security:'Безопасность и разрешения',privacy:'Конфиденциальность',secrets:'Секреты',memory:'Память',resources:'Ресурсы',journal:'Журнал',improve:'Саморазвитие',recovery:'Диагностика и восстановление'};
 function theme(a){const {dataset}=document.documentElement;dataset.theme=a.theme;dataset.effectiveTheme=a.effectiveTheme}
 onAppearance(theme);
-let revision=0;
+let revision=0,dispose;
+window.preferences.onStale(()=>{
+ ++revision;dispose?.();dispose=null;
+ stream.replaceChildren(el('p','Проект или права изменены. Откройте раздел заново.'),button('К настройкам',()=>draw('Основные')));
+});
+async function detail(tab,id){
+ const seq=++revision;dispose?.();dispose=null;
+ let {token,state}=await request('route',id);if(seq!==revision)return;
+ const back=button('‹ '+tab,()=>draw(tab));back.id='returnPrefs';
+ const box=el('section');box.id='detail021';stream.replaceChildren(back,el('h1',labels[id]),box);
+ const api={};for(const key of ['connectionsHub','securityPause','extensionsInspect','privacy','memoryHub','secrets','recoveryRoute','recovery','improve','quickAccessSet','quickAccessCancel','quickAccessConfirm'])api[key]=(...args)=>request('control',{token,key,args});
+ const refresh=async()=>{
+  if(seq!==revision)return;
+  if(id==='resources')return detail(tab,id);
+  try{
+   const fresh=await request('route',id);if(seq!==revision)return;
+   if(fresh.state.folder!==state.folder)throw Error('STALE_SETTINGS');
+   token=fresh.token;state=fresh.state;view.show(box,id,state);
+  }catch{if(seq===revision){view.invalidate();note('Контекст изменился. Откройте раздел заново.')}}
+ };
+ const note=text=>{document.querySelector('.issue').textContent=text};
+ if(id==='settings'){
+  const drawer=el('section');drawer.id='settingsDrawer';drawer.append(el('div',null,'drawer-heading'));const target=el('div');target.id='workspace';box.append(drawer,target);
+  const quick=window.vardoQuickAccess.create({document,api,compact:false,openSettings:()=>drawer.querySelector('select').focus()});quick.render(state.quickAccess);
+  const poll=setInterval(async()=>{try{const a=await request('read');if(seq===revision)quick.render(a.quickAccess)}catch{clearInterval(poll)}},800);
+  dispose=()=>{clearInterval(poll);quick.close()};return;
+ }
+ if(id==='resources'){
+  box.append(el('p','Выполняются: '+state.queue.running),select('Параллельные поручения',[1,2,3,4].map(n=>[n,'Лимит: '+n]),state.queue.limit,async n=>{await request('control',{token,key:'queueLimit',args:[Number(n)]});await refresh()}));return;
+ }
+ if(id==='journal'){box.append(el('p','История запусков · '+state.events.length));for(const e of state.events)box.append(el('p',new Date(e.created).toLocaleString('ru')+' · '+e.status));return}
+ if(id==='terminal'){box.append(el('p','Terminal · '+(state.terminalModule?.available?'доступен':'не подключён')),el('p','Команды запускаются только из проекта после проверки прав.'));return}
+ if(!state.folder&&!['security','recovery'].includes(id)){box.append(el('p','Сначала выберите проект. Настройки личных подключений доступны в разделе «Модели».'));return}
+ const view=window.Stage4Shell.create({doc:document,api,getSnapshot:()=>state,refresh,navigate:({route})=>Object.hasOwn(labels,route)?detail(tab,route):note('Откройте объект в проекте.'),openLegacy:()=>note('Изменение прав и установка доступны в управлении проекта.')});
+ view.show(box,id,state);box.querySelector('[data-shell-key^="legacy-"]')?.remove();dispose=()=>view.leave();
+}
 async function draw(tab){
- const rev=++revision;const a=await request('read');if(rev!==revision)return;theme(a);
+ const rev=++revision;dispose?.();dispose=null;await request('leave');const a=await request('read');if(rev!==revision)return;theme(a);
  document.querySelector('.issue').textContent='';bar.replaceChildren();stream.replaceChildren(el('h1',tab));
  for(const name of tabs){const b=button(name,()=>draw(name));if(name===tab)b.setAttribute('aria-current','page');bar.append(b)}
  if(tab==='Основные'){
@@ -30,6 +65,6 @@ async function draw(tab){
   }
   if(connections.length){const row=el('label','По умолчанию','line');row.append(select('По умолчанию',connections.map(x=>[x.id,x.model]),defaultId,connectionId=>request('personal',{action:'default',connectionId})));stream.append(row)}
  }
- for(const id of [...routes[tab],...tab==='Расширения'?['terminal']:tab==='Ещё'?['recovery']:[]])stream.append(button(labels[id]+' ›',()=>request('route',id),'line'));
+ for(const id of [...routes[tab],...tab==='Расширения'?['terminal']:tab==='Ещё'?['recovery']:[]])stream.append(button(labels[id]+' ›',()=>detail(tab,id),'line'));
 }
 draw('Основные').catch(failure);

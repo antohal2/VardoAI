@@ -7,7 +7,7 @@ class Hidden extends el.BrowserWindow {
  constructor(o){super({...o,show:false,focusable:false,alwaysOnTop:false,webPreferences:{...o.webPreferences,backgroundThrottling:false}})}
  show(){} focus(){} showInactive(){}
 }
-const overrides={BrowserWindow:Hidden,Tray:class{setToolTip(){}on(){}destroy(){}},globalShortcut:{register:()=>false,isRegistered:()=>false,unregister(){},unregisterAll(){}},dialog:{showErrorBox(a,b){console.error(a,b)},showMessageBox:async()=>({response:1})},shell:{}};
+const overrides={BrowserWindow:Hidden,Tray:class{setToolTip(){}on(){}destroy(){}},globalShortcut:{register:()=>false,isRegistered:()=>false,unregister(){},unregisterAll(){}},dialog:{showErrorBox(a,b){console.error(a,b)},showMessageBox:async()=>({response:global.qaConsent?1:0})},shell:{}};
 const facade=new Proxy(el,{get:(t,k)=>overrides[k]??t[k]}),load=Module._load;
 Module._load=function(id,...args){return id==='electron'?facade:load.call(this,id,...args)};
 require(path.join(root,'desktop/main.cjs'));

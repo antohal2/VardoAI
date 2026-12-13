@@ -105,3 +105,8 @@ body.stage3-shell:has(#surface020[data-project-dialog]):has(#mainCard[data-shell
   #composer :is(#attachment021:not(:empty),#msg:not(:empty),#draftConflict:not([hidden])){display:block;flex-basis:100%;padding-inline:.8rem;overflow-wrap:anywhere}
  }
 }
+#surface020.preferences #detail021{overflow-wrap:anywhere;min-width:0}
+#surface020.preferences #detail021 :is(section,div,fieldset){max-width:100%;min-width:0}
+#surface020.preferences #detail021 :is(button,select){background:var(--soft);white-space:normal;margin:.2rem}
+#surface020.preferences #detail021 #settingsDrawer{display:block;position:static;width:auto;box-shadow:none;padding:0}
+#surface020.preferences #detail021 #quickAccessWarning{display:none}

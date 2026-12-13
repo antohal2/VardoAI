@@ -20,10 +20,16 @@ function win(compact){const w=new BrowserWindow({title:compact?'VardoAI · Бы�
 // Showing the main window is not a request to navigate to Chat. Only explicit
 // composer entry points and the quick panel send the focus/navigation signal.
 function show(w,composer=false){w.show();w.focus();if(composer)w.webContents.send('v:composer-focus')}
-function refresh(){appearanceHealth?.reconcile();privacy?.reconcileContext();stage4Secrets?.reconcileContext();hubs?.reconcile();installedModels?.reconcileProject(store?.state().folder);moduleUI?.reconcileProject(store?.state().folder);for(const w of [main,panel])if(w&&!w.isDestroyed())w.webContents.send('v:changed')}
+function refresh(){appearanceHealth?.reconcile();privacy?.reconcileContext();stage4Secrets?.reconcileContext();hubs?.reconcile();notifyPreferences?.reconcile?.();installedModels?.reconcileProject(store?.state().folder);moduleUI?.reconcileProject(store?.state().folder);for(const w of [main,panel])if(w&&!w.isDestroyed())w.webContents.send('v:changed')}
 const selectionScope=new (require('node:async_hooks').AsyncLocalStorage)();
 const mainOnly=new Set(['briefingGenerate','quickAccessSet','quickAccessConfirm','quickAccessCancel','privacy','secrets','connectionsHub','checkAI','extensionsInspect','memoryHub','knowledge','improve','stage4Files','stage4Docs','securityPause','recovery','recoveryRoute','automationConfigure']);
-function bind(k,f){ipcMain.handle('v:'+k,(e,...a)=>{if(quitting||mainOnly.has(k)&&e.sender!==main?.webContents||![main?.webContents,panel?.webContents].includes(e.sender)||!e.senderFrame||e.senderFrame!==e.sender.mainFrame||e.senderFrame.url.split('#')[0]!==page)throw Error('Недоверенный источник');if(['select','choose','dialogSelect','dialogCreate','focusRun','main','panel'].includes(k)||k==='connectionsHub'&&a[0]?.operation==='dialog')composerReturn.invalidate();const call=()=>selectionScope.run(hubs?.generation(),()=>scheduler.scoped(f)(e,...a));const result=gateIPC?gateIPC(store.db.prepare('select folder from selection where id=1').get()?.folder,k,a,call):call();return k==='state'?Promise.resolve(result).then(state=>appearanceHealth.snapshot({...state,...hubs?.extra(state),briefing:projectBriefing?.snapshot(state.folder),quickAccess:quickAccess?.snapshot()},{probe:false})):result})}
+const preferenceHandlers=new Map();
+function bind(k,f){
+ if(typeof preferenceHandlers!=='undefined')preferenceHandlers.set(k,(e,...a)=>{
+  const invoke=()=>selectionScope.run(hubs?.generation(),()=>scheduler.scoped(f)(e,...a));
+  return gateIPC(store.db.prepare('select folder from selection where id=1').get()?.folder,k,a,invoke);
+ });
+ ipcMain.handle('v:'+k,(e,...a)=>{if(quitting||mainOnly.has(k)&&e.sender!==main?.webContents||![main?.webContents,panel?.webContents].includes(e.sender)||!e.senderFrame||e.senderFrame!==e.sender.mainFrame||e.senderFrame.url.split('#')[0]!==page)throw Error('Недоверенный источник');if(['select','choose','dialogSelect','dialogCreate','focusRun','main','panel'].includes(k)||k==='connectionsHub'&&a[0]?.operation==='dialog')composerReturn.invalidate();const call=()=>selectionScope.run(hubs?.generation(),()=>scheduler.scoped(f)(e,...a));const result=gateIPC?gateIPC(store.db.prepare('select folder from selection where id=1').get()?.folder,k,a,call):call();return k==='state'?Promise.resolve(result).then(state=>appearanceHealth.snapshot({...state,...hubs?.extra(state),briefing:projectBriefing?.snapshot(state.folder),quickAccess:quickAccess?.snapshot()},{probe:false})):result})}
 function selected(project){if(typeof project!=='string'||scheduler.project()!==project||store.db.prepare('select folder from selection where id=1').get()?.folder!==project||selectionScope.getStore()!==undefined&&selectionScope.getStore()!==hubs?.generation())throw Error('Проект изменился');return store.project(project)}
 function beginRun(...args){return store.begin(...args,scheduler.project())}
 const approval=(w,o)=>scheduler.approval(w,o,dialog);
@@ -80,7 +86,9 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    finally{if(input.action!=='models')refresh()}
   });
   main=win(false);panel=win(true);main.once('ready-to-show',()=>show(main));
-  notifyPreferences=require('./settings020.cjs').install({store,main,panel,bind,personal,appearance:appearanceHealth,refresh,quitting:()=>quitting});
+  notifyPreferences=require('./settings020.cjs').install({store,main,panel,bind,personal,handlers:preferenceHandlers,
+   quick:()=>quickAccess.snapshot(),generation:()=>hubs.generation(),extra:s=>({...hubs.extra(s),quickAccess:quickAccess.snapshot()}),
+   recoveryOptions:{directory:path.join(app.getPath('userData'),'stage4-recovery'),review:(...args)=>stageReview(...args)},appearance:appearanceHealth,refresh,quitting:()=>quitting});
   const modalOpen=()=>composerReturn.hasNative()||BrowserWindow.getAllWindows().some(w=>w.isModal()&&w.isVisible());
   const canOpenPanel=()=>!quitting&&!panel.isDestroyed()&&panel.isEnabled()&&!modalOpen();
   const openPanelFromUser=()=>{activation.cancel();if(canOpenPanel()){app.focus({steal:true});show(panel,true)}};
@@ -330,7 +338,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   app.once('will-quit',()=>{void codexHost.close()});
   const {registerHubs}=await import('./stage4-host.mjs');
   const stageReview=async(w,title,detail,signal)=>{const a=await approval(w,{type:'question',title,message:title,detail,buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal});return a.response===1&&!quitting&&!w.isDestroyed()&&!signal?.aborted};
-  hubs=registerHubs({store,scheduler,bind,selected,refresh,isQuitting:()=>quitting,review:stageReview,windowFor:e=>BrowserWindow.fromWebContents(e.sender),main,userData:app.getPath('userData'),installer:moduleInstaller,mcp,skills,artifactsFor,privacy,aiObservations,observeCatalogue:appearanceHealth.observeCatalogue,getCodexStatus:()=>({available:codexHost.available(),authenticated:codexHost.isAuthenticated()}),onManagedCommitted:()=>managedEvents?.notify()});
+  hubs=registerHubs({settingsSender:e=>notifyPreferences.accepts(e),store,scheduler,bind,selected,refresh,isQuitting:()=>quitting,review:stageReview,windowFor:e=>BrowserWindow.fromWebContents(e.sender),main,userData:app.getPath('userData'),installer:moduleInstaller,mcp,skills,artifactsFor,privacy,aiObservations,observeCatalogue:appearanceHealth.observeCatalogue,getCodexStatus:()=>({available:codexHost.available(),authenticated:codexHost.isAuthenticated()}),onManagedCommitted:()=>managedEvents?.notify()});
   bind('checkAI',async(_,...args)=>{if(args.length>1||args.length&&(!Number.isSafeInteger(args[0])||args[0]<1))throw Error('INVALID_INPUT');const p=store.state().folder;const s=await appearanceHealth.snapshot({folder:p,dialogState:p?store.dialogState(p):null},{probe:true,expectedRevision:args[0]});refresh();return s.aiStatus});
   const {createProjectTasks,registerProjectTasks}=await import('./project-tasks.mjs');
   projectTasks=createProjectTasks({store,queue:scheduler.queue,changed:refresh,getCodexService:p=>p?privacy.codexFor(p,codexHost):codexHost});

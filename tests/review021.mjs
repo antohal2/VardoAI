@@ -26,4 +26,27 @@ try{
  await win.locator('#project021 button').last().click();await win.evaluate(()=>window.vardo.panel());await panel.locator('#prompt').waitFor({timeout:3000});
  await side.getByText('Поиск',{exact:true}).click();await ui.locator('input').fill('Qwen');await ui.locator('.stream').getByText(/^Qwen/).first().click();await win.locator('#project021').waitFor();
  assert.equal(await win.locator('#prompt').inputValue(),'Сохранить текст');await side.getByText('Дизайн приложения',{exact:true}).click();await ui.locator('.stream').getByText(/^Qwen/).first().click();await win.locator('#project021').waitFor();await check();console.log('project routes OK');
+ await win.evaluate(()=>window.vardo.open020());await new Promise(r=>setTimeout(r,450));
+ const settings=app.windows().find(p=>p.url().endsWith('settings020.html'));settings.setDefaultTimeout(2800);settings.on('pageerror',console.error);
+ assert.equal(await settings.evaluate(()=>typeof window.vardo),'undefined');
+ for(const name of ['Основные','Расширения','Приватность','Ещё','Модели']){
+  await settings.getByRole('button',{name,exact:true}).click();await settings.getByRole('heading',{name,exact:true}).waitFor();
+  for(const item of await settings.locator('.stream button.line').allTextContents()){
+   await settings.getByText(item,{exact:true}).click();await settings.locator('#returnPrefs').waitFor();await settings.waitForTimeout(100);
+   if(item.startsWith('Память')){
+    const detail=settings.locator('#detail021');assert.match(await detail.innerText(),/Содержимое не загружено/);
+    const load=detail.getByText('Найти / загрузить',{exact:true});await load.click();
+    await detail.getByText(/Согласие не получено|Контекст или права изменены|Операция не подтверждена/).waitFor();await shot(settings,'memory-denied');
+    await app.evaluate(()=>{global.qaConsent=true});
+    app.on('window',async p=>{if(p.url().endsWith('review-details.html')){await p.waitForFunction(()=>!!document.querySelector('button').onclick);await p.locator('button').click()}});
+    await load.click();
+    await detail.getByText(/Загружен проверенный снимок/).waitFor().catch(async e=>{console.error((await detail.innerText()).slice(0,480));throw e});await settings.waitForTimeout(300);
+    assert.match(await detail.innerText(),/Загружен проверенный снимок/);await app.evaluate(()=>{global.qaConsent=false});await shot(settings,'memory');
+   }
+   const body=await settings.locator('#detail021').innerText();assert(body.trim()&&!/не загружено|Не удалось открыть|Недоверенный источник/i.test(body),item+body);console.log(item,body.slice(0,55));
+   if(item.includes('Диагностика'))await shot(settings,'B069');await settings.locator('#returnPrefs').click();await settings.getByRole('heading',{name,exact:true}).waitFor();
+  }
+ }
+ await assert.rejects(settings.evaluate(()=>window.preferences.request('control',{token:'stale',key:'send',args:[{}]})),/INVALID_SETTINGS_REQUEST/);
+ await shot(settings,'B070');await check();await settings.close();assert.equal(await win.locator('#prompt').inputValue(),'Сохранить текст');
 }finally{await app.close()}
