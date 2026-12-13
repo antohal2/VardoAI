@@ -39,7 +39,11 @@ test('cancellation fences a late provider answer and overlapping sends',async t=
  const {p}=fixture(t,{lm:{...lm,complete:()=>{entered();return new Promise(r=>finish=r)}}});
  const c=await connect(p),pending=send(p,c,'Cancel me');await started;
  assert.equal(p.state().busy,true);await assert.rejects(send(p,c,'Overlap'),{code:'PERSONAL_BUSY'});
- await p.request({action:'cancel'});finish('must not persist');await assert.rejects(pending,{code:'CANCELLED'});
+ const active=p.state().active;
+ await assert.rejects(p.request({action:'cancel',...active},{}),{code:'STALE_ATTEMPT'});
+ await assert.rejects(p.request({action:'cancel',...active,attemptId:'old'}),{code:'STALE_ATTEMPT'});
+ await assert.rejects(p.request({action:'cancel'}),{code:'INVALID_INPUT'});
+ await p.request({action:'cancel',...active});finish('must not persist');await assert.rejects(pending,{code:'CANCELLED'});
  assert.equal(p.state().busy,false);assert.deepEqual(p.state().dialogs[0].messages,[{role:'user',content:'Cancel me'}]);
 });
 
@@ -84,4 +88,13 @@ test('incompatible Codex and terminal-only login fail closed without connections
  const {p}=fixture(t);await assert.rejects(p.request({action:'connect',provider:'codex',model:'gpt-6.2-sol'}),{code:'CODEX_PERSONAL_UNSUPPORTED'});
  await assert.rejects(p.request({action:'login'}),{code:'CODEX_LOGIN_REQUIRES_TERMINAL'});
  assert.deepEqual(p.state().connections,[]);
+});
+
+test('failed retry reuses one user turn; a completed repeat is a new turn',async t=>{
+ let calls=0;
+ const {p}=fixture(t,{lm:{...lm,complete:async({messages})=>{if(!calls++)throw Error();assert.equal(messages.length,calls===2?1:3);return 'OK'}}});
+ const c=await connect(p);await assert.rejects(send(p,c,'Again'));
+ const {id,status}=p.state().dialogs[0];assert.equal(status,'failed');
+ await send(p,c,'Again',id);await send(p,c,'Again',id);
+ assert.equal(p.state().dialogs[0].messages.length,4);
 });

@@ -80,9 +80,15 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   bind('personal',async(e,...args)=>{
    if(args.length!==1||!args[0]||typeof args[0]!=='object')throw Error('INVALID_PERSONAL_REQUEST');
    const input=args[0];
-   if(input.action==='state'&&Object.keys(input).length===1)return {...personal.state(),...sidebar.read(),overview:overview(store,scheduler.state().jobs,p=>[...(backgroundApproval?.list(p)??[]),...(projectTasks?.approvals(p)??[])])};
+   if(input.action==='state'&&Object.keys(input).length===1)return {...personal.state(e.sender),...sidebar.read(),overview:overview(store,scheduler.state().jobs,p=>[...(backgroundApproval?.list(p)??[]),...(projectTasks?.approvals(p)??[])])};
    if(input.action==='send'||input.action==='login')require('./stage4-admission.cjs').requireAdmission(store);
-   try{const task=personal.request(input);if(input.action==='send')refresh();return await task}
+   // Acknowledge the persisted turn before inference; never navigate on completion.
+   if(input.action==='send'&&!personal.state().busy){
+    const task=personal.request(input,e.sender),started=personal.state(e.sender).active;
+    if(!started)return await task;
+    void task.then(refresh,refresh);refresh();return started.dialogId;
+   }
+   try{return await personal.request(input,e.sender)}
    finally{if(input.action!=='models')refresh()}
   });
   main=win(false);panel=win(true);main.once('ready-to-show',()=>show(main));

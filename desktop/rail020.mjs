@@ -87,8 +87,8 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
  }));
  side.append(button('＋ Создать проект',()=>api.choose(),'create'));
  group('Недавние',items.filter(x=>!x.folder&&!pinned(x)).map(row));
- const foot=el('div',null,'railRow foot');foot.append(el('span','АП','avatar'),el('strong','Антон'),button('⚙',settings));foot.lastChild.setAttribute('aria-label','Настройки');side.append(foot);
- const fold=button('◫',()=>root.classList.toggle('folded'));fold.setAttribute('aria-label','Боковая панель');bar.prepend(fold);
+ const foot=el('div',null,'railRow foot');foot.append(el('span','V','avatar'),el('strong','Профиль'),button('⚙',settings));foot.lastChild.setAttribute('aria-label','Настройки');side.append(foot);
+ const fold=button('',()=>root.classList.toggle('folded'));fold.append(icon('M3 4H21V20H3Z M9 4V20'));fold.setAttribute('aria-label','Боковая панель');bar.prepend(fold);
  if(screen==='search'){
   bar.append(button('К чату',resume));const q=el('input'),results=el('div');q.type='search';q.placeholder='Чаты, проекты, разделы';stream.append(q,results);
   function filter(){
@@ -115,13 +115,24 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
  const count=requests.length+active.length+Number(data.busy);
  if(!root.hasAttribute('data-project-dialog')&&count&&screen!=='overview')bar.after(button('〽   В работе: '+(active.length+Number(data.busy))+'   ·   Ждут решения: '+requests.length+'     Обзор ›',()=>enter('overview'),'activity'));
  if(screen==='overview'){
-  bar.append(button('К чату',resume));stream.append(el('h1','Обзор','overview'));
+  bar.append(el('strong','Обзор'),button('К чату',resume));
+  const hour=new Date().getHours();
+  stream.append(el('h1',hour<6?'Доброй ночи':hour<12?'Доброе утро':hour<18?'Добрый день':'Добрый вечер','overview'));
+  const summary=el('div',null,'summary021');
+  for(const [title,n] of [['В работе',active.length+Number(data.busy)],['Ждут решения',requests.length],['По расписанию',schedules.length]]){
+   const stat=el('div');stat.append(el('strong',n),el('span',title));summary.append(stat);
+  }
+  stream.append(summary);
   const commands=el('div',null,'line');commands.append(button('Задачи',()=>legacy('tasks')),button('История запусков',()=>legacy('runs')),button('Автоматизация',()=>legacy('automation')));stream.append(commands);
   if(data.busy)stream.append(el('p','Личный чат · ожидается ответ'));
+  if(!count&&!schedules.length&&!history.length)stream.append(el('p','Поручений пока нет. Начните с нового чата.'));
+  const seen=new Set();
   for(const [title,rows] of [['Ждут решения',requests],['В работе',active],['По расписанию',schedules],['Последние поручения',history]]){
-   stream.append(el('h2',title));if(!rows.length)stream.append(el('p','Нет записей','muted'));
-   for(const x of rows){
-    const b=button(x.title||'Поручение',()=>legacy(x.runId?'runs':'automation',{projectId:x.folder,...x.runId?{runId:x.runId}:{},...x.checkpointId?{checkpointId:x.checkpointId}:{}}),'line');
+   const visible=rows.filter(x=>!x.runId||!seen.has(x.runId));
+   if(!visible.length)continue;stream.append(el('h2',title));
+   for(const x of visible){
+    if(x.runId)seen.add(x.runId);
+    const b=button(x.title==='Память · load'?'Просмотр памяти':x.title||'Поручение',()=>legacy(x.runId?'runs':'automation',{projectId:x.folder,...x.runId?{runId:x.runId}:{},...x.checkpointId?{checkpointId:x.checkpointId}:{}}),'line');
     b.append(el('small',name(x.folder)+' · '+(x.runId?x.status||'История':new Date(x.nextDue).toLocaleString('ru')),'muted'));stream.append(b);
    }
   }

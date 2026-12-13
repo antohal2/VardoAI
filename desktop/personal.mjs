@@ -4,7 +4,7 @@ import {listModels,complete,connection,withLocalLMRoute} from '../core/lmstudio.
 
 const fail=code=>Object.assign(Error(code),{code});
 const check=signal=>{if(signal.aborted)throw fail('CANCELLED')};
-const shapes={connect:['provider','model'],default:['connectionId'],send:['connectionId','dialogId','text','mode'],cancel:[],models:['provider'],login:[]};
+const shapes={connect:['provider','model'],default:['connectionId'],send:['connectionId','dialogId','text','mode'],cancel:['dialogId','attemptId'],models:['provider'],login:[]};
 const runtimes=new WeakMap();
 const text=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!v.includes('\0');
 const unsupported=async()=>{throw fail('CODEX_PERSONAL_UNSUPPORTED')};
@@ -35,13 +35,26 @@ export function createPersonal({db,userData},providers={}){
  function transaction(fn){db.exec('SAVEPOINT personal_write');try{const result=fn();db.exec('RELEASE personal_write');return result}catch(e){db.exec('ROLLBACK TO personal_write; RELEASE personal_write');throw e}}
  function getConnection(id){if(!text(id,200))throw fail('INVALID_INPUT');const c=db.prepare('SELECT id,provider,model FROM personal_connections WHERE id=?').get(id);if(!c)throw fail('PERSONAL_UNKNOWN_CONNECTION');return c}
  function messages(id){return db.prepare('SELECT role,content FROM personal_messages WHERE dialog_id=? ORDER BY seq').all(id).map(r=>({...r}))}
- function state(){return {connections:db.prepare('SELECT id,model,provider FROM personal_connections ORDER BY rowid').all().map(r=>({...r})),dialogs:db.prepare('SELECT id,title,connection_id AS connectionId FROM personal_dialogs ORDER BY rowid').all().map(r=>({...r,messages:messages(r.id)})),defaultId:db.prepare('SELECT default_id FROM personal_settings WHERE id=1').get()?.default_id??null,busy:runtime.active!==null}}
+ function latest(id){return db.prepare('SELECT status FROM personal_attempts WHERE dialog_id=? ORDER BY rowid DESC LIMIT 1').get(id)?.status}
+ function state(owner){
+  const active=runtime.active;
+  const dialogs=db.prepare('SELECT id,title,connection_id AS connectionId FROM personal_dialogs ORDER BY rowid').all().map(r=>{
+   const status=latest(r.id);return {...r,messages:messages(r.id),...status&&status!=='completed'?{status}:{}};
+  });
+  return {connections:db.prepare('SELECT id,model,provider FROM personal_connections ORDER BY rowid').all().map(r=>({...r})),dialogs,
+   defaultId:db.prepare('SELECT default_id FROM personal_settings WHERE id=1').get()?.default_id??null,busy:!!active,
+   ...active&&active.owner===owner?{active:{attemptId:active.attemptId,dialogId:active.dialogId}}:{}};
+ }
  async function models(provider){const result=await adapters[provider].models();if(!Array.isArray(result)||result.length>10000||result.some(m=>!text(m,200)))throw fail('PROTOCOL_ERROR');return [...new Set(result)]}
- async function request(r){
+ async function request(r,owner){
   if(!r||typeof r!=='object'||Array.isArray(r)||!Object.hasOwn(shapes,r.action)||Object.keys(r).sort().join()!==['action',...shapes[r.action]].sort().join())throw fail('INVALID_INPUT');
   r={...r}; // Pin scalar routing input before any provider await.
   if(['connect','models'].includes(r.action)&&!['lm','codex'].includes(r.provider))throw fail('INVALID_INPUT');
-  if(r.action==='cancel'){runtime.active?.abort();return}
+  if(r.action==='cancel'){
+   const active=runtime.active;
+   if(!active||active.owner!==owner||active.dialogId!==r.dialogId||active.attemptId!==r.attemptId)throw fail('STALE_ATTEMPT');
+   active.ac.abort();return;
+  }
   if(r.action==='models')return models(r.provider);
   if(r.action==='login'){if(runtime.active)throw fail('PERSONAL_BUSY');return adapters.codex.login()}
   if(r.action==='connect'){
@@ -58,11 +71,13 @@ export function createPersonal({db,userData},providers={}){
   if(runtime.active)throw fail('PERSONAL_BUSY');
   let dialog;
   if(r.dialogId!==null){dialog=db.prepare('SELECT id,connection_id FROM personal_dialogs WHERE id=?').get(r.dialogId);if(!dialog)throw fail('PERSONAL_UNKNOWN_DIALOG');if(dialog.connection_id!==c.id)throw fail('PERSONAL_CONNECTION_MISMATCH')}
-  const ac=new AbortController();runtime.active=ac;const attempt=randomUUID(),id=dialog?.id??randomUUID();
+  const ac=new AbortController();const attempt=randomUUID(),id=dialog?.id??randomUUID();
+  runtime.active={owner,ac,attemptId:attempt,dialogId:id};
   try{
    transaction(()=>{
     if(!dialog)db.prepare('INSERT INTO personal_dialogs VALUES(?,?,?)').run(id,r.text.trim().slice(0,80),c.id);
-    db.prepare('INSERT INTO personal_messages(dialog_id,role,content) VALUES(?,?,?)').run(id,'user',r.text);
+    const retry=dialog&&['failed','cancelled','interrupted'].includes(latest(id))&&messages(id).at(-1);
+    if(retry?.role!=='user'||retry.content!==r.text)db.prepare('INSERT INTO personal_messages(dialog_id,role,content) VALUES(?,?,?)').run(id,'user',r.text);
     db.prepare('INSERT INTO personal_attempts VALUES(?,?,?,?,NULL)').run(attempt,id,r.mode,'running');
    });
    check(ac.signal);
@@ -73,7 +88,7 @@ export function createPersonal({db,userData},providers={}){
   }catch(error){
    const code=ac.signal.aborted?'CANCELLED':typeof error?.code==='string'&&/^[A-Z_]{1,80}$/.test(error.code)?error.code:'PERSONAL_PROVIDER_ERROR';
    db.prepare('UPDATE personal_attempts SET status=?,error_code=? WHERE id=?').run(code==='CANCELLED'?'cancelled':'failed',code,attempt);throw fail(code);
-  }finally{if(runtime.active===ac)runtime.active=null}
+  }finally{if(runtime.active?.ac===ac)runtime.active=null}
  }
  return {state,request};
 }

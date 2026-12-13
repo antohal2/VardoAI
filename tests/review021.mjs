@@ -5,8 +5,9 @@ const dir=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'workspace020-'))
 const file=path.join(dir,'vardo.sqlite'),store=new Store(file);
 const [a,b]=['Дизайн приложения','Исследования'].map(x=>{const p=path.join(dir,x);fs.mkdirSync(p);store.createProject(p);store.setConnection(p,'Qwen');return p});
 const id=store.dialogState(a).activeDialogId;
-const personal=createPersonal({db:store.db,userData:dir},{lm:{models:async()=>['Qwen'],complete:async()=> 'Проверить сборку, обновить документацию и подготовить скриншоты.'}});
+const personal=createPersonal({db:store.db,userData:dir},{lm:{models:async()=>['Qwen','Fixture'],complete:async()=> 'Проверить сборку, обновить документацию и подготовить скриншоты.'}});
 const connectionId=await personal.request({action:'connect',provider:'lm',model:'Qwen'});
+const second=await personal.request({action:'connect',provider:'lm',model:'Fixture'});
 const chat=await personal.request({action:'send',connectionId,dialogId:null,text:'Что осталось до выпуска?',mode:'chat'});store.db.close();
 const shot=async(p,name)=>{if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,name+'.png')})};
 const base=process.env.SHOTS,qa=base+'/Quiet.app/Contents';
@@ -49,4 +50,28 @@ try{
  }
  await assert.rejects(settings.evaluate(()=>window.preferences.request('control',{token:'stale',key:'send',args:[{}]})),/INVALID_SETTINGS_REQUEST/);
  await shot(settings,'B070');await check();await settings.close();assert.equal(await win.locator('#prompt').inputValue(),'Сохранить текст');
+ const box=ui.locator('textarea'),choose=ui.locator('.bar select'),modal=ui.locator('dialog[open]');
+ const openChat=()=>side.getByText('Что осталось до выпуска?',{exact:true}).click();
+ await openChat();await box.fill('Мой черновик');
+ for(const act of [()=>ui.locator('.entry button').first().click(),()=>ui.locator('.entry select').selectOption('agent'),()=>choose.selectOption(second)]){
+  await act();await modal.getByText('Отмена').click();assert.equal(await box.inputValue(),'Мой черновик');assert.equal(await choose.inputValue(),connectionId);
+ }
+ await choose.selectOption(second);await modal.getByText('Новый чат',{exact:true}).click();assert.equal(await choose.inputValue(),second);assert.equal(await box.inputValue(),'');assert.equal(await ui.locator('.bubble').count(),0);
+ const submit=async text=>{await box.fill(text);await box.press('Enter')};
+ await submit('Ждать ответ');await ui.getByText('Стоп',{exact:true}).waitFor();await win.evaluate(()=>window.vardo.panel());
+ panel.setDefaultTimeout(3000);await panel.locator('#surface020 .bubble').waitFor();assert.equal(await panel.locator('#surface020').getByText('Стоп',{exact:true}).count(),0);
+ await openChat();assert.equal(await box.inputValue(),'Мой черновик');await box.fill('Другой ввод');assert.equal(await ui.getByText('Стоп',{exact:true}).count(),0);
+ await app.evaluate(()=>{if(global.qaMessages.length!==2)throw Error('history leaked');global.qaResolve()});await ui.locator('.pending021').waitFor({state:'hidden'});
+ assert.equal(await box.inputValue(),'Другой ввод');assert(await box.evaluate(e=>document.activeElement===e));
+ await submit('Ждать отмену');await ui.getByText('Стоп',{exact:true}).click();await ui.getByText('Запрос остановлен').waitFor();
+ await submit('Ошибка');await ui.getByText('Ответ не получен').waitFor();await ui.getByText('Вернуть текст').click();await box.press('Enter');await ui.getByText('Ответ: Ошибка',{exact:true}).waitFor();
+ assert.equal(await ui.locator('.bubble').getByText('Ошибка',{exact:true}).count(),1);
+ assert.equal(await app.evaluate(()=>global.qaMessages.filter(m=>m.content==='Ошибка').length),1);
+ for(const theme of ['light','dark']){
+  await win.evaluate(t=>window.vardo.stage3Theme(t),theme);await win.waitForFunction(t=>document.documentElement.dataset.effectiveTheme===t,theme);
+  await win.setViewportSize({width:700,height:580});await shot(win,'chat-'+theme);
+  await side.getByText('Обзор',{exact:true}).click();await ui.locator('.summary021').waitFor();assert.equal(await side.locator('[aria-current]').count(),1);
+  assert(await ui.evaluate(e=>e.scrollWidth<=e.clientWidth));await shot(win,'overview-'+theme);await openChat();
+ }
+ await check();console.log('model boundary, explicit project, two windows, delayed response, cancellation, retry, themes OK');
 }finally{await app.close()}
