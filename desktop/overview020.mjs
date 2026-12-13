@@ -5,7 +5,13 @@ export function overview(store,jobs,pending){
   for(const {id,runId} of pending(folder)){
    const row=byId.get(runId,folder);if(row)requests.push({...row,checkpointId:id});
   }
-  for(const {definition,nextDue} of store.schedules(folder))if(definition.enabled)schedules.push({folder,title:definition.prompt.slice(0,100),nextDue});
+  for(const {id,definitionRevision,definition,nextDue} of store.schedules(folder)){
+   if(!definition.enabled)continue;
+   const cursor=db.prepare('SELECT nextDue FROM schedule_cursors WHERE schedule=? AND revision=?').get(id,definitionRevision);
+   const due=cursor?(cursor.nextDue?JSON.parse(cursor.nextDue):null):nextDue;
+   const time=Date.parse(due?.scheduledForUTC);
+   if(Number.isFinite(time))schedules.push({folder,title:definition.prompt.slice(0,100),nextDue:time});
+  }
  }
  for(const job of jobs){
   const row=byId.get(job.id,job.projectId??null);if(row&&!requests.some(x=>x.runId===job.id))active.push(row);

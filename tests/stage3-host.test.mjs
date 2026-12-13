@@ -159,10 +159,12 @@ test('exact Run navigation still opens only its requested identity without compo
 test('real main theme wiring broadcasts both windows before resolving the explicit IPC receipt',t=>{
  const f=fixture(t),main=windowDouble(),panel=windowDouble(),handlers=new Map();let refreshed=0;
  main.isDestroyed=panel.isDestroyed=()=>false;
- const context={store:f.store,nativeTheme:f.theme,app:{getVersion:()=> 'synthetic-host'},codexHost:{available:()=>false,isAuthenticated:()=>false},require:id=>require(path.resolve('desktop',id)),main,panel,refresh:()=>refreshed++,bind:(k,fn)=>handlers.set(k,fn)};
+ let settingsReceipt;
+ const context={notifyPreferences:a=>{settingsReceipt=a},store:f.store,nativeTheme:f.theme,app:{getVersion:()=> 'synthetic-host'},codexHost:{available:()=>false,isAuthenticated:()=>false},require:id=>require(path.resolve('desktop',id)),main,panel,refresh:()=>refreshed++,bind:(k,fn)=>handlers.set(k,fn)};
  vm.runInNewContext(line("appearanceHealth=require(")+line("bind('stage3Theme'")+line("bind('stage3Appearance'"),context);
  const receipt=handlers.get('stage3Theme')({},'dark');assert.equal(receipt.theme,'dark');assert.equal(f.theme.themeSource,'dark');assert.equal(refreshed,1);
  for(const w of [main,panel]){assert.equal(w.sent.length,1);assert.equal(w.sent[0][0],'v:appearance');assert.deepEqual(w.sent[0][1],receipt);}
+ assert.deepEqual(settingsReceipt,receipt);
  assert.deepEqual(handlers.get('stage3Appearance')({}),receipt);assert.throws(()=>handlers.get('stage3Appearance')({},'dark'),/INVALID_THEME/);
 });
 

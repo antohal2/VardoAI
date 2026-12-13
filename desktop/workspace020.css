@@ -77,3 +77,5 @@ body:has(#surface020[data-project-dialog]) #shellHeader .shell-header-center{fle
 body:has(#surface020[data-project-dialog]) #shellSearchButton{min-width:80px}
 #surface020 aside .foot button[aria-label]{min-width:2.4rem}
 #surface020 .stream .railRow button[aria-current]{background:var(--blue);color:white}
+@media(max-width:720px){#surface020 aside .foot{padding:.35rem 0}#surface020 .foot .avatar{display:none}#surface020 .command{padding-inline:.25rem;font-size:.88rem}#surface020 .command svg{margin-right:.4rem}}
+#surface020 .railRow button[aria-current=page]{background:var(--blue);color:white}

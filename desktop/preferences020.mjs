@@ -21,7 +21,7 @@ async function draw(tab){
   stream.append(el('p','Личные подключения доступны без проекта.'));
   for(const provider of ['lm','codex']){
    const row=el('div',null,'line');row.append(el('strong',provider==='lm'?'LM Studio':'Codex · подписка'));
-   if(provider==='codex')row.append(button('Войти',async()=>{await request('personal',{action:'login'});await draw(tab)}));
+   if(provider==='codex')row.append(button('Войти',async()=>{document.querySelector('.issue').textContent=await request('personal',{action:'login'})}));
    row.append(button('Проверить',async()=>{
     const models=await request('personal',{action:'models',provider});if(!models.length)throw Error('Нет доступных моделей');
     const model=select('Модель '+provider,models.map(x=>[x,x]),models[0],()=>{});

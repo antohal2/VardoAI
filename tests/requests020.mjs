@@ -10,6 +10,7 @@ try{
  await app.firstWindow();await new Promise(r=>setTimeout(r,700));const win=app.windows().find(p=>p.url().endsWith('index.html'));win.setDefaultTimeout(5000);
  const ui=win.locator('#surface020');await ui.locator('textarea').fill('Вернуться сюда');const n=count();await ui.locator('.activity').click();
  assert.equal(n,count());const request=ui.locator('.stream button').filter({hasText:'Обзор другого проекта'}).first();await request.waitFor();
+ assert.doesNotMatch(await ui.innerText(),/Invalid Date|1970/);
  if(process.env.SHOTS)await win.screenshot({path:path.join(process.env.SHOTS,'requests.png')});
  await request.click();await win.locator('#requestDecision').waitFor();assert.equal((await win.evaluate(()=>window.vardo.state())).folder,f.Q);
  await app.evaluate(({dialog})=>{dialog.showMessageBox=async()=>({response:0})});await win.locator('#requestDecision').click();

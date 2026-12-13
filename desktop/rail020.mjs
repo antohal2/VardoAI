@@ -12,6 +12,7 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
  const pinKey=x=>x.kind+':'+x.id,pinned=x=>data.pins.includes(pinKey(x));
  const toggle=x=>api.pin020(x.kind,x.id,!pinned(x));
  function menu(entries){
+  if(root.querySelector('dialog[open]'))return;
   const box=el('dialog');root.append(box);box.onclose=()=>box.remove();
   for(const [text,fn] of entries)box.append(button(text,()=>{box.close();return fn()},'line'));
   box.append(button('Отмена',()=>box.close()));box.showModal();
@@ -21,7 +22,17 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
   b.oncontextmenu=show;b.onkeydown=e=>{if(e.key==='ContextMenu'||e.shiftKey&&e.key==='F10')show(e)};
   b.onclick=((open)=>e=>e.ctrlKey?show(e):open(e))(b.onclick);
  }
- async function create(folder){await api.select(folder);const d=await api.dialogCreate(folder);await legacy('chat',{projectId:folder,dialogId:d.id})}
+ async function create(folder){
+  await flushDraft();await api.select(folder);
+  const state=await api.state();if(state.folder!==folder)throw Error('Выбран другой проект');
+  if(!state.dialogState?.defaultConnectionId){
+   const common=data.connections.find(c=>c.id===data.defaultId);
+   if(!common)return legacy('provider',{projectId:folder});
+   const result=await api.localConnection(folder,common.provider==='codex'?'codex:subscription':{model:common.model,origin:'http://127.0.0.1:1234'});
+   if(result.cancelled)return;
+  }
+  const d=await api.dialogCreate(folder);await legacy('chat',{projectId:folder,dialogId:d.id});
+ }
  async function move(x,to){
   try{
    await flushDraft();const result=await api.move020(x.folder,to,x.id);
@@ -91,6 +102,11 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
  if(screen==='project'){
   bar.append(el('strong',name(key)),button('К чату',resume));const tab=tabs.get(key)||'Обзор',tabsBar=el('div',null,'line');stream.append(tabsBar);
   for(const t of ['Обзор','Чаты','Файлы']){const b=button(t,()=>{tabs.set(key,t);enter('project',key)});if(tab===t)b.setAttribute('aria-selected','true');tabsBar.append(b)}
+  if(tab==='Обзор'){
+   const chats=items.filter(x=>x.folder===key),open=data.overview.requests.filter(x=>x.folder===key);
+   stream.append(el('h1',name(key)),el('p',`Чаты: ${chats.length} · Ждут решения: ${open.length}`,'muted'));
+   if(chats.length)stream.append(el('h2','Последние чаты'),...chats.slice(0,3).map(row));
+  }
   if(tab==='Чаты')stream.append(button('Новый чат в проекте',()=>create(key),'line'),...items.filter(x=>x.folder===key).map(row));
   else for(const [title,route] of tab==='Файлы'?[['Файлы','files'],['Документы','docs'],['Знания','knowledge']]:[['Сводка и AI-брифинг','home'],['Задачи','tasks'],['Подключения','provider'],['Разрешения','security'],['Инструменты · Terminal','terminal']])stream.append(button(title,()=>legacy(route,{projectId:key}),'line'));
  }
@@ -106,7 +122,7 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
    stream.append(el('h2',title));if(!rows.length)stream.append(el('p','Нет записей','muted'));
    for(const x of rows){
     const b=button(x.title||'Поручение',()=>legacy(x.runId?'runs':'automation',{projectId:x.folder,...x.runId?{runId:x.runId}:{},...x.checkpointId?{checkpointId:x.checkpointId}:{}}),'line');
-    b.append(el('small',name(x.folder)+' · '+(x.status||new Date(x.nextDue).toLocaleString('ru')),'muted'));stream.append(b);
+    b.append(el('small',name(x.folder)+' · '+(x.runId?x.status||'История':new Date(x.nextDue).toLocaleString('ru')),'muted'));stream.append(b);
    }
   }
  }

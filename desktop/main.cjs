@@ -52,7 +52,8 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   const queueModule=await import('./run-queue.mjs');({filesResources,fileResource}=queueModule);scheduler=queueModule.createRunScheduler({store,changed:refresh,isQuitting:()=>quitting});
   bind('stage3Theme',(_, ...args)=>appearanceHealth.setTheme(...args));
   bind('stage3Appearance',(_, ...args)=>{if(args.length)throw Error('INVALID_THEME');return appearanceHealth.appearance()});
-  const personal=await (await import('./personal.mjs')).createPersonal({db:store.db,userData:app.getPath('userData')},{codex:(await import('./personal-codex.mjs')).personalCodex(()=>codexHost)});
+  const {personalCodex,subscriptionLogin}=await import('./personal-codex.mjs');
+  const personal=(await import('./personal.mjs')).createPersonal({db:store.db,userData:app.getPath('userData')},{codex:personalCodex(()=>codexHost,subscriptionLogin(process.resourcesPath,require('electron').shell))});
   const {overview}=await import('./overview020.mjs');
   const sidebar=(await import('./sidebar020.mjs')).sidebar(store,personal);
   const {moveDialog}=await import('./move-dialog.mjs');

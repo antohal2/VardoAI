@@ -31,7 +31,7 @@ function connections(){
  stream.append(el('h1','Модели'),el('p','Личные подключения работают без проекта. У чата нет доступа к файлам, памяти и инструментам проекта.'));
  for(const provider of ['lm','codex']){
   const row=el('div',null,'line');row.append(el('strong',provider==='lm'?'LM Studio · 127.0.0.1:1234':'Codex · подписка'));
-  if(provider==='codex')row.append(button('Войти',()=>personal({action:'login'})));
+  if(provider==='codex')row.append(button('Войти',async()=>{issue.textContent=await personal({action:'login'})}));
   row.append(button('Проверить',async()=>{
    const names=await personal({action:'models',provider});if(!names.length)throw Error('Нет доступных моделей');
    const choice=select('Модель '+provider,names.map(x=>[x,x]),names[0],()=>{});
@@ -80,7 +80,7 @@ function render(){
  rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,settings:()=>api.open020()});
  if(focused&&!composer.hidden)input.focus();
 }
-async function update(){const seq=++generation;const result=await personal('state');if(seq!==generation||JSON.stringify(result)===JSON.stringify(data))return;data=result;render()}
+async function update(){const seq=++generation;const result=await personal('state');if(seq!==generation||JSON.stringify(result)===JSON.stringify(data))return;if(data?.defaultId!==result.defaultId&&!nav.current.key)model=result.defaultId;data=result;render()}
 api.changed(()=>update().catch(failure));
 api.onRoute020(route=>legacy(route).catch(failure));
 api.restore020(()=>{if(back.hidden&&!composer.hidden)input.focus();else if(!back.hidden)document.getElementById('prompt')?.focus()});
