@@ -27,5 +27,17 @@ for(const pass of [1,2]){
  await ui.getByLabel('Боковая панель').click();await win.keyboard.press('Meta+k');await ui.locator('input').fill('выпуска');await ui.locator('.stream').getByText(/Что осталось/).waitFor();
  await win.keyboard.press('Meta+n');assert.equal(await ui.locator('textarea').inputValue(),'Вернуться сюда');await ui.getByLabel('Боковая панель').click();
  console.log('pin/restart/selection/unpin/keyboard/draft OK');
+ await text('Дизайн приложения').click();await ui.locator('.stream').getByText('Чаты',{exact:true}).click();
+ const source=ui.locator('.stream').getByText(/^Qwen ·/).first();await source.click({button:'right'});
+ await ui.getByText('Переместить…',{exact:true}).click();
+ await app.evaluate(({dialog})=>{dialog.showMessageBox=async(_,o)=>{if(o.title!=='Перенос чата'||o.buttons[1]!=='Все параметры…'||o.defaultId!==0)throw Error('preview');return {response:0}}});
+ await ui.locator('dialog').getByText('Исследования',{exact:true}).click();
+ await ui.locator('.issue:not(:empty)').waitFor();assert.equal(await ui.locator('.issue').innerText(),'Перенос отменён');
+ await app.evaluate(({dialog})=>{dialog.showMessageBox=async()=>({response:1})});
+ await source.focus();await source.press('Shift+F10');await ui.getByText('Переместить…',{exact:true}).click();await ui.locator('dialog').getByText('Исследования',{exact:true}).click();
+ const preview=await app.waitForEvent('window',{timeout:3000}).catch(()=>app.windows().find(p=>p.url().includes('review-details')));
+ await preview.locator('pre').filter({hasText:'Исследования'}).waitFor({timeout:4000});await preview.locator('button').click();
+ await ui.getByText('Чат перемещён').waitFor();
+ const after=await win.evaluate(()=>window.vardo.personal({action:'state'}));assert.deepEqual(after.projects.filter(p=>p.dialogs.some(x=>x.id===id)).map(p=>p.folder),[b]);console.log('move and cancel OK (native answer injected)');
  }finally{await app.close()}
 }

@@ -41,3 +41,6 @@ body.modern020 > :not(#surface020){display:none!important}
 #surface020 .bar>strong{flex:1}
 #surface020 .entry select{max-width:28%}
 @media(max-width:720px){#surface020:not(.folded){grid-template-columns:155px minmax(0,1fr)}#surface020 aside{padding:.35rem}#surface020 .entry:not([hidden]){flex-wrap:wrap;margin:.45rem}#surface020 textarea{order:-1;flex-basis:100%}#surface020 .entry select{max-width:55%}}
+#surface020 dialog{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 50px #0003;max-height:80vh;max-width:85vw}
+#surface020 dialog::backdrop{background:#0003}
+#surface020 [aria-selected=true]{background:var(--selection);color:var(--selection-ink)}

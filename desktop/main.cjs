@@ -54,6 +54,20 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   bind('stage3Appearance',(_, ...args)=>{if(args.length)throw Error('INVALID_THEME');return appearanceHealth.appearance()});
   const personal=await (await import('./personal.mjs')).createPersonal({db:store.db,userData:app.getPath('userData')},{codex:(await import('./personal-codex.mjs')).personalCodex(()=>codexHost)});
   const sidebar=(await import('./sidebar020.mjs')).sidebar(store,personal);
+  const {moveDialog}=await import('./move-dialog.mjs');
+  bind('move020',async(e,...args)=>{
+   if(args.length!==3||args.some(x=>typeof x!=='string'))throw Error('INVALID_INPUT');
+   const [from,to,id]=args;
+   const safe=()=>{
+    const draft=drafts.read(from,id);
+    if(draft.prompt||draft.file||draft.sending)throw Error('Сохраните или очистите черновик перед переносом');
+    if(scheduler.state().jobs.some(j=>[from,to].includes(j.projectId)))throw Error('MOVE_ACTIVE');
+   };
+   safe();const result=await moveDialog({store,from,to,id,confirm:async detail=>{
+    const answer=await dialog.showMessageBox(BrowserWindow.fromWebContents(e.sender),{title:'Перенос чата',type:'warning',message:'Переместить чат?',detail,buttons:['Отмена','Переместить'],defaultId:0,cancelId:0});
+    if(quitting||answer.response!==1||e.sender.isDestroyed())return false;safe();return true;
+   }});if(result.ok)refresh();return result;
+  });
   bind('pin020',(_, ...args)=>{if(args.length!==3)throw Error('INVALID_INPUT');sidebar.pin(...args);refresh()});
   bind('personal',async(e,...args)=>{
    if(args.length!==1||!args[0]||typeof args[0]!=='object')throw Error('INVALID_PERSONAL_REQUEST');
