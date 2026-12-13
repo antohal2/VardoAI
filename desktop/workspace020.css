@@ -44,3 +44,7 @@ body.modern020 > :not(#surface020){display:none!important}
 #surface020 dialog{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 50px #0003;max-height:80vh;max-width:85vw}
 #surface020 dialog::backdrop{background:#0003}
 #surface020 [aria-selected=true]{background:var(--selection);color:var(--selection-ink)}
+#surface020 .activity{color:var(--focus);background:var(--soft)}
+#surface020 h2{font-size:1.12rem;margin:1.5rem 0 .45rem}
+#surface020 .muted{color:var(--muted);font-size:.92rem}
+#surface020 .stream .line{white-space:normal;overflow-wrap:anywhere;border:1px solid var(--line);margin:.4rem 0}

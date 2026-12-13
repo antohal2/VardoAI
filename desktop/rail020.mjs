@@ -89,5 +89,19 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
   if(tab==='Чаты')stream.append(button('Новый чат в проекте',()=>create(key),'line'),...items.filter(x=>x.folder===key).map(row));
   else for(const [title,route] of tab==='Файлы'?[['Файлы','files'],['Документы','docs'],['Знания','knowledge']]:[['Сводка и AI-брифинг','home'],['Задачи','tasks'],['Подключения','provider'],['Разрешения','security'],['Инструменты · Terminal','terminal']])stream.append(button(title,()=>legacy(route,{projectId:key}),'line'));
  }
- if(screen==='overview')bar.append(button('К чату',resume),button('Поручения',()=>legacy('tasks')));
+ const {requests,active,history,schedules}=data.overview;
+ const count=requests.length+active.length+Number(data.busy);
+ if(count&&screen!=='overview')bar.append(button('Активность · '+count,()=>enter('overview'),'activity'));
+ if(screen==='overview'){
+  bar.append(button('К чату',resume));stream.append(el('h1','Обзор','overview'));
+  const commands=el('div',null,'line');commands.append(button('Задачи',()=>legacy('tasks')),button('История запусков',()=>legacy('runs')),button('Автоматизация',()=>legacy('automation')));stream.append(commands);
+  if(data.busy)stream.append(el('p','Личный чат · ожидается ответ'));
+  for(const [title,rows] of [['Ждут решения',requests],['В работе',active],['По расписанию',schedules],['Последние поручения',history]]){
+   stream.append(el('h2',title));if(!rows.length)stream.append(el('p','Нет записей','muted'));
+   for(const x of rows){
+    const b=button(x.title||'Поручение',()=>legacy(x.runId?'runs':'automation',{projectId:x.folder,...x.runId?{runId:x.runId}:{},...x.checkpointId?{checkpointId:x.checkpointId}:{}}),'line');
+    b.append(el('small',name(x.folder)+' · '+(x.status||new Date(x.nextDue).toLocaleString('ru')),'muted'));stream.append(b);
+   }
+  }
+ }
 }
