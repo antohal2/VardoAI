@@ -1,0 +1,22 @@
+body.modern020 > :not(#surface020){display:none!important}
+#return020:not([hidden]){position:fixed;right:12px;bottom:8px;z-index:90;background:var(--surface);color:var(--ink)}
+#surface020:not([hidden]){position:fixed;inset:0;display:grid;grid-template-columns:clamp(195px,23vw,300px) minmax(0,1fr);background:var(--surface);color:var(--ink);font:1rem/1.5 system-ui;z-index:60;--blue:#0766dc}
+#surface020 :is(button,input,select,textarea){font:inherit;color:inherit;background:transparent;border:0;border-radius:9px;padding:.45rem .7rem;max-width:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#surface020 button{text-align:left;cursor:pointer}
+#surface020 button:hover,#surface020 select{background:var(--soft)}
+#surface020 button:active{opacity:.68}
+#surface020 .primary{background:var(--blue);color:white;text-align:center;min-width:2.5rem}
+#surface020 aside{display:flex;flex-direction:column;gap:3px;padding:1rem;overflow:auto;background:color-mix(in srgb,var(--header),#619cec 9%);border-right:1px solid var(--line);backdrop-filter:blur(20px)}
+#surface020 aside>*{flex-shrink:0}
+#surface020 .page{display:flex;flex-direction:column;min-height:0;min-width:0}
+#surface020 .bar,#surface020 .line,#surface020 .entry:not([hidden]){display:flex;align-items:center;gap:.6rem;padding:.7rem 1.2rem;border-bottom:1px solid var(--line);justify-content:space-between}
+#surface020 .bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#surface020 .bar select{max-width:48%}
+#surface020 .stream{padding:1.6rem max(1.5rem,calc(50% - 32rem));overflow:auto;flex:1;overflow-wrap:anywhere;font-size:1.06rem}
+#surface020 h1{font:650 1.9rem/1.18 system-ui;letter-spacing:-.025em;margin:1rem 0}
+#surface020 .entry:not([hidden]){margin:1rem;padding:.55rem;border-radius:24px;background:var(--bg);border:1px solid var(--line)}
+#surface020 textarea{flex:1;white-space:pre-wrap;overflow:auto;resize:vertical;max-height:30vh;field-sizing:content}
+#surface020 .answer,#surface020 .bubble{margin:1.3rem 0;white-space:pre-wrap;line-height:1.62}
+#surface020 .bubble{margin-left:auto;background:var(--soft);border-radius:20px;padding:.65rem 1.1rem;width:fit-content;max-width:85%}
+#surface020 .issue{color:var(--error);margin-inline:1rem;overflow-wrap:anywhere}
+#surface020 :focus-visible{outline:2px solid var(--focus);outline-offset:-2px}

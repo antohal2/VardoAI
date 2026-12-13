@@ -449,6 +449,7 @@ if(!compact&&window.vardoStage3Shell?.create){
 // Opening either window is not a request to probe a provider. The existing
 // «Обновить модели» control remains the explicit catalogue refresh.
 v.changed(guard(draw));guard(draw)();
+if(typeof v.personal==='function'&&location.protocol==='file:')import('./workspace020.mjs').catch(error=>console.error(error.message));
 // Metadata-only Core refresh keeps an open panel truthful as requests expire.
 // This never starts work and draw() never focuses the composer on an arrival.
 if(typeof setInterval==='function')setInterval(()=>{if(!document.hidden&&(state.runs??[]).some(r=>r.waitingApproval))guard(draw)()},1000);

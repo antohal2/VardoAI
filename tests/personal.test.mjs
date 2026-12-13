@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {mkdtempSync,rmSync} from 'node:fs';
+import path from 'node:path';
+import {createPersonal} from '../desktop/personal.mjs';
+
+function fixture(t,providers){
+ const dir=mkdtempSync(path.join(process.env.TMPDIR,'personal-'));
+ const db=new DatabaseSync(path.join(dir,'state.sqlite'));
+ t.after(()=>{db.close();rmSync(dir,{recursive:true,force:true})});
+ return {db,dir,p:createPersonal({db,userData:dir},providers)};
+}
+const lm={models:async()=>['synthetic-model'],complete:async({messages})=>`Reply: ${messages.at(-1).content}`};
+const connect=p=>p.request({action:'connect',provider:'lm',model:'synthetic-model'});
+const send=(p,c,text,dialogId=null,mode='chat')=>p.request({action:'send',connectionId:c,dialogId,text,mode});
+
+test('personal history and defaults survive reopen without any project tables',async t=>{
+ const {p,db,dir}=fixture(t,{lm});const c=await connect(p);const id=await send(p,c,'Synthetic hello');
+ const reopened=createPersonal({db,userData:dir},{lm});
+ assert.deepEqual(reopened.state(),{connections:[{id:c,model:'synthetic-model',provider:'lm'}],defaultId:c,busy:false,dialogs:[{id,title:'Synthetic hello',connectionId:c,messages:[{role:'user',content:'Synthetic hello'},{role:'assistant',content:'Reply: Synthetic hello'}]}]});
+ await send(reopened,c,'Second',id);
+ assert.equal(reopened.state().dialogs[0].messages.length,4);
+ assert.equal(db.prepare("SELECT count(*) n FROM sqlite_master WHERE name='projects'").get().n,0);
+ const snapshot=p.state();snapshot.dialogs[0].messages[0].content='tamper';assert.equal(p.state().dialogs[0].messages[0].content,'Synthetic hello');
+});
+
+test('connection change cannot transfer history and defaults only affect new dialogs',async t=>{
+ const {p}=fixture(t,{lm,codex:{models:async()=>['subscription'],complete:async()=> 'Cloud reply'}});
+ const a=await connect(p),b=await p.request({action:'connect',provider:'codex',model:'subscription'}),id=await send(p,a,'Local only');
+ await p.request({action:'default',connectionId:b});
+ await assert.rejects(send(p,b,'Leak',id),{code:'PERSONAL_CONNECTION_MISMATCH'});
+ assert.equal(p.state().dialogs[0].connectionId,a);assert.equal(p.state().dialogs[0].messages.length,2);
+ const id2=await send(p,b,'Fresh cloud');assert.equal(p.state().dialogs.find(d=>d.id===id2).messages.length,2);
+});
+
+test('cancellation fences a late provider answer and overlapping sends',async t=>{
+ let finish,entered;const started=new Promise(r=>entered=r);
+ const {p}=fixture(t,{lm:{...lm,complete:()=>{entered();return new Promise(r=>finish=r)}}});
+ const c=await connect(p),pending=send(p,c,'Cancel me');await started;
+ assert.equal(p.state().busy,true);await assert.rejects(send(p,c,'Overlap'),{code:'PERSONAL_BUSY'});
+ await p.request({action:'cancel'});finish('must not persist');await assert.rejects(pending,{code:'CANCELLED'});
+ assert.equal(p.state().busy,false);assert.deepEqual(p.state().dialogs[0].messages,[{role:'user',content:'Cancel me'}]);
+});
+
+test('strict validation rejects hidden context, empty input, absent models and unknown connections',async t=>{
+ const {p}=fixture(t,{lm});
+ for(const input of [{action:'connect',provider:'lm',model:'missing'},{action:'models',provider:'api'},{action:'models',provider:'lm',projectId:'hidden'},{action:'send',connectionId:'no',dialogId:null,text:'',mode:'chat'},{action:'default',connectionId:'no'}])await assert.rejects(p.request(input));
+ assert.deepEqual(p.state().connections,[]);assert.deepEqual(p.state().dialogs,[]);
+});
+
+test('provider failures persist user attempt but not fabricated assistant success',async t=>{
+ const {p}=fixture(t,{lm:{...lm,complete:async()=>{throw Object.assign(Error('offline'),{code:'PROVIDER_UNREACHABLE'})}}});
+ const c=await connect(p);await assert.rejects(send(p,c,'Attempt'),{code:'PROVIDER_UNREACHABLE'});
+ assert.equal(p.state().busy,false);assert.deepEqual(p.state().dialogs[0].messages,[{role:'user',content:'Attempt'}]);
+});
+
+test('plan mode supplies no tools and carries only the chosen dialog history',async t=>{
+ const {p}=fixture(t,{lm:{...lm,complete:async({messages,mode})=>{
+ assert.equal(mode,'plan');assert.deepEqual(messages,[{role:'user',content:'Make a synthetic plan'}]);return '1. Think. 2. Ask.';
+ }}});const c=await connect(p);await send(p,c,'Make a synthetic plan',null,'plan');
+ assert.equal(p.state().dialogs[0].messages[1].content,'1. Think. 2. Ask.');
+});
+
+test('request mutation during catalogue discovery cannot change persisted provider or model',async t=>{
+ let finish,entered;const started=new Promise(r=>entered=r);
+ const {p}=fixture(t,{lm:{...lm,models:()=>{entered();return new Promise(r=>finish=r)}}});
+ const input={action:'connect',provider:'lm',model:'synthetic-model'},pending=p.request(input);await started;
+ input.provider='codex';input.model='unapproved';finish(['synthetic-model']);
+ const id=await pending;assert.deepEqual(p.state().connections,[{id,provider:'lm',model:'synthetic-model'}]);
+});
+
+test('closed SQLite profile restores history and interrupted attempts without replay',async t=>{
+ const dir=mkdtempSync(path.join(process.env.TMPDIR,'personal-reopen-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ let db=new DatabaseSync(path.join(dir,'state.sqlite'));const p=createPersonal({db,userData:dir},{lm});const c=await connect(p),id=await send(p,c,'Persist on disk');
+ db.prepare('INSERT INTO personal_attempts VALUES(?,?,?,?,NULL)').run('interrupted',id,'chat','running');db.close();
+ db=new DatabaseSync(path.join(dir,'state.sqlite'));t.after(()=>db.close());const reopened=createPersonal({db,userData:dir},{lm});
+ assert.equal(reopened.state().dialogs[0].messages[1].content,'Reply: Persist on disk');assert.equal(reopened.state().defaultId,c);assert.equal(reopened.state().busy,false);
+ assert.equal(db.prepare('SELECT status FROM personal_attempts WHERE id=?').get('interrupted').status,'interrupted');
+ assert.equal(reopened.state().dialogs[0].messages.length,2);
+});
+
+test('incompatible Codex and terminal-only login fail closed without connections',async t=>{
+ const {p}=fixture(t);await assert.rejects(p.request({action:'connect',provider:'codex',model:'gpt-6.2-sol'}),{code:'CODEX_PERSONAL_UNSUPPORTED'});
+ await assert.rejects(p.request({action:'login'}),{code:'CODEX_LOGIN_REQUIRES_TERMINAL'});
+ assert.deepEqual(p.state().connections,[]);
+});

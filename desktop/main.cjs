@@ -52,6 +52,15 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   const queueModule=await import('./run-queue.mjs');({filesResources,fileResource}=queueModule);scheduler=queueModule.createRunScheduler({store,changed:refresh,isQuitting:()=>quitting});
   bind('stage3Theme',(_, ...args)=>appearanceHealth.setTheme(...args));
   bind('stage3Appearance',(_, ...args)=>{if(args.length)throw Error('INVALID_THEME');return appearanceHealth.appearance()});
+  const personal=await (await import('./personal.mjs')).createPersonal({db:store.db,userData:app.getPath('userData')},{codex:(await import('./personal-codex.mjs')).personalCodex(()=>codexHost)});
+  bind('personal',async(e,...args)=>{
+   if(args.length!==1||!args[0]||typeof args[0]!=='object')throw Error('INVALID_PERSONAL_REQUEST');
+   const input=args[0];
+   if(input.action==='state'&&Object.keys(input).length===1)return personal.state();
+   if(input.action==='send'||input.action==='login')require('./stage4-admission.cjs').requireAdmission(store);
+   try{const task=personal.request(input);if(input.action==='send')refresh();return await task}
+   finally{if(input.action!=='models')refresh()}
+  });
   main=win(false);panel=win(true);main.once('ready-to-show',()=>show(main));
   const modalOpen=()=>composerReturn.hasNative()||BrowserWindow.getAllWindows().some(w=>w.isModal()&&w.isVisible());
   const canOpenPanel=()=>!quitting&&!panel.isDestroyed()&&panel.isEnabled()&&!modalOpen();
