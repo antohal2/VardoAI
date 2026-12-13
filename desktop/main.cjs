@@ -24,12 +24,14 @@ function refresh(){appearanceHealth?.reconcile();privacy?.reconcileContext();sta
 const selectionScope=new (require('node:async_hooks').AsyncLocalStorage)();
 const mainOnly=new Set(['briefingGenerate','quickAccessSet','quickAccessConfirm','quickAccessCancel','privacy','secrets','connectionsHub','checkAI','extensionsInspect','memoryHub','knowledge','improve','stage4Files','stage4Docs','securityPause','recovery','recoveryRoute','automationConfigure']);
 const preferenceHandlers=new Map();
-function bind(k,f){
- if(typeof preferenceHandlers!=='undefined')preferenceHandlers.set(k,(e,...a)=>{
+function registerPreference(k,f){
+ if(!['state','memoryHub','privacy','secrets','connectionsHub','extensionsInspect','improve','securityPause','quickAccessSet','quickAccessConfirm','quickAccessCancel','queueLimit'].includes(k))return;
+ preferenceHandlers.set(k,(e,...a)=>{
   const invoke=()=>selectionScope.run(hubs?.generation(),()=>scheduler.scoped(f)(e,...a));
   return gateIPC(store.db.prepare('select folder from selection where id=1').get()?.folder,k,a,invoke);
  });
- ipcMain.handle('v:'+k,(e,...a)=>{if(quitting||mainOnly.has(k)&&e.sender!==main?.webContents||![main?.webContents,panel?.webContents].includes(e.sender)||!e.senderFrame||e.senderFrame!==e.sender.mainFrame||e.senderFrame.url.split('#')[0]!==page)throw Error('Недоверенный источник');if(['select','choose','dialogSelect','dialogCreate','focusRun','main','panel'].includes(k)||k==='connectionsHub'&&a[0]?.operation==='dialog')composerReturn.invalidate();const call=()=>selectionScope.run(hubs?.generation(),()=>scheduler.scoped(f)(e,...a));const result=gateIPC?gateIPC(store.db.prepare('select folder from selection where id=1').get()?.folder,k,a,call):call();return k==='state'?Promise.resolve(result).then(state=>appearanceHealth.snapshot({...state,...hubs?.extra(state),briefing:projectBriefing?.snapshot(state.folder),quickAccess:quickAccess?.snapshot()},{probe:false})):result})}
+}
+function bind(k,f){if(typeof registerPreference==='function')registerPreference(k,f);ipcMain.handle('v:'+k,(e,...a)=>{if(quitting||mainOnly.has(k)&&e.sender!==main?.webContents||![main?.webContents,panel?.webContents].includes(e.sender)||!e.senderFrame||e.senderFrame!==e.sender.mainFrame||e.senderFrame.url.split('#')[0]!==page)throw Error('Недоверенный источник');if(['select','choose','dialogSelect','dialogCreate','focusRun','main','panel'].includes(k)||k==='connectionsHub'&&a[0]?.operation==='dialog')composerReturn.invalidate();const call=()=>selectionScope.run(hubs?.generation(),()=>scheduler.scoped(f)(e,...a));const result=gateIPC?gateIPC(store.db.prepare('select folder from selection where id=1').get()?.folder,k,a,call):call();return k==='state'?Promise.resolve(result).then(state=>appearanceHealth.snapshot({...state,...hubs?.extra(state),briefing:projectBriefing?.snapshot(state.folder),quickAccess:quickAccess?.snapshot()},{probe:false})):result})}
 function selected(project){if(typeof project!=='string'||scheduler.project()!==project||store.db.prepare('select folder from selection where id=1').get()?.folder!==project||selectionScope.getStore()!==undefined&&selectionScope.getStore()!==hubs?.generation())throw Error('Проект изменился');return store.project(project)}
 function beginRun(...args){return store.begin(...args,scheduler.project())}
 const approval=(w,o)=>scheduler.approval(w,o,dialog);

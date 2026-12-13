@@ -34,7 +34,7 @@ async function detail(tab,id){
   dispose=()=>{clearInterval(poll);quick.close()};return;
  }
  if(id==='resources'){
-  box.append(el('p','Выполняются: '+state.queue.running),select('Параллельные поручения',[1,2,3,4].map(n=>[n,'Лимит: '+n]),state.queue.limit,async n=>{await request('control',{token,key:'queueLimit',args:[Number(n)]});await refresh()}));return;
+  box.append(el('p','Выполняются: '+state.queue.running),select('Параллельные поручения',Array.from({length:16},(_,i)=>i+1).map(n=>[n,'Лимит: '+n]),state.queue.limit,async n=>{await request('control',{token,key:'queueLimit',args:[Number(n)]});await refresh()}));return;
  }
  if(id==='journal'){box.append(el('p','История запусков · '+state.events.length));for(const e of state.events)box.append(el('p',new Date(e.created).toLocaleString('ru')+' · '+e.status));return}
  if(id==='terminal'){box.append(el('p','Terminal · '+(state.terminalModule?.available?'доступен':'не подключён')),el('p','Команды запускаются только из проекта после проверки прав.'));return}

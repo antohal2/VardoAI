@@ -18,25 +18,32 @@ function resume(){nav.resume();enter('chat',nav.current.key)}
 function projectChrome(){
  const main=$('mainCard');if(!main||!$('shellConversation'))return;
  main.classList.remove('expanded021');
- if($('project021'))return;
+ if($('project021')){$('project021').lastChild.setAttribute('aria-expanded','false');return}
  const head=el('div'),title=el('strong'),modelButton=button('',()=>legacy('provider',{projectId:state.folder}));
  head.id='project021';
  const toggle=button('•••',()=>{const open=main.classList.toggle('expanded021');toggle.setAttribute('aria-expanded',String(open))});
  toggle.setAttribute('aria-label','Параметры, история и Inspector');
  const add=button('＋',()=>{main.classList.add('expanded021');toggle.setAttribute('aria-expanded','true');$('file').focus()});
+ $('setupNext').addEventListener('click',()=>{if($('setupNext').textContent==='Выбрать источник'){main.classList.add('expanded021');toggle.setAttribute('aria-expanded','true')}},true);
  add.title='Источник и параметры поручения';add.id='source021';$('composer').prepend(add);
  const source=el('small');source.id='attachment021';$('composer').append(source);
  const sync=()=>{
   const id=state.dialogState?.activeDialogId;
+  const task=$('activeTask'),run=task.dataset.runId;
+  task.classList.toggle('duplicate021',!!run&&!task.dataset.checkpointId&&!state.queue?.jobs?.some(j=>j.id===run)&&
+   state.dialogRuns?.some(r=>r.id===run&&!r.waitingApproval)&&[...$('runs').children].some(a=>!a.hidden&&a.dataset.runId===run));
   title.textContent=(state.folder?.split('/').pop()||'Проект')+'  /  '+($('dialogSelect').selectedOptions[0]?.textContent?.split(' · ')[0]||'Чат');
   title.title=title.textContent;modelButton.textContent=dialogRoute()?.model||'Подключить модель';modelButton.title=modelButton.textContent;
   source.textContent=$('file').value?'Источник: '+$('file').value:'';
   if(!back.hidden&&main.dataset.shellView==='chat'&&id&&root.dataset.projectDialog!==id){root.dataset.projectDialog=id;render()}
  };
- head.append(button('‹',()=>back.click()),title,modelButton,toggle);head.firstChild.title='К личному чату';
+ const warning=button('⚠',()=>api.open020());warning.title='Быстрый доступ недоступен · Настройки';
+ const banner=$('quickAccessWarning');const checkWarning=()=>{warning.hidden=!banner||banner.hidden;warning.title=banner?.querySelector('p')?.textContent||'Быстрый доступ'};
+ if(banner)new MutationObserver(checkWarning).observe(banner,{attributes:true,childList:true,subtree:true});checkWarning();
+ head.append(button('‹',()=>back.click()),title,modelButton,warning,toggle);head.firstChild.title='К личному чату';
  $('conversationHeading').before(head);$('file').addEventListener('input',sync);
  const observer=new MutationObserver(sync);
- for(const field of ['connectionSummary','dialogSelect','projects'])observer.observe($(field),{childList:true,subtree:true,characterData:true});
+ for(const field of ['connectionSummary','dialogSelect','projects','runs','taskStatus'])observer.observe($(field),{childList:true,subtree:true,characterData:true});
  sync();
 }
 async function legacy(route='home',context={}){
@@ -126,7 +133,10 @@ function chat(){
  if(data.busy)stream.append(el('p',dialog?.status==='running'?'Отправлено · ожидаю ответ…':'Ответ готовится в другом чате или окне','pending021'));
  if(['failed','cancelled','interrupted'].includes(dialog?.status)){
   const retry=el('div',null,'retry021');retry.append(el('span',dialog.status==='failed'?'Ответ не получен':'Запрос остановлен'));
-  if(!value&&!data.busy)retry.append(button('Вернуть текст',()=>{input.value=dialog.messages.at(-1).content;input.oninput();input.focus()}));
+  if(!data.busy)retry.append(button('Вернуть текст',()=>{
+   if(input.value){issue.textContent='Сохраните текущий черновик перед возвратом текста.';return}
+   issue.textContent='';input.value=dialog.messages.at(-1).content;input.oninput();input.focus();
+  }));
   stream.append(retry);
  }
  composer.append(add,select('Режим',[['chat','Чат'],['agent','Агент · проект'],['plan','Планирование']],mode,x=>{if(x==='agent'){render();return pickProject('chat')}mode=x}),input,action);

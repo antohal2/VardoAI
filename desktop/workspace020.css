@@ -88,7 +88,9 @@ body.stage3-shell:has(#surface020[data-project-dialog]):has(#mainCard[data-shell
  #return020{display:none!important}
  #mainCard:not(.expanded021) #source021{display:block;background:transparent;font-size:1.35rem;border:0}
  &:not(:has(#mainCard.expanded021)){
-  #shellHeader,#quickAccessWarning,#taskInspector,#contextBar,#conversationHeading,#runOptions,#createTaskFromMessage,#composer .keyboard-hint,#composer label:has(#file),#composerHint{display:none!important}
+  #shellHeader,#taskInspector,#contextBar,#conversationHeading,#runOptions,#createTaskFromMessage,#composer .keyboard-hint,#composer label:has(#file),#composerHint{display:none!important}
+  #quickAccessWarning,#activeTask.duplicate021{display:none!important}
+  #runs .result-summary:before{content:"VardoAI";display:block;font-weight:650;margin-bottom:.3rem}
   #workspace{display:flex!important;flex:1;min-height:0;padding:0}
   #mainCard,#shellConversation{flex:1;min-width:0;min-height:0;padding:0;margin:0;background:var(--surface);border:0;border-radius:0;gap:0;display:flex;flex-direction:column}
   #conversation{flex:1;padding:1rem max(1.5rem,calc(50% - 32rem));font:1.06rem/1.62 system-ui}
@@ -123,3 +125,15 @@ body.stage3-shell:has(#surface020[data-project-dialog]):has(#mainCard[data-shell
 #surface020 .bar button{flex-shrink:0}
 #surface020 .bar strong{min-width:0}
 @media(max-width:600px){#surface020:not(.preferences):not(.folded){grid-template-columns:136px minmax(0,1fr)}#surface020 .stream{padding:1rem}#surface020 .bar{padding:.5rem;gap:.3rem}#surface020 aside .foot strong{font-size:.8rem}}
+#surface020 aside .foot{gap:.15rem;padding:.45rem .1rem;background:var(--header);border-radius:10px}
+#surface020 aside .avatar{margin-right:.25rem;flex:none}
+#surface020 aside .foot strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#surface020 .bar button svg{margin:0}
+#surface020 aside button[aria-current=page]:hover{background:var(--blue)}
+#surface020 aside .railRow button[title]:not(.pin){padding-inline:.4rem}
+#surface020 .entry textarea{resize:none}
+#surface020.preferences .bar button{flex:0 1 auto}
+#surface020 .stream .line button{white-space:normal;overflow-wrap:anywhere}
+#surface020 .stream .line{min-width:0}
+body.stage3-shell #project021 button:first-child{min-width:2.4rem}
+body.stage3-shell #project021 button:last-child{min-width:3rem}
