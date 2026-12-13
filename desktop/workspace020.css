@@ -20,3 +20,24 @@ body.modern020 > :not(#surface020){display:none!important}
 #surface020 .bubble{margin-left:auto;background:var(--soft);border-radius:20px;padding:.65rem 1.1rem;width:fit-content;max-width:85%}
 #surface020 .issue{color:var(--error);margin-inline:1rem;overflow-wrap:anywhere}
 #surface020 :focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+#surface020 [aria-current=page]{background:var(--selection);color:var(--selection-ink);font-weight:550}
+#surface020 .railRow{display:flex;align-items:center;min-width:0}
+#surface020 .railRow button:first-child:not([aria-label]),#surface020 .railRow button:last-child:not(.pin){flex:1}
+#surface020 .pin{opacity:.55;padding:.2rem .4rem}
+#surface020 .group,#surface020 .create{font-size:.92rem;color:var(--muted)}
+#surface020 .group{margin-top:.7rem;font-weight:600}
+#surface020 .group::after{content:'⌄';float:right}
+#surface020 .group[aria-expanded=false]::after{content:'›'}
+#surface020 .nested{padding-left:12px}
+#surface020 .command{font-weight:510}
+#surface020 .command:before{content:attr(data-icon);display:inline-block;width:2rem;color:var(--blue);font-size:1.28rem}
+#surface020 .foot{margin-top:auto;border-top:1px solid var(--line);padding:.6rem;justify-content:space-between}
+#surface020 .foot button:last-child{flex:0;font-size:1.3rem}
+#surface020 .line{width:100%;margin:.3rem 0;border-radius:10px;flex-wrap:wrap}
+#surface020 input{background:var(--soft);width:100%}
+#surface020.folded{grid-template-columns:0 1fr}
+#surface020.folded aside{visibility:hidden}
+#surface020 .bar>button:first-child{flex:none}
+#surface020 .bar>strong{flex:1}
+#surface020 .entry select{max-width:28%}
+@media(max-width:720px){#surface020:not(.folded){grid-template-columns:155px minmax(0,1fr)}#surface020 aside{padding:.35rem}#surface020 .entry:not([hidden]){flex-wrap:wrap;margin:.45rem}#surface020 textarea{order:-1;flex-basis:100%}#surface020 .entry select{max-width:55%}}

@@ -1,4 +1,5 @@
 import {surface,el,button,select,failure} from './surface020.mjs';
+import {rail} from './rail020.mjs';
 import {routes,navigation} from './navigation020.mjs';
 const api=window.vardo, panel=location.hash==='#panel', nav=navigation();
 const {root,side,bar,stream,composer,input,issue}=surface();
@@ -10,10 +11,15 @@ function enter(screen,key=null){
  issue.textContent='';nav.open(screen,key);render();
 }
 function resume(){nav.resume();render()}
-function legacy(route='home',context={}){
+async function legacy(route='home',context={}){
+ await flushDraft();
+ if(context.projectId){
+  const {projectId,dialogId}=context;await api.select(projectId);await settledDraw();
+  if(dialogId){await api.dialogSelect(projectId,dialogId);await settledDraw()}
+ }
  document.body.classList.remove('modern020');root.hidden=true;back.hidden=false;
  if(panel)return;
- return productShell.navigate({route,...context});
+ try{await productShell.navigate({route,...context})}catch(e){back.click();throw e}
 }
 const back=button('‹ Вернуться к чату',()=>{document.body.classList.add('modern020');root.hidden=false;back.hidden=true;resume()});
 back.id='return020';back.hidden=true;document.body.append(root,back);document.body.classList.add('modern020');
@@ -56,17 +62,24 @@ function chat(){
   box.append(el('div',message.content));stream.append(box);
  }
  const value=drafts.get(nav.current.key)??'';if(input.value!==value)input.value=value;
- composer.append(select('Режим',[['chat','Чат'],['plan','Планирование']],mode,x=>{mode=x}),input,button(data.busy?'Стоп':'↑',send,'primary'));
+ const add=button('＋',()=>legacy('docs'));add.title='Добавить источник в проект';
+ composer.append(add,select('Режим',[['chat','Чат'],['agent','Агент · проект'],['plan','Планирование']],mode,x=>{if(x==='agent'){render();return legacy(data.projects.length?'chat':'projects')}mode=x}),input,button(data.busy?'Стоп':'↑',send,'primary'));
  stream.scrollTop=stream.scrollHeight;
 }
 function render(){
  const focused=document.activeElement===input;
- side.replaceChildren(button('Новый чат',()=>enter('chat')),button('Проекты',()=>legacy('projects')),button('Модели',()=>enter('models')));
- for(const row of data.dialogs)side.append(button(row.title,()=>enter('chat',row.id)));
+
  stream.replaceChildren();bar.replaceChildren();composer.replaceChildren();composer.hidden=nav.current.screen!=='chat';
  if(nav.current.screen==='models'){bar.append(button('К чату',resume));connections()}
- else chat();
+ else if(nav.current.screen==='chat')chat();
+ rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,settings:()=>enter('models')});
  if(focused&&!composer.hidden)input.focus();
 }
 async function update(){const seq=++generation;const result=await personal('state');if(seq!==generation)return;data=result;render()}
 api.changed(()=>update().catch(failure));update().catch(failure);
+window.addEventListener('keydown',e=>{
+ if(e.isComposing||!e.metaKey)return;
+ const route={n:'chat',k:'search',o:'overview'}[e.key.toLowerCase()];if(!route)return;
+ e.preventDefault();e.stopImmediatePropagation();back.hidden=true;root.hidden=false;document.body.classList.add('modern020');enter(route);
+},true);
+api.onComposerFocus(()=>{if(!root.hidden&&nav.current.screen==='chat')input.focus()});
