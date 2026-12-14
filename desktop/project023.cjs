@@ -1,0 +1,49 @@
+const fs=require('node:fs'),path=require('node:path');
+const {rootIdentity}=require('../core/bindings.cjs');
+exports.projects=({store,personal,documents,dialog,parent,refresh})=>{
+ const {db}=store,picked=new WeakMap();
+ db.exec('CREATE TABLE IF NOT EXISTS project_meta023(folder TEXT PRIMARY KEY REFERENCES projects(folder),name TEXT,description TEXT,instructions TEXT)');
+ const metadata=folder=>db.prepare('SELECT name,description,instructions FROM project_meta023 WHERE folder=?').get(folder);
+ const base=path.join(documents,'VardoAI Project');
+ async function request(e,...args){
+  if(args.length!==1)throw Error('Неверная форма');
+  const q=args[0],keys=Object.keys(q||{}).sort().join();
+  if(keys==='action'&&q.action==='start'){picked.delete(e.sender);return {base}}
+  if(keys==='action'&&q.action==='pick'){
+   const r=await dialog.showOpenDialog(parent(e.sender),{properties:['openDirectory','createDirectory']});if(r.canceled)return null;
+   const folder=fs.realpathSync(r.filePaths[0]);picked.set(e.sender,{folder,...rootIdentity(folder)});return folder;
+  }
+  if(keys!=='action,connection,description,folder,instructions,name'||!['create','edit'].includes(q.action)||[q.name,q.folder,q.description,q.instructions,q.connection].some(v=>typeof v!=='string'||v.length>4096||v.includes('\0')))throw Error('Проверьте поля проекта');
+  const name=q.name.trim().normalize('NFC');if(!name||name.startsWith('.')||/[\/:\x00-\x1f]/.test(name)||Buffer.byteLength(name)>180)throw Error('Недопустимое имя проекта');
+  const editing=q.action==='edit',chosen=picked.get(e.sender),folder=q.folder||path.join(base,name);
+  if(editing)store.requireProject(folder);
+  else if(q.folder&&chosen?.folder!==folder)throw Error('Выберите папку повторно');
+  const resolve=()=>{const p=personal.state();const id=q.connection==='default'?p.defaultId:q.connection;const c=p.connections.find(x=>x.id===id);if(id&&!c)throw Error('Модель недоступна');return c};
+  const model=resolve();
+  const duplicate=()=>{if(!editing&&(store.state().projects.includes(folder)||!q.folder&&fs.existsSync(folder)))throw Error('Папка уже существует. Выберите её явно или измените имя.')};duplicate();
+  const answer=await dialog.showMessageBox(parent(e.sender),{message:editing?'Сохранить параметры проекта?':'Создать проект?',detail:[name,folder,'Корень проекта не даёт разрешения на чтение всех файлов.',model?model.provider+' · '+model.model+' — для новых чатов':'Без изменения модели',q.instructions?'Инструкции передаются модели в новых сообщениях проекта.':''].join('\n'),buttons:['Отмена','Подтвердить'],cancelId:0,defaultId:0});
+  if(answer.response!==1||e.sender.isDestroyed())return null;
+  duplicate();if(model?.id!==resolve()?.id)throw Error('Модель изменилась');
+  if(!editing){
+   if(!q.folder){
+    if(fs.realpathSync(documents)!==documents)throw Error('Проверьте папку документов');
+    if(!fs.existsSync(base))fs.mkdirSync(base,{mode:0o700});
+    if(fs.realpathSync(base)!==base)throw Error('Проверьте расположение');
+    fs.mkdirSync(folder,{mode:0o700});
+   }else{
+    const now=rootIdentity(folder);if(chosen!==picked.get(e.sender)||chosen.ino!==now.ino||chosen.dev!==now.dev)throw Error('Папка изменилась');
+   }
+   fs.accessSync(folder,fs.constants.W_OK|fs.constants.R_OK|fs.constants.X_OK);
+   store.createProject(folder);
+  }
+  db.prepare('INSERT OR REPLACE INTO project_meta023 VALUES(?,?,?,?)').run(folder,name,q.description,q.instructions);
+  if(model){
+   const origin=model.provider==='codex'?'codex:subscription':'http://127.0.0.1:1234';
+   const route=store.dialogState(folder).connections.find(c=>c.origin===origin&&c.model===model.model);
+   if(route)store.setDialogDefault(folder,route.connectionId);else if(model.provider==='codex')store.addCodexConnection(folder);else store.addLocalConnection(folder,{model:model.model,origin});
+   if(!store.dialogState(folder).activeDialogId)store.createDialog(folder);
+  }
+  picked.delete(e.sender);refresh();return folder;
+ }
+ return {metadata,request};
+};

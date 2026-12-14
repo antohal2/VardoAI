@@ -162,6 +162,7 @@ function render(){
  const q=stream.querySelector('input[type=search]');if(q&&search){q.value=search.value;q.oninput();q.setSelectionRange(search.selectionStart,search.selectionEnd)}
 }
 async function update(){const seq=++generation;const result=await personal('state');if(seq!==generation||JSON.stringify(result)===JSON.stringify(data))return;if(data?.defaultId!==result.defaultId&&!nav.current.key&&!drafts.get(null))model=result.defaultId;data=result;render()}
+api.newProject023?.(()=>{enter('chat');side.querySelector('.create').click()});
 api.changed(()=>update().catch(failure));
 api.onRoute020(route=>legacy(route).catch(failure));
 api.restore020(()=>{if(back.hidden&&!composer.hidden)input.focus();else if(!back.hidden)document.getElementById('prompt')?.focus()});

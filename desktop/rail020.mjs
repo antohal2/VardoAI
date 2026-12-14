@@ -4,8 +4,29 @@ export function icon(path){
   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');p.setAttribute('d',path);svg.append(p);return svg;
  }
 const folded=new Set(),expanded=new Set(),tabs=new Map();
-const name=p=>p.split('/').pop()||p;
+
 export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,settings}){
+ const name=p=>data.projects.find(x=>x.folder===p)?.meta?.name||p.split('/').pop()||p;
+ async function wizard(folder=''){
+  const {base}=await api.project023({action:'start'}),meta=data.projects.find(x=>x.folder===folder)?.meta;
+  const box=el('dialog',null,'wizard023');root.append(box);box.onclose=()=>box.remove();
+  box.append(el('h2',folder?'Настройки проекта':'Новый проект'));
+  function field(text,value='',tag='input'){
+   const label=el('label',text),input=el(tag);input.value=value;label.append(input);box.append(label);return input;
+  }
+  const title=field('Имя проекта',folder?name(folder):''),description=field('Описание',meta?.description||''),target=el('p');
+  let chosen=folder;const preview=()=>{target.textContent=chosen||base+'/'+title.value.trim().normalize('NFC')};title.oninput=preview;preview();box.append(target);
+  if(!folder)box.append(button('Выбрать папку…',async()=>{chosen=await api.project023({action:'pick'})||chosen;preview()}),button('Стандартная папка',()=>{chosen='';preview()}));
+  const model=field('Модель новых чатов','','select');model.add(new Option(folder?'Не менять':'По умолчанию',folder?'':'default'));
+  for(const c of data.connections)model.add(new Option(c.provider+' · '+c.model,c.id));if(!folder)model.add(new Option('Выбрать позже',''));
+  const section=el('details'),instructions=field('Инструкции для ИИ',meta?.instructions||'','textarea');section.append(el('summary','Инструкции для ИИ'),instructions.parentElement);box.append(section);
+  const error=el('p');error.role='alert';const save=button(folder?'Сохранить':'Создать',async()=>{
+   save.disabled=true;
+   try{const id=await api.project023({action:folder?'edit':'create',name:title.value,description:description.value,instructions:instructions.value,folder:chosen,connection:model.value});
+    if(id){box.close();enter('project',id)}
+   }catch(e){error.textContent=e.message.split('Error: ').pop()}finally{save.disabled=false}
+  },'primary');box.append(error,button('Отмена',()=>box.close()),save);box.showModal();title.focus();
+ }
  const {screen,key}=root.hasAttribute('data-project-dialog')?{screen:'chat',key:root.dataset.projectDialog||'legacy'}:nav.current;
 
  const items=data.dialogs.slice().reverse().map(d=>({...d,kind:'personal',open:()=>enter('chat',d.id)}));
@@ -56,7 +77,7 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
   context(b,entries);
  }
  function projectMenu(b,folder){
-  context(b,[['Открыть',()=>enter('project',folder)],['Новый чат в проекте',()=>create(folder)],['Файлы',()=>legacy('files',{projectId:folder})],['Права',()=>legacy('security',{projectId:folder})]]);
+  context(b,[['Настройки проекта',()=>wizard(folder)],['Открыть',()=>enter('project',folder)],['Новый чат в проекте',()=>create(folder)],['Файлы',()=>legacy('files',{projectId:folder})],['Права',()=>legacy('security',{projectId:folder})]]);
   b.ondragover=e=>{if(drag&&drag.folder!==folder)e.preventDefault()};
   b.ondrop=e=>{e.preventDefault();if(drag&&drag.folder!==folder)move(drag,folder).catch(failure)};
  }
@@ -86,7 +107,7 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
   if(screen==='project'&&key===folder)show.setAttribute('aria-current','page');
   list.append(...items.filter(x=>x.folder===folder&&!pinned(x)).map(row));line.append(twist,show);box.append(line,list);projectMenu(show,folder);return box;
  }));
- side.append(button('＋ Создать проект',()=>api.choose(),'create'));
+ side.append(button('＋ Создать проект',()=>wizard(),'create'));
  group('Недавние',items.filter(x=>!x.folder&&!pinned(x)).map(row));
  const foot=el('div',null,'railRow foot');foot.append(el('span','V','avatar'),el('strong','Профиль'),button('⚙',settings));foot.lastChild.setAttribute('aria-label','Настройки');side.append(foot);
  const fold=button('',()=>root.classList.toggle('folded'));fold.append(icon('M3 4H21V20H3Z M9 4V20'));fold.setAttribute('aria-label','Боковая панель');bar.prepend(fold);
@@ -101,7 +122,7 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
   q.oninput=filter;filter();q.focus();
  }
  if(screen==='project'){
-  bar.append(el('strong',name(key)),button('К чату',resume));const tab=tabs.get(key)||'Обзор',tabsBar=el('div',null,'line');stream.append(tabsBar);
+  bar.append(el('strong',name(key)),button('К чату',resume));bar.append(button('Настройки проекта',()=>wizard(key)));const tab=tabs.get(key)||'Обзор',tabsBar=el('div',null,'line');stream.append(tabsBar);
   for(const t of ['Обзор','Чаты','Файлы']){const b=button(t,()=>{tabs.set(key,t);enter('project',key)});if(tab===t)b.setAttribute('aria-selected','true');tabsBar.append(b)}
   if(tab==='Обзор'){
    const chats=items.filter(x=>x.folder===key),open=data.overview.requests.filter(x=>x.folder===key);

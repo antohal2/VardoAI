@@ -163,3 +163,5 @@ body.stage3-shell #project021 button:last-child{min-width:3rem}
 @media(min-width:620px){#surface020 .entry:not([hidden]){flex-wrap:nowrap}#surface020 .entry textarea{order:0;flex:1;min-width:0}}
 @media(max-width:550px){#surface020.preferences .bar{gap:0}#surface020.preferences .bar button{font-size:.84rem;padding:.35rem}#surface020 .line{flex-wrap:wrap}}
 #surface020 .entry .muted{max-width:36%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#surface020 .wizard023{width:min(440px,85vw);overflow-wrap:anywhere;padding:1.6rem}
+#surface020 .wizard023 :is(input,textarea,select){display:block;width:100%;margin:.3rem 0 .7rem;background:var(--soft);border:1px solid var(--line)}

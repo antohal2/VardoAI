@@ -1,7 +1,7 @@
 const el=require('electron'), Module=require('node:module'),path=require('node:path');
 const dir=process.env.QA_DIR,root=process.env.QA_ROOT;
 if(!dir||dir!==process.env.HOME||!dir.includes('/workspace020-')||!process.execPath.includes('/Quiet.app/'))throw Error('test profile required');
-el.app.setActivationPolicy('prohibited');el.app.focus=()=>{};el.app.setPath('userData',dir);el.app.setAppPath(root);
+el.app.setActivationPolicy('prohibited');el.app.focus=()=>{};el.app.setPath('userData',dir);el.app.setAppPath(root);if(require('node:fs').existsSync(path.join(dir,'Documents')))el.app.setPath('documents',path.join(dir,'Documents'));
 if(root.endsWith('.asar')){Object.defineProperty(process,'resourcesPath',{value:path.dirname(root)});Object.defineProperty(el.app,'isPackaged',{value:true})}
 class Hidden extends el.BrowserWindow {
  constructor(o){super({...o,show:false,focusable:false,alwaysOnTop:false,webPreferences:{...o.webPreferences,backgroundThrottling:false}})}

@@ -63,7 +63,9 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   const {personalCodex,subscriptionLogin}=await import('./personal-codex.mjs');
   const personal=(await import('./personal.mjs')).createPersonal({db:store.db,userData:app.getPath('userData')},{codex:personalCodex(()=>codexHost,subscriptionLogin(process.resourcesPath))});
   const {overview}=await import('./overview020.mjs');
-  const sidebar=(await import('./sidebar020.mjs')).sidebar(store,personal);
+  const projects023=require('./project023.cjs').projects({store,personal,documents:app.getPath('documents'),dialog,parent:w=>BrowserWindow.fromWebContents(w),refresh});
+  bind('project023',projects023.request);
+  const sidebar=(await import('./sidebar020.mjs')).sidebar(store,personal,projects023.metadata);
   const {moveDialog}=await import('./move-dialog.mjs');
   bind('move020',async(e,...args)=>{
    if(args.length!==3||args.some(x=>typeof x!=='string'))throw Error('INVALID_INPUT');
@@ -214,7 +216,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   }
   bind('installLocal',(e,...args)=>{if(args.length)throw Error('Путь выбирается только системным диалогом');return installModule(e,async()=>{const r=await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender),{properties:['openDirectory']});return r.canceled?null:moduleInstaller.stageLocal(r.filePaths[0]);});});
   bind('installGitHub',(e,request)=>installModule(e,()=>moduleInstaller.stageGitHub(request)));
-  bind('choose',async e=>{const r=await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender),{properties:['openDirectory']});if(!r.canceled){store.createProject(fs.realpathSync(r.filePaths[0]));refresh()}});
+  bind('choose',e=>{e.sender.send('v:new-project023')});
   bind('schedule',(_,...args)=>{
    if(args.length!==2)throw Error('INVALID_SCHEDULE_REQUEST');
    const [project,request]=args;selected(project);
@@ -399,6 +401,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      };
      fresh();
      const messages=store.dialogRuns(folder,req.dialogId).filter(x=>x.file===''&&x.status==='Завершено'&&x.result).slice(0,8).reverse().flatMap(x=>[{role:'user',content:x.prompt},{role:'assistant',content:x.result}]);
+     const instructions=projects023.metadata(folder)?.instructions;if(instructions)messages.unshift({role:'system',content:instructions});
      messages.push({role:'user',content:prompt});
      const signal=ac.signal;
      const answer=codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal}):
