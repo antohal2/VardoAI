@@ -33,9 +33,21 @@ try{
  const dialog=win.locator('dialog.wizard023');win.setDefaultTimeout(4000);
  const start=async()=>{await win.getByText('＋ Создать проект',{exact:true}).click();await dialog.waitFor();assert(await dialog.locator('input').first().evaluate(x=>document.activeElement===x));await dialog.locator('input').first().fill('Маяк')};
  if(clean){
+  await side.getByText('Обзор',{exact:true}).click();await ui.getByText('История запусков',{exact:true}).click();await ui.getByText('Запусков пока нет').waitFor();await shot(win,'empty-history');await ui.getByText('К чату',{exact:true}).click();
   await win.keyboard.press('Meta+Comma');await win.waitForTimeout(500);
   const settings=app.windows().find(p=>p.url().endsWith('settings020.html'));settings.setDefaultTimeout(4000);
-  await settings.locator('#updates023').waitFor();await settings.getByText('Проверить обновления…').click();await settings.getByText(/Обновление не выполнено|Некорректная версия/).waitFor();await shot(settings,'updates-error');
+  const updates=settings.locator('#updates023');await updates.getByText(/Автоустановка недоступна.*Developer ID/).waitFor();
+  assert.equal(await updates.getByText(/Автозагрузка/).count(),0);await updates.getByText('Открыть GitHub Releases ↗').waitFor();await shot(settings,'updates-blocked');
+  await assert.rejects(settings.evaluate(()=>window.preferences.request('updates',{action:'releases',url:'https://example.org'})),/INVALID_SETTINGS_REQUEST/);
+  console.log('Developer ID restriction before check; no download control; arbitrary URL rejected');await settings.getByText('Проверить обновления…').click();await settings.getByText(/Обновление не выполнено|Некорректная версия/).waitFor();await shot(settings,'updates-error');
+  const downloads=path.join(dir,'Downloads');fs.mkdirSync(downloads,{recursive:true});
+  await app.evaluate(({app},target)=>{app.setPath('downloads',target);global.qaManual=true;global.qaDownloads=0;global.qaConsent=false},downloads);
+  await updates.getByText('Проверить обновления…').click();const manual=updates.getByText('Скачать DMG и показать в Finder');await manual.waitFor();await shot(settings,'manual-offer');
+  await manual.click();await manual.waitFor();assert.equal(await app.evaluate(()=>global.qaDownloads),0);
+  await app.evaluate(()=>{global.qaConsent=true});await manual.click();await updates.getByText(/DMG сохранён/).waitFor();await shot(settings,'manual-saved');
+  const target=path.join(downloads,'VardoAI-99.0.0-arm64.dmg');assert.deepEqual(await app.evaluate(()=>[global.qaDownloads,global.qaRevealed]),[1,target]);assert.equal(fs.readFileSync(target,'utf8'),'abc');
+  assert.match((await import('node:child_process')).execFileSync('/usr/bin/xattr',['-p','com.apple.quarantine',target],{encoding:'utf8'}),/^0083;/);
+  await app.evaluate(()=>{global.qaConsent=false;global.qaManual=false});console.log('manual ASAR fixture: decline 0, approve 1, bytes, quarantine, Finder target OK');
   await settings.getByRole('button',{name:'Расширения',exact:true}).click();await settings.getByText('Личный —',{exact:true}).click();await settings.getByText('Личный ✓',{exact:true}).waitFor();await shot(settings,'catalog');
   await app.evaluate(()=>{global.qaConsent=true});await side.getByText('Новый чат',{exact:true}).click();await ui.locator('.entry textarea').fill('Маяк');await ui.locator('.entry button').first().click();await ui.locator('dialog').getByText('Инструменты',{exact:true}).click();await ui.getByText('Статистика текста',{exact:true}).click();await ui.getByText(/Символов: 4/).waitFor();await shot(win,'catalog-result');await win.keyboard.press('Escape');
   assert.equal((await win.evaluate(()=>window.vardo.state())).projects.length,0);console.log('zero-project SDK OK');
@@ -46,8 +58,22 @@ try{
   await app.evaluate(()=>{global.qaConsent=true});await pick.click();
   const row=settings.locator('.line').filter({hasText:'Стиль'});await row.getByText('Личный —').click();await row.getByText('Личный ✓').waitFor();await shot(settings,'skill-settings');
   await settings.getByText('Добавить · MCP',{exact:true}).click();
-  await settings.getByPlaceholder('Имя инструмента').scrollIntoViewIfNeeded();
+  await settings.getByLabel('Адрес локального MCP').scrollIntoViewIfNeeded();
   assert.match(await settings.locator('details[open]').filter({hasText:'Добавить · MCP'}).innerText(),/Без авторизации/);await shot(settings,'catalog-limits');
+  const server=await (await import('./local024.mjs')).fixture();
+  try{
+   const address=settings.getByLabel('Адрес локального MCP'),find=settings.getByText('Найти инструменты',{exact:true});
+   await address.fill(server.url);await app.evaluate(()=>{global.qaConsent=false});await find.click();await settings.getByText('Поиск отменён').waitFor();assert.deepEqual(server.methods,[]);
+   await app.evaluate(()=>{global.qaConsent=true});await find.click();const choice=settings.getByLabel('Инструмент MCP');await choice.waitFor();
+   assert.deepEqual(await choice.locator('option').allTextContents(),['Выберите инструмент','echo','count']);await choice.selectOption('count');await shot(settings,'mcp-found');
+   await address.fill(server.url+'/extra');assert.equal(await choice.count(),0);await address.fill(server.url);await find.click();await choice.selectOption('echo');
+   await settings.getByText('Добавить в каталог',{exact:true}).click();const entry=settings.locator('.line').filter({hasText:'echo'});await entry.getByText('Личный —').click();await entry.getByText('Личный ✓').waitFor();assert.equal(server.calls(),0);
+   await ui.locator('.entry button').first().click();await ui.locator('dialog').getByText('Инструменты',{exact:true}).click();await ui.getByText(/^echo · MCP :/).click();await ui.getByText('echo: Маяк',{exact:true}).waitFor();await shot(win,'mcp-call');await win.keyboard.press('Escape');
+   await entry.getByText('Каталог ✓').click();await entry.getByText('Каталог —').waitFor();
+   const item=await settings.evaluate(async()=> (await window.preferences.request('catalog')).find(x=>x.name.startsWith('echo · MCP :')));
+   await assert.rejects(win.evaluate(id=>window.vardo.catalog023({scope:'',id,text:'повтор'}),item.id),/Недоступно/);
+   assert.equal(server.calls(),1);assert(!server.auth);console.log('MCP no project: cancel 0 requests, two pages, filtered selection, edit invalidation, grant 0 calls, explicit 1 call, revoke blocked; no auth');
+  }finally{server.close()}
   await ui.locator('.entry button').first().click();await ui.locator('dialog').getByText('Инструменты',{exact:true}).click();await ui.getByText('Стиль',{exact:true}).click();await shot(win,'skill-preview');
   await ui.getByText('Добавить в черновик',{exact:true}).click();assert.equal(await ui.locator('.entry textarea').inputValue(),'Маяк\nОтветь кратко');
   assert.equal((await win.evaluate(()=>window.vardo.state())).projects.length,0);await app.evaluate(()=>{global.qaPick=null});console.log('SKILL picker cancel, import, grant and insert without project OK');
@@ -62,9 +88,36 @@ try{
   const skill=await win.evaluate(async scope=>{const item=(await window.vardo.catalog023({scope})).find(x=>x.name==='Стиль');return window.vardo.catalog023({scope,id:item.id,text:''})},dest);
   assert.equal(skill,'Ответь кратко');console.log('project opted in to same imported SKILL OK');
  }
- await dialog.locator('summary').filter({hasText:'Инструкции'}).click();await dialog.locator('textarea').fill('Отвечай кратко');if(!clean)await dialog.locator('select').first().selectOption(second);
+ await dialog.locator('summary').filter({hasText:'Инструкции'}).click();await dialog.locator('textarea').fill('Отвечай кратко');if(!clean){
+  assert.match(await dialog.locator('select').first().locator('option:checked').innerText(),/LM Studio · Qwen · из общих/);
+  await dialog.locator('select').first().selectOption(second);await shot(win,'project-model');
+ }
  await dialog.getByText('Сохранить',{exact:true}).click();await dialog.waitFor({state:'detached'});
  const ds=(await win.evaluate(()=>window.vardo.state())).dialogState;assert.equal(ds.activeDialogId,created.dialogState.activeDialogId);
  if(!clean)assert.equal(ds.connections.find(x=>x.connectionId===ds.defaultConnectionId).model,'Fixture');else assert(!ds.defaultConnectionId);
+ if(!clean){
+  const first=await win.evaluate(async folder=>{
+   const d=await window.vardo.dialogCreate(folder);
+   await window.vardo.send({folder,dialogId:d.id,model:'Fixture',file:'',prompt:'Маршрут 024'});return d.id;
+  },dest);
+  assert.equal(await app.evaluate(()=>global.qaModel),'Fixture');
+  assert.deepEqual(await app.evaluate(()=>global.qaMessages.map(m=>m.content)),['Отвечай кратко','Маршрут 024']);
+  await win.evaluate(async({folder,id})=>{await window.vardo.dialogSelect(folder,id);await window.vardo.send({folder,dialogId:id,model:'Qwen',file:'',prompt:'Старый чат'})},{folder:dest,id:ds.activeDialogId});
+  assert.equal(await app.evaluate(()=>global.qaModel),'Qwen');
+  assert.notEqual(first,ds.activeDialogId);console.log('wire new Fixture, old Qwen, no transferred context OK');
+ }
+ if(!clean){
+  await start();await dialog.locator('input').first().fill('Позже');await dialog.locator('select').first().selectOption({label:'Выбрать позже'});
+  await dialog.getByText('Создать',{exact:true}).click();await dialog.waitFor({state:'detached'});
+  assert.equal((await win.evaluate(()=>window.vardo.state())).dialogState.dialogs.length,0);
+  await ui.getByText('Настройки проекта',{exact:true}).click();const open=dialog.getByText('Новый чат с выбранной моделью');assert(await open.isDisabled());
+  await dialog.locator('select').first().selectOption(second);
+  await app.evaluate(()=>{global.qaOffline=true});await open.click();await dialog.getByText(/Модель недоступна/).waitFor();await shot(win,'offline');
+  assert.equal((await win.evaluate(()=>window.vardo.state())).dialogState.dialogs.length,0);
+  await app.evaluate(()=>{global.qaOffline=false});await open.click();await win.locator('#project021').waitFor();
+  const first=(await win.evaluate(()=>window.vardo.state())).dialogState;assert.equal(first.dialogs.length,1);assert.equal(first.activeDialogId,first.dialogs[0].id);
+  assert.equal(await ui.getAttribute('data-project-dialog'),first.activeDialogId);await shot(win,'single-first-chat');console.log('choose later → one active visible chat OK');
+  await win.locator('#project021 button').first().click();
+ }
  console.log('edit and default OK, clean:',clean);await start();await dialog.getByText('Создать',{exact:true}).click();await dialog.getByText(/уже существует/).waitFor();console.log('wizard cancel, creation, model, duplicate OK');
 }finally{await app.close()}

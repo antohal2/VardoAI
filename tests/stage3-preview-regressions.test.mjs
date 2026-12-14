@@ -5,7 +5,7 @@ import {fixture,state,task,ids,project} from './stage3-task-ui-fixture.mjs';
 test('pre-Start inspector names saved exact recipient and selected sources, not project default',()=>{
  const s=state();s.dialogState.defaultConnectionId='unrelated';s.dialogState.connections.push({connectionId:'unrelated',model:'WRONG_DEFAULT',origin:'http://127.0.0.1:9999'});
  const f=fixture(s);f.ui.select(ids.task);
- assert.match(f.key('recipient').textContent,/fixture-model/);assert.match(f.key('recipient').textContent,/fixture-local/);assert.match(f.key('recipient').textContent,/127\.0\.0\.1:1234/);
+ assert.match(f.key('recipient').textContent,/fixture-model/);assert.match(f.text(),/Подключение · fixture-local/);assert.doesNotMatch(f.key('recipient').textContent,/fixture-local/);assert.match(f.key('recipient').textContent,/127\.0\.0\.1:1234/);
  assert.match(f.key('selected-sources').textContent,/fixture\.txt/);assert.doesNotMatch(f.key('recipient').textContent,/WRONG_DEFAULT/);assert.equal(f.calls.length,0);
 });
 test('missing or revoked saved recipient/source is explicit and Start is blocked',()=>{

@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {createReadStream} from 'node:fs';
-import {open,mkdtemp,rm,statfs,realpath,stat} from 'node:fs/promises';
+import {link,open,mkdtemp,mkdir,rm,rmdir,statfs,realpath,stat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -51,6 +51,31 @@ export async function download(asset,dir,signal,request){
   if(bytes!==asset.size||'sha256:'+hash.digest('hex')!==asset.digest)throw Error('Файл повреждён');return path;
  }catch(e){await rm(path,{force:true});throw e}
 }
+// Download only on explicit request. Keep the image quarantined, never mount it.
+async function saveManualImage(asset,downloads,signal,request){
+ const root=await realpath(downloads);
+ const dir=await mkdtemp(join(root,'.vardo-download-'));
+ const partial=join(dir,'update.dmg');
+ try{
+  await download(asset,dir,signal,request);
+  signal.throwIfAborted();
+  const flag='0083;'+Math.floor(Date.now()/1000).toString(16)+';VardoAI;';
+  await exec('/usr/bin/xattr',['-w','com.apple.quarantine',flag,partial],{signal});
+  const read=await exec('/usr/bin/xattr',['-p','com.apple.quarantine',partial],{signal});
+  if(read.stdout.trim()!==flag)throw Error('Не удалось сохранить атрибут карантина macOS');
+  // Hard link publishes verified bytes atomically without replacing existing files.
+  for(let n=0;n<100;n++){
+   signal.throwIfAborted();
+   const path=join(root,'VardoAI-'+asset.version+'-arm64'+(n?' ('+n+')':'')+'.dmg');
+   try{await link(partial,path);return path}
+   catch(e){if(e.code!=='EEXIST')throw e}
+  }
+  throw Error('В Загрузках уже есть копии этого образа');
+ }finally{
+  await rm(partial,{force:true});
+  await rmdir(dir);
+ }
+}
 export async function verifyApp(app,version,team){
  try{
   if(await realpath(app)!==app)throw Error();
@@ -65,8 +90,10 @@ export async function verifyApp(app,version,team){
  }catch{throw Error('Не подтверждены подпись Developer ID, версия или допуск Gatekeeper')}
 }
 async function prepare(asset,dir,signal,current,version){
+ const team=await verifyApp(current,version);signal.throwIfAborted();
  const dmg=await download(asset,dir,signal);signal.throwIfAborted();
- const team=await verifyApp(current,version),mount=join(dir,'volume'),zip=join(dir,'VardoAI.zip');
+ const mount=join(dir,'volume'),zip=join(dir,'VardoAI.zip');
+ await mkdir(mount);signal.throwIfAborted();
  await exec('/usr/bin/hdiutil',['attach','-readonly','-nobrowse','-noautoopen','-mountpoint',mount,dmg]);
  try{
   const app=join(mount,'VardoAI.app');await verifyApp(app,asset.version,team);signal.throwIfAborted();
@@ -89,38 +116,67 @@ export async function stage(updater,zip,version){
   try{updater.setFeedURL({url:`http://127.0.0.1:${server.address().port}/feed`});updater.checkForUpdates()}catch(e){finish(e)}
  })}finally{server.close()}
 }
-export function updates({app,updater,db,idle}){
+export function updates({app,updater,db,idle,openExternal,reveal,transport=fetch,preflight=verifyApp,prepareAsset=prepare}){
  const version=app.getVersion(),current=join(process.execPath,'../../..');
  const get=(k,d)=>db.prepare('SELECT value FROM preferences WHERE key=?').get('update.'+k)?.value??d;
  const put=(k,v)=>db.prepare('INSERT OR REPLACE INTO preferences VALUES(?,?)').run('update.'+k,v);
- let asset,ready=false,busy=false,message='',controller,dir,zip;
- const state=()=>({version,last:get('last',0),auto:!!get('auto',1),download:!!get('download',0),preview:!!get('preview',0),available:asset?.version,notes:asset?.notes,ready,busy,message});
- async function request(action){
-  if(action==='state')return state();if(action==='cancel'){controller?.abort();return state()}
-  if(busy)return state();
-  if(['auto','preview','download'].includes(action)){put(action,+!state()[action]);if(action==='preview'){asset=null;ready=false}return state()}
-  if(action==='later'){message='Установка отложена';return state()}
-  busy=true;controller=new AbortController();const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(300000)]);
+ let asset,ready=false,busy=false,message='',controller,dir,zip,restriction='',probe;
+ const manualId=()=>asset&&[asset.version,asset.size,asset.digest].join(':');
+ const state=()=>({version,manualId:manualId(),restriction,last:get('last',0),auto:!!get('auto',1),download:!restriction&&!!get('download',0),preview:!!get('preview',0),available:asset?.version,notes:asset?.notes,ready,busy,message});
+ async function discard(){
+  ready=false;zip=null;if(!dir)return;
+  // Never recurse into a mount point, including when detach failed.
+  for(const name of ['VardoAI.zip','update.dmg'])await rm(join(dir,name),{force:true});
+  await rmdir(join(dir,'volume')).catch(e=>{if(e.code!=='ENOENT')throw e});
+  await rmdir(dir);dir=null;
+ }
+ async function request(action,expectedId){
+  if(action==='releases'){
+   try{await openExternal('https://github.com/antohal2/VardoAI/releases')}catch{message='Не удалось открыть GitHub Releases'}return state();
+  }
+  if(busy){
+   if(action==='preview'){put('preview',+!state().preview);asset=null}
+   if(action==='cancel'||action==='preview')controller.abort();
+   return state();
+  }
+  probe??=preflight(current,version).catch(()=>{restriction='Автоустановка недоступна: эта сборка не прошла проверку Developer ID и Gatekeeper. Доступную версию можно скачать для ручной установки.'});
+  if(action==='state'){await probe;return state()}
+  busy=true;controller=new AbortController();const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(action==='manual'?30*60*1000:300000)]);
   try{
-   if(action==='check'||action==='fetch'&&asset){
-    if(dir){await rm(join(dir,'VardoAI.zip'),{force:true});await rm(join(dir,'update.dmg'),{force:true});dir=null;ready=false}
-   }
+   await probe;signal.throwIfAborted();
+   if(['check','fetch','cancel','preview'].includes(action))await discard();
+   signal.throwIfAborted();
+   if(action==='cancel')message='Остановлено';
+   if(action==='auto'||action==='preview'||action==='download'&&!restriction)put(action,+!state()[action]);
+   if(action==='preview'){asset=null;message='Канал изменён. Проверьте обновления.'}
+   if(action==='later')message='Установка отложена';
    if(action==='check'){
-    message='Проверяю…';asset=null;ready=false;put('last',Date.now());
-    const response=await anonymous(feed,AbortSignal.any([signal,AbortSignal.timeout(20000)]));
-    asset=choose(await response.json(),version,state().preview);message=asset?'Доступна новая версия':'Нет совместимых обновлений';
+    message='Проверяю…';asset=null;put('last',Date.now());
+    const response=await anonymous(feed,AbortSignal.any([signal,AbortSignal.timeout(20000)]),transport);
+    const rows=await response.json();signal.throwIfAborted();
+    asset=choose(rows,version,state().preview);message=asset?'Доступна новая версия':'Нет совместимых обновлений';
     if(asset&&state().download)action='fetch';
    }
-   if(action==='fetch'&&asset){
-    ready=false;message='Загрузка и проверка…';dir=await mkdtemp(join(await realpath(app.getPath('temp')),'vardo-update-'));
-    zip=await prepare(asset,dir,signal,current,version);signal.throwIfAborted();ready=true;message='Подпись и версия проверены';
+   if(action==='manual'&&restriction&&asset&&manualId()===expectedId){
+    message='Загрузка DMG и проверка SHA-256…';
+    const saved=await saveManualImage(asset,app.getPath('downloads'),signal,transport);
+    message='DMG сохранён в Загрузках. SHA-256 совпадает с GitHub. Подпись издателя не подтверждена. Установка вручную.';
+    try{reveal(saved)}catch{message+=' Не удалось показать файл в Finder.'}
    }
-   if(action==='install'&&ready){
+   if(action==='fetch'&&asset&&!restriction){
+    message='Загрузка и проверка…';dir=await mkdtemp(join(await realpath(app.getPath('temp')),'vardo-update-'));signal.throwIfAborted();
+    zip=await prepareAsset(asset,dir,signal,current,version);signal.throwIfAborted();ready=true;message='Подпись и версия проверены';
+   }
+   if(action==='install'&&ready&&!restriction){
     if(!current.startsWith('/Applications/')||!await idle())throw Error('Завершите поручения и сохраните черновики в установленном приложении');
-    await stage(updater,zip,asset.version);signal.throwIfAborted();if(!await idle())throw Error('Работа продолжается — перезапуск отложен');updater.quitAndInstall();
+    signal.throwIfAborted();await stage(updater,zip,asset.version);signal.throwIfAborted();
+    if(!await idle())throw Error('Работа продолжается — перезапуск отложен');
+    await discard();signal.throwIfAborted();updater.quitAndInstall();
    }
-  }catch(e){message=signal.aborted?'Остановлено':/^[А-ЯЁ]/.test(e.message)?e.message:'Обновление не выполнено. Повторите позже.'}
-  finally{busy=false;controller=null}
+  }catch(e){
+   message=signal.aborted?'Остановлено':/^[А-ЯЁ]/.test(e.message)?e.message:'Обновление не выполнено. Повторите позже.';
+   try{await discard()}catch{message+=' Не удалось очистить временные файлы.'}
+  }finally{busy=false;controller=null}
   return state();
  }
  const tick=()=>{if(state().auto&&Date.now()-state().last>=86400000&&!busy&&!ready)void request('check')};

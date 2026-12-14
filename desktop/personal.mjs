@@ -1,5 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import path from 'node:path';
+import {chatModel} from './chat-model.cjs';
 import {listModels,complete,connection,withLocalLMRoute} from '../core/lmstudio.mjs';
 
 const fail=code=>Object.assign(Error(code),{code});
@@ -45,7 +46,7 @@ export function createPersonal({db,userData},providers={}){
    defaultId:db.prepare('SELECT default_id FROM personal_settings WHERE id=1').get()?.default_id??null,busy:!!active,
    ...active&&active.owner===owner?{active:{attemptId:active.attemptId,dialogId:active.dialogId}}:{}};
  }
- async function models(provider){const result=await adapters[provider].models();if(!Array.isArray(result)||result.length>10000||result.some(m=>!text(m,200)))throw fail('PROTOCOL_ERROR');return [...new Set(result)]}
+ async function models(provider){const result=await adapters[provider].models();if(!Array.isArray(result)||result.length>10000||result.some(m=>!text(m,200)))throw fail('PROTOCOL_ERROR');return [...new Set(result)].filter(chatModel)}
  async function request(r,owner){
   if(!r||typeof r!=='object'||Array.isArray(r)||!Object.hasOwn(shapes,r.action)||Object.keys(r).sort().join()!==['action',...shapes[r.action]].sort().join())throw fail('INVALID_INPUT');
   r={...r}; // Pin scalar routing input before any provider await.
@@ -65,7 +66,7 @@ export function createPersonal({db,userData},providers={}){
     db.prepare('INSERT OR IGNORE INTO personal_settings VALUES(1,?)').run(id);return id;
    });
   }
-  const c=getConnection(r.connectionId);
+  const c=getConnection(r.connectionId);if(!chatModel(c.model))throw fail('PERSONAL_MODEL_UNAVAILABLE');
   if(r.action==='default'){db.prepare('INSERT INTO personal_settings VALUES(1,?) ON CONFLICT(id) DO UPDATE SET default_id=excluded.default_id').run(c.id);return}
   if(!text(r.text,100000)||!['chat','plan'].includes(r.mode)||(r.dialogId!==null&&!text(r.dialogId,200)))throw fail('INVALID_INPUT');
   if(runtime.active)throw fail('PERSONAL_BUSY');
