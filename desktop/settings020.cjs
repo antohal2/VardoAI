@@ -42,7 +42,7 @@ const operations={
  }
 };
 exports.managed=key=>Object.values(operations).some(group=>Object.hasOwn(group,key));
-exports.install=({store,globalCatalog,installCatalog,main,panel,bind,stop,personal,handlers,generation,extra,quick,recoveryOptions,appearance,refresh,quitting})=>{
+exports.install=({store,globalCatalog,updates,installCatalog,main,panel,bind,stop,personal,handlers,generation,extra,quick,recoveryOptions,appearance,refresh,quitting})=>{
  let win,owner,session,recovery,login;
  async function signIn(e){
   const gate=()=>{require('./stage4-admission.cjs').requireAdmission(store);if(personal.state().busy||!accepts(e))throw Error('Вход недоступен')};
@@ -101,6 +101,13 @@ exports.install=({store,globalCatalog,installCatalog,main,panel,bind,stop,person
   if(quitting()||!win||e.sender!==win.webContents||!e.senderFrame||e.senderFrame!==win.webContents.mainFrame||e.senderFrame.url!==page||args.length!==2)throw Error('INVALID_SETTINGS_SENDER');
   const [action,value]=args;
   if(action==='read'&&value===null)return read();
+  if(action==='updates'&&['state','check','fetch','install','cancel','later','auto','preview','download'].includes(value)){
+   if(value==='install'){
+    const answer=await require('electron').dialog.showMessageBox(win,{message:'Установить обновление и перезапустить VardoAI?',buttons:['Отмена','Установить'],defaultId:0,cancelId:0});
+    if(answer.response!==1||!accepts(e))return updates.request('state');
+   }
+   return updates.request(value);
+  }
   if(action==='installCatalog'&&value===null)return installCatalog(e);
   if(action==='catalog'){
    if(value===null)return globalCatalog.list('');
@@ -156,7 +163,7 @@ exports.install=({store,globalCatalog,installCatalog,main,panel,bind,stop,person
   }
   throw Error('INVALID_SETTINGS_REQUEST');
  });
- Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'VardoAI',submenu:[{role:'about'},{label:'Настройки…',accelerator:'CmdOrCtrl+,',click:()=>open(BrowserWindow.getFocusedWindow()===panel?panel:main)},{type:'separator'},{role:'hide'},{role:'quit'}]},
+ Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'VardoAI',submenu:[{role:'about'},{label:'Проверить обновления…',click:()=>{open();void updates.request('check');if(!win.webContents.isLoading())win.webContents.send('prefs020:updates')}},{label:'Настройки…',accelerator:'CmdOrCtrl+,',click:()=>open(BrowserWindow.getFocusedWindow()===panel?panel:main)},{type:'separator'},{role:'hide'},{role:'quit'}]},
  {role:'editMenu'},{role:'viewMenu'},{label:'Библиотека',submenu:[{label:'Документы',click:()=>navigate('docs')},{label:'Знания',click:()=>navigate('knowledge')}]},{role:'windowMenu'}]));
  return Object.assign(a=>win?.webContents.send('prefs020:appearance',a),{accepts,track(e,id){if(accepts(e)&&session?.event===e)session.running=id},reconcile(){if(session&&session.epoch!==generation()&&(!session.pending||session.folder!==store.state().folder)){invalidate();win?.webContents.send('prefs020:stale')}}});
 };

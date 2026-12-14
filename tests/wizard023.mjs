@@ -35,6 +35,7 @@ try{
  if(clean){
   await win.keyboard.press('Meta+Comma');await win.waitForTimeout(500);
   const settings=app.windows().find(p=>p.url().endsWith('settings020.html'));settings.setDefaultTimeout(4000);
+  await settings.locator('#updates023').waitFor();await settings.getByText('Проверить обновления…').click();await settings.getByText(/Обновление не выполнено|Некорректная версия/).waitFor();await shot(settings,'updates-error');
   await settings.getByRole('button',{name:'Расширения',exact:true}).click();await settings.getByText('Личный —',{exact:true}).click();await settings.getByText('Личный ✓',{exact:true}).waitFor();await shot(settings,'catalog');
   await app.evaluate(()=>{global.qaConsent=true});await side.getByText('Новый чат',{exact:true}).click();await ui.locator('.entry textarea').fill('Маяк');await ui.locator('.entry button').first().click();await ui.locator('dialog').getByText('Инструменты',{exact:true}).click();await ui.getByText('Статистика текста',{exact:true}).click();await ui.getByText(/Символов: 4/).waitFor();await shot(win,'catalog-result');await win.keyboard.press('Escape');
   assert.equal((await win.evaluate(()=>window.vardo.state())).projects.length,0);console.log('zero-project SDK OK');

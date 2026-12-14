@@ -112,7 +112,13 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    finally{if(input.action!=='models')refresh()}
   });
   main=win(false);panel=win(true);main.once('ready-to-show',()=>show(main));
-  notifyPreferences=require('./settings020.cjs').install({store,globalCatalog,installCatalog:async e=>{const result=await preferenceHandlers.get('installLocal')(e);if(result?.revision&&!result.pending)globalCatalog.register(result);refresh()},main,panel,bind,stop:(p,id)=>scheduler.abort(p,id),personal,handlers:preferenceHandlers,
+  notifyPreferences=require('./settings020.cjs').install({store,globalCatalog,
+   updates:(await import('./update023.mjs')).updates({app,updater:require('electron').autoUpdater,db:store.db,idle:async()=>{
+    const free=()=>!quitting&&!scheduler.busy()&&!personal.state().busy&&!moduleInstalling&&!composerReturn.hasNative();
+    if(!free())return false;
+    for(const w of [main,panel])if(w.isDestroyed()||!await w.webContents.executeJavaScript('window.idleForUpdate023?.()'))return false;
+    return free();
+   }}),installCatalog:async e=>{const result=await preferenceHandlers.get('installLocal')(e);if(result?.revision&&!result.pending)globalCatalog.register(result);refresh()},main,panel,bind,stop:(p,id)=>scheduler.abort(p,id),personal,handlers:preferenceHandlers,
    quick:()=>quickAccess.snapshot(),generation:()=>hubs.generation(),extra:s=>({...hubs.extra(s),quickAccess:quickAccess.snapshot()}),
    recoveryOptions:{directory:path.join(app.getPath('userData'),'stage4-recovery'),review:(...args)=>stageReview(...args)},appearance:appearanceHealth,refresh,quitting:()=>quitting});
   const modalOpen=()=>composerReturn.hasNative()||BrowserWindow.getAllWindows().some(w=>w.isModal()&&w.isVisible());

@@ -30,6 +30,10 @@ function snapshot(key){
  }};
 }
 let projectFiles;
+window.idleForUpdate023=async()=>{
+ await flushDraft();
+ return !submittingPersonal&&!submitting&&!draftConflict&&![...drafts.values()].some(Boolean)&&![...baskets.values()].some(x=>x.length)&&!document.querySelector('dialog[open]');
+};
 window.projectAttachments023=()=>snapshot(projectKey());
 function attachments(host,getKey,extra=[]){
  const row=el('div',null,'files023');row.role='status';let message='';
