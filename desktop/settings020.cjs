@@ -119,11 +119,21 @@ exports.install=({store,globalCatalog,updates,installCatalog,main,panel,bind,sto
    return;
   }
   if(action==='installCatalog'&&value===null)return installCatalog(e);
+  if(action==='discoverMcp'&&typeof value==='string'){
+   const owner=e.sender,frame=e.senderFrame;
+   return globalCatalog.discover(value,async url=>{
+    const answer=await require('electron').dialog.showMessageBox(win,{message:'Запросить список инструментов MCP?',detail:url+'\nТолько подключение и список. Текст чата не отправляется. Инструменты не запускаются.',buttons:['Отмена','Запросить'],defaultId:0,cancelId:0});
+    return answer.response===1;
+   },()=>!quitting()&&win?.webContents===owner&&!owner.isDestroyed()&&owner.mainFrame===frame&&frame.url===page);
+  }
+  if(action==='chooseMcp'&&value&&Object.keys(value).sort().join()==='name,token'){
+   globalCatalog.chooseMcp(value.token,value.name);refresh();return;
+  }
   if(action==='catalog'){
    if(value===null)return globalCatalog.list('');
    const keys=Object.keys(value).sort().join(),{id,enabled,scope,kind,name,content}=value;
    if(keys==='enabled,id,scope'&&(scope===null||scope===''))globalCatalog.set(scope,id,enabled);
-   else if(keys==='content,kind,name')globalCatalog.install(kind,name,content);
+   else if(keys==='content,kind,name'&&kind==='skill')globalCatalog.install(kind,name,content);
    else if(keys==='id')globalCatalog.remove(id);
    else throw Error('Неверная операция каталога');
    refresh();return;
@@ -141,7 +151,7 @@ exports.install=({store,globalCatalog,updates,installCatalog,main,panel,bind,sto
   if(action==='route'&&['settings','provider','mcp','modules','skills','terminal','privacy','memory','security','secrets','journal','resources','improve','recovery'].includes(value)){
    return snapshot(e,value);
   }
-  if(action==='leave'&&value===null){cancelLogin();invalidate();return}
+  if(action==='leave'&&value===null){globalCatalog.forgetMcp();cancelLogin();invalidate();return}
   if(action==='manage'&&session?.folder&&session.epoch===generation()&&value?.token===session.token&&Object.keys(value).sort().join()==='args,key,token'){
    const ticket=session,{key,args}=value,group=operations[ticket.id];
    if(typeof key!=='string'||!Array.isArray(args)||!group)throw Error('INVALID_CONTROL');

@@ -49,8 +49,22 @@ try{
   await app.evaluate(()=>{global.qaConsent=true});await pick.click();
   const row=settings.locator('.line').filter({hasText:'Стиль'});await row.getByText('Личный —').click();await row.getByText('Личный ✓').waitFor();await shot(settings,'skill-settings');
   await settings.getByText('Добавить · MCP',{exact:true}).click();
-  await settings.getByPlaceholder('Имя инструмента').scrollIntoViewIfNeeded();
+  await settings.getByLabel('Адрес локального MCP').scrollIntoViewIfNeeded();
   assert.match(await settings.locator('details[open]').filter({hasText:'Добавить · MCP'}).innerText(),/Без авторизации/);await shot(settings,'catalog-limits');
+  const server=await (await import('./local024.mjs')).fixture();
+  try{
+   const address=settings.getByLabel('Адрес локального MCP'),find=settings.getByText('Найти инструменты',{exact:true});
+   await address.fill(server.url);await app.evaluate(()=>{global.qaConsent=false});await find.click();await settings.getByText('Поиск отменён').waitFor();assert.deepEqual(server.methods,[]);
+   await app.evaluate(()=>{global.qaConsent=true});await find.click();const choice=settings.getByLabel('Инструмент MCP');await choice.waitFor();
+   assert.deepEqual(await choice.locator('option').allTextContents(),['Выберите инструмент','echo','count']);await choice.selectOption('count');await shot(settings,'mcp-found');
+   await address.fill(server.url+'/extra');assert.equal(await choice.count(),0);await address.fill(server.url);await find.click();await choice.selectOption('echo');
+   await settings.getByText('Добавить в каталог',{exact:true}).click();const entry=settings.locator('.line').filter({hasText:'echo'});await entry.getByText('Личный —').click();await entry.getByText('Личный ✓').waitFor();assert.equal(server.calls(),0);
+   await ui.locator('.entry button').first().click();await ui.locator('dialog').getByText('Инструменты',{exact:true}).click();await ui.getByText(/^echo · MCP :/).click();await ui.getByText('echo: Маяк',{exact:true}).waitFor();await shot(win,'mcp-call');await win.keyboard.press('Escape');
+   await entry.getByText('Везде ✓').click();await entry.getByText('Везде —').waitFor();
+   const item=await settings.evaluate(async()=> (await window.preferences.request('catalog')).find(x=>x.name.startsWith('echo · MCP :')));
+   await assert.rejects(win.evaluate(id=>window.vardo.catalog023({scope:'',id,text:'повтор'}),item.id),/Недоступно/);
+   assert.equal(server.calls(),1);assert(!server.auth);console.log('MCP no project: cancel 0 requests, two pages, filtered selection, edit invalidation, grant 0 calls, explicit 1 call, revoke blocked; no auth');
+  }finally{server.close()}
   await ui.locator('.entry button').first().click();await ui.locator('dialog').getByText('Инструменты',{exact:true}).click();await ui.getByText('Стиль',{exact:true}).click();await shot(win,'skill-preview');
   await ui.getByText('Добавить в черновик',{exact:true}).click();assert.equal(await ui.locator('.entry textarea').inputValue(),'Маяк\nОтветь кратко');
   assert.equal((await win.evaluate(()=>window.vardo.state())).projects.length,0);await app.evaluate(()=>{global.qaPick=null});console.log('SKILL picker cancel, import, grant and insert without project OK');

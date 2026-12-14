@@ -100,10 +100,28 @@ async function draw(tab){
   }
   stream.append(button('Импортировать SKILL.md…',async()=>{await request('importSkill023');await draw(tab)}),el('p','UTF-8, до 8000 символов. Только текст, заголовок name и description необязателен. Проверьте, что нет секретов. После импорта включите навык и выберите «+» → «Инструменты» → «Добавить в черновик».'));
   stream.append(el('p',limits.sdk),button('Установить текстовый модуль…',async()=>{await request('installCatalog');await draw(tab)}));
-  for(const [kind,label,hint] of [['skill','Навык','Текст инструкции без скриптов'],['mcp','MCP',limits.mcp]]){
-   const form=el('details'),name=el('input'),content=el('textarea');name.placeholder=kind==='skill'?'Название':'Имя инструмента';content.placeholder=hint;
-   form.append(el('summary','Добавить · '+label),el('p',hint),name,content,button('Добавить',async()=>{await request('catalog',{kind,name:name.value,content:content.value});await draw(tab)}));stream.append(form);
-  }
+  const skill=el('details'),name=el('input'),content=el('textarea');name.placeholder='Название';content.placeholder='Текст инструкции без скриптов';
+  skill.append(el('summary','Добавить · Навык'),el('p',content.placeholder),name,content,button('Добавить',async()=>{await request('catalog',{kind:'skill',name:name.value,content:content.value});await draw(tab)}));
+  const form=el('details'),address=el('input'),results=el('div');let attempt=0;
+  address.placeholder='http://127.0.0.1:порт/mcp';address.setAttribute('aria-label','Адрес локального MCP');address.autocomplete='off';
+  results.setAttribute('aria-live','polite');address.oninput=()=>{attempt++;results.replaceChildren()};
+  const find=button('Найти инструменты',async()=>{
+   const run=++attempt;find.disabled=true;results.replaceChildren(el('p','Запрашиваю список…'));
+   try{
+    const {names,token}=await request('discoverMcp',address.value);
+    if(run!==attempt||rev!==revision)return;
+    if(!names.length){results.replaceChildren(el('p','Нет совместимых инструментов. Проверьте схему text.'));return}
+    const add=button('Добавить в каталог',async()=>{
+     if(run!==attempt||rev!==revision||!choice.value)return;
+     await request('chooseMcp',{token,name:choice.value});if(rev===revision)await draw(tab);
+    });add.disabled=true;
+    const choice=select('Инструмент MCP',[['','Выберите инструмент'],...names.map(n=>[n,n])],'',value=>{add.disabled=!value});
+    results.replaceChildren(el('p','Добавление не запускает инструмент. Включите доступ отдельно для личного чата или проекта.'),choice,add);
+    results.scrollIntoView({block:'nearest'});choice.focus();
+   }catch(error){if(run===attempt&&rev===revision)results.replaceChildren(el('p',error.message.includes('отменён')?'Поиск отменён':'Не удалось получить список. Проверьте адрес, права и доступность сервера.'))}
+   finally{find.disabled=false}
+  });
+  form.append(el('summary','Добавить · MCP'),el('p',limits.mcp+' Поиск запрашивает только список инструментов.'),address,find,results);stream.append(skill,form);
  }
  if(tab==='Модели'){
   const {connections,defaultId}=await request('connections');if(rev!==revision)return;

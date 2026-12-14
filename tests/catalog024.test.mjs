@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Store} from '../desktop/store.cjs';
+import {catalog} from '../desktop/catalog023.mjs';
+import {mkdtempSync,mkdirSync,realpathSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fixture} from './local024.mjs';
+test('discovery and consent are distinct; schema drift, revoke and projects fail closed',async t=>{
+ const dir=mkdtempSync(join(realpathSync(tmpdir()),'local024-')),store=new Store(join(dir,'db')),f=await fixture();
+ t.after(()=>{f.close();store.db.close()});
+ const c=catalog({store,personal:{connections:()=>[]}}),yes=async()=>true;
+ const scan=(url=f.url,approve=yes)=>c.discover(url,approve,()=>true);
+ for(const url of ['https://example.org/mcp',f.url+'/extra',f.url+'?x=1',f.url+'#x','http://127.0.0.1:80/mcp',f.url.replace('127','user@127')])await assert.rejects(scan(url));
+ await assert.rejects(scan(f.url,async()=>false));assert.deepEqual(f.methods,[]);
+ const first=await scan(),second=await scan();assert.deepEqual(second.names,['echo','count']);assert.equal(f.calls(),0);
+ assert.throws(()=>c.chooseMcp(first.token,'echo'));assert.throws(()=>c.chooseMcp(second.token,'write'));
+ const id=c.chooseMcp(second.token,'count');assert.throws(()=>c.chooseMcp(second.token,'echo'));assert.equal(f.calls(),0);
+ const [a,b]=['A','B'].map(n=>{const p=join(dir,n);mkdirSync(p);store.createProject(p);return p});
+ const duplicate=await scan();assert.throws(()=>c.chooseMcp(duplicate.token,'count'),/уже есть/);
+ const invoke=(p,ask=yes)=>c.call(p,id,'test',ask);
+ for(const p of ['',a,b])await assert.rejects(invoke(p));c.set(a,id,true);await assert.rejects(invoke(b));
+ await assert.rejects(invoke(a,async()=>{c.set(a,id,false);return true}));assert.equal(f.calls(),0);
+ c.set(b,id,true);assert.equal(await invoke(b),'count: test');assert.equal(f.calls(),1);assert(!f.auth);
+ f.pages[1][0].inputSchema.additionalProperties=true;await assert.rejects(invoke(b));assert.equal(f.calls(),1);
+ f.pages[1][0].name='echo';await assert.rejects(scan());f.pages[1]=[];f.loop=true;await assert.rejects(scan());
+ c.set(null,id,false);await assert.rejects(invoke(b));assert.equal(f.calls(),1);
+});
