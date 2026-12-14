@@ -305,11 +305,14 @@
       const next=await getSnapshot();if(dead||snapshot?.folder!==projectId||next.folder!==projectId)return;
       accept(next);if(typeof openBriefingRun==='function')await openBriefingRun({projectId,runId});
     }
+    const localDate=value=>new Date(value).toLocaleString('ru-RU');
+    const due=value=>value?new Date(value+'T00:00:00Z').toLocaleDateString('ru-RU',{timeZone:'UTC'}):'не задан';
     function briefingSource(f,parent,prefix) {
       const p=snapshot.folder;if(f.projectId!==p)return;
-      const label=(f.kind==='task'?'Задача: ':'Поручение: ')+(f.localTitle||f.id);
+      const label=(f.kind==='task'?'Задача: ':'Поручение: ')+(f.localTitle||'Без названия');
       parent.append(button(label,prefix+f.factId,()=>f.kind==='task'?go({route:'tasks',projectId:p,taskId:f.id}):briefingRun(p,f.id)));
-      paragraph('Точная запись: '+f.id+' · название показано только на этом Mac',parent);
+      const more=briefingDetail('Точная запись',prefix+'exact-'+f.factId,parent);
+      paragraph([f.id,f.createdAt,f.dueDate,'Название показано только на этом Mac'].filter(Boolean).join(' · '),more);
     }
     function briefingDetail(label,key,parent) {
       const d=node('details'),summary=keyed(node('summary',label),key);d.open=briefingDetails.get(key)===true;d.ontoggle=()=>briefingDetails.set(key,d.open);d.append(summary);parent.append(d);return d;
@@ -330,13 +333,14 @@
       if(b.hiddenReason)paragraph(b.hiddenReason,box);
       if(last){
         box.setAttribute('data-briefing-run',last.runId);
-        paragraph((last.stale?'Устаревший брифинг · ':'Брифинг · ')+new Date(last.asOf).toISOString(),box);
+        paragraph((last.stale?'Устаревший брифинг · ':'Брифинг · ')+localDate(last.asOf),box);
         if(last.staleReason)paragraph(last.staleReason+'. Обновление — только вручную.',box);
-        paragraph('Сформирован: '+new Date(last.generatedAt).toISOString()+' · '+last.recipient.model+' · '+last.recipient.origin,box);
+        paragraph('Сформирован: '+localDate(last.generatedAt)+' · '+last.recipient.model+' · '+last.recipient.origin,box);
         paragraph('AI выбрал записи и их порядок. Формулировки проверены Core по метаданным; это не решения AI и не анализ содержимого.',box);
-        const items=node('ol');for(const item of list(last.items)){const source=list(last.sources).find(f=>f.factId===item.factId&&f.projectId===snapshot.folder);if(!source)continue;const row=node('li');row.setAttribute('data-briefing-fact',item.factId);briefingSource(source,row,'briefing-result-');paragraph(item.text,row);items.append(row)}box.append(items);
+        const items=node('ol');for(const item of list(last.items)){const source=list(last.sources).find(f=>f.factId===item.factId&&f.projectId===snapshot.folder);if(!source)continue;const row=node('li');row.setAttribute('data-briefing-fact',item.factId);briefingSource(source,row,'briefing-result-');paragraph(source.createdAt?item.text.replace(source.createdAt,localDate(source.createdAt)):source.dueDate?item.text.replace(source.dueDate,due(source.dueDate)):item.text,row);items.append(row)}box.append(items);
         const evidence=briefingDetail('Происхождение и квитанция','briefing-evidence-'+last.runId,box);
         evidence.append(button('Открыть Run брифинга','briefing-run-'+last.runId,()=>briefingRun(snapshot.folder,last.runId)));
+        paragraph('Снимок: '+new Date(last.asOf).toISOString()+' · сформирован: '+new Date(last.generatedAt).toISOString(),evidence);
         paragraph('Квитанция: '+last.receiptId+'\nSHA-256 фактов: '+last.digest+'\nSHA-256 ответа AI: '+last.answerSHA,evidence);
         paragraph('Выбранные AI ссылки в исходном порядке: '+list(last.factIds).join(', '),evidence);
         paragraph('Физические файлы не читались и не создавались. Успех сохранён в локальном журнале Core.',evidence);
@@ -346,7 +350,7 @@
       if(recipient?.kind==='codex-subscription')paragraph('Codex получит проекцию из памяти через виртуальный callback files_read/source.txt. Это не чтение реального файла и не файловое разрешение.',box);
       if(b.projection){const preview=briefingDetail('Какие записи будут переданы ('+list(b.sources).length+')','briefing-preview-'+snapshot.folder,box);
         paragraph('Не включено в ограниченную выборку: задач '+b.projection.omitted.tasks+', поручений '+b.projection.omitted.runs+'. Максимум 12 записей каждого типа. Брифинг не охватывает весь проект.',preview);
-        for(const f of list(b.sources)){const row=node('div',undefined,'stage3-home-row');briefingSource(f,row,'briefing-source-');paragraph(f.kind==='task'?'Статус: '+f.status+' · приоритет: '+f.priority+' · срок: '+(f.dueDate??'не задан'):'Статус: '+f.status,row);preview.append(row)}
+        for(const f of list(b.sources)){const row=node('div',undefined,'stage3-home-row');briefingSource(f,row,'briefing-source-');paragraph(f.kind==='task'?'Статус: '+f.status+' · приоритет: '+f.priority+' · срок: '+due(f.dueDate):'Статус: '+f.status,row);preview.append(row)}
         const raw=briefingDetail('Точная передаваемая проекция (время фиксируется при запуске)','briefing-json-'+snapshot.folder,preview);paragraph(JSON.stringify(b.projection,null,2),raw);
       }
       const status=paragraph(working?(b.busy?.status??'Подготовка запроса…'):(b.reason||b.lastAttempt?.reason||'Запуск только по вашей команде. Затем — отдельное согласие на точный состав.'),box);status.setAttribute('role','status');status.setAttribute('aria-live','polite');
@@ -396,9 +400,16 @@
       const order=saved.preferences.order, visible=order.filter(widget=>!saved.preferences.hidden.includes(widget)),at=visible.indexOf(id),other=visible[at+delta];
       if(!other)return;const from=order.indexOf(id),to=order.indexOf(other);[order[from],order[to]]=[order[to],order[from]];persist();draw();focus((delta<0?'move-up-':'move-down-')+id);
     }
+    let summaryProject=null;
+    function showSummary(project){summaryProject=project;showHome();mount.scrollTop=0;}
     function home() {
-      const title=keyed(node('h1','Главная'),'home-title');title.tabIndex=-1;host.append(title);
+      const summary=summaryProject&&summaryProject===snapshot?.folder;
+      const title=keyed(node('h1',summary?'Сводка · '+(snapshot.projectName||summaryProject):'Главная'),'home-title');title.tabIndex=-1;host.append(title);
       const status=node('p',coreLabel()+' · '+aiLabel(),'stage3-home-status');status.setAttribute('role','status');host.append(status);
+      if(summary){
+        const box=node('section',undefined,'stage3-home-widget');box.setAttribute('data-widget','briefing');
+        box.append(node('h2','AI-брифинг'));briefingBody(box);host.append(box);
+      }
       if(!available())coreDiagnostic(host);
       const bar=node('div',undefined,'stage3-home-actions');bar.append(button(saved.wizard.started&&!saved.wizard.completed?'Продолжить настройку':'Настроить VardoAI','open-wizard',openWizard));retry(bar);host.append(bar);
       if(!snapshot?.folder){paragraph('Следующий шаг: создайте проект или подключите AI. История и результаты появятся после реальных действий.');setup('Выбрать проект…','choose-project','projects');setup('Подключить AI…','empty-ai','provider');}
@@ -422,7 +433,7 @@
       for(const id of saved.preferences.order.filter(id=>saved.preferences.hidden.includes(id)))layout.append(button('Показать: '+WIDGETS[id],'show-'+id,()=>{saved.preferences.hidden=saved.preferences.hidden.filter(item=>item!==id);layoutOpen=true;persist();draw();focus('hide-'+id);}));
       host.append(layout);
       const grid=node('div',undefined,'stage3-home-grid');
-      for(const id of saved.preferences.order.filter(id=>!saved.preferences.hidden.includes(id))){
+      for(const id of saved.preferences.order.filter(id=>!(summary&&id==='briefing')&&!saved.preferences.hidden.includes(id))){
         const box=node('section',undefined,'stage3-home-widget');box.setAttribute('data-widget',id);
         const header=node('div',undefined,'stage3-home-widget-heading');header.append(node('h2',WIDGETS[id]));
         const controls=node('div',undefined,'stage3-home-widget-controls');
@@ -468,7 +479,7 @@
     function showHome() {if(dead)return;view='home';notice='';draw();focus('home-title');}
     function destroy() {dead=true;++generation;quickText='';snapshot=null;host.remove();}
     draw();
-    return {render,refresh,openWizard,resumeWizard,showHome,destroy};
+    return {render,refresh,openWizard,resumeWizard,showHome,showSummary,destroy};
   }
   const api={create};if(typeof module!=='undefined')module.exports=api;
   root.vardoStage3Home=api;

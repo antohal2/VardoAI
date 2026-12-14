@@ -51,7 +51,8 @@
           const id=c.connectionId,card=el('article');group.append(card);const key=a=>a+'-'+id;
           card.setAttribute('data-ai-connection-id',id);card.setAttribute('data-ai-project-id',v.projectId);
           const r=checks.get(id),checking=pending?.operation==='probe'&&pending.connectionId===id;
-          card.append(el('h4',caption(c)),el('p',[c.model,c.origin,id].join(' · ')));
+          card.append(el('h4',caption(c)),el('p',[c.model,c.origin].join(' · ')));
+          const info=el('details');info.append(el('summary','Подробности проверки и измерения'),el('p','Подключение: '+id));
           const active=id===v.activeConnectionId,byDefault=id===v.defaultId;
           card.append(el('p',[active&&'Текущий диалог',byDefault&&'По умолчанию',reserve?.connectionId===id&&'Резерв'].filter(Boolean).join(' · ')||'Сохранённый профиль'));
           const observed=s.aiStatus?.projectId===s.folder&&s.aiStatus.connectionId===id&&s.aiStatus.origin===c.origin&&s.aiStatus.model===c.model?s.aiStatus:null;
@@ -69,8 +70,8 @@
             const when=el('p','Ответ получен: '+new Date(o.completedAt).toLocaleString('ru-RU'));when.setAttribute('data-ai-completed-at',String(o.completedAt));observation.append(when,el('p','Модель: '+o.model));
             const details=el('details'),summary=el('summary','Сопоставить с поручением'),identity=JSON.stringify([v.projectId,id,o.runId]);details.setAttribute('data-ai-observation-details',identity);details.open=expanded.has(identity);summary.setAttribute('data-connection-key',key('observation-'+o.runId));details.append(summary,el('p','Run: '+o.runId),el('p','Подключение: '+id));if(o.callbackId)details.append(el('p','Последний callback: '+o.callbackId));observation.append(details);
           }else observation.append(el('p','Нет завершённого измерения в этом запуске приложения.'));
-          observation.append(el('p',kind==='lmstudio'?'Граница: отправка последнего POST без инструментов → полное чтение тела ответа HTTP. Локальные монотонные часы приложения.':'Граница Codex: начало ожидания после отправки последнего результата инструмента и регистрации доставки → чтение turn_complete. Локальные монотонные часы приложения; не весь подписочный turn.'));
-          observation.append(el('p','Только память этого запуска: очищается при выходе. Показан последний успешный результат, не текущая доступность. Ошибки его не обновляют. Очередь приложения, согласия, чтение/запись файлов и паузы инструментов не входят. Сеть и работа протокола входят; ожидание у провайдера отдельно не известно. Это не точное время инференса или процессора модели.'));
+          observation.append(info);info.append(el('p',kind==='lmstudio'?'Граница: отправка последнего POST без инструментов → полное чтение тела ответа HTTP. Локальные монотонные часы приложения.':'Граница Codex: начало ожидания после отправки последнего результата инструмента и регистрации доставки → чтение turn_complete. Локальные монотонные часы приложения; не весь подписочный turn.'));
+          info.append(el('p','Только память этого запуска: очищается при выходе. Показан последний успешный результат, не текущая доступность. Ошибки его не обновляют. Очередь приложения, согласия, чтение/запись файлов и паузы инструментов не входят. Сеть и работа протокола входят; ожидание у провайдера отдельно не известно. Это не точное время инференса или процессора модели.'));
           const label=el('label','Название профиля '),input=el('input');input.type='text';input.maxLength=80;input.value=names.get(id)??c.name;input.setAttribute('data-connection-key',key('name'));input.oninput=()=>{if(current())names.set(id,input.value);};label.append(input);card.append(label);
           card.append(button('Сохранить название',key('rename'),()=>act('rename',c,{name:input.value}),!actionable),button(kind==='lmstudio'?'Проверить каталог':'Проверить подписочную сессию',key('probe'),()=>act('probe',c),!actionable));
           if(!byDefault)card.append(button(kind==='lmstudio'?'Предпочитать локально для новых диалогов…':'Назначить для новых диалогов…',key('default'),()=>act('default',c),!actionable||(v.localOnly&&kind==='codex-subscription')));

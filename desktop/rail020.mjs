@@ -17,25 +17,57 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
   const title=field('Имя проекта',folder?name(folder):''),description=field('Описание',meta?.description||''),target=el('p');
   let chosen=folder;const preview=()=>{target.textContent=chosen||base+'/'+title.value.trim().normalize('NFC')};title.oninput=preview;preview();box.append(target);
   if(!folder)box.append(button('Выбрать папку…',async()=>{chosen=await api.project023({action:'pick'})||chosen;preview()}),button('Стандартная папка',()=>{chosen='';preview()}));
-  const model=field('Модель новых чатов','','select');model.add(new Option(folder?'Не менять':'По умолчанию',folder?'':'default'));
-  for(const c of data.connections)model.add(new Option(c.provider+' · '+c.model,c.id));if(!folder)model.add(new Option('Выбрать позже',''));
+  const model=field('Модель новых чатов','','select'),note=el('small'),add=el('details'),choices=el('div');
+  const label=c=>(c.provider==='codex'||c.origin==='codex:subscription'?'Codex':'LM Studio')+' · '+c.model;
+  let currentId='';
+  const openChat=button('Новый чат с выбранной моделью',()=>submit(true));
+  const syncOpen=()=>{openChat.disabled=!(model.value||currentId)||model.selectedOptions[0]?.disabled};
+  model.onchange=syncOpen;
+  async function populate(preferred){
+   const {connections,current,inherited,defaultId}=await api.project023({action:'options',folder});
+   const common=connections.find(c=>c.id===defaultId);
+   const actual=current&&connections.find(c=>c.model===current.model&&current.origin===(c.provider==='codex'?'codex:subscription':'http://127.0.0.1:1234'));
+   model.replaceChildren();
+   if(folder)model.add(new Option(current?label(current)+(inherited?' · из общих при настройке':' · проект')+(actual?.disabled?' · отключено':''):'Не выбрана',''));
+   if(common&&!common.disabled)model.add(new Option('Из общих · '+label(common),'default'));
+   for(const c of connections)model.add(Object.assign(new Option(label(c)+(c.disabled?' · отключено':''),c.id),{disabled:!!c.disabled}));
+   if(!folder)model.add(new Option('Выбрать позже',''));
+   if(preferred&&connections.some(x=>x.id===preferred&&!x.disabled))model.value=preferred;
+   currentId=actual&&!actual.disabled?actual.id:'';syncOpen();
+   note.textContent='Выбор фиксируется только для новых чатов. История и черновики останутся у прежней модели.'+(connections.some(c=>c.disabled)?' Проверьте доступ проекта, приватность и общий каталог в Настройках → Расширения.':'');
+  }
+  await populate();add.append(el('summary','Подключить модель…'),el('p','Embedding и rerank не поддерживают чат. У неизвестных моделей совместимость не подтверждена.'));
+  for(const provider of ['lm','codex'])add.append(button('Проверить '+(provider==='lm'?'LM Studio':'Codex'),async()=>{
+   choices.textContent='Проверка…';
+   try{
+    const names=await api.personal({action:'models',provider});if(!names.length)throw Error('Нет моделей для чата');
+    const list=el('select');list.setAttribute('aria-label','Доступные модели');for(const name of names)list.add(new Option(name,name));
+    choices.replaceChildren(list,button('Добавить',async()=>{
+     try{await populate(await api.personal({action:'connect',provider,model:list.value}));add.open=false}catch(e){choices.textContent=e.message}
+    }));
+   }catch(e){choices.textContent=e.message}
+  }));
+  add.append(choices,button('Настройки → Модели',settings),button('Обновить список',()=>populate(model.value)));box.append(note,add);
   const section=el('details'),instructions=field('Инструкции для ИИ',meta?.instructions||'','textarea');section.append(el('summary','Инструкции для ИИ'),instructions.parentElement);box.append(section);
   if(folder){
    const tools=el('details');tools.append(el('summary','Общий каталог · доступ проекта'));box.append(tools);
    for(const item of await api.catalog023({scope:folder})){
     const b=button(item.name+(item.global?(item.enabled?' · включено':' · отключено'):' · отключено везде'),async()=>{
      await api.catalog023({scope:folder,id:item.id,enabled:!item.enabled});
-     const next=(await api.catalog023({scope:folder})).find(x=>x.id===item.id);item.enabled=next?.enabled;b.textContent=item.name+(item.enabled?' · включено':' · отключено');
+     const next=(await api.catalog023({scope:folder})).find(x=>x.id===item.id);item.enabled=next?.enabled;if(item.kind==='model')await populate(model.value);b.textContent=item.name+(item.enabled?' · включено':' · отключено');
     },'line');b.disabled=!item.global;tools.append(b);
    }
    tools.append(el('small','Изменения доступа применяются сразу.'));
   }
-  const error=el('p');error.role='alert';const save=button(folder?'Сохранить':'Создать',async()=>{
+  const error=el('p');error.role='alert';async function submit(open){
+   if(save.disabled)return;
    save.disabled=true;
-   try{const id=await api.project023({action:folder?'edit':'create',name:title.value,description:description.value,instructions:instructions.value,folder:chosen,connection:model.value});
-    if(id){box.close();enter('project',id)}
+   try{await flushDraft();const id=await api.project023({action:open?'editOpen':folder?'edit':'create',name:title.value,description:description.value,instructions:instructions.value,folder:chosen,connection:open?model.value||currentId:model.value});
+    if(id){if(open)await legacy('chat',{projectId:id.folder,dialogId:id.dialogId});else enter('project',id);box.close()}
    }catch(e){error.textContent=e.message.split('Error: ').pop()}finally{save.disabled=false}
-  },'primary');box.append(error,button('Отмена',()=>box.close()),save);box.showModal();title.focus();
+  }
+  const save=button(folder?'Сохранить':'Создать',()=>submit(false),'primary');box.append(error,button('Отмена',()=>box.close()),save);
+  if(folder)box.append(openChat);box.showModal();title.focus();
  }
  const {screen,key}=root.hasAttribute('data-project-dialog')?{screen:'chat',key:root.dataset.projectDialog||'legacy'}:nav.current;
 
@@ -124,12 +156,13 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
  foot.append(mark,el('strong','Профиль'),button('⚙',settings));foot.lastChild.setAttribute('aria-label','Настройки');side.append(foot);
  const fold=button('',()=>root.classList.toggle('folded'));fold.append(icon('M3 4H21V20H3Z M9 4V20'));fold.setAttribute('aria-label','Боковая панель');bar.prepend(fold);
  if(screen==='search'){
-  bar.append(button('К чату',resume));const q=el('input'),results=el('div');q.type='search';q.placeholder='Чаты, проекты, разделы';stream.append(q,results);
+  bar.append(button('К чату',resume));const q=el('input'),results=el('div');q.type='search';q.placeholder='Названия чатов, проектов и разделов';stream.append(q,el('small','Названия чатов, проектов, разделов и текст личных сообщений'),results);
   function filter(){
    const match=t=>t.toLocaleLowerCase().includes(q.value.toLocaleLowerCase());results.replaceChildren();
-   for(const x of items)if(match(x.title)||x.messages?.some(m=>match(m.content)))results.append(row(x));
+   for(const x of items)if(match(x.title)||x.kind==='personal'&&x.messages?.some(m=>match(m.content)))results.append(row(x));
    for(const p of data.projects)if(match(name(p.folder)))results.append(button(name(p.folder),()=>enter('project',p.folder),'line'));
    if(!location.hash)for(const x of window.vardoStage3Shell.searchIndex({}).filter(x=>match(x.label)))results.append(button(x.label,()=>legacy(x.target.route),'line'));
+   if(!results.childElementCount)results.append(el('p','Ничего не найдено'));
   }
   q.oninput=filter;filter();q.focus();
  }
@@ -148,13 +181,22 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
  root.querySelector('.activity')?.remove();
  const count=requests.length+active.length+Number(data.busy);
  if(!root.hasAttribute('data-project-dialog')&&count&&screen!=='overview')bar.after(button('〽   В работе: '+(active.length+Number(data.busy))+'   ·   Ждут решения: '+requests.length+'     Обзор ›',()=>enter('overview'),'activity'));
+ if(screen==='history'){
+  bar.append(button('Обзор',()=>enter('overview')),button('К чату',resume));stream.append(el('h1','История запусков'));
+  const recent=new Map([...requests,...active,...history].map(x=>[x.runId,x]));
+  if(!recent.size)stream.append(el('p','Запусков пока нет'));
+  for(const x of recent.values()){
+   const b=button('',()=>legacy('runs',{projectId:x.folder,runId:x.runId}),'line');
+   b.append(el('span',x.title||'Поручение'),el('small',[name(x.folder),x.status,x.created&&new Date(x.created).toLocaleString('ru')].filter(Boolean).join(' · '),'muted'));stream.append(b);
+  }
+ }
  if(screen==='overview'){
   bar.append(el('strong','Обзор'),button('Вернуться',resume));
   const hour=new Date().getHours();
   stream.append(el('h1',hour<6?'Доброй ночи':hour<12?'Доброе утро':hour<18?'Добрый день':'Добрый вечер','overview'));
   const summary=el('div',new Date().toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'}),'summary021 muted');
   stream.append(summary);
-  const commands=el('div',null,'line');commands.append(button('Задачи',()=>legacy('tasks')),button('История запусков',()=>legacy('runs')),button('Автоматизация',()=>legacy('automation')));
+  const commands=el('div',null,'line');commands.append(button('Задачи',()=>legacy('tasks')),button('История запусков',()=>enter('history')),button('Автоматизация',()=>legacy('automation')));
   if(data.busy)stream.append(el('p','Личный чат · ожидается ответ'));
   if(!count&&!schedules.length&&!history.length)stream.append(el('p','Поручений пока нет. Начните с нового чата.'));
   const seen=new Set();

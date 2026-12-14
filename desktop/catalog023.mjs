@@ -2,11 +2,33 @@ import {open} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {basename} from 'node:path';
 import {randomUUID} from 'node:crypto';
-import {MCPClient} from '../core/mcp-client.mjs';
+import {MCPClient,MCP_LIMITS} from '../core/mcp-client.mjs';
 import {requireAdmission} from './stage4-admission.cjs';
 import {isDeepStrictEqual} from 'node:util';
 const schema={type:'object',properties:{text:{type:'string'}},required:['text'],additionalProperties:false};
 const valid=(s,max)=>typeof s==='string'&&s.trim()&&s.length<=max&&!s.includes('\0');
+const toolName=name=>typeof name==='string'&&/^[a-zA-Z0-9_.-]{1,80}$/.test(name);
+function endpoint(url){
+ const match=typeof url==='string'&&/^http:\/\/127\.0\.0\.1:([1-9]\d{0,4})\/mcp$/.exec(url);
+ if(!match||+match[1]<1024||+match[1]>65535)throw Error('Разрешён только локальный MCP без авторизации на порту 1024–65535');
+}
+// Discovery and dispatch must agree on every page, including duplicate names.
+async function compatible(client,guard){
+ const seen=new Set(),cursors=new Set(),names=[];let cursor;
+ for(let page=0;page<MCP_LIMITS.pages;page++){
+  guard();const {tools,nextCursor}=await client.request('tools/list',cursor?{cursor}:{},{guard});guard();
+  if(!Array.isArray(tools))throw Error('Некорректный список MCP');
+  for(const tool of tools){
+   if(typeof tool?.name!=='string'||seen.has(tool.name)||seen.size>=MCP_LIMITS.tools)throw Error('Некорректный список MCP');
+   seen.add(tool.name);
+   if(toolName(tool.name)&&tool.execution?.taskSupport!=='required'&&tool.outputSchema===undefined&&isDeepStrictEqual(tool.inputSchema,schema))names.push(tool.name);
+  }
+  if(nextCursor===undefined)return names;
+  if(!valid(nextCursor,4096)||cursors.has(nextCursor))throw Error('Некорректная страница MCP');
+  cursor=nextCursor;cursors.add(cursor);
+ }
+ throw Error('Слишком много страниц MCP');
+}
 // No directory traversal, YAML evaluator, executable resources or path retained.
 async function readSkill(file){
  if(basename(file)!=='SKILL.md')throw Error('Выберите SKILL.md');
@@ -31,6 +53,7 @@ async function readSkill(file){
  }finally{await handle.close()}
 }
 // Empty scope denotes a personal chat, never a project path. null is an administrative switch.
+import {chatModel} from './chat-model.cjs';
 export function catalog({store,personal,textModule,installer,transport,revoke=()=>{}}){
  const {db}=store,versions=new Map();
  const key=(scope,id)=>JSON.stringify([scope,id]);
@@ -47,10 +70,11 @@ export function catalog({store,personal,textModule,installer,transport,revoke=()
  function allowed(scope,id,fallback){return Boolean(db.prepare('SELECT enabled FROM access023 WHERE scope=? AND id=?').get(scope??'*',id)?.enabled??fallback)}
  function list(scope){
   if(scope!=='')store.requireProject(scope);
-  return items().map(({id,kind,name})=>({id,kind,name,global:allowed(null,id,true),enabled:allowed(scope,id,kind==='model')}));
+  return items().map(({id,kind,name,value})=>({id,kind,name:kind==='mcp'?`${name} · MCP :${new URL(value).port}`:name,global:allowed(null,id,true),enabled:allowed(scope,id,kind==='model')}));
  }
  function check(scope,id){const x=list(scope).find(x=>x.id===id);if(!x?.global||!x.enabled)throw Error('Недоступно: проверьте каталог и разрешения');return x}
  function model(scope,route){
+  if(!chatModel(route.model))throw Error('Модель недоступна для чата');
   const c=connections().find(c=>c.model===route.model&&(c.provider==='codex'?route.origin==='codex:subscription':route.origin==='http://127.0.0.1:1234'));
   if(c&&(!allowed(null,c.id,true)||!allowed(scope,c.id,true)))throw Error('Недоступно: проверьте каталог и разрешения');
  }
@@ -72,8 +96,35 @@ export function catalog({store,personal,textModule,installer,transport,revoke=()
  }
  function install(kind,name,value){
   if(!valid(name,80)||!valid(value,8000)||!['skill','mcp'].includes(kind))throw Error('Проверьте название и содержимое');
-  if(kind==='mcp'&&(!/^[a-zA-Z0-9_.-]+$/.test(name)||!/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}\/mcp$/.test(value)||Number(new URL(value).port)<1024))throw Error('Разрешён только локальный MCP без авторизации на порту 1024–65535');
+  if(kind==='mcp'){endpoint(value);if(!toolName(name))throw Error('Проверьте инструмент MCP')}
   const id=randomUUID();db.prepare('INSERT INTO catalog023 VALUES(?,?,?,?)').run(id,kind,name,value);return id;
+ }
+ let pending,scanning=false;
+ function forgetMcp(){pending=null}
+ function canScan(){
+  requireAdmission(store);
+  if(db.prepare("SELECT 1 FROM tool_policies WHERE project IS NULL AND tool IN ('*','mcp_call') AND decision='deny'").get())throw Error('Запрещено политикой');
+ }
+ async function discover(url,approve,current){
+  if(scanning)throw Error('Поиск уже выполняется');
+  forgetMcp();endpoint(url);canScan();scanning=true;
+  const ticket=pending={token:randomUUID(),url,current};
+  const guard=()=>{canScan();if(ticket!==pending||!current())throw Error('Повторите поиск MCP')};
+  try{
+   if(!await approve(url))throw Error('Поиск отменён');guard();
+   const client=new MCPClient({transport:'http',url,protocolVersion:'2025-11-25'},{guard});
+   let names;
+   try{await client.start();names=await compatible(client,guard)}finally{await client.close()}
+   guard();ticket.names=names;ticket.until=Date.now()+60000;
+   return {token:ticket.token,names:[...names]};
+  }catch(e){forgetMcp();throw e}finally{scanning=false}
+ }
+ function chooseMcp(token,name){
+  canScan();const t=pending;
+  if(!t?.names||token!==t.token||!t.current()||Date.now()>=t.until||!t.names.includes(name))throw Error('Повторите поиск MCP');
+  forgetMcp();
+  if(db.prepare("SELECT 1 FROM catalog023 WHERE kind='mcp' AND name=? AND value=?").get(name,t.url))throw Error('Инструмент уже есть в каталоге');
+  return install('mcp',name,t.url);
  }
  function register({id,revision}){
   db.prepare('INSERT OR IGNORE INTO managed023 VALUES(?)').run(id);
@@ -115,8 +166,8 @@ export function catalog({store,personal,textModule,installer,transport,revoke=()
   if(kind==='mcp'){
    const client=new MCPClient({transport:'http',url:value,protocolVersion:'2025-11-25'},{guard});
    try{
-    await client.start();const {tools}=await client.request('tools/list',{},{guard});
-    const matches=tools.filter(x=>x.name===name);if(matches.length!==1||!isDeepStrictEqual(matches[0].inputSchema,schema))throw Error('Требуется инструмент с единственным строковым аргументом text');
+    await client.start();const names=await compatible(client,guard);guard();
+    if(!names.includes(name))throw Error('Требуется инструмент с единственным строковым аргументом text');
     const reply=await client.request('tools/call',{name,arguments:{text}},{guard});
     if(reply.isError||!reply.content.every(x=>x.type==='text'&&valid(x.text,12000)))throw Error('Нет текстового ответа');
     result=reply.content.map(x=>x.text).join('\n');
@@ -125,5 +176,5 @@ export function catalog({store,personal,textModule,installer,transport,revoke=()
   guard();if(!valid(result,12000))throw Error('Нет результата');db.prepare("UPDATE calls023 SET outcome='completed' WHERE id=?").run(runId);return result;
  }
  function disablePackage(name){for(const x of items())if(x.kind==='sdk'&&x.name===name)set(null,x.id,false)}
- return {readSkill,packageAllowed,textAllowed,textLease,list,set,check,model,install,remove,call,register,disablePackage};
+ return {discover,chooseMcp,forgetMcp,readSkill,packageAllowed,textAllowed,textLease,list,set,check,model,install,remove,call,register,disablePackage};
 }

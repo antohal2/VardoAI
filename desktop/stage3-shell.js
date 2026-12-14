@@ -173,6 +173,8 @@
     if(root.Stage4Shell&&root.Stage4Shell.scope(snapshot)!==root.Stage4Shell.scope(fresh))clearHistoryScope();snapshot=fresh;
     if(context?.returnTo?.view==='wizard'){returnWizard=true;openSettings(CONTROLS[target.route]||target.focus);return;}
     setRoute(target,{focus:true,remember:context?.remember!==false});
+    if(target.route==='home'&&context?.summary&&target.projectId===fresh.folder){home.render(fresh);home.showSummary(target.projectId)}
+    if(target.route==='chat'&&$('dialogHistory').value==='project'){$('dialogHistory').value='dialog';await refresh()}
     if(target.route==='chat'&&target.dialogId&&fresh.dialogState?.activeDialogId!==target.dialogId){await api.dialogSelect(fresh.folder,target.dialogId);await refresh();}
     if(target.route==='tasks'){tasksUI.render(fresh);if(target.taskId&&!tasksUI.select(target.taskId))throw Error('Завершите редактирование текущей задачи перед переходом к другой.');}
     if(target.route==='runs'){

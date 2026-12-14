@@ -65,17 +65,21 @@ async function draw(tab){
   dispose=()=>clearTimeout(timer);
   async function show(action='state'){
    clearTimeout(timer);
-   if(['check','fetch','install'].includes(action))box.replaceChildren(el('p','Выполняется…'),button('Отменить',()=>show('cancel')));
+   if(['check','fetch','install','manual'].includes(action))box.replaceChildren(el('p','Выполняется…'),button('Отменить',()=>show('cancel')));
    const s=await request('updates',action);if(rev!==revision)return;
    box.replaceChildren(el('h2','Обновления · '+s.version),el('p','Последняя проверка: '+(s.last?new Date(s.last).toLocaleString('ru'):'ещё не было')));
+   if(s.restriction)box.append(el('p',s.restriction));
    if(s.available)box.append(el('strong','VardoAI '+s.available),el('p',s.notes));
    box.append(el('p',s.message));
    if(s.busy){box.append(button('Отменить',()=>show('cancel')));timer=setTimeout(()=>show().catch(failure),900);return}
    for(const [key,text] of [['auto','Автопроверка'],['download','Автозагрузка'],['preview','Предварительные версии']]){
+    if(key==='download'&&s.restriction)continue;
     const b=button(text+(s[key]?' ✓':' —'),()=>show(key));b.setAttribute('aria-pressed',String(s[key]));box.append(b);
    }
    box.append(button('Проверить обновления…',()=>show('check')));
-   if(s.available)box.append(button(s.ready?'Установить и перезапустить':'Загрузить',()=>show(s.ready?'install':'fetch'),'primary'),button('Позже',()=>show('later')));
+   box.append(button('Открыть GitHub Releases ↗',()=>show('releases')));
+   if(s.available&&s.restriction)box.append(button('Скачать DMG и показать в Finder',()=>show('manual'),'primary'));
+   if(s.available&&!s.restriction)box.append(button(s.ready?'Установить и перезапустить':'Загрузить',()=>show(s.ready?'install':'fetch'),'primary'),button('Позже',()=>show('later')));
   }
   await show();if(rev!==revision)return;
   for(const [label,key,options] of [['При запуске','start',[['new','Новый чат'],['last','Последний диалог'],['overview','Обзор']]],['Оформление','theme',[['system','Системное'],['light','Светлое'],['dark','Тёмное']]]]){
@@ -84,12 +88,12 @@ async function draw(tab){
  }
  if(tab==='Расширения'){
   const list=await request('catalog');if(rev!==revision)return;
-  stream.append(el('h2','Общий каталог'),el('p','Переключатели: всё приложение / личный чат. Для проектов — в меню проекта. Проверка вызова: «+» → «Инструменты».'));
+  stream.append(el('h2','Общий каталог'),el('p','Каталог — доступность в приложении. Личный — отдельное разрешение в личном чате. Для проектов — в меню проекта. Проверка вызова: «+» → «Инструменты».'));
   const limits={sdk:'Только один инструмент чтения с аргументом text, без capabilities. Доверенный код с правами пользователя, без OS sandbox.',mcp:'Только HTTP 127.0.0.1, порт 1024–65535, путь /mcp. Без авторизации и секретов. Один аргумент text, ответ — текст.'};
   for(const item of list){
    const row=el('div',null,'line');row.append(el('strong',item.name));
    const apply=async payload=>{await request('catalog',payload);await draw(tab)};
-   for(const [scope,label,active] of [[null,'Везде',item.global],['','Личный',item.enabled]]){
+   for(const [scope,label,active] of [[null,'Каталог',item.global],['','Личный',item.enabled]]){
     const b=button(label+(active?' ✓':' —'),()=>apply({scope,id:item.id,enabled:!active}));b.disabled=scope!==null&&!item.global;b.setAttribute('aria-pressed',String(active));row.append(b);
    }
    if(['skill','mcp','sdk'].includes(item.kind))row.append(button('Удалить',()=>apply({id:item.id})));
@@ -97,14 +101,32 @@ async function draw(tab){
   }
   stream.append(button('Импортировать SKILL.md…',async()=>{await request('importSkill023');await draw(tab)}),el('p','UTF-8, до 8000 символов. Только текст, заголовок name и description необязателен. Проверьте, что нет секретов. После импорта включите навык и выберите «+» → «Инструменты» → «Добавить в черновик».'));
   stream.append(el('p',limits.sdk),button('Установить текстовый модуль…',async()=>{await request('installCatalog');await draw(tab)}));
-  for(const [kind,label,hint] of [['skill','Навык','Текст инструкции без скриптов'],['mcp','MCP',limits.mcp]]){
-   const form=el('details'),name=el('input'),content=el('textarea');name.placeholder=kind==='skill'?'Название':'Имя инструмента';content.placeholder=hint;
-   form.append(el('summary','Добавить · '+label),el('p',hint),name,content,button('Добавить',async()=>{await request('catalog',{kind,name:name.value,content:content.value});await draw(tab)}));stream.append(form);
-  }
+  const skill=el('details'),name=el('input'),content=el('textarea');name.placeholder='Название';content.placeholder='Текст инструкции без скриптов';
+  skill.append(el('summary','Добавить · Навык'),el('p',content.placeholder),name,content,button('Добавить',async()=>{await request('catalog',{kind:'skill',name:name.value,content:content.value});await draw(tab)}));
+  const form=el('details'),address=el('input'),results=el('div');let attempt=0;
+  address.placeholder='http://127.0.0.1:порт/mcp';address.setAttribute('aria-label','Адрес локального MCP');address.autocomplete='off';
+  results.setAttribute('aria-live','polite');address.oninput=()=>{attempt++;results.replaceChildren()};
+  const find=button('Найти инструменты',async()=>{
+   const run=++attempt;find.disabled=true;results.replaceChildren(el('p','Запрашиваю список…'));
+   try{
+    const {names,token}=await request('discoverMcp',address.value);
+    if(run!==attempt||rev!==revision)return;
+    if(!names.length){results.replaceChildren(el('p','Нет совместимых инструментов. Проверьте схему text.'));return}
+    const add=button('Добавить в каталог',async()=>{
+     if(run!==attempt||rev!==revision||!choice.value)return;
+     await request('chooseMcp',{token,name:choice.value});if(rev===revision)await draw(tab);
+    });add.disabled=true;
+    const choice=select('Инструмент MCP',[['','Выберите инструмент'],...names.map(n=>[n,n])],'',value=>{add.disabled=!value});
+    results.replaceChildren(el('p','Добавление не запускает инструмент. Включите доступ отдельно для личного чата или проекта.'),choice,add);
+    results.scrollIntoView({block:'nearest'});choice.focus();
+   }catch(error){if(run===attempt&&rev===revision)results.replaceChildren(el('p',error.message.includes('отменён')?'Поиск отменён':'Не удалось получить список. Проверьте адрес, права и доступность сервера.'))}
+   finally{find.disabled=false}
+  });
+  form.append(el('summary','Добавить · MCP'),el('p',limits.mcp+' Поиск запрашивает только список инструментов.'),address,find,results);stream.append(skill,form);
  }
  if(tab==='Модели'){
   const {connections,defaultId}=await request('connections');if(rev!==revision)return;
-  stream.append(el('p','Личные подключения доступны без проекта.'));
+  stream.append(el('p','Личные подключения доступны без проекта. Embedding и rerank не подходят для чата и скрыты. Для неизвестных моделей совместимость не подтверждена.'));
   for(const provider of ['lm','codex']){
    const row=el('div',null,'line');row.append(el('strong',provider==='lm'?'LM Studio':'Codex · подписка'));
    if(provider==='codex'){
