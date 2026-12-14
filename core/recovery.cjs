@@ -33,7 +33,7 @@ function analyze(row,events){
   }
   requireThat(run&&bound(m,run)&&uuid(m.invocationId));
   if(m.kind==='ToolInvocation'){
-   requireThat(!invocations.has(m.invocationId)&&Object.hasOwn(argsShapes,m.tool)&&conforms(m.args,argsShapes[m.tool]));
+   requireThat(!invocations.has(m.invocationId)&&Object.hasOwn(argsShapes,m.tool)&&conforms(m.args,['files_search_text','files_search_paths'].includes(m.tool)&&Object.hasOwn(m.args,'path')?{...argsShapes[m.tool],path:relative}:argsShapes[m.tool]));
    invocations.set(m.invocationId,{invocation:m,last:null,dispatched:false});
   }else{
    const action=invocations.get(m.invocationId);

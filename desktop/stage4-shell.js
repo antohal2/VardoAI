@@ -2,7 +2,7 @@
 (function(root){
  'use strict';
  const routes=Object.freeze({files:'Stage4Docs',docs:'Stage4Docs',automation:'Stage4Automation',schedules:'Stage4Automation',provider:'Stage4Connections',modules:'Stage4Extensions',mcp:'Stage4Extensions',skills:'Stage4Extensions',memory:'Stage4Memory',knowledge:'Stage4Knowledge',security:'Stage4ShellSecurity',privacy:'Stage4Privacy',secrets:'Stage4Secrets',improve:'Stage4Improve',recovery:'Stage4Recovery'});
- const methods={Stage4Docs:['stage4Docs'],Stage4Automation:['automationStatus','automationHistory','automationConfigure','eventStatus','eventHistory','eventConfigure'],Stage4Connections:['connectionsHub'],Stage4Memory:['memoryHub'],Stage4Knowledge:['knowledge'],Stage4ShellSecurity:['securityPause'],Stage4Improve:['improve']};
+ const methods={Stage4Docs:['stage4Docs','cancel'],Stage4Automation:['automationStatus','automationHistory','automationConfigure','eventStatus','eventHistory','eventConfigure'],Stage4Connections:['connectionsHub'],Stage4Memory:['memoryHub'],Stage4Knowledge:['knowledge'],Stage4ShellSecurity:['securityPause'],Stage4Improve:['improve']};
  const legacy={files:'filesPath',docs:'filesPath',automation:'schedulePanel',schedules:'schedulePanel',provider:'localModel',modules:'installPanel',mcp:'mcpPanel',skills:'skillsPanel',memory:'memoryPanel',knowledge:'sourceFile',security:'autonomy',privacy:'sourceFile',secrets:'mcpPanel'};
  const list=x=>Array.isArray(x)?x:[];
  function scope(s){const e=s?.artifactEpochs??s?.epochs;return JSON.stringify([s?.folder,e?.contextEpoch,e?.capabilityEpoch,s?.dialogState?.activeDialogId,s?.core?.available!==false,list(s?.project?.roots).map(r=>[r.folder,r.enabled,r.dev,r.ino]),list(s?.project?.sources).map(r=>[r.id,r.enabled,r.root,r.file])]);}
