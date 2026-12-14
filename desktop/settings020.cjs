@@ -101,7 +101,7 @@ exports.install=({store,globalCatalog,updates,installCatalog,main,panel,bind,sto
   if(quitting()||!win||e.sender!==win.webContents||!e.senderFrame||e.senderFrame!==win.webContents.mainFrame||e.senderFrame.url!==page||args.length!==2)throw Error('INVALID_SETTINGS_SENDER');
   const [action,value]=args;
   if(action==='read'&&value===null)return read();
-  if(action==='updates'&&['state','check','fetch','install','cancel','later','auto','preview','download'].includes(value)){
+  if(action==='updates'&&['releases','state','check','fetch','install','cancel','later','auto','preview','download'].includes(value)){
    if(value==='install'){
     const answer=await require('electron').dialog.showMessageBox(win,{message:'Установить обновление и перезапустить VardoAI?',buttons:['Отмена','Установить'],defaultId:0,cancelId:0});
     if(answer.response!==1||!accepts(e))return updates.request('state');

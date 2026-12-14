@@ -133,7 +133,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   });
   main=win(false);panel=win(true);main.once('ready-to-show',()=>show(main));
   notifyPreferences=require('./settings020.cjs').install({store,globalCatalog,
-   updates:(await import('./update023.mjs')).updates({app,updater:require('electron').autoUpdater,db:store.db,idle:async()=>{
+   updates:(await import('./update023.mjs')).updates({app,openExternal:url=>require('electron').shell.openExternal(url),updater:require('electron').autoUpdater,db:store.db,idle:async()=>{
     const free=()=>!quitting&&!catalogCalls&&!scheduler.busy()&&!personal.state().busy&&!moduleInstalling&&!composerReturn.hasNative();
     if(!free())return false;
     for(const w of [main,panel])if(w.isDestroyed()||!await w.webContents.executeJavaScript('window.idleForUpdate023?.()'))return false;

@@ -68,14 +68,17 @@ async function draw(tab){
    if(['check','fetch','install'].includes(action))box.replaceChildren(el('p','Выполняется…'),button('Отменить',()=>show('cancel')));
    const s=await request('updates',action);if(rev!==revision)return;
    box.replaceChildren(el('h2','Обновления · '+s.version),el('p','Последняя проверка: '+(s.last?new Date(s.last).toLocaleString('ru'):'ещё не было')));
+   if(s.restriction)box.append(el('p',s.restriction));
    if(s.available)box.append(el('strong','VardoAI '+s.available),el('p',s.notes));
    box.append(el('p',s.message));
    if(s.busy){box.append(button('Отменить',()=>show('cancel')));timer=setTimeout(()=>show().catch(failure),900);return}
    for(const [key,text] of [['auto','Автопроверка'],['download','Автозагрузка'],['preview','Предварительные версии']]){
+    if(key==='download'&&s.restriction)continue;
     const b=button(text+(s[key]?' ✓':' —'),()=>show(key));b.setAttribute('aria-pressed',String(s[key]));box.append(b);
    }
    box.append(button('Проверить обновления…',()=>show('check')));
-   if(s.available)box.append(button(s.ready?'Установить и перезапустить':'Загрузить',()=>show(s.ready?'install':'fetch'),'primary'),button('Позже',()=>show('later')));
+   box.append(button('Открыть GitHub Releases ↗',()=>show('releases')));
+   if(s.available&&!s.restriction)box.append(button(s.ready?'Установить и перезапустить':'Загрузить',()=>show(s.ready?'install':'fetch'),'primary'),button('Позже',()=>show('later')));
   }
   await show();if(rev!==revision)return;
   for(const [label,key,options] of [['При запуске','start',[['new','Новый чат'],['last','Последний диалог'],['overview','Обзор']]],['Оформление','theme',[['system','Системное'],['light','Светлое'],['dark','Тёмное']]]]){
