@@ -137,3 +137,9 @@ body.stage3-shell:has(#surface020[data-project-dialog]):has(#mainCard[data-shell
 #surface020 .stream .line{min-width:0}
 body.stage3-shell #project021 button:first-child{min-width:2.4rem}
 body.stage3-shell #project021 button:last-child{min-width:3rem}
+#control022 details{margin:1rem 0;padding:1rem;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+#control022 summary{font-weight:600;cursor:pointer}
+#control022 label,#control022 .adminRow{display:block;padding:.5rem 0;border-bottom:1px solid var(--line)}
+#control022 :is(input,textarea,select){display:block;width:100%;margin-top:.35rem;background:var(--soft);border:1px solid var(--line);padding:.5rem}
+#control022 pre{white-space:pre-wrap;max-height:14rem;overflow:auto;overflow-wrap:anywhere}
+#surface020.preferences #control022 button{color:var(--focus);border:1px solid var(--line)}

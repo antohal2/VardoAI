@@ -7,7 +7,7 @@ class Hidden extends el.BrowserWindow {
  constructor(o){super({...o,show:false,focusable:false,alwaysOnTop:false,webPreferences:{...o.webPreferences,backgroundThrottling:false}})}
  show(){} focus(){} showInactive(){}
 }
-const overrides={BrowserWindow:Hidden,Tray:class{setToolTip(){}on(){}destroy(){}},globalShortcut:{register:()=>false,isRegistered:()=>false,unregister(){},unregisterAll(){}},dialog:{showErrorBox(a,b){console.error(a,b)},showMessageBox:async()=>({response:global.qaConsent?1:0})},shell:{}};
+const overrides={BrowserWindow:Hidden,Tray:class{setToolTip(){}on(){}destroy(){}},globalShortcut:{register:()=>false,isRegistered:()=>false,unregister(){},unregisterAll(){}},dialog:{showOpenDialog:async()=>global.qaPick?{canceled:false,filePaths:[global.qaPick]}:{canceled:true},showErrorBox(a,b){console.error(a,b)},showMessageBox:async()=>({response:global.qaConsent?1:0})},shell:{}};
 const facade=new Proxy(el,{get:(t,k)=>overrides[k]??t[k]}),load=Module._load;
 Module._load=function(id,...args){return id==='electron'?facade:load.call(this,id,...args)};
 // Closed synthetic LM transport. Never fall through to a local service.

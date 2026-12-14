@@ -1,17 +1,63 @@
 const {BrowserWindow,ipcMain,Menu}=require('electron');
 const path=require('node:path');const {pathToFileURL}=require('node:url');
-exports.install=({store,main,panel,bind,personal,handlers,generation,extra,quick,recoveryOptions,appearance,refresh,quitting})=>{
+const operations={
+ "modules": {
+  "installLocal": 0,
+  "installGitHub": 1,
+  "moduleSettings": 1,
+  "moduleModelActivate": 1,
+  "moduleModelRevoke": 1,
+  "openModuleUI": 1,
+  "disableModuleUI": 1,
+  "disableInstalledModule": 1
+ },
+ "skills": {
+  "skillsImport": 0,
+  "skillsActivate": 1,
+  "skillsRevoke": 1,
+  "skillsRead": 2,
+  "skillsScript": 1,
+  "skillDiagnosticRule": 1
+ },
+ "mcp": {
+  "mcpConnect": 1,
+  "mcpRevoke": 1,
+  "mcpCall": 1,
+  "mcpCredentialImport": 1,
+  "mcpCredentialRevoke": 1,
+  "mcpOAuthAuthorize": 1
+ },
+ "security": {
+  "setMode": 1,
+  "setPolicy": 1,
+  "removePolicy": 1,
+  "addRoot": 0,
+  "addSource": 1,
+  "restoreSource": 1,
+  "revokeSource": 1,
+  "revokeRoot": 1
+ },
+ "terminal": {
+  "terminal": 1
+ }
+};
+exports.managed=key=>Object.values(operations).some(group=>Object.hasOwn(group,key));
+exports.install=({store,main,panel,bind,stop,personal,handlers,generation,extra,quick,recoveryOptions,appearance,refresh,quitting})=>{
  let win,owner,session,recovery;
  const methods={settings:['quickAccessSet','quickAccessCancel','quickAccessConfirm'],resources:['queueLimit'],provider:['connectionsHub'],privacy:['privacy'],secrets:['secrets'],security:['securityPause'],memory:['memoryHub'],improve:['improve'],modules:['extensionsInspect'],skills:['extensionsInspect'],mcp:['extensionsInspect'],terminal:[],journal:[],recovery:['recovery','recoveryRoute']};
  const accepts=e=>!!win&&!quitting()&&e.sender===win.webContents&&e.senderFrame===e.sender.mainFrame&&e.senderFrame?.url===page;
- const invalidate=()=>{session=null;recovery?.invalidate()};
+ const invalidate=()=>{
+  const old=session;session=null;recovery?.invalidate();
+  if(old?.running)try{stop(old.folder,old.running)}catch{/* already settled */}
+ };
  async function snapshot(e,id){
   invalidate();const ticket=session={id,epoch:generation(),token:require('node:crypto').randomUUID()};
   const state=await handlers.get('state')(e);
   if(!accepts(e)||session!==ticket||ticket.epoch!==generation())throw Error('STALE_SETTINGS');
+  ticket.folder=state.folder;
   const s={...state,...extra(state)},result={};
   const fields={security:['securityGate','securitySources','policy','project'],resources:['queue'],terminal:['terminalModule'],settings:['quickAccess'],provider:['connectionsHub','codexStatus'],memory:['project'],secrets:['secrets','mcp']};
-  const keys=['modules','skills','mcp'].includes(id)?['modules','skills','mcp','moduleModel','moduleUI','policy']:fields[id]||[];
+  const keys=['modules','skills','mcp'].includes(id)?['modules','skills','mcp','moduleModel','moduleUI','policy','project']:fields[id]||[];
   for(const key of ['folder','artifactEpochs',...keys])result[key]=s[key];
   result.dialogState={activeDialogId:s.dialogState?.activeDialogId};
   if(id==='journal')result.events=s.runs.map(({status,created})=>({status,created}));
@@ -49,6 +95,19 @@ exports.install=({store,main,panel,bind,personal,handlers,generation,extra,quick
    return snapshot(e,value);
   }
   if(action==='leave'&&value===null){invalidate();return}
+  if(action==='manage'&&session?.folder&&session.epoch===generation()&&value?.token===session.token&&Object.keys(value).sort().join()==='args,key,token'){
+   const ticket=session,{key,args}=value,group=operations[ticket.id];
+   if(typeof key!=='string'||!Array.isArray(args)||!group)throw Error('INVALID_CONTROL');
+   if(key==='stop'&&!args.length&&ticket.running)return stop(ticket.folder,ticket.running);
+   if(!Object.hasOwn(group,key)||group[key]!==args.length||ticket.pending)throw Error('INVALID_CONTROL');
+   const params=ticket.id==='security'?[ticket.folder,...args]:args;
+   ticket.pending=true;ticket.event=e;
+   try{
+    const result=await handlers.get(key)(e,...params);
+    if(!accepts(e)||session!==ticket||ticket.folder!==store.state().folder)throw Error('STALE_SETTINGS');
+    return result;
+   }finally{ticket.pending=false;ticket.running=null;ticket.event=null}
+  }
   if(action==='control'&&session&&session.epoch===generation()&&value?.token===session.token&&Object.keys(value).sort().join()==='args,key,token'&&methods[session.id].includes(value.key)&&Array.isArray(value.args)&&value.args.length===1){
    const {key,args}=value,ticket=session;
    if(key==='recoveryRoute'){
@@ -69,5 +128,5 @@ exports.install=({store,main,panel,bind,personal,handlers,generation,extra,quick
  });
  Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'VardoAI',submenu:[{role:'about'},{label:'Настройки…',accelerator:'CmdOrCtrl+,',click:()=>open(BrowserWindow.getFocusedWindow()===panel?panel:main)},{type:'separator'},{role:'hide'},{role:'quit'}]},
  {role:'editMenu'},{role:'viewMenu'},{label:'Библиотека',submenu:[{label:'Документы',click:()=>navigate('docs')},{label:'Знания',click:()=>navigate('knowledge')}]},{role:'windowMenu'}]));
- return Object.assign(a=>win?.webContents.send('prefs020:appearance',a),{accepts,reconcile(){if(session&&session.epoch!==generation()){invalidate();win?.webContents.send('prefs020:stale')}}});
+ return Object.assign(a=>win?.webContents.send('prefs020:appearance',a),{accepts,track(e,id){if(accepts(e)&&session?.event===e)session.running=id},reconcile(){if(session&&session.epoch!==generation()&&(!session.pending||session.folder!==store.state().folder)){invalidate();win?.webContents.send('prefs020:stale')}}});
 };

@@ -1,4 +1,5 @@
 import {el,select,button,failure} from './surface020.mjs';
+import {manage} from './manage022.mjs';
 import {routes} from './navigation020.mjs';
 const {request,onAppearance}=window.preferences;
 const bar=document.querySelector('.bar'),stream=document.querySelector('.stream');
@@ -8,10 +9,10 @@ function theme(a){const {dataset}=document.documentElement;dataset.theme=a.theme
 onAppearance(theme);
 let revision=0,dispose;
 window.preferences.onStale(()=>{
- ++revision;dispose?.();dispose=null;
+ ++revision;dispose?.();dispose=null;document.querySelector('dialog[data-module-settings]')?.close();
  stream.replaceChildren(el('p','Проект или права изменены. Откройте раздел заново.'),button('К настройкам',()=>draw('Основные')));
 });
-async function detail(tab,id){
+async function detail(tab,id,receipt){
  const seq=++revision;dispose?.();dispose=null;
  let {token,state}=await request('route',id);if(seq!==revision)return;
  const back=button('‹ '+tab,()=>draw(tab));back.id='returnPrefs';
@@ -37,10 +38,17 @@ async function detail(tab,id){
   box.append(el('p','Выполняются: '+state.queue.running),select('Параллельные поручения',Array.from({length:16},(_,i)=>i+1).map(n=>[n,'Лимит: '+n]),state.queue.limit,async n=>{await request('control',{token,key:'queueLimit',args:[Number(n)]});await refresh()}));return;
  }
  if(id==='journal'){box.append(el('p','История запусков · '+state.events.length));for(const e of state.events)box.append(el('p',new Date(e.created).toLocaleString('ru')+' · '+e.status));return}
- if(id==='terminal'){box.append(el('p','Terminal · '+(state.terminalModule?.available?'доступен':'не подключён')),el('p','Команды запускаются только из проекта после проверки прав.'));return}
+ const mount=()=>{
+  manage(box,id,state,(key,...args)=>request('manage',{token,key,args}),result=>seq===revision&&detail(tab,id,result));
+  const out=box.querySelector('#receipt022');if(out&&receipt!==undefined)out.textContent=receipt===false||receipt?.cancelled?'Отменено':receipt?.ok===false?receipt.code:'Состояние обновлено';
+ };
+ if(id==='terminal'&&state.folder){mount();return}
  if(!state.folder&&!['security','recovery'].includes(id)){box.append(el('p','Сначала выберите проект. Настройки личных подключений доступны в разделе «Модели».'));return}
- const view=window.Stage4Shell.create({doc:document,api,getSnapshot:()=>state,refresh,navigate:({route})=>Object.hasOwn(labels,route)?detail(tab,route):note('Откройте объект в проекте.'),openLegacy:()=>note('Изменение прав и установка доступны в управлении проекта.')});
- view.show(box,id,state);box.querySelector('[data-shell-key^="legacy-"]')?.remove();dispose=()=>view.leave();
+ const view=window.Stage4Shell.create({doc:document,api,getSnapshot:()=>state,refresh,navigate:({route})=>Object.hasOwn(labels,route)?detail(tab,route):note('Откройте объект в проекте.'),openLegacy:key=>{
+  const node=document.getElementById(key);if(node){node.closest('details')?.setAttribute('open','');node.scrollIntoView();node.focus();return}
+  return detail(tab,({installPanel:'modules',mcpPanel:'mcp',skillsPanel:'skills',terminalPanel:'terminal',sourceFile:'security',localModel:'provider'})[key]||'security');
+ }});
+ view.show(box,id,state);box.querySelector('[data-shell-key^="legacy-"]')?.remove();dispose=()=>view.leave();mount();if(box.lastChild?.id==='control022')box.prepend(box.lastChild);
 }
 async function draw(tab){
  const rev=++revision;dispose?.();dispose=null;await request('leave');const a=await request('read');if(rev!==revision)return;theme(a);
