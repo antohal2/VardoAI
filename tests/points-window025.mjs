@@ -37,8 +37,16 @@ try{
  await send(box,'FUTURE');await win.locator('#runs .pointOpen025').nth(1).waitFor();
  await box.fill('DRAFT');await win.locator('#runs .pointOpen025').first().click();await text.waitFor();
  assert.match(await text.inputValue(),/42/);assert.doesNotMatch(await text.inputValue(),/foreign|FUTURE|DRAFT/);await shot(win,'checkpoint');
- await dialog.getByText('Закрыть').click();assert.equal(await box.inputValue(),'DRAFT');assert.equal(await app.evaluate(()=>global.posts),2);
+ await text.fill('APPROVED');await dialog.getByText('Применить в этом чате').click();await dialog.waitFor({state:'hidden'});
+ assert.equal(await box.inputValue(),'DRAFT');assert.equal(await app.evaluate(()=>global.posts),2);
+ await send(box,'after');await win.locator('#runs .pointOpen025').nth(2).waitFor();
+ const wire=await app.evaluate(()=>JSON.stringify(global.qaMessages));assert.match(wire,/APPROVED/);assert.doesNotMatch(wire,/FUTURE|foreign|DRAFT|Решили/);
+ const roles=()=>app.evaluate(()=>global.qaMessages.filter(m=>m.role!=='system').map(m=>m.role));
+ assert.deepEqual(await roles(),['user']);await send(box,'second');await win.locator('#runs .pointOpen025').nth(3).waitFor();
+ assert.deepEqual(await roles(),['user','assistant','user']);
+ await win.locator('#project021').getByText('Выжимка',{exact:true}).click();await text.waitFor();assert.equal(await text.inputValue(),'APPROVED');await shot(win,'active');
+ await dialog.getByText('Отключить выжимку').click();await dialog.waitFor({state:'hidden'});
  await win.locator('#project021 button').first().click();await side.getByText('Личный 025',{exact:true}).first().click();
- await win.locator('#surface020 .pointOpen025').first().click();await text.waitFor();assert.match(await text.inputValue(),/Личный 025/);assert.equal(await app.evaluate(()=>global.posts),2);
+ await win.locator('#surface020 .pointOpen025').first().click();await text.waitFor();assert.match(await text.inputValue(),/Личный 025/);assert.equal(await app.evaluate(()=>global.posts),4);
  await dialog.getByText('Закрыть').click();console.log('PASS checkpoint and local preview, draft and prefix, no extra posts');
 }finally{await app.close()}

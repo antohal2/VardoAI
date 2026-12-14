@@ -104,6 +104,10 @@ export async function moveDialog({store,from,to,id,confirm}={}) {
    store.db.prepare('update run_dialog_bindings set connection=?,model=?,origin=? where run=? and dialog=?').run(current.target.id,current.target.model,current.target.origin,r.id,id);
   }
   for(const g of guards)store.db.exec(g.sql);
+  if(one(store,"SELECT 1 FROM sqlite_schema WHERE name='context025'")){
+   store.db.prepare('DELETE FROM context025 WHERE project=? AND dialog=?').run(from,id);
+   store.db.prepare('DELETE FROM points025 WHERE project=? AND dialog=?').run(from,id);
+  }
   store.db.prepare('delete from dialog_selection where project=? and dialog=?').run(from,id);
   store.db.prepare('insert or replace into dialog_selection values(?,?)').run(to,id);
   for(const p of [from,to]){store.bump(p,'contextEpoch');store.bump(p,'capabilityEpoch');}

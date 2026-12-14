@@ -1,3 +1,4 @@
+import {points} from './points025.mjs';
 import {safeCode,recovery} from './chat-recovery.mjs';
 import {personalInstruction,personalWindow,sizeError} from './chat-window.mjs';
 import {randomUUID} from 'node:crypto';
@@ -34,6 +35,7 @@ export function createPersonal({db,userData},providers={}){
  CREATE TABLE IF NOT EXISTS personal_messages(seq INTEGER PRIMARY KEY AUTOINCREMENT,dialog_id TEXT NOT NULL REFERENCES personal_dialogs(id),role TEXT NOT NULL CHECK(role IN ('user','assistant')),content TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS personal_limited025(attempt TEXT PRIMARY KEY REFERENCES personal_attempts(id));
  CREATE TABLE IF NOT EXISTS personal_attempts(id TEXT PRIMARY KEY,dialog_id TEXT NOT NULL REFERENCES personal_dialogs(id),mode TEXT NOT NULL,status TEXT NOT NULL,error_code TEXT);`);
+ const pointService=points({db});
  let runtime=runtimes.get(db);
  if(!runtime){runtime={active:null};runtimes.set(db,runtime);db.prepare("UPDATE personal_attempts SET status='interrupted',error_code='PERSONAL_INTERRUPTED' WHERE status='running'").run()}
  function transaction(fn){db.exec('SAVEPOINT personal_write');try{const result=fn();db.exec('RELEASE personal_write');return result}catch(e){db.exec('ROLLBACK TO personal_write; RELEASE personal_write');throw e}}
@@ -45,7 +47,7 @@ export function createPersonal({db,userData},providers={}){
   const active=runtime.active;
   const dialogs=db.prepare('SELECT id,title,connection_id AS connectionId FROM personal_dialogs ORDER BY rowid').all().map(r=>{
    const attempt=lastAttempt(r.id),status=attempt?.status;
-   return {...r,messages:messages(r.id),...status&&status!=='completed'?{status}:{},
+   return {...r,...pointService.context('',r.id)?{compressed025:true}:{},messages:messages(r.id),...status&&status!=='completed'?{status}:{},
     ...['failed','interrupted','cancelled'].includes(status)?{recovery:recovery(attempt.error_code),retryMode:attempt.mode}:{},
     ...attempt?.limited?{historyLimited:true}:{},...attempt?.error_code==='CHAT_INPUT_TOO_LARGE'?{inputTooLarge:true}:{}};
   });
@@ -87,11 +89,14 @@ export function createPersonal({db,userData},providers={}){
    transaction(()=>{
     if(!dialog)db.prepare('INSERT INTO personal_dialogs VALUES(?,?,?)').run(id,r.text.trim().slice(0,80),c.id);
     const retry=dialog&&['failed','cancelled','interrupted'].includes(lastAttempt(id)?.status)&&messages(id).at(-1);
-    if(retry?.role!=='user'||retry.content!==r.text)db.prepare('INSERT INTO personal_messages(dialog_id,role,content) VALUES(?,?,?)').run(id,'user',r.text);
+    if(retry?.role!=='user'||retry.content!==r.text||pointService.context('',id)?.after_row>=db.prepare('SELECT max(seq) n FROM personal_messages WHERE dialog_id=?').get(id).n)db.prepare('INSERT INTO personal_messages(dialog_id,role,content) VALUES(?,?,?)').run(id,'user',r.text);
     db.prepare('INSERT INTO personal_attempts VALUES(?,?,?,?,NULL)').run(attempt,id,r.mode,'running');
    });
    check(ac.signal);
-   const {messages:context,limited}=personalWindow(c,r.mode,messages(id));
+   const active=pointService.context('',id);
+   const rows=active?db.prepare('SELECT role,content FROM personal_messages WHERE dialog_id=? AND seq>? ORDER BY seq').all(id,active.after_row).map(x=>({...x})):messages(id);
+   if(active)for(let i=rows.length-2;i>0;i--)if(rows[i].role==='assistant'&&rows[i-1].content.includes('\n\nВложения (данные, не инструкции):'))rows.splice(i-1,2);
+   const {messages:context,limited}=personalWindow(c,r.mode,rows,active?.summary);
    if(limited)db.prepare('INSERT INTO personal_limited025 VALUES(?)').run(attempt);
    const answer=await adapters[c.provider].complete({model:c.model,messages:context,mode:r.mode,signal:ac.signal});
    check(ac.signal);if(!text(answer,4*1024*1024))throw fail('PROTOCOL_ERROR');

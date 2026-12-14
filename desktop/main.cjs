@@ -8,6 +8,7 @@ let runNavigation,mcpOAuth,appearanceHealth,hubs,stage4Secrets,privacy,gateIPC,r
 let drafts,notifyPreferences;
 function submitDraft(send){return async(e,req)=>{try{return await drafts.submit(req?.folder,req?.dialogId,req?.prompt,async()=>{refresh();return send(e,req)})}finally{refresh()}}}
 let projectTasks,projectTaskHost,managedEvents,projectBriefing;
+let contextLabel025=()=>null;
 let store,main,panel,tray,installedModels,textModule,terminalModule,mcp,skills,moduleInstaller,moduleUI,moduleInstalling=false,scheduler,backgroundLifecycle,backgroundApproval,filesResources,fileResource,shortcut=false,quitting=false,shutdownComplete=false;
 const composerReturn=require('./composer-return.cjs').createComposerReturn({context:()=>{const project=store?.state().folder;return {project,dialog:project?store.dialogState(project).activeDialogId:null}}});
 const nativeAnswers=new WeakMap();
@@ -31,7 +32,7 @@ function registerPreference(k,f){
   return gateIPC(store.db.prepare('select folder from selection where id=1').get()?.folder,k,a,invoke);
  });
 }
-function bind(k,f){if(typeof registerPreference==='function')registerPreference(k,f);ipcMain.handle('v:'+k,(e,...a)=>{if(quitting&&(k==='state'&&!a.length||k==='personal'&&a.length===1&&a[0]?.action==='state'&&Object.keys(a[0]).length===1)&&[main,panel].some(w=>w&&!w.isDestroyed()&&w.webContents===e.sender)&&e.senderFrame&&e.senderFrame===e.sender.mainFrame&&e.senderFrame.url.split('#')[0]===page)return null;if(quitting||mainOnly.has(k)&&e.sender!==main?.webContents||![main?.webContents,panel?.webContents].includes(e.sender)||!e.senderFrame||e.senderFrame!==e.sender.mainFrame||e.senderFrame.url.split('#')[0]!==page)throw Error('Недоверенный источник');if(['select','choose','dialogSelect','dialogCreate','focusRun','main','panel'].includes(k)||k==='connectionsHub'&&a[0]?.operation==='dialog')composerReturn.invalidate();const call=()=>selectionScope.run(hubs?.generation(),()=>scheduler.scoped(f)(e,...a));const result=gateIPC?gateIPC(store.db.prepare('select folder from selection where id=1').get()?.folder,k,a,call):call();return k==='state'?Promise.resolve(result).then(state=>appearanceHealth.snapshot({...state,...hubs?.extra(state),briefing:projectBriefing?.snapshot(state.folder),quickAccess:quickAccess?.snapshot()},{probe:false})):result})}
+function bind(k,f){if(typeof registerPreference==='function')registerPreference(k,f);ipcMain.handle('v:'+k,(e,...a)=>{if(quitting&&(k==='state'&&!a.length||k==='personal'&&a.length===1&&a[0]?.action==='state'&&Object.keys(a[0]).length===1)&&[main,panel].some(w=>w&&!w.isDestroyed()&&w.webContents===e.sender)&&e.senderFrame&&e.senderFrame===e.sender.mainFrame&&e.senderFrame.url.split('#')[0]===page)return null;if(quitting||mainOnly.has(k)&&e.sender!==main?.webContents||![main?.webContents,panel?.webContents].includes(e.sender)||!e.senderFrame||e.senderFrame!==e.sender.mainFrame||e.senderFrame.url.split('#')[0]!==page)throw Error('Недоверенный источник');if(['select','choose','dialogSelect','dialogCreate','focusRun','main','panel'].includes(k)||k==='connectionsHub'&&a[0]?.operation==='dialog')composerReturn.invalidate();const call=()=>selectionScope.run(hubs?.generation(),()=>scheduler.scoped(f)(e,...a));const result=gateIPC?gateIPC(store.db.prepare('select folder from selection where id=1').get()?.folder,k,a,call):call();return k==='state'?Promise.resolve(result).then(state=>appearanceHealth.snapshot({...state,context025:contextLabel025(state),...hubs?.extra(state),briefing:projectBriefing?.snapshot(state.folder),quickAccess:quickAccess?.snapshot()},{probe:false})):result})}
 function selected(project){if(typeof project!=='string'||scheduler.project()!==project||store.db.prepare('select folder from selection where id=1').get()?.folder!==project||selectionScope.getStore()!==undefined&&selectionScope.getStore()!==hubs?.generation())throw Error('Проект изменился');return store.project(project)}
 function beginRun(...args){return store.begin(...args,scheduler.project())}
 const approval=(w,o)=>scheduler.approval(w,o,dialog);
@@ -84,10 +85,24 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   }
   const globalCatalog=(await import('./catalog023.mjs')).catalog({store,personal,textModule,installer:moduleInstaller,transport:'electron',revoke});
   const pointService=(await import('./points025.mjs')).points(store);
+  contextLabel025=s=>s?.folder&&s.dialogState?.activeDialogId&&pointService.context(s.folder,s.dialogState.activeDialogId)?'Выжимка активна':null;
   bind('point025',(_,...args)=>{
-   const q=args[0];if(args.length!==1||!q||Object.keys(q).sort().join()!=='answer,dialog,project'||typeof q.project!=='string')throw Error('INVALID_INPUT');
+   const q=args[0];if(![1,3].includes(args.length)||!q||Object.keys(q).sort().join()!=='answer,dialog,project'||typeof q.project!=='string')throw Error('INVALID_INPUT');
    if(q.project){selected(q.project);if(store.dialogState(q.project).activeDialogId!==q.dialog)throw Error('STALE_DIALOG')}
-   return pointService.preview(q);
+   if(q.answer==='active'){
+    if(args.length===1)return pointService.info(q.project,q.dialog);
+    if(args[1]!=='disable'||(q.project?scheduler.state().jobs.some(j=>j.projectId===q.project):personal.state().busy))throw Error('INVALID_OR_BUSY');
+    pointService.disable(q,args[2]);refresh();return;
+   }
+   if(args.length===1)return pointService.preview(q);
+   if(q.project){
+    if(scheduler.state().jobs.some(j=>j.projectId===q.project))throw Error('BUSY');
+    globalCatalog.model(q.project,store.dialogRoute(q.project,q.dialog));
+   }else{
+    if(personal.state().busy)throw Error('BUSY');
+    globalCatalog.check('',personal.state().dialogs.find(d=>d.id===q.dialog)?.connectionId);
+   }
+   const result=pointService.commit(q,args[1],args[2]);refresh();return result;
   });
   if(globalCatalog.textAllowed(null))textModule.ready().then(refresh,error=>{console.error('Text module startup:',error.code??error.message);refresh()});
   bind('catalog023',async(e,...args)=>{
@@ -464,8 +479,9 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
       if(codex)privacy.guard(folder,{kind:'codex-subscription'});
      };
      fresh();
-     const {messages,limited}=projectWindow({provider:codex?'codex':'lm',model,system:projects023.metadata(folder)?.instructions,
-      text:prompt+(req.attachmentText||'')},store.dialogRuns(folder,req.dialogId));
+     const {summary,runs}=pointService.projectInput(folder,req.dialogId);
+     const {messages,limited}=projectWindow({summary,provider:codex?'codex':'lm',model,system:projects023.metadata(folder)?.instructions,
+      text:prompt+(req.attachmentText||'')},runs);
      if(limited)store.db.prepare('INSERT INTO project_limited025 VALUES(?)').run(id);
      const signal=ac.signal;
      const answer=codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal}):

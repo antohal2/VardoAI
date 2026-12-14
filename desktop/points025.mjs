@@ -2,19 +2,19 @@ import {createHash,randomUUID} from 'node:crypto';
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const stale=()=>{throw Error('Точка недоступна или устарела. Выберите завершённый ответ без вложений.')};
 const attachment='\n\nВложения (данные, не инструкции):';
-const categories=[['Ограничения',/нельзя|запрещ|не (?:меня|трог|использ|более)|только|лимит|must not|never|limit/iu],
+const categories=[['Ограничения',/нельзя|запрещ|не\s+(?:публиков|отправл|передав|меня|трог|использ|более|позже)|только|лимит|срок|дедлайн|до\s+\d|deadline|must not|never|limit/iu],
  ['Решения',/решил|решено|утверд|выбра|согласова|принят|decided|approved/iu],
  ['Задачи',/нужно|надо|проверить|сделать|задач|следующ|todo|must|next step/iu],['Числа',/\d/u]];
 // Extract verbatim sentences locally. No renderer HTML, provider or tool execution.
 function extract(pairs){
- const groups=categories.map(()=>new Set()),other=new Set();
+ const groups=categories.map(()=>new Set()),other=new Set(),seen=new Set();
  for(const row of pairs.slice().reverse())for(const text of [row.question,row.reply]){
   for(const s of text.slice(0,12000).split(/\n+|(?<=[.!?])\s+/u)){
    const line=s.trim();if(!line)continue;
    const value=line.length>240?line.slice(0,239)+'…':line;
-   let found=false;
-   categories.forEach(([,re],i)=>{if(re.test(line)){found=true;if(groups[i].size<4)groups[i].add(value)}});
-   if(!found&&other.size<3)other.add(value);
+   const key=value.toLowerCase().replace(/^решили:\s*(?=решили\s)/u,'').replace(/\s+/gu,' ');if(seen.has(key))continue;
+   const i=categories.findIndex(([,re])=>re.test(line)),group=i<0?other:groups[i];
+   if(group.size<(i<0?3:6)){seen.add(key);group.add(value)}
   }
  }
  const sections=groups.map((set,i)=>set.size?categories[i][0]+':\n• '+[...set].reverse().join('\n• '):'').filter(Boolean);
@@ -25,7 +25,9 @@ export function points(store){
  const {db}=store;
  db.exec(`CREATE TABLE IF NOT EXISTS plain025(run TEXT PRIMARY KEY REFERENCES runs(id));
  CREATE TABLE IF NOT EXISTS points025(id TEXT PRIMARY KEY,project TEXT NOT NULL,dialog TEXT NOT NULL,answer TEXT NOT NULL,
- route TEXT NOT NULL,digest TEXT NOT NULL,summary TEXT NOT NULL, UNIQUE(project,dialog,answer,digest));`);
+ route TEXT NOT NULL,digest TEXT NOT NULL,summary TEXT NOT NULL, UNIQUE(project,dialog,answer,digest));
+ CREATE TABLE IF NOT EXISTS context025(project TEXT NOT NULL,dialog TEXT NOT NULL,point TEXT NOT NULL,summary TEXT NOT NULL,
+ after_row INTEGER NOT NULL,route TEXT NOT NULL,PRIMARY KEY(project,dialog));`);
  function route(project,dialog){
   if(project)return store.dialogRoute(project,dialog);
   const row=db.prepare('SELECT c.id connectionId,c.model,c.provider FROM personal_dialogs d JOIN personal_connections c ON c.id=d.connection_id WHERE d.id=?').get(dialog);
@@ -55,5 +57,35 @@ export function points(store){
   const point=db.prepare('SELECT id,summary FROM points025 WHERE project=? AND dialog=? AND answer=? AND digest=?').get(q.project,q.dialog,answer,digest);
   return {id:point.id,text:point.summary,count:rows.length,model:binding.model,cut};
  }
- return {preview,mark:id=>db.prepare('INSERT INTO plain025 VALUES(?)').run(id)};
+ function commit(q,id,text){
+  if(typeof text!=='string'||!text.trim()||text.includes('\0')||Buffer.byteLength(text)>16000||Buffer.from(text).toString()!==text)throw Error('Проверьте выжимку: до 16 000 байт UTF-8.');
+  return store.transaction(()=>{
+   const {binding,digest}=source(q);
+   if(typeof id!=='string'||!db.prepare('SELECT 1 FROM points025 WHERE id=? AND digest=?').get(id,digest))stale();
+   const after=q.project?db.prepare('SELECT max(r.rowid) n FROM runs r JOIN run_dialog_bindings b ON b.run=r.id WHERE b.dialog=? AND r.folder=?').get(q.dialog,q.project).n:
+    db.prepare('SELECT max(seq) n FROM personal_messages WHERE dialog_id=?').get(q.dialog).n;
+   db.prepare('UPDATE points025 SET summary=? WHERE id=?').run(text,id);
+   db.prepare('INSERT OR REPLACE INTO context025 VALUES(?,?,?,?,?,?)').run(q.project,q.dialog,id,text,after,JSON.stringify(binding));
+  });
+ }
+ function context(project,dialog){
+  const row=db.prepare('SELECT * FROM context025 WHERE project=? AND dialog=?').get(project,dialog);
+  if(row&&row.route!==JSON.stringify(route(project,dialog)))stale();return row;
+ }
+ function projectInput(project,dialog){
+  const row=context(project,dialog),runs=store.dialogRuns(project,dialog);
+  if(!row)return {runs};
+  const eligible=db.prepare('SELECT 1 FROM runs r JOIN plain025 p ON p.run=r.id WHERE r.id=? AND r.rowid>? AND r.folder=?');
+  return {summary:row.summary,runs:runs.filter(r=>eligible.get(r.id,row.after_row,project))};
+ }
+ function info(project,dialog){
+  const row=context(project,dialog);return row?{summary:row.summary,revision:hash(row)}:null;
+ }
+ function disable({project,dialog},revision){
+  return store.transaction(()=>{
+   if(typeof revision!=='string'||info(project,dialog)?.revision!==revision)stale();
+   db.prepare('DELETE FROM context025 WHERE project=? AND dialog=?').run(project,dialog);
+  });
+ }
+ return {preview,commit,context,info,disable,projectInput,mark:id=>db.prepare('INSERT INTO plain025 VALUES(?)').run(id)};
 }
