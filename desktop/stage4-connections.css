@@ -1,0 +1,8 @@
+/* Use the shell's host-selected light/dark palette and native focus model. */
+.stage4-connections{background:var(--bg);color:var(--ink);padding:clamp(12px,2vw,24px);min-width:0;line-height:1.5;overflow-wrap:anywhere}
+.stage4-connections section{margin-block:1.2rem}.stage4-connections article{background:var(--surface);border:1px solid var(--prompt-line);border-radius:10px;padding:1rem;margin-block:.6rem}
+.stage4-connections h2,.stage4-connections h3,.stage4-connections h4{margin:.4em 0;color:var(--ink)}.stage4-connections p{color:var(--muted);margin:.5em 0}.stage4-connections button,.stage4-connections input{font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--prompt-line);max-width:100%;min-height:36px;padding:5px 10px;border-radius:6px;white-space:normal}
+.stage4-connections button{margin:4px 6px 4px 0}.stage4-connections label{display:block}.stage4-connections input{box-sizing:border-box}.stage4-connections :is(button,input):focus-visible{outline:2px solid var(--focus);outline-offset:3px}.stage4-connections [role=status]{color:var(--ink)}
+@media(forced-colors:active){.stage4-connections :focus-visible{outline-color:Highlight}}
+.stage4-connections summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+@media(max-width:760px){body.stage3-shell #mainCard[data-shell-view="provider"]{min-width:0}}

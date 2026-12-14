@@ -1,0 +1,9 @@
+.stage4-privacy {display:grid;gap:12px;min-width:0;overflow-wrap:anywhere}
+.stage4-privacy :is(h2,h3,p,ol) {margin:0}
+.stage4-privacy div {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stage4-privacy div:has(h3) {display:grid;padding:12px;border:1px solid currentColor;border-radius:8px}
+.stage4-privacy label {display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.stage4-privacy button,.stage4-privacy select {font:inherit;min-height:44px;white-space:normal}
+.stage4-privacy :is(input,button,select):focus-visible {outline:3px solid var(--accent,currentColor);outline-offset:3px}
+.stage4-privacy ol {padding-inline-start:24px;max-height:22rem;overflow:auto}
+.stage4-privacy [role=status] {min-height:1.5em}

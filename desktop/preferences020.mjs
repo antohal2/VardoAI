@@ -1,0 +1,96 @@
+import {el,select,button,failure} from './surface020.mjs';
+import {icon} from './rail020.mjs';
+import {manage} from './manage022.mjs';
+import {routes} from './navigation020.mjs';
+const {request,onAppearance}=window.preferences;
+const bar=document.querySelector('.bar'),stream=document.querySelector('.stream');
+const tabs=['Основные','Модели','Расширения','Приватность','Ещё'];
+const labels={settings:'Быстрый доступ и дополнительные параметры',provider:'Подключения текущего проекта',modules:'Модули',mcp:'MCP',skills:'Навыки',terminal:'Terminal',security:'Безопасность и разрешения',privacy:'Конфиденциальность',secrets:'Секреты',memory:'Память',resources:'Ресурсы',journal:'Журнал',improve:'Саморазвитие',recovery:'Диагностика и восстановление'};
+function theme(a){const {dataset}=document.documentElement;dataset.theme=a.theme;dataset.effectiveTheme=a.effectiveTheme}
+onAppearance(theme);
+let revision=0,dispose;
+window.preferences.onStale(()=>{
+ ++revision;dispose?.();dispose=null;document.querySelector('dialog[data-module-settings]')?.close();
+ stream.replaceChildren(el('p','Проект или права изменены. Откройте раздел заново.'),button('К настройкам',()=>draw('Основные')));
+});
+async function detail(tab,id,receipt){
+ const seq=++revision;dispose?.();dispose=null;
+ let {token,state}=await request('route',id);if(seq!==revision)return;
+ const back=button('‹ '+tab,async()=>{await draw(tab);bar.querySelector('[aria-current]')?.focus()});back.id='returnPrefs';
+ const box=el('section');box.id='detail021';stream.replaceChildren(back,el('h1',labels[id]),box);
+ const api={};for(const key of ['connectionsHub','securityPause','extensionsInspect','privacy','memoryHub','secrets','recoveryRoute','recovery','improve','quickAccessSet','quickAccessCancel','quickAccessConfirm'])api[key]=(...args)=>request('control',{token,key,args});
+ const refresh=async()=>{
+  if(seq!==revision)return;
+  if(id==='resources')return detail(tab,id);
+  try{
+   const fresh=await request('route',id);if(seq!==revision)return;
+   if(fresh.state.folder!==state.folder)throw Error('STALE_SETTINGS');
+   token=fresh.token;state=fresh.state;view.show(inspect,id,state);
+  }catch{if(seq===revision){view.invalidate();note('Контекст изменился. Откройте раздел заново.')}}
+ };
+ const note=text=>{document.querySelector('.issue').textContent=text};
+ if(id==='settings'){
+  const drawer=el('section');drawer.id='settingsDrawer';drawer.append(el('div',null,'drawer-heading'));const target=el('div');target.id='workspace';box.append(drawer,target);
+  const quick=window.vardoQuickAccess.create({document,api,compact:false,openSettings:()=>drawer.querySelector('select').focus()});quick.render(state.quickAccess);
+  const poll=setInterval(async()=>{try{const a=await request('read');if(seq===revision)quick.render(a.quickAccess)}catch{clearInterval(poll)}},800);
+  dispose=()=>{clearInterval(poll);quick.close()};return;
+ }
+ if(id==='resources'){
+  box.append(el('p','Выполняются: '+state.queue.running),select('Параллельные поручения',Array.from({length:16},(_,i)=>i+1).map(n=>[n,'Лимит: '+n]),state.queue.limit,async n=>{await request('control',{token,key:'queueLimit',args:[Number(n)]});await refresh()}));return;
+ }
+ if(id==='journal'){box.append(el('p','История запусков · '+state.events.length));for(const e of state.events)box.append(el('p',new Date(e.created).toLocaleString('ru')+' · '+e.status));return}
+ const mount=()=>{
+  manage(box,id,state,(key,...args)=>request('manage',{token,key,args}),result=>seq===revision&&detail(tab,id,result));
+  const out=box.querySelector('#receipt022');if(out&&receipt!==undefined)out.textContent=receipt===false||receipt?.cancelled?'Отменено':receipt?.ok===false?receipt.code:'Состояние обновлено';
+ };
+ if(id==='terminal'&&state.folder){mount();return}
+ if(!state.folder&&!['security','recovery'].includes(id)){box.append(el('p','Сначала выберите проект. Настройки личных подключений доступны в разделе «Модели».'));return}
+ const view=window.Stage4Shell.create({doc:document,api,getSnapshot:()=>state,refresh,navigate:({route})=>Object.hasOwn(labels,route)?detail(tab,route):note('Откройте объект в проекте.'),openLegacy:key=>{
+  const node=document.getElementById(key);if(node){node.closest('details')?.setAttribute('open','');node.scrollIntoView();node.focus();return}
+  return detail(tab,({installPanel:'modules',mcpPanel:'mcp',skillsPanel:'skills',terminalPanel:'terminal',sourceFile:'security',localModel:'provider'})[key]||'security');
+ }});
+ mount();let inspect=box;
+ if(box.querySelector('#control022')){
+  const disclosure=el('details');inspect=el('div');disclosure.append(el('summary',id==='security'?'Пауза и проверка разрешений':'Проверка расширений и журнал'),inspect);box.append(disclosure);
+ }
+ view.show(inspect,id,state);inspect.querySelector('[data-shell-key^="legacy-"]')?.remove();dispose=()=>view.leave();
+}
+async function draw(tab){
+ const rev=++revision;dispose?.();dispose=null;await request('leave');const a=await request('read');if(rev!==revision)return;theme(a);
+ document.querySelector('.issue').textContent='';bar.replaceChildren();stream.replaceChildren(el('h1',tab));
+ const symbols=['M4 6H20 M4 12H20 M4 18H20 M8 4V8 M16 10V14 M10 16V20','M2 7L12 2L22 7L12 12Z M2 12L12 17L22 12 M2 17L12 22L22 17','M3 4H10A3 3 0 1 1 16 4H20V11A3 3 0 1 1 20 17V21H3Z','M12 2L21 6V12Q21 18 12 22Q3 18 3 12V6Z','M12 2A10 10 0 1 1 11.99 2 M7 12H8 M12 12H13 M17 12H18'];
+ for(const name of tabs){const b=button(name,()=>draw(name));b.prepend(icon(symbols[tabs.indexOf(name)]));if(name===tab)b.setAttribute('aria-current','page');bar.append(b)}
+ if(tab==='Основные'){
+  for(const [label,key,options] of [['При запуске','start',[['new','Новый чат'],['last','Последний диалог'],['overview','Обзор']]],['Оформление','theme',[['system','Системное'],['light','Светлое'],['dark','Тёмное']]]]){
+   const row=el('label',label,'line');row.append(select(label,options,a[key],value=>request(key,value)));stream.append(row);
+  }
+ }
+ if(tab==='Модели'){
+  const {connections,defaultId}=await request('connections');if(rev!==revision)return;
+  stream.append(el('p','Личные подключения доступны без проекта.'));
+  for(const provider of ['lm','codex']){
+   const row=el('div',null,'line');row.append(el('strong',provider==='lm'?'LM Studio':'Codex · подписка'));
+   if(provider==='codex'){
+    const note=el('p','Вход через ChatGPT в системном браузере. Пароли и коды в VardoAI не нужны.');note.role='status';
+    const cancel=button('Отменить',()=>request('cancelLogin'));cancel.hidden=true;
+    const start=button('Войти через ChatGPT',async()=>{
+     start.disabled=true;cancel.hidden=false;note.textContent='Подтвердите вход и завершите его в браузере…';
+     try{note.textContent=await request('signIn')}catch{note.textContent='Не удалось войти. Проверьте доступ к Связке ключей и повторите.'}
+     finally{start.disabled=false;cancel.hidden=true}
+    });row.append(note,start,cancel);
+   }
+   row.append(button('Проверить',async()=>{
+    const models=await request('personal',{action:'models',provider});if(!models.length)throw Error('Нет доступных моделей');
+    const model=select('Модель '+provider,models.map(x=>[x,x]),models[0],()=>{});
+    row.replaceChildren(model,button('Подключить',async()=>{await request('personal',{action:'connect',provider,model:model.value});await draw(tab)},'primary'));
+   }));stream.append(row);
+  }
+  if(connections.length){const row=el('label','По умолчанию','line');row.append(select('По умолчанию',connections.map(x=>[x.id,x.model]),defaultId,connectionId=>request('personal',{action:'default',connectionId})));stream.append(row)}
+ }
+ for(const id of [...routes[tab],...tab==='Расширения'?['terminal']:tab==='Ещё'?['recovery']:[]])stream.append(button(labels[id]+' ›',()=>detail(tab,id),'line'));
+}
+window.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||e.defaultPrevented||document.querySelector('dialog[open]'))return;
+ const back=document.getElementById('returnPrefs');if(back)back.click();else window.close();
+});
+draw('Основные').catch(failure);

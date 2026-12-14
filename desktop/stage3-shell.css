@@ -1,0 +1,70 @@
+/* Product shell only; Quick Access retains the B052–B054 compact layout. */
+:root[data-effective-theme="light"]{color-scheme:light;--bg:#f6f7fa;--surface:#fff;--soft:#f0f1f6;--ink:#252935;--muted:#555e6e;--line:#d3d5df;--accent:#6144ac;--accent-hover:#503194;--focus:#17579b;--header:#ebedf3;--inspector:#eff0f5;--selection:#e4defa;--selection-ink:#51369b;--selected-line:#7154b0;--task-bg:#fff7e6;--task-line:#946520;--task-status:#714908;--error:#9a3647;--prompt-bg:var(--surface);--prompt-line:#858092;--action-bg:#f1ebff;--action-line:#795ba4;--action-ink:#452979}
+:root[data-effective-theme="dark"]{color-scheme:dark;--bg:#14171d;--surface:#20242d;--soft:#292e38;--ink:#e9edf4;--muted:#acb5c5;--line:#424855;--accent:#7150ba;--accent-hover:#7654c0;--focus:#92c9ff;--header:#1b1e26;--inspector:#1b1e26;--selection:#393149;--selection-ink:#e3d6ff;--selected-line:#b99af5;--task-bg:#30291e;--task-line:#be9656;--task-status:#f4cd8a;--error:#ffabb2;--prompt-bg:#272b35;--prompt-line:#8d88a1;--action-bg:#382e4c;--action-line:#b397db;--action-ink:#efe2ff}
+body.stage3-shell #workspace{max-width:none;align-self:stretch;overflow:hidden}
+body.stage3-shell #mainCard{width:0;flex:1;align-self:stretch;padding:20px 24px;gap:14px;overflow:auto;min-width:0}
+#shellHeader{min-height:64px;gap:16px;padding:12px 18px}
+#shellHeader .shell-header-start{display:flex;align-items:center;gap:12px;flex:0 0 calc(16% - 18px);min-width:168px}
+#shellHeader .shell-header-center{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
+#shellHeader>nav{flex:none;gap:8px;align-items:center}
+#shellSidebarToggle{padding:5px 8px;min-width:32px;background:transparent}
+#shellRouteTitle{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+#shellSearchButton{width:min(360px,100%);min-width:120px;margin-left:auto;text-align:left;color:var(--muted);background:var(--bg);font-size:12px}
+#shellCoreStatus{border:0;background:transparent;color:var(--muted);font-size:12px}
+#shellBack{font-size:12px;padding:6px 9px;white-space:nowrap}
+#shellSidebar{flex:0 0 16%;max-width:280px;min-width:172px;overflow:auto;padding:20px 12px;border-right:1px solid var(--line);background:var(--surface)}
+.shell-side-heading{font-size:12px;font-weight:600;padding:0 10px 12px;color:var(--muted)}
+#shellSidebar h2{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.065em;margin:19px 10px 7px}
+#shellSidebar section:first-of-type h2{margin-top:5px}
+#shellSidebar nav{display:grid;gap:3px}
+#shellSidebar button{display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:1px solid transparent;min-height:35px;padding:7px 10px;font-size:12px;font-weight:500;min-width:0}
+#shellSidebar button>span:first-child{width:18px;text-align:center;font-size:15px;flex:none;color:var(--muted)}
+#shellSidebar button[aria-current="page"]{background:var(--selection);color:var(--selection-ink);border-color:transparent}
+#shellSidebar button[aria-current="page"]>span:first-child{color:inherit}
+body.stage3-shell #taskInspector{flex:0 0 27%;width:27%;padding:20px 18px;max-width:none}
+body.stage3-shell #contextBar{padding-bottom:10px;border-bottom:1px solid var(--line)}
+body.stage3-shell #contextBar:has(#shellTaskConnectionSummary:not([hidden])){flex-wrap:wrap;gap:8px 18px}
+#shellTaskConnectionSummary{flex:1 0 100%;min-width:0;margin:0;font-size:12px;color:var(--ink);overflow-wrap:anywhere}
+body.stage3-shell #contextBar label{max-width:230px;font-size:11px}
+body.stage3-shell #contextBar select{padding:5px 8px}
+body.stage3-shell #mainCard[data-shell-view="home"]>#contextBar{display:none}
+#shellConversation{display:flex;flex-direction:column;flex:1;min-height:0;gap:12px;min-width:0}
+#shellHome,#shellTasks,#shellHub{min-width:0;flex:1;overflow:visible}
+#shellTasks>.stage3-tasks{padding:0;background:transparent}
+#shellTasks .stage3-tasks-layout{grid-template-columns:minmax(0,1fr) minmax(250px,32%)}
+#shellTasks .stage3-tasks[data-inspector-visible="false"] .stage3-tasks-layout{grid-template-columns:minmax(0,1fr)}
+#shellHomeMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px}
+#shellHomeMetrics button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;padding:12px 14px;background:var(--surface);border-color:var(--line);border-radius:9px;text-align:left}
+#shellHomeMetrics span{font-size:11px;color:var(--muted)}
+#shellHomeMetrics strong{font-size:20px;font-weight:600;line-height:1;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+@media(max-width:1000px){#shellHomeMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#shellHome>.stage3-home{padding:0;background:transparent}
+#shellNotice{padding:9px 12px;font-size:12px;color:var(--task-status);background:var(--soft);border:1px solid var(--line);border-radius:8px;margin:0;flex:none}
+#shellHub>h1{margin:4px 0 22px}
+.shell-hub-card{padding:18px 20px;margin-bottom:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow-wrap:anywhere}
+.shell-hub-card h2{font-size:15px;margin:0 0 8px}
+.shell-hub-card p{color:var(--muted);font-size:13px;max-width:80ch;margin:0 0 10px}
+.shell-hub-card button{margin:4px 8px 0 0;font-size:12px}
+#createTaskFromMessage{font-size:11px;padding:6px 9px}
+body.stage3-shell .composer-footer{flex-wrap:wrap}
+body.stage3-shell .send-actions{flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+#shellAppearance{padding:8px 0 16px;border-bottom:1px solid var(--line)}
+#shellAppearance h3{margin:8px 0;font-size:14px}
+#shellCoreInfo{font-size:11px;color:var(--muted)}
+#shellDraftTransfer{padding:10px 12px;margin:0 0 10px;background:var(--task-bg);border:1px solid var(--task-line);border-radius:8px}
+#shellDraftTransfer p{font-size:12px;margin:0 0 8px}
+#shellDraftTransfer button{font-size:12px;margin-right:8px}
+#shellPalette{position:fixed;inset:0;z-index:100;background:#0005;display:flex;align-items:flex-start;justify-content:center;padding:clamp(70px,12vh,130px) 20px 20px;backdrop-filter:blur(3px)}
+.shell-palette-box{position:relative;width:min(620px,100%);max-height:min(600px,75vh);display:flex;flex-direction:column;min-height:0;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 20px 70px #0004}
+#shellPaletteTitle{font-size:16px;margin:0 90px 16px 0}
+#shellPaletteClose{position:absolute;right:16px;top:14px;color:var(--muted);font-size:11px;padding:5px 8px}
+#shellSearch{margin:0;font-size:15px;min-height:42px;flex:none}
+#shellSearchCount{font-size:11px;color:var(--muted);margin:10px 0;flex:none}
+#shellSearchResults{min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;gap:3px}
+#shellSearchResults>[role="option"]{padding:10px 12px;border-radius:7px;cursor:pointer;min-width:0;overflow-wrap:anywhere;scroll-margin:3px}
+#shellSearchResults>[role="option"]>strong{display:block;font-size:13px;font-weight:550;white-space:pre-wrap}
+#shellSearchResults>[role="option"]>span{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+#shellSearchResults>[aria-selected="true"]{background:var(--selection);color:var(--selection-ink);box-shadow:inset 3px 0 var(--selected-line)}
+#shellSearchResults>[role="option"]:hover{background:var(--soft)}
+@media(max-width:1100px){#shellHeader{gap:10px;padding:10px 12px}#shellHeader .shell-header-start{min-width:150px;gap:7px}#shellRouteTitle{display:none}#shellSidebar{min-width:156px;padding:16px 8px}#shellHeader>nav{gap:5px}#shellHeader>nav button{font-size:11px;padding:6px 8px}body.stage3-shell #mainCard{padding:16px}body.stage3-shell #taskInspector{padding:16px 12px}}
+@media(max-width:760px){#shellHeader{flex-wrap:wrap}#shellHeader .shell-header-start{flex:1}#shellHeader .shell-header-center{order:3;flex:0 0 100%}#shellSearchButton{width:100%}#shellSidebar{flex-basis:160px;min-width:160px}body.stage3-shell #taskInspector{flex-basis:240px;width:240px}body.stage3-shell #workspace{display:flex;overflow:auto}body.stage3-shell #mainCard{min-width:280px;min-height:0;overflow:auto}body.stage3-shell #shellConversation{min-height:600px}#shellInspectorToggle{max-width:90px}#shellHeader>nav #shellCoreStatus{display:none}}

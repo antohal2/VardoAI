@@ -1,0 +1,34 @@
+import {validateLocalRoute} from './dialogs-store.cjs';
+import codex from './codex-route.cjs';
+export function registerDialogHost({store,bind,selected,refresh,confirm,guardRoute=()=>{},reviewDefault,codexAvailable=()=>false}){
+ bind('localConnection',async(e,...args)=>{
+  if(args.length!==2)throw Error('INVALID_CONNECTION_REQUEST');const [project,request]=args;selected(project);
+  if(request==='codex:subscription'){
+   guardRoute(project,{kind:'codex-subscription'});if(!codexAvailable())throw Error('Подписочный Codex host отсутствует в этой сборке');
+   const answer=await confirm(e,{type:'question',title:'Codex · подписка',message:'Использовать Codex для новых диалогов этого проекта?',detail:project+' · '+codex.model+'\nПоручение и отдельно разрешённый выбранный текст передаются Codex. Подключение не выдаёт права на файлы.',buttons:['Отмена','Подключить Codex'],defaultId:0,cancelId:0});
+   selected(project);if(store.state().folder!==project)throw Error('STALE_PROJECT');if(answer.response!==1)return {cancelled:true};guardRoute(project,{kind:'codex-subscription'});const result=store.addCodexConnection(project);refresh();return result;
+  }
+  const route=validateLocalRoute(request);
+  const answer=await confirm(e,{type:'warning',title:'Локальное соединение · новый диалог',message:'Доверять точной локальной модели и origin?',detail:JSON.stringify({project,...route},null,2)+'\nТолько numeric 127.0.0.1 HTTP. Модель и origin сохраняются неизменно. Настройка по умолчанию относится только к НОВЫМ диалогам; старые Runs не меняются. Это не выдаёт tool-права.',buttons:['Отмена','Сохранить для новых диалогов'],defaultId:0,cancelId:0});
+  selected(project);if(store.state().folder!==project)throw Error('STALE_PROJECT');if(answer.response!==1)return {cancelled:true};const result=store.addLocalConnection(project,route);refresh();return result;
+ });
+ bind('dialogCreate',(_,...args)=>{if(args.length!==1)throw Error('INVALID_DIALOG_REQUEST');selected(args[0]);const row=store.createDialog(args[0]);refresh();return row});
+ bind('dialogSelect',(_,...args)=>{if(args.length!==2)throw Error('INVALID_DIALOG_REQUEST');selected(args[0]);store.selectDialog(...args);refresh();return {ok:true}});
+ bind('dialogDefault',(e,...args)=>{if(args.length!==2)throw Error('INVALID_DIALOG_REQUEST');selected(args[0]);if(reviewDefault)return reviewDefault(e,...args);store.setDialogDefault(...args);refresh();return {ok:true}});
+}
+// Compatibility view for Core v1's project-model check. Only the model/route
+// comes from the immutable Run; roots, sources and permissions remain live.
+export function dialogProjectContext(store,project,runId){
+ if(store.db.prepare('select folder from runs where id=?').get(runId)?.folder!==project)throw Error('RUN_PROJECT_MISMATCH');
+ const route=store.runRoute(runId);return {...store.project(project),connection:{id:route.model,connectionId:route.connectionId,origin:route.origin}};
+}
+export function routeDialogSend({store,project,withRoute,send}){
+ return async(e,req)=>{
+  const folder=project();if(!req||req.folder!==folder||typeof req.dialogId!=='string')throw Error('DIALOG_REQUIRED');
+  if(['origin','connectionId','route','baseURL'].some(k=>Object.hasOwn(req,k)))throw Error('INVALID_ROUTE_AUTHORITY');
+  if(store.dialogState(folder).activeDialogId!==req.dialogId)throw Error('STALE_DIALOG');
+  const route=store.dialogRoute(folder,req.dialogId);if(req.model!==route.model)throw Error('DIALOG_MODEL_MISMATCH');
+  if(codex.isCodex(route))return send(e,req);
+  return withRoute(route,()=>send(e,req));
+ };
+}

@@ -1,0 +1,22 @@
+.stage4-automation { color:var(--ink); min-width:0; overflow-wrap:anywhere; }
+.stage4-automation h1 { margin:0 0 16px; }
+.stage4-automation h2 { font-size:17px; margin:0 0 12px; }
+.stage4-automation p { line-height:1.5; }
+.stage4-automation-card { padding:16px; margin:16px 0; border:1px solid var(--line); border-radius:10px; background:var(--surface); }
+.stage4-automation pre { font:12px/1.6 ui-monospace,Menlo,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+.stage4-automation label { display:block; margin-top:12px; }
+.stage4-automation select { display:block; width:100%; min-height:36px; margin:4px 0 12px; color:var(--ink); background:var(--surface); }
+.stage4-automation button { min-height:36px; margin:4px 8px 4px 0; white-space:normal; }
+.stage4-automation :focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
+.stage4-automation [role=alert] { padding:12px; border:2px solid currentColor; border-radius:6px; }
+@media (max-width:620px) { .stage4-automation-card { padding:12px; } .stage4-automation button { width:100%; } }
+/* B058: constrain only the new event surface, including intrinsic form widths. */
+.managed-events,.managed-events :is(section,article,label,pre,details){min-width:0;max-width:100%;box-sizing:border-box}
+.managed-events pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;overflow:visible}
+.managed-events :is(button,select){min-width:0;max-width:100%;box-sizing:border-box}
+.managed-events button{white-space:normal;overflow-wrap:anywhere}
+.managed-events .managed-event-actions{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.managed-events .managed-event-actions button{margin:0;flex:0 1 auto}
+/* The shared narrow shell otherwise imposes a 280px content minimum beside the sidebar. */
+@media(max-width:760px){body.stage3-shell #mainCard[data-shell-view="automation"]{min-width:0}}
+@media(max-width:620px){.managed-events button{margin-right:0}.managed-events .managed-event-actions button{flex:1 1 100%}}
