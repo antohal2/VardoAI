@@ -362,12 +362,14 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   bind('send',submitDraft(routeDialogSend({store,project:()=>scheduler.project(),withRoute:withLocalLMRoute,send:async(e,req)=>{
    const folder=scheduler.project();
    const refs=folder&&typeof req?.dialogId==='string'?hubs.knowledge.draft(folder,req.dialogId).attachments:[];
-   if(!folder||!req||req.folder!==folder||Object.keys(req).some(k=>!['source','dialogId','file','folder','model','prompt','mode','destination','skillResource','memory','modelFamily','mcpSelection','skillSelection','moduleSelection'].includes(k))||(req.mode!==undefined&&!['result','proposal'].includes(req.mode))||(req.skillResource!==undefined&&req.mode==='proposal')||(req.destination!==undefined&&(typeof req.destination!=='string'||req.destination.length>240))||typeof req.prompt!=='string'||!req.prompt.trim()||req.prompt.length>16000||typeof req.file!=='string'||!req.file&&!refs.length||req.file.length>1024)throw Error('Проверьте проект, файл и модель');
+   if(!folder||!req||req.folder!==folder||Object.keys(req).some(k=>!['source','dialogId','file','folder','model','prompt','mode','destination','skillResource','memory','modelFamily','mcpSelection','skillSelection','moduleSelection'].includes(k))||(req.mode!==undefined&&!['result','proposal'].includes(req.mode))||(req.skillResource!==undefined&&req.mode==='proposal')||(req.destination!==undefined&&(typeof req.destination!=='string'||req.destination.length>240))||typeof req.prompt!=='string'||!req.prompt.trim()||req.prompt.length>16000||typeof req.file!=='string'||req.file.length>1024)throw Error('Проверьте проект, файл и модель');
    require('./stage4-admission.cjs').requireAdmission(store);const project=selected(folder);
    if(refs.length&&(codexRoute.isCodex(store.dialogRoute(folder,req.dialogId))||req.mode==='proposal'||req.modelFamily&&req.modelFamily!=='builtin'||req.memory||req.skillResource||req.destination))throw Error('Знания: выберите локальный LM Studio и режим нового Markdown без дополнительных инструментов');
    const sourceSelection=req.source===undefined?undefined:require('../core/source-selection.cjs').validateSourceSelection(req.source);
    const attached=drafts.read(folder,req.dialogId).source;if(attached&&!require('node:util').isDeepStrictEqual(attached,sourceSelection))throw Error('Привязка черновика изменилась. Уберите вложение или выберите источник заново.');
-   if(!refs.length)resolveSourceSelection(project,req.file,sourceSelection);
+   const chatOnly=!refs.length&&!req.file;
+   if(chatOnly&&(req.mode&&req.mode!=='result'||req.modelFamily&&req.modelFamily!=='builtin'||['source','destination','memory','skillResource','skillSelection','moduleSelection','mcpSelection'].some(k=>Object.hasOwn(req,k))))throw Error('Для этого режима выберите разрешённый источник');
+   if(!refs.length&&!chatOnly)resolveSourceSelection(project,req.file,sourceSelection);
    if(sourceSelection&&(refs.length||req.memory!==undefined))throw Error('Точный источник нельзя подменять памятью или цитатами. Уберите вложение явно.');
    if(req.memory!==undefined&&(req.mode==='proposal'||req.skillResource!==undefined||req.destination!==undefined))throw Error('Memory: result only, no Skills or destination');
    const {file,prompt,model,mode='result',destination}=req,documentRun=['.pdf','.docx','.xlsx'].includes(path.extname(file).toLowerCase());
@@ -384,12 +386,27 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    const mcpSelection=req.modelFamily==='mcp'?validateMCPSelection(req.mcpSelection):null;
    if(mcpSelection){const c=mcp.list(folder).find(c=>c.id===mcpSelection.connectionId);if(c?.state!=='ready'||c.catalogueRevision!==mcpSelection.catalogueRevision||!c.tools.some(t=>t.name===mcpSelection.tool&&t.modelEligible===true))throw Error('UNSUPPORTED_MODEL_TOOL')}
    const focusTicket=composerReturn.begin(BrowserWindow.fromWebContents(e.sender),folder,req.dialogId);
-   const id=store.beginDialogRun(folder,{dialogId:req.dialogId,prompt,model,file}),ac=new AbortController(),liveStatus=require('./live-run-status.cjs').createLiveRunStatus({store,id,signal:ac.signal,refresh});drafts.consume(folder,req.dialogId,prompt);scheduler.activate({id,ac});refresh();
+   const id=store.beginDialogRun(folder,{dialogId:req.dialogId,prompt,model,file}),ac=new AbortController(),liveStatus=require('./live-run-status.cjs').createLiveRunStatus({store,id,signal:ac.signal,refresh});if(!chatOnly)drafts.consume(folder,req.dialogId,prompt);scheduler.activate({id,ac});refresh();
    const measuredRoute=store.runRoute(id),measuredEpochs=store.epochs(folder);
    const execute=async()=>{
    try{
     if(sourceSelection)store.record(id,'source:Selection',JSON.stringify(sourceSelection));
-    await scheduler.start([...(refs.length?[]:[fileResource(sourceSelection?.rootId??folder,file)]),...(codex?[{key:'codex:subscription',mode:'exclusive'}]:[]),...(req.memory!==undefined?[{key:'memory:'+folder,mode:'exclusive'}]:[]),...(mode==='proposal'&&destination?[fileResource(folder,destination,'exclusive')]:[])]);
+    await scheduler.start([...(refs.length||chatOnly?[]:[fileResource(sourceSelection?.rootId??folder,file)]),...(codex?[{key:'codex:subscription',mode:'exclusive'}]:[]),...(req.memory!==undefined?[{key:'memory:'+folder,mode:'exclusive'}]:[]),...(mode==='proposal'&&destination?[fileResource(folder,destination,'exclusive')]:[])]);
+    if(chatOnly){
+     const fresh=()=>{scheduler.fresh();selected(folder);require('./stage4-admission.cjs').requireAdmission(store);
+      if(store.dialogState(folder).activeDialogId!==req.dialogId)throw Error('STALE_DIALOG');
+      if(codex)privacy.guard(folder,{kind:'codex-subscription'});
+     };
+     fresh();
+     const messages=store.dialogRuns(folder,req.dialogId).filter(x=>x.file===''&&x.status==='Завершено'&&x.result).slice(0,8).reverse().flatMap(x=>[{role:'user',content:x.prompt},{role:'assistant',content:x.result}]);
+     messages.push({role:'user',content:prompt});
+     const signal=ac.signal;
+     const answer=codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal}):
+      (await localLM.complete(localLM.connection(model),messages,[],signal,undefined,{authorizeSend:send=>{fresh();return send()}})).content;
+     fresh();if(typeof answer!=='string'||!answer.trim())throw Error('EMPTY_RESPONSE');
+     store.update(id,'Завершено',answer);drafts.consume(folder,req.dialogId,prompt);
+     return {composerReturn:composerReturn.complete(focusTicket)};
+    }
     if(refs.length){const {answerFragments}=await import('./stage4-fragment-run.mjs');const out=await answerFragments({knowledge:hubs.knowledge,store,scheduler,project:folder,dialogId:req.dialogId,model,id,prompt,signal:ac.signal,approve:preview=>stageReview(BrowserWindow.fromWebContents(e.sender),'Источники локального ответа',JSON.stringify(preview,null,2),ac.signal),artifacts:artifactsFor(folder),refs});store.update(id,'Завершено',out.path);return {composerReturn:composerReturn.complete(focusTicket)}}
     async function selectedModelTools(initialEpochs,validateResources){
      let modelTools;
@@ -447,7 +464,11 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      onEvent:liveStatus.onEvent,
      approve:async({name,markdown,text,summary,tool,resource,purpose,actionDigest})=>{if(ac.signal.aborted)return false;store.update(id,'Ожидает подтверждения',name??resource);refresh();const a=await approval(BrowserWindow.fromWebContents(e.sender),{type:'question',title:'Разрешение VardoAI',message:['files_read','files_extract_document'].includes(tool)?'Прочитать файл для AI?':mode==='proposal'?'Создать предложенную редакцию в новом файле?':'Создать файл '+(name??path.basename(resource))+'?',detail:resource+'\n'+(purpose??summary??'')+'\nAction digest: '+actionDigest+'\n\n'+(markdown??text??'Содержимое будет извлечено и передано выбранной модели. Предпросмотр содержимого до разрешения не выполняется.'),buttons:['files_read','files_extract_document'].includes(tool)?['Отклонить','Разрешить один раз','Отмена']:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:['files_read','files_extract_document'].includes(tool)?2:0,signal:ac.signal});const ok=a.response===1&&!ac.signal.aborted;if(!ok&&!ac.signal.aborted&&['files_read','files_extract_document'].includes(tool)&&[0,2].includes(a.response))composerReturn.denied(focusTicket,nativeAnswers.get(a));store.record(id,ok?'approved_once':'denied',JSON.stringify({name,resource,tool,actionDigest}));return ok}
     });const lineageEvent=runEvents(id).find(e=>['context_assembled','proposal_snapshot_read'].includes(e.eventType));const lineage=(lineageEvent?.lineage??[]).map(s=>({sourceId:s.sourceId,rootId:s.root,path:s.path,revision:s.sha256,document:false,readTool:'files_read',completeness:'complete',scope:'bounded UTF-8 snapshot; not a claim of model comprehension'}));artifactsFor(folder).register(id,out,out.document??{lineage,basis:out.proposal?'model proposed edition of immutable snapshots':'model result from verified source snapshots',completeness:'complete'});store.update(id,out.proposal?'Создана предложенная редакция':'Завершено',out.path)
-   }catch(err){liveStatus.failed(err)}
+   }catch(err){
+    if(chatOnly){const message=ac.signal.aborted?'Остановлено':`Нет ответа от ${model}. Проверьте подключение или выберите другую модель для нового чата. Текст сохранён.`;
+     liveStatus.failed(Object.assign(Error(message),{code:ac.signal.aborted?'CANCELLED':'CHAT_FAILED'}));throw Error(message)}
+    liveStatus.failed(err)
+   }
    finally{scheduler.finish();refresh()}
    return {composerReturn:!ac.signal.aborted?composerReturn.complete(focusTicket):null};
    };
