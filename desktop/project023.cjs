@@ -29,13 +29,13 @@ exports.projects=({store,personal,documents,dialog,parent,refresh,guard=()=>{}})
     try{allowed(q.folder,c);return c}catch{return {...c,disabled:true}}
    })};
   }
-  if(keys!=='action,connection,description,folder,instructions,name'||!['create','edit'].includes(q.action)||[q.name,q.folder,q.description,q.instructions,q.connection].some(v=>typeof v!=='string'||v.length>4096||v.includes('\0')))throw Error('Проверьте поля проекта');
+  if(keys!=='action,connection,description,folder,instructions,name'||!['create','edit','editOpen'].includes(q.action)||[q.name,q.folder,q.description,q.instructions,q.connection].some(v=>typeof v!=='string'||v.length>4096||v.includes('\0')))throw Error('Проверьте поля проекта');
   const name=q.name.trim().normalize('NFC');if(!name||name.startsWith('.')||/[\/:\x00-\x1f]/.test(name)||Buffer.byteLength(name)>180)throw Error('Недопустимое имя проекта');
-  const editing=q.action==='edit',chosen=picked.get(e.sender),folder=q.folder||path.join(base,name);
+  const open=q.action==='editOpen',editing=open||q.action==='edit',chosen=picked.get(e.sender),folder=q.folder||path.join(base,name);
   if(editing)store.requireProject(folder);
   else if(q.folder&&chosen?.folder!==folder)throw Error('Выберите папку повторно');
   const resolve=()=>{const p=personal.state();const id=q.connection==='default'?p.defaultId:q.connection;const c=p.connections.find(x=>x.id===id);if(id&&!c)throw Error('Модель недоступна');return c};
-  const model=resolve();
+  const model=resolve();if(open&&!model)throw Error('Выберите доступную модель');
   const check=()=>{
    if(model?.id!==resolve()?.id)throw Error('Модель изменилась');
    if(model)allowed(editing?folder:null,model);
@@ -69,9 +69,9 @@ exports.projects=({store,personal,documents,dialog,parent,refresh,guard=()=>{}})
    const route=store.dialogState(folder).connections.find(c=>c.origin===origin&&c.model===model.model);
    if(route)store.setDialogDefault(folder,route.connectionId);else if(model.provider==='codex')store.addCodexConnection(folder);else store.addLocalConnection(folder,{model:model.model,origin});
    if(q.connection==='default')db.prepare('INSERT OR REPLACE INTO inherited024 VALUES(?,?)').run(folder,store.dialogState(folder).defaultConnectionId);
-   if(!store.dialogState(folder).activeDialogId)store.createDialog(folder);
+   if(open||!store.dialogState(folder).activeDialogId)store.createDialog(folder);
   }
-  picked.delete(e.sender);refresh();return folder;
+  picked.delete(e.sender);refresh();return open?{folder,dialogId:store.dialogState(folder).activeDialogId}:folder;
  }
  return {metadata,request};
 };

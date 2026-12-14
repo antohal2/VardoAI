@@ -97,5 +97,15 @@ try{
   assert.equal(await app.evaluate(()=>global.qaModel),'Qwen');
   assert.notEqual(first,ds.activeDialogId);console.log('wire new Fixture, old Qwen, no transferred context OK');
  }
+ if(!clean){
+  await start();await dialog.locator('input').first().fill('Позже');await dialog.locator('select').first().selectOption({label:'Выбрать позже'});
+  await dialog.getByText('Создать',{exact:true}).click();await dialog.waitFor({state:'detached'});
+  assert.equal((await win.evaluate(()=>window.vardo.state())).dialogState.dialogs.length,0);
+  await ui.getByText('Настройки проекта',{exact:true}).click();const open=dialog.getByText('Новый чат с выбранной моделью');assert(await open.isDisabled());
+  await dialog.locator('select').first().selectOption(second);await open.click();await win.locator('#project021').waitFor();
+  const first=(await win.evaluate(()=>window.vardo.state())).dialogState;assert.equal(first.dialogs.length,1);assert.equal(first.activeDialogId,first.dialogs[0].id);
+  assert.equal(await ui.getAttribute('data-project-dialog'),first.activeDialogId);await shot(win,'single-first-chat');console.log('choose later → one active visible chat OK');
+  await win.locator('#project021 button').first().click();
+ }
  console.log('edit and default OK, clean:',clean);await start();await dialog.getByText('Создать',{exact:true}).click();await dialog.getByText(/уже существует/).waitFor();console.log('wizard cancel, creation, model, duplicate OK');
 }finally{await app.close()}

@@ -19,6 +19,10 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
   if(!folder)box.append(button('Выбрать папку…',async()=>{chosen=await api.project023({action:'pick'})||chosen;preview()}),button('Стандартная папка',()=>{chosen='';preview()}));
   const model=field('Модель новых чатов','','select'),note=el('small'),add=el('details'),choices=el('div');
   const label=c=>(c.provider==='codex'||c.origin==='codex:subscription'?'Codex':'LM Studio')+' · '+c.model;
+  let currentId='';
+  const openChat=button('Новый чат с выбранной моделью',()=>submit(true));
+  const syncOpen=()=>{openChat.disabled=!(model.value||currentId)||model.selectedOptions[0]?.disabled};
+  model.onchange=syncOpen;
   async function populate(preferred){
    const {connections,current,inherited,defaultId}=await api.project023({action:'options',folder});
    const common=connections.find(c=>c.id===defaultId);
@@ -29,6 +33,7 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
    for(const c of connections)model.add(Object.assign(new Option(label(c)+(c.disabled?' · отключено':''),c.id),{disabled:!!c.disabled}));
    if(!folder)model.add(new Option('Выбрать позже',''));
    if(preferred&&connections.some(x=>x.id===preferred&&!x.disabled))model.value=preferred;
+   currentId=actual&&!actual.disabled?actual.id:'';syncOpen();
    note.textContent='Выбор фиксируется только для новых чатов. История и черновики останутся у прежней модели.'+(connections.some(c=>c.disabled)?' Проверьте доступ проекта, приватность и общий каталог в Настройках → Расширения.':'');
   }
   await populate();add.append(el('summary','Подключить модель…'),el('p','Embedding и rerank не поддерживают чат. У неизвестных моделей совместимость не подтверждена.'));
@@ -49,7 +54,7 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
    for(const item of await api.catalog023({scope:folder})){
     const b=button(item.name+(item.global?(item.enabled?' · включено':' · отключено'):' · отключено везде'),async()=>{
      await api.catalog023({scope:folder,id:item.id,enabled:!item.enabled});
-     const next=(await api.catalog023({scope:folder})).find(x=>x.id===item.id);item.enabled=next?.enabled;b.textContent=item.name+(item.enabled?' · включено':' · отключено');
+     const next=(await api.catalog023({scope:folder})).find(x=>x.id===item.id);item.enabled=next?.enabled;if(item.kind==='model')await populate(model.value);b.textContent=item.name+(item.enabled?' · включено':' · отключено');
     },'line');b.disabled=!item.global;tools.append(b);
    }
    tools.append(el('small','Изменения доступа применяются сразу.'));
@@ -57,12 +62,12 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
   const error=el('p');error.role='alert';async function submit(open){
    if(save.disabled)return;
    save.disabled=true;
-   try{await flushDraft();const id=await api.project023({action:folder?'edit':'create',name:title.value,description:description.value,instructions:instructions.value,folder:chosen,connection:model.value});
-    if(id){box.close();enter('project',id);if(open)await create(id)}
+   try{await flushDraft();const id=await api.project023({action:open?'editOpen':folder?'edit':'create',name:title.value,description:description.value,instructions:instructions.value,folder:chosen,connection:open?model.value||currentId:model.value});
+    if(id){if(open)await legacy('chat',{projectId:id.folder,dialogId:id.dialogId});else enter('project',id);box.close()}
    }catch(e){error.textContent=e.message.split('Error: ').pop()}finally{save.disabled=false}
   }
   const save=button(folder?'Сохранить':'Создать',()=>submit(false),'primary');box.append(error,button('Отмена',()=>box.close()),save);
-  if(folder)box.append(button('Новый чат с выбранной моделью',()=>submit(true)));box.showModal();title.focus();
+  if(folder)box.append(openChat);box.showModal();title.focus();
  }
  const {screen,key}=root.hasAttribute('data-project-dialog')?{screen:'chat',key:root.dataset.projectDialog||'legacy'}:nav.current;
 
