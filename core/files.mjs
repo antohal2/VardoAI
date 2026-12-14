@@ -151,17 +151,24 @@ export function createFilesService({broker,projectId,projectContext,signal,docum
  };
  // Reuse the native stable descriptor snapshot for text as well: the old
  // read_text response had a hash but no file identity or in-read revision pin.
- function readTextSnapshot(s){
+ function readTextSnapshot(s,search=null){
   const root=rootFor(s.rootId),resource=canonicalResource(root,s.path);
+  if(search&&projectContext().sources?.some(x=>x.root===s.rootId&&x.file===s.path&&!x.enabled))throw fail('SOURCE_REVOKED','Source revoked');
   const r=native({operation:'read_document',root,path:s.path,expectedRevision:null});
   let text;try{text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(Buffer.from(r.base64,'base64'))}catch{throw fail('UNSUPPORTED_FILE','Source is not UTF-8 text')}
   if(text.includes('\0'))throw fail('UNSUPPORTED_FILE','Binary source denied');
   const {base64,...metadata}=r;return {...metadata,text,path:resource,encoding:'UTF-8'};
  }
  const compareText=createTextComparison({broker,rootFor,canonicalResource,projectContext,textExtensions,extension:path.extname,readTextSnapshot});
- async function invoke(request,effect,resources,preview={}){
+ async function invoke(request,effect,resources,preview={},parent=null){
   const {operation,text,...args}=request;if(operation==='write_text')args.sha256=hash(Buffer.from(text,'utf8'));
-  const a=broker.prepare('files_'+operation,args,resources[0],resources),g=await broker.authorize(a,preview);
+  // Starting inside a subtree must not bypass an exact list deny on an ancestor.
+  if(operation==='list'&&parent&&args.path){
+   for(let p=path.dirname(resources[0]);;p=path.dirname(p)){
+    resources.push(p);if(p===args.rootId||p===path.dirname(p))break;
+   }
+  }
+  const a=broker.prepare('files_'+operation,args,resources[0],resources),g=await broker.authorize(a,preview,parent);
   return broker.dispatch(g,guard=>{const currentRoot=rootFor(request.rootId);canonicalResource(currentRoot,path.relative(currentRoot.folder,resources[0]));if(request.destinationRootId){const destinationRoot=rootFor(request.destinationRootId);canonicalResource(destinationRoot,request.destination)}guard();return effect(guard)});
  }
  function page(request,items,warnings,truncated){
@@ -170,7 +177,7 @@ export function createFilesService({broker,projectId,projectContext,signal,docum
   return {items:selected,warnings,continuation,truncated,completeness:truncated||warnings.length?'partial':'complete',snapshot:true};
  }
  function binding(request){const {cursor,limit,...scope}=request;return JSON.stringify({projectId,scope,root:rootFor(request.rootId),epochs:currentEpochs()})}
- async function execute(input,nested=false,beforeMutation=()=>{}){
+ async function execute(input,nested=false,beforeMutation=()=>{},parent=null){
   const request=structuredClone(input);validateFilesRequest(request);if(request.operation==='write_text'&&path.extname(request.path).toLowerCase()==='.csv'){request.text=safeCSV(request.text);validateFilesRequest(request)}broker.fresh();const root=rootFor(request.rootId),resource=canonicalResource(root,request.path??'');
   const readonly=['read_text','list','search_paths','search_text'].includes(request.operation);
   if(['read_text','write_text'].includes(request.operation)&&!textExtensions.has(path.extname(request.path).toLowerCase()))throw fail('UNSUPPORTED_FILE','Only bounded UTF-8 text formats supported');
@@ -189,7 +196,7 @@ export function createFilesService({broker,projectId,projectContext,signal,docum
    if(request.operation==='read_text'||request.operation==='write_text'||request.operation==='move'){
     const destinationRoot=request.operation==='move'?rootFor(request.destinationRootId):null;
     const destination=destinationRoot?canonicalResource(destinationRoot,request.destination):resource;
-    return await invoke(request,guard=>{try{beforeMutation();guard();return request.operation==='read_text'?readTextSnapshot(request):{...native({...request,root,...(destinationRoot?{destinationRoot}:{})},!readonly),path:destination}}catch(error){if(error.code==='WRITE_UNKNOWN')error.path=destination;throw error}},destinationRoot?[resource,destination]:[resource],{purpose:request.operation,summary:request.operation==='write_text'?`UTF-8 bytes: ${Buffer.byteLength(request.text)}; expected revision: ${request.expectedRevision??'absent'}`:JSON.stringify(request),...(request.operation==='write_text'?{text:request.text}:{})});
+    return await invoke(request,guard=>{try{beforeMutation();guard();return request.operation==='read_text'?readTextSnapshot(request,parent):{...native({...request,root,...(destinationRoot?{destinationRoot}:{})},!readonly),path:destination}}catch(error){if(error.code==='WRITE_UNKNOWN')error.path=destination;throw error}},destinationRoot?[resource,destination]:[resource],{purpose:request.operation,summary:request.operation==='write_text'?`UTF-8 bytes: ${Buffer.byteLength(request.text)}; expected revision: ${request.expectedRevision??'absent'}`:JSON.stringify(request),...(request.operation==='write_text'?{text:request.text}:{})},parent);
    }
    if(request.cursor){
     const saved=cursors.get(request.cursor);if(!saved||saved.expires<Date.now()||saved.binding!==binding(request))throw fail('INVALID_CURSOR','Expired or mismatched snapshot cursor');
@@ -198,11 +205,15 @@ export function createFilesService({broker,projectId,projectContext,signal,docum
    if(request.operation==='list')return await invoke(request,()=>{const r=native({operation:'list',root,path:request.path});return page(request,r.items.sort((a,b)=>a.name.localeCompare(b.name)),[],r.truncated)},[resource]);
    // Authorize the root search BEFORE traversal or extraction, then authorize every
    // directory and every content read independently (including narrower denies).
-   const {operation,...args}=request,outer=broker.prepare('files_'+operation,args,root.folder),grant=await broker.authorize(outer,{purpose:operation,summary:request.query});
+   const {operation,...args}=request,outer=broker.prepare('files_'+operation,args,resource,resource===root.folder?[resource]:[resource,root.folder]);
+   const grant=await broker.authorize(outer,{purpose:operation,summary:JSON.stringify(request.query)});
+   const search=broker.searchParent?.(grant);
+   const live=()=>{broker.fresh();rootFor(request.rootId)};
    const items=[],warnings=[];let visited=0,truncated=false,outputBytes=0;
    async function walk(dir,depth){
+    if(search){await new Promise(resolve=>setTimeout(resolve,0));live()}
     if(depth>8||visited>=512||outputBytes>=MAX_BYTES){truncated=true;return;}
-    let listing;try{listing=await invoke({operation:'list',rootId:request.rootId,path:dir,limit:100,cursor:null},()=>native({operation:'list',root,path:dir}),[path.join(root.folder,dir)])}catch(e){if(['CANCELLED','STALE_EPOCH'].includes(e.code))throw e;warnings.push({path:dir,code:e.code??'FILE_IO'});return}
+    let listing;try{listing=await invoke({operation:'list',rootId:request.rootId,path:dir,limit:100,cursor:null},()=>native({operation:'list',root,path:dir}),[path.join(root.folder,dir)],{},search)}catch(e){if(['CANCELLED','STALE_EPOCH'].includes(e.code))throw e;warnings.push({path:dir,code:e.code??'FILE_IO'});return}
     truncated ||= listing.truncated;
     for(const entry of listing.items.sort((a,b)=>a.name.localeCompare(b.name))){
      if(++visited>512||outputBytes>=MAX_BYTES){truncated=true;break;}const relative=dir?dir+'/'+entry.name:entry.name;
@@ -211,11 +222,11 @@ export function createFilesService({broker,projectId,projectContext,signal,docum
      if(operation==='search_paths'){
       if(relative.includes(request.query)){try{await invoke(request,()=>null,[path.join(root.folder,relative)]);items.push({path:relative});outputBytes+=Buffer.byteLength(relative)}catch(e){if(['CANCELLED','STALE_EPOCH'].includes(e.code))throw e;warnings.push({path:relative,code:e.code??'FILE_IO'})}}
      }else if(textExtensions.has(path.extname(relative).toLowerCase())){
-      try{await invoke(request,()=>null,[path.join(root.folder,relative)]);const read=await execute({operation:'read_text',rootId:request.rootId,path:relative},true);for(const [i,line] of read.text.split('\n').entries()){if(line.includes(request.query)){const excerpt=line.slice(0,512);items.push({path:relative,line:i+1,text:excerpt,sha256:read.sha256});outputBytes+=Buffer.byteLength(excerpt)+relative.length+100;if(items.length>=512||outputBytes>=MAX_BYTES){truncated=true;break;}}}}catch(e){if(['CANCELLED','STALE_EPOCH'].includes(e.code))throw e;warnings.push({path:relative,code:e.code??'FILE_IO'})}
+      try{if(search){await new Promise(resolve=>setTimeout(resolve,0));live()}await invoke(request,()=>null,[path.join(root.folder,relative)],{},search);const read=await execute({operation:'read_text',rootId:request.rootId,path:relative},true,undefined,search);for(const [i,line] of read.text.split('\n').entries()){if(line.includes(request.query)){const excerpt=line.slice(0,512);items.push({path:relative,line:i+1,text:excerpt,sha256:read.sha256});outputBytes+=Buffer.byteLength(excerpt)+relative.length+100;if(items.length>=512||outputBytes>=MAX_BYTES){truncated=true;break;}}}}catch(e){if(['CANCELLED','STALE_EPOCH'].includes(e.code))throw e;warnings.push({path:relative,code:e.code??'FILE_IO'})}
      }
     }
    }
-   await walk('',0);return broker.dispatch(grant,()=>page(request,items,warnings,truncated));
+   await walk(request.path??'',0);return broker.dispatch(grant,guard=>{live();guard();return page(request,items,warnings,truncated)});
   }catch(e){if(!nested)broker.cancelPending(e);throw e}
  }
  const sourceAction=async s=>{const root=rootFor(s.rootId),resource=canonicalResource(root,s.path),tool=s.document?'files_extract_document':s.readTool==='files_read'?'files_read':'files_read_text',args=s.document?{rootId:s.rootId,path:s.path,expectedRevision:s.revision}:tool==='files_read'?{path:s.path}:{rootId:s.rootId,path:s.path};return {s,grant:await broker.authorize(broker.prepare(tool,args,resource),{purpose:'Source revision validation for derived artifact'})}};

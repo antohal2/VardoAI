@@ -36,6 +36,12 @@ test('files tree, explicit preview, pagination and search show bounded snapshots
  await f.input('query','needle');assert.equal(f.key('search-text').disabled,false);await f.click('search-text');assert.deepEqual(f.calls.at(-1).request,{operation:'search_text',rootId:project,query:'needle',limit:50,cursor:null});
  const original=f.handlers.files;let page=0;f.handlers.files=async(p,r)=>r.operation==='list'?{ok:true,items:[{name:'part-'+(++page)+'.md',type:'file'}],completeness:'partial',warnings:[{code:'LIMIT'}],truncated:true,continuation:page===1?'cursor-fixture':null}:original(p,r);await f.click('list');await f.click('more');assert.match(f.text(),/part-1.md/);assert.match(f.text(),/part-2.md/);assert.match(f.text(),/LIMIT/);assert.equal(f.calls.at(-1).request.cursor,'cursor-fixture');
 });
+test('write invalidates cached tree; only explicit refresh reads the original anchor',async()=>{
+ const f=fixture(state(),{route:'files'});await f.input('folder','sub');await f.click('list');await f.input('folder','other');
+ await f.click('new-file');await f.input('new-path','sub/new.md');await f.input('new-text','text');await f.click('create');
+ assert.equal(f.calls.at(-1).request.operation,'write_text');assert.equal(f.key('file-0'),undefined);assert.ok(f.key('refresh-stale'));
+ await f.click('refresh-stale');assert.equal(f.calls.at(-1).request.path,'sub');assert.equal(f.key('refresh-stale'),undefined);assert.ok(f.key('file-0'));
+});
 test('file create and exact-revision move never request replacement; conflicting name keeps form',async()=>{
  const f=fixture(state(),{route:'files'});await f.click('new-file');await f.input('new-path','separate.md');await f.input('new-text','new text');const original=f.handlers.files;f.handlers.files=async(p,r)=>r.operation==='write_text'?{ok:false,code:'DESTINATION_EXISTS'}:original(p,r);await f.click('create');assert.ok(f.key('new-text'));assert.equal(f.key('new-text').value,'new text');assert.equal(f.calls.at(-1).request.expectedRevision,null);assert.match(f.text(),/DESTINATION_EXISTS/);
  await f.click('cancel-create');await f.click('list');await f.click('file-0');await f.click('move-form');await f.input('destination','moved.md');await f.click('move');assert.deepEqual(f.calls.at(-1).request,{operation:'move',rootId:project,path:'original.md',destinationRootId:project,destination:'moved.md',expectedRevision:'b'.repeat(64)});

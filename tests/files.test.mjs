@@ -20,11 +20,32 @@ function setup(t,options={}){
  fs.writeFileSync(path.join(root,'a.txt'),'Привет\nneedle\n');fs.mkdirSync(path.join(root,'sub'));
  const receipts=[],ac=new AbortController();let epoch=1,policy={mode:'rules',rules:[]};
  const project={projectId:root,roots:[{project:root,folder:root,enabled:1,...bindings.rootIdentity(root)}]};
- const broker=createToolBroker({snapshot:makeRun({projectId:root,model:'files'}),currentEpochs:()=>({contextEpoch:1,capabilityEpoch:epoch}),signal:ac.signal,policy:()=>policy,journal:m=>{receipts.push(m);options.journal?.(m,{ac,project})},approve:options.approve??(()=>true)});
+ const broker=createToolBroker({snapshot:makeRun({projectId:root,model:'files'}),currentEpochs:()=>({contextEpoch:1,capabilityEpoch:epoch}),signal:ac.signal,policy:()=>policy,journal:m=>{receipts.push(m);options.journal?.(m,{ac,project})},singleSearch:options.singleSearch,approve:options.approve??(()=>true)});
  const service=files.createFilesService({broker,projectId:root,projectContext:()=>project,signal:ac.signal,nativeHelper:binary});
  return {root,project,service,receipts,ac,binary,setPolicy:p=>policy=p,revoke:()=>epoch++};
 }
 const req=(root,operation,args)=>({operation,rootId:root,...args});
+test('B095: a scoped search asks once for four checked actions; no sibling, reuse or mutation grant',async t=>{
+ const prompts=[],f=setup(t,{singleSearch:true,approve:p=>{prompts.push(p);return true}});fs.writeFileSync(path.join(f.root,'sub/b.txt'),'needle');
+ const search=req(f.root,'search_text',{path:'sub',query:'needle',limit:50,cursor:null});
+ const result=await f.service.execute(search);assert.deepEqual(result.items.map(x=>x.path),['sub/b.txt']);
+ assert.deepEqual(f.receipts.filter(m=>m.kind==='ToolInvocation').map(m=>m.tool),['files_search_text','files_list','files_search_text','files_read_text']);
+ assert.equal(prompts.length,1);assert.equal(prompts[0].resource,path.join(f.root,'sub'));assert.match(prompts[0].summary,/needle/);
+ await f.service.execute(search);await f.service.execute(req(f.root,'read_text',{path:'sub/b.txt'}));await f.service.execute(req(f.root,'write_text',{path:'sub/out.md',text:'new',expectedRevision:null}));assert.equal(prompts.length,4);
+ await assert.rejects(f.service.execute({...search,path:'../sub'}),{code:'INVALID_INPUT'});
+ f.project.sources=[{root:f.root,file:'sub/b.txt',enabled:0}];assert.equal((await f.service.execute(search)).warnings[0].code,'SOURCE_REVOKED');f.project.sources=[];
+ f.setPolicy({mode:'confirm',rules:[{scope:'resource',project:f.root,resource:f.root,tool:'files_list',decision:'deny'}]});assert.equal((await f.service.execute(search)).warnings[0].code,'POLICY_DENIED');
+ for(const tool of ['files_list','files_search_text','files_read_text']){
+  f.setPolicy({mode:'confirm',rules:[{scope:'resource',project:f.root,resource:path.join(f.root,tool==='files_list'?'sub':'sub/b.txt'),tool,decision:'deny'}]});
+  const blocked=await f.service.execute(search);assert.equal(blocked.items.length,0);assert.equal(blocked.warnings[0].code,'POLICY_DENIED');
+ }
+});
+test('B095: refusal, cancellation and revocation interrupt scoped search',async t=>{
+ for(const fault of ['refuse','stop','epoch']){
+  const f=setup(t,{singleSearch:true,approve:()=>fault!=='refuse',journal:m=>{if(m.tool==='files_list'){if(fault==='stop')f.ac.abort();if(fault==='epoch')f.revoke()}}});
+  await assert.rejects(f.service.execute(req(f.root,'search_text',{path:'sub',query:'needle',limit:50,cursor:null})),{code:({refuse:'APPROVAL_DENIED',stop:'CANCELLED',epoch:'STALE_EPOCH'})[fault]});assert(!f.receipts.some(m=>m.outcome==='dispatched'));
+ }
+});
 test('B012 read returns exact UTF-8 bytes, hash/revision and completeness',async t=>{const f=setup(t);const r=await f.service.execute(req(f.root,'read_text',{path:'a.txt'}));assert.equal(r.text,'Привет\nneedle\n');assert.equal(r.sha256,sha(r.text));assert.equal(r.revision,r.sha256);assert.equal(r.completeness,'complete');assert.ok(f.receipts.some(m=>m.kind==='Receipt'&&m.outcome==='succeeded'));});
 test('B012 staged create publishes no-clobber and verifies content',async t=>{const f=setup(t);const r=await f.service.execute(req(f.root,'write_text',{path:'sub/new.md',text:'created\n',expectedRevision:null}));assert.equal(fs.readFileSync(path.join(f.root,'sub/new.md'),'utf8'),'created\n');assert.equal(r.sha256,sha('created\n'));await assert.rejects(f.service.execute(req(f.root,'write_text',{path:'sub/new.md',text:'clobber',expectedRevision:null})),{code:'DESTINATION_EXISTS'});assert.equal(fs.readFileSync(r.path,'utf8'),'created\n');});
 test('B012 stale revision fails with current revision; unsafe conditional replacement fails closed',async t=>{const f=setup(t);const before=fs.readFileSync(path.join(f.root,'a.txt'),'utf8');await assert.rejects(f.service.execute(req(f.root,'write_text',{path:'a.txt',text:'replacement',expectedRevision:sha('old')})),e=>e.code==='REVISION_CONFLICT'&&e.currentRevision===sha(before));await assert.rejects(f.service.execute(req(f.root,'write_text',{path:'a.txt',text:'replacement',expectedRevision:sha(before)})),{code:'UNSUPPORTED_ATOMIC_REPLACE'});assert.equal(fs.readFileSync(path.join(f.root,'a.txt'),'utf8'),before);});
