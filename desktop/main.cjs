@@ -63,6 +63,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   const {personalCodex,subscriptionLogin}=await import('./personal-codex.mjs');
   const personal=(await import('./personal.mjs')).createPersonal({db:store.db,userData:app.getPath('userData')},{codex:personalCodex(()=>codexHost,subscriptionLogin(process.resourcesPath))});
   const {overview}=await import('./overview020.mjs');
+  let catalogCalls=0;
   const globalCatalog=(await import('./catalog023.mjs')).catalog({store,personal,textModule,installer:moduleInstaller,transport:'electron'});
   bind('catalog023',async(e,...args)=>{
    const q=args[0],keys=Object.keys(q||{}).sort().join();
@@ -76,7 +77,13 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    }
    if(keys!=='id,scope,text')throw Error('Неверная операция');
    const current=()=>{if(scope)selected(scope);return !quitting&&!e.sender.isDestroyed()};
-   return globalCatalog.call(scope,id,text,confirm,current);
+   current();const item=globalCatalog.check(scope,id);
+   const invoke=()=>globalCatalog.call(scope,id,text,confirm,current);
+   catalogCalls++;
+   try{
+    if(scope&&['sdk','mcp'].includes(item.kind))return await gateIPC(scope,'catalogTool',[],invoke);
+    return await invoke();
+   }finally{catalogCalls--}
   });
   const projects023=require('./project023.cjs').projects({store,personal,documents:app.getPath('documents'),dialog,parent:w=>BrowserWindow.fromWebContents(w),refresh});
   bind('project023',projects023.request);
@@ -114,7 +121,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   main=win(false);panel=win(true);main.once('ready-to-show',()=>show(main));
   notifyPreferences=require('./settings020.cjs').install({store,globalCatalog,
    updates:(await import('./update023.mjs')).updates({app,updater:require('electron').autoUpdater,db:store.db,idle:async()=>{
-    const free=()=>!quitting&&!scheduler.busy()&&!personal.state().busy&&!moduleInstalling&&!composerReturn.hasNative();
+    const free=()=>!quitting&&!catalogCalls&&!scheduler.busy()&&!personal.state().busy&&!moduleInstalling&&!composerReturn.hasNative();
     if(!free())return false;
     for(const w of [main,panel])if(w.isDestroyed()||!await w.webContents.executeJavaScript('window.idleForUpdate023?.()'))return false;
     return free();
@@ -160,7 +167,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    finally{entry.ac.signal.removeEventListener('abort',abort);scheduler.finish();refresh();}
   })});
   bind('openModuleUI',(e,...args)=>{if(args.length!==1)throw Error('INVALID_UI_REQUEST');return moduleUI.open(args[0],BrowserWindow.fromWebContents(e.sender));});
-  bind('disableInstalledModule',async(_,...args)=>{if(args.length!==1||typeof args[0]!=='string')throw Error('INVALID_INPUT');const p=scheduler.project();selected(p);const id=args[0];store.transaction(()=>{store.bump(p,'contextEpoch');store.bump(p,'capabilityEpoch')});scheduler.abort(p);await Promise.all([moduleUI.disable(id),installedModels.invalidate(id)]);refresh();return {disabled:true}});
+  bind('disableInstalledModule',async(_,...args)=>{if(args.length!==1||typeof args[0]!=='string')throw Error('INVALID_INPUT');const p=scheduler.project();selected(p);const id=args[0];globalCatalog.disablePackage(id);store.transaction(()=>{store.bump(p,'contextEpoch');store.bump(p,'capabilityEpoch')});scheduler.abort(p);await Promise.all([moduleUI.disable(id),installedModels.invalidate(id)]);refresh();return {disabled:true}});
   bind('disableModuleUI',(_,...args)=>{if(args.length!==1)throw Error('INVALID_UI_REQUEST');return moduleUI.disable(args[0]);});
   const {MCPOAuth}=await import('./mcp-oauth.mjs');mcpOAuth=new MCPOAuth({secrets,openAuthorization:url=>require('electron').shell.openExternal(url)});
   const {MCPService}=await import('../core/mcp.mjs');

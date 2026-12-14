@@ -34,6 +34,7 @@ export function catalog({store,personal,textModule,installer,transport}){
  }
  function register({id,revision}){
   const key='sdk:'+revision;
+  if(!db.prepare('SELECT 1 FROM catalog023 WHERE id=?').get(key))db.prepare('DELETE FROM access023 WHERE id=?').run(key);
   db.prepare("DELETE FROM catalog023 WHERE kind='sdk' AND name=? AND id<>?").run(id,key);
   db.prepare("INSERT OR IGNORE INTO catalog023 VALUES(?,'sdk',?,?)").run(key,id,revision);epoch++;
  }
@@ -79,5 +80,6 @@ export function catalog({store,personal,textModule,installer,transport}){
   }
   guard();if(!valid(result,12000))throw Error('Нет результата');db.prepare("UPDATE calls023 SET outcome='completed' WHERE id=?").run(runId);return result;
  }
- return {list,set,check,model,install,remove,call,register};
+ function disablePackage(name){for(const x of items())if(x.kind==='sdk'&&x.name===name)set(null,x.id,false)}
+ return {list,set,check,model,install,remove,call,register,disablePackage};
 }

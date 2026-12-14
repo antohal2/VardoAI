@@ -36,5 +36,10 @@ test('revision-bound installed SDK package runs without project and stays disabl
  const record=await installer.commit({reviewId:review.reviewId,revision:review.revision,trust:true});
  const store=new Store(join(dir,'db')),c=catalog({installer,store,personal:{state:()=>({connections:[]})}});c.register(record);
  const id='sdk:'+record.revision;c.set('',id,true);assert.match(await c.call('',id,'Маяк',async()=>true),/characters":4/);
- await assert.rejects(installer.acquire(record.id));c.remove(id);await assert.rejects(c.call('',id,'Маяк',async()=>true));store.db.close();
+ await assert.rejects(installer.acquire(record.id));c.remove(id);await assert.rejects(c.call('',id,'Маяк',async()=>true));c.register(record);await assert.rejects(c.call('',id,'Маяк',async()=>true));store.db.close();
+});
+test('project catalogue cannot dispatch opaque tools under local-only policy',async()=>{
+ const {privacyAdmission}=await import('../desktop/stage4-admission-privacy.mjs');
+ const gate=privacyAdmission({policy:{guard(){throw Error('LOCAL_ONLY')}},consumers:()=>false});
+ await assert.rejects(gate('A','catalogTool',[],()=>assert.fail()),/LOCAL_ONLY/);
 });

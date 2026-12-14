@@ -18,7 +18,7 @@ store.db.close();
 const shot=async(p,name)=>{if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,name+'.png')})};
 const base=process.env.SHOTS,qa=base+'/Quiet.app/Contents';
 assert.equal((await import('node:child_process')).execFileSync('/usr/bin/plutil',['-extract','LSBackgroundOnly','raw',qa+'/Info.plist']).toString().trim(),'true');
-const app=await _electron.launch({executablePath:qa+'/MacOS/Electron',args:[path.resolve('tests/quiet021.cjs'),'--user-data-dir='+dir],env:{HOME:dir,PATH:'/usr/bin:/bin',TMPDIR:dir,QA_DIR:dir,QA_ROOT:process.env.ASAR||process.cwd()},timeout:12000});
+const app=await _electron.launch({executablePath:qa+'/MacOS/Electron',args:['--force-device-scale-factor=2',path.resolve('tests/quiet021.cjs'),'--user-data-dir='+dir],env:{HOME:dir,PATH:'/usr/bin:/bin',TMPDIR:dir,QA_DIR:dir,QA_ROOT:process.env.ASAR||process.cwd()},timeout:12000});
 app.process().stderr.on('data',x=>console.error(String(x).slice(0,350)));
 try{
  await app.firstWindow({timeout:8000});await new Promise(r=>setTimeout(r,700));

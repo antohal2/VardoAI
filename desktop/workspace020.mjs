@@ -6,7 +6,8 @@ const {root,side,bar,stream,composer,input,issue}=surface();
 const personal=action=>api.personal(typeof action==='string'?{action}:action);
 const drafts=new Map();let data,model,mode='chat',generation=0;
 const current=()=>data.dialogs.find(x=>x.id===nav.current.key);
-const label=c=>`${c.model} · ${c.provider==='lm'?'LM Studio':'Codex'}`;
+const shortModel=name=>name.length>22?name.slice(0,19)+'…':name;
+const label=c=>`${shortModel(c.model)} · ${c.provider==='lm'?'LM Studio':'Codex'}`;
 function reveal(){document.body.classList.add('modern020');root.hidden=false;back.hidden=true;delete root.dataset.projectDialog}
 function enter(screen,key=null){
  if(screen==='chat'&&!key&&nav.current.key)model=draftRecipient??data.defaultId;
@@ -104,8 +105,8 @@ function projectChrome(){
   task.classList.toggle('duplicate021',!!run&&!task.dataset.checkpointId&&!state.queue?.jobs?.some(j=>j.id===run)&&
    state.dialogRuns?.some(r=>r.id===run&&!r.waitingApproval)&&[...$('runs').children].some(a=>!a.hidden&&a.dataset.runId===run));
   title.textContent=(data.projects.find(x=>x.folder===state.folder)?.meta?.name||state.folder?.split('/').pop()||'Проект')+'  /  '+($('dialogSelect').selectedOptions[0]?.textContent?.split(' · ')[0]||'Чат');
-  title.title=title.textContent;modelButton.replaceChildren(...(state.dialogState?.connections||[]).map(c=>Object.assign(new Option(c.model+' · '+(c.origin==='codex:subscription'?'Codex':'LM Studio'),c.connectionId),{title:c.origin})),new Option('Подключить…',''));
-  modelButton.value=dialogRoute()?.connectionId||'';modelButton.title=dialogRoute()?.origin||'Подключить модель';projectFiles.paint();
+  title.title=title.textContent;modelButton.replaceChildren(...(state.dialogState?.connections||[]).map(c=>Object.assign(new Option((c.connectionId===dialogRoute()?.connectionId?shortModel(c.model):c.model)+' · '+(c.origin==='codex:subscription'?'Codex':'LM Studio'),c.connectionId),{title:c.model+' · '+c.origin})),new Option('Подключить…',''));
+  modelButton.value=dialogRoute()?.connectionId||'';modelButton.title=modelButton.selectedOptions[0]?.title||'Подключить модель';projectFiles.paint();
   source.textContent=$('file').value?'Источник: '+$('file').value:'';
   if(!back.hidden&&main.dataset.shellView==='chat'&&id&&root.dataset.projectDialog!==id){root.dataset.projectDialog=id;render()}
  };
@@ -161,9 +162,9 @@ function pickProject(route){
 }
 function changeModel(id){
  const from=nav.current;if(id===model)return;
- if(!current()&&!input.value){model=id;render();return}
+ if(!current()&&!input.value&&!files(personalKey()).length){model=id;render();return}
  const target=data.connections.find(c=>c.id===id);render();
- choice(from.key?'Начать новый чат?':'Сменить получателя?',label(target)+(from.key?'. История и черновик останутся в прежнем чате.':'. Черновик останется в поле ввода. Отправка только вручную.'),[[from.key?'Новый чат':'Выбрать',()=>{
+ choice(from.key?'Начать новый чат?':'Сменить получателя?',target.model+' · '+target.provider+(from.key?'. История и черновик останутся в прежнем чате.':'. Текст останется в поле ввода. Файлы останутся у исходной модели. Отправка только вручную.'),[[from.key?'Новый чат':'Выбрать',()=>{
   if(nav.current!==from||!back.hidden)return;
   if(!from.key){draftRecipient=model=id;render();return}
   if(drafts.get(null)&&draftRecipient!==id){issue.textContent='Сначала сохраните или очистите черновик «Новый чат» для другой модели.';return}
@@ -199,7 +200,8 @@ function chat(){
  }
  const value=drafts.get(nav.current.key)??'';if(input.value!==value)input.value=value;
  const {row,plus}=attachments(composer,personalKey);
- const picker=select('Модель',[...data.connections.map(c=>[c.id,label(c)]),['','Подключить…']],model,id=>id?changeModel(id):enter('models'));
+ const picker=select('Модель',[...data.connections.map(c=>[c.id,c.id===model?label(c):c.model+' · '+c.provider]),['','Подключить…']],model,id=>id?changeModel(id):enter('models'));
+ picker.title=data.connections.find(c=>c.id===model)?.model||'Подключить';
  const active=data.active?.dialogId===dialog?.id?data.active:null;
  const action=active?button('Стоп',()=>personal({action:'cancel',...active}),'primary'):button('↑',send,'primary');
  action.disabled=data.busy&&!active;action.title=active?'Отменить этот запрос':'Отправить';
