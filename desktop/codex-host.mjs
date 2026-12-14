@@ -22,7 +22,7 @@ export function codexService(resources){
    const reader=createInterface({input:child.stdout})[Symbol.asyncIterator]();child.on('error',()=>{});child.stdin.on('error',()=>{});
    const state={child,reader,ready:false,closed:null,send(frame){if(child.exitCode!==null||child.signalCode||child.stdin.destroyed)throw fail('CODEX_EXIT','Codex host exited');child.stdin.write(JSON.stringify(frame)+'\n')},async read(){const {value,done}=await reader.next();if(done||value.length>2*1024*1024)throw fail('CODEX_EXIT','Codex host stopped or refused configuration/authentication');return JSON.parse(value)}};
    state.fresh=runtime.fresh;state.closed=new Promise(resolve=>child.once('close',async()=>{if(session===state)session=null;try{await relay.close();runtime.remove()}catch{console.error('Codex cleanup incomplete; runtime not trusted')}finally{resolve()}}));session=state;relay.bindClient(child.pid);fresh();state.send({operation:'start',mode:'subscription-ui',allowed_tools:['files_read'],approved_ips:ips});
-   for(const kind of ['admitted','configured','auth_metadata','confinement_installed','ready']){const f=await state.read();if(f.kind!==kind||kind==='auth_metadata'&&f.chatgpt!==true||kind==='confinement_installed'&&f.before_engine!==true)throw fail('CODEX_START','Invalid protected Codex startup');fresh()}
+   for(const kind of ['admitted','configured','auth_metadata','confinement_installed','ready']){const f=await state.read();if(kind==='auth_metadata'&&f.kind===kind&&f.chatgpt===false)throw fail('CODEX_AUTH','Codex authentication not confirmed');if(f.kind!==kind||kind==='auth_metadata'&&f.chatgpt!==true||kind==='confinement_installed'&&f.before_engine!==true)throw fail('CODEX_START','Invalid protected Codex startup');fresh()}
    state.authenticated=true;state.ready=true;return state;
   }catch(error){if(child){child.kill('SIGKILL');if(session?.child===child)await session.closed}else{await relay.close();runtime?.remove()}throw error}
  }
@@ -47,6 +47,6 @@ export function codexService(resources){
     else throw fail('CODEX_STATE','Unexpected tool or frame');
    }
    if(denied)throw denied;guard();if(!complete()||!answer)throw fail('CODEX_INCOMPLETE','Нет результата подтверждённого callback');return answer;
-  }catch(e){if(session&&!session.ready){const s=session;stop();await s.closed}if(signal.aborted||expired)throw fail('CANCELLED','Codex run stopped');throw e}finally{clearTimeout(timer);signal.removeEventListener('abort',abort);busy=false}
+  }catch(e){if(session&&!session.ready){const s=session;stop();await s.closed}if(signal.aborted)throw fail('CANCELLED','Codex run stopped');if(expired)throw fail('PROVIDER_TIMEOUT','Codex timed out');throw e}finally{clearTimeout(timer);signal.removeEventListener('abort',abort);busy=false}
  }};
 }

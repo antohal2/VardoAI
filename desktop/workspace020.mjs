@@ -141,12 +141,12 @@ function connections(){
   row.append(button('Проверить',async()=>{
    const names=await personal({action:'models',provider});if(!names.length)throw Error('Нет доступных моделей');
    const choice=select('Модель '+provider,names.map(x=>[x,x]),names[0],()=>{});
-   row.replaceChildren(choice,button('Подключить',async()=>{
+   row.replaceChildren(el('small','Найдена · ответ не проверен'),choice,button('Подключить',async()=>{
     await personal({action:'connect',provider,model:choice.value});await update();
    },'primary'));
   }));stream.append(row);
  }
- for(const c of data.connections)stream.append(button(label(c)+(data.defaultId===c.id?' · По умолчанию':' · Сделать основной'),()=>personal({action:'default',connectionId:c.id}),'line'));
+ for(const c of data.connections)stream.append(button(label(c)+(c.answered?' · Получен ответ в личном чате':' · Настроено · ответ не проверен')+(data.defaultId===c.id?' · По умолчанию':' · Сделать основной'),()=>personal({action:'default',connectionId:c.id}),'line'));
 }
 let submittingPersonal=false,edits=0,draftRecipient;
 function choice(title,description,options){
@@ -173,7 +173,7 @@ function changeModel(id){
   enter('chat');model=id;render();
  }]]);
 }
-async function send(){
+async function send(sendMode=mode){
  if(data.busy||submittingPersonal)return;
  const text=input.value,from=nav.current,key=from.key,connectionId=current()?.connectionId??model,revision=edits;
  if(!text.trim())return;
@@ -181,7 +181,7 @@ async function send(){
  submittingPersonal=true;
  try{
   const batch=snapshot(personalKey());
-  const id=await personal({action:'send',connectionId,dialogId:key,text:text+batch.suffix,mode});batch.clear();
+  const id=await personal({action:'send',connectionId,dialogId:key,text:text+batch.suffix,mode:sendMode});batch.clear();
   if(drafts.get(key)===text&&edits===revision){drafts.delete(key);if(!key)draftRecipient=null}
   await update();
   if(back.hidden&&nav.current===from&&edits===revision&&from.screen==='chat')enter('chat',id);
@@ -209,11 +209,15 @@ function chat(){
  action.disabled=data.busy&&!active;action.title=active?'Отменить этот запрос':'Отправить';
  if(dialog?.historyLimited)stream.append(el('small','Часть истории не вошла в запрос','history025'));
  if(data.busy)stream.append(el('p',dialog?.status==='running'?'Отправлено · ожидаю ответ…':'Ответ готовится в другом чате или окне','pending021'));
- if(['failed','cancelled','interrupted'].includes(dialog?.status)){
-  const retry=el('div',null,'retry021');retry.append(el('span',dialog.inputTooLarge?'Запрос слишком большой. Сократите текст или уберите вложения.':dialog.status==='failed'?'Ответ не получен':'Запрос остановлен'));
-  if(!data.busy)retry.append(button('Вернуть текст',()=>{
-   if(input.value){issue.textContent='Сохраните текущий черновик перед возвратом текста.';return}
-   issue.textContent='';input.value=dialog.messages.at(-1).content;input.oninput();input.focus();
+ if(dialog?.recovery){
+  const {message,action}=dialog.recovery,last=dialog.messages.at(-1);
+  const retry=el('div',null,'retry021');retry.append(el('span',message));
+  if(action==='settings')retry.append(button('Открыть настройки',()=>api.open020()));
+  else if(!data.busy&&last?.role==='user')retry.append(button(action==='edit'?'Сократить':'Повторить',async()=>{
+   if(current()!==dialog||model!==dialog.connectionId||data.busy||submittingPersonal)return;
+   if(input.value||files(personalKey()).length){issue.textContent='Сначала завершите текущий черновик или уберите вложения.';return}
+   issue.textContent='';input.value=last.content;input.oninput();input.focus();
+   if(action==='retry')await send(dialog.retryMode);
   }));
   stream.append(retry);
  }

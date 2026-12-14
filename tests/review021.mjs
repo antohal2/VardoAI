@@ -93,7 +93,7 @@ try{
  await app.evaluate(()=>{if(global.qaMessages.length!==2)throw Error('history leaked');global.qaResolve()});await ui.locator('.pending021').waitFor({state:'hidden'});
  assert.equal(await box.inputValue(),'Другой ввод');assert(await box.evaluate(e=>document.activeElement===e));
  await submit('Ждать отмену');await ui.getByText('Стоп',{exact:true}).click();await ui.getByText('Запрос остановлен').waitFor();
- await submit('Ошибка');await ui.getByText('Ответ не получен').waitFor();await ui.getByText('Вернуть текст').click();await box.press('Enter');await ui.getByText('Ответ: Ошибка',{exact:true}).waitFor();
+ await submit('Ошибка');await ui.locator('.retry021').getByText(/HTTP/).waitFor();await shot(win,'personal-failure');await box.fill('Другой черновик');await ui.getByText('Повторить',{exact:true}).click();await ui.locator('.issue').filter({hasText:'черновик'}).waitFor();assert.equal(await box.inputValue(),'Другой черновик');await box.fill('');await ui.getByText('Повторить',{exact:true}).click();await ui.getByText('Ответ: Ошибка',{exact:true}).waitFor();
  assert.equal(await ui.locator('.bubble').getByText('Ошибка',{exact:true}).count(),1);
  assert.equal(await app.evaluate(()=>global.qaMessages.filter(m=>m.content==='Ошибка').length),1);
  for(const theme of ['light','dark']){

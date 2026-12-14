@@ -141,9 +141,10 @@ async function draw(tab){
    row.append(button('Проверить',async()=>{
     const models=await request('personal',{action:'models',provider});if(!models.length)throw Error('Нет доступных моделей');
     const model=select('Модель '+provider,models.map(x=>[x,x]),models[0],()=>{});
-    row.replaceChildren(model,button('Подключить',async()=>{await request('personal',{action:'connect',provider,model:model.value});await draw(tab)},'primary'));
+    row.replaceChildren(el('small','Найдена · ответ не проверен'),model,button('Подключить',async()=>{await request('personal',{action:'connect',provider,model:model.value});await draw(tab)},'primary'));
    }));stream.append(row);
   }
+  for(const c of connections)stream.append(el('p',c.model+' · '+(c.provider==='lm'?'LM Studio':'Codex')+' · Настроено · '+(c.answered?'получен ответ в личном чате':'ответ в личном чате не проверен')));
   if(connections.length){const row=el('label','По умолчанию','line');row.append(select('По умолчанию',connections.map(x=>[x.id,x.model]),defaultId,connectionId=>request('personal',{action:'default',connectionId})));stream.append(row)}
  }
  for(const id of [...routes[tab],...tab==='Расширения'?['terminal']:tab==='Ещё'?['recovery']:[]])stream.append(button(labels[id]+' ›',()=>detail(tab,id),'line'));

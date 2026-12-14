@@ -18,9 +18,9 @@ const send=(p,c,text,dialogId=null,mode='chat')=>p.request({action:'send',connec
 test('personal history and defaults survive reopen without any project tables',async t=>{
  const {p,db,dir}=fixture(t,{lm});const c=await connect(p);const id=await send(p,c,'Synthetic hello');
  const reopened=createPersonal({db,userData:dir},{lm});
- assert.deepEqual(reopened.state(),{connections:[{id:c,model:'synthetic-model',provider:'lm'}],defaultId:c,busy:false,dialogs:[{id,title:'Synthetic hello',connectionId:c,messages:[{role:'user',content:'Synthetic hello'},{role:'assistant',content:'Reply: Synthetic hello'}]}]});
+ assert.deepEqual(reopened.state(),{connections:[{id:c,model:'synthetic-model',provider:'lm',answered:true}],defaultId:c,busy:false,dialogs:[{id,title:'Synthetic hello',connectionId:c,messages:[{role:'user',content:'Synthetic hello'},{role:'assistant',content:'Reply: Synthetic hello'}]}]});
  await send(reopened,c,'Second',id);
- assert.equal(reopened.state().dialogs[0].messages.length,4);
+ assert.equal(reopened.state().dialogs[0].messages.length,4);assert.equal(reopened.state().connections[0].answered,true);
  assert.equal(db.prepare("SELECT count(*) n FROM sqlite_master WHERE name='projects'").get().n,0);
  const snapshot=p.state();snapshot.dialogs[0].messages[0].content='tamper';assert.equal(p.state().dialogs[0].messages[0].content,'Synthetic hello');
 });
@@ -53,6 +53,19 @@ test('strict validation rejects hidden context, empty input, absent models and u
  assert.deepEqual(p.state().connections,[]);assert.deepEqual(p.state().dialogs,[]);
 });
 
+test('stored failure categories survive reopen, never expose provider details or imply a reply',async t=>{
+ for(const [provider,code,category] of [['lm','PROVIDER_TIMEOUT','timeout'],['lm','LOCAL_LM_MODEL_MISMATCH','model'],['codex','CODEX_EXIT','exit'],['codex','SECRET_MARKER','unknown']]){
+  let calls=0;
+  const {p,db,dir}=fixture(t,{[provider]:{...lm,complete:async()=>{calls++;throw Object.assign(Error('PRIVATE_DETAIL'),{code})}}});
+  const connectionId=await p.request({action:'connect',provider,model:'synthetic-model'});
+  await assert.rejects(send(p,connectionId,'synthetic',null,'plan'));
+  const state=createPersonal({db,userData:dir}).state();
+  assert.equal(state.dialogs[0].recovery.category,category);assert.equal(state.dialogs[0].retryMode,'plan');
+  assert.doesNotMatch(JSON.stringify(state),/SECRET_MARKER|PRIVATE_DETAIL/);
+  assert.equal(state.connections[0].answered,false);assert.equal(calls,1);
+ }
+});
+
 test('provider failures persist user attempt but not fabricated assistant success',async t=>{
  const {p}=fixture(t,{lm:{...lm,complete:async()=>{throw Object.assign(Error('offline'),{code:'PROVIDER_UNREACHABLE'})}}});
  const c=await connect(p);await assert.rejects(send(p,c,'Attempt'),{code:'PROVIDER_UNREACHABLE'});
@@ -71,7 +84,7 @@ test('request mutation during catalogue discovery cannot change persisted provid
  const {p}=fixture(t,{lm:{...lm,models:()=>{entered();return new Promise(r=>finish=r)}}});
  const input={action:'connect',provider:'lm',model:'synthetic-model'},pending=p.request(input);await started;
  input.provider='codex';input.model='unapproved';finish(['synthetic-model']);
- const id=await pending;assert.deepEqual(p.state().connections,[{id,provider:'lm',model:'synthetic-model'}]);
+ const id=await pending;assert.deepEqual(p.state().connections,[{id,provider:'lm',model:'synthetic-model',answered:false}]);
 });
 
 test('closed SQLite profile restores history and interrupted attempts without replay',async t=>{

@@ -42,7 +42,7 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
    try{
     const names=await api.personal({action:'models',provider});if(!names.length)throw Error('Нет моделей для чата');
     const list=el('select');list.setAttribute('aria-label','Доступные модели');for(const name of names)list.add(new Option(name,name));
-    choices.replaceChildren(list,button('Добавить',async()=>{
+    choices.replaceChildren(el('small','Найдена · ответ не проверен'),list,button('Добавить',async()=>{
      try{await populate(await api.personal({action:'connect',provider,model:list.value}));add.open=false}catch(e){choices.textContent=e.message}
     }));
    }catch(e){choices.textContent=e.message}

@@ -1,5 +1,7 @@
 # Hermes — начало разработки VardoAI
 
+**0.2.5-dev.0 · [B093](docs/reports/B093.md)** · `npm start` → Восстановление чата после сбоя.
+
 **0.2.5-dev.0 · [B092](docs/reports/B092.md)** · `npm start` → личный или проектный чат. Пометка под ответом показывает, что в запрос вошла не вся история. Проверка: `node --test tests/chat-window.test.mjs tests/personal.test.mjs`.
 
 **0.2.5-dev.0 · [B091](docs/reports/B091.md)** · `npm start` → проект → Задачи → Календарь. Селектор «Проект» показывает ту же подпись, что и сайдбар.

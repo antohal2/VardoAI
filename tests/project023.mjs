@@ -44,7 +44,7 @@ try{
  assert(await nearEnd());await win.locator('#conversation').evaluate(x=>x.scrollTop=0);await win.evaluate(()=>settledDraw());assert.equal(await win.locator('#conversation').evaluate(x=>x.scrollTop),0);
  await shot(win,'project-after');console.log('project three turns OK');
  await box.fill('Ошибка');await box.press('Enter');await win.locator('#msg').getByText(/Нет ответа/).waitFor();assert.equal(await box.inputValue(),'Ошибка');
- await send.click();await win.locator('#runs .result-summary').getByText('Ответ: Ошибка',{exact:true}).waitFor();assert.equal(await box.inputValue(),'');console.log('retry OK');
+ assert.doesNotMatch(await win.locator('#msg').innerText(),/Error|v:send/);await shot(win,'project-failure');await win.locator('#runs').getByRole('button',{name:'Повторить',exact:true}).click();await win.locator('#runs .result-summary').getByText('Ответ: Ошибка',{exact:true}).waitFor();assert.equal(await box.inputValue(),'');console.log('retry OK');
  await app.evaluate(()=>{global.qaConsent=true});
  await win.evaluate(folder=>window.vardo.project023({action:'edit',folder,name:'Маяк',description:'',connection:'',instructions:'Ответь кратко'}),a);
  const drop=async host=>host.evaluate(node=>{const dt=new DataTransfer();for(const name of ['один.txt','два.md'])dt.items.add(new File(['Данные '+name],name));node.dispatchEvent(new DragEvent('drop',{dataTransfer:dt,bubbles:true,cancelable:true}))});
@@ -53,7 +53,7 @@ try{
  assert.equal(await box.inputValue(),'');assert.equal(await win.locator('#composer .files023 button:visible').count(),0);
  assert.equal(await win.getByText('Выполняется',{exact:true}).filter({visible:true}).count(),1);
  assert.equal(await win.locator('#activeTask,#runs article[data-outcome=active]').getByRole('button',{name:/Открыть (это )?поручение/}).filter({visible:true}).count(),1);
- await win.locator('#cancel').click();await win.waitForFunction(()=>!state.draft.sending);assert.equal(await box.inputValue(),'Ждать TXT');assert.equal(await win.locator('#composer .files023 button:visible').count(),2);
+ await win.locator('#cancel').click();await win.waitForFunction(()=>!state.draft.sending);assert.equal(await box.inputValue(),'Ждать TXT');assert.equal(await win.locator('#msg').innerText(),'');assert.equal(await win.locator('#composer .files023 button:visible').count(),2);
  await app.evaluate(()=>{global.qaFailed=false});await box.fill('Ошибка');await box.press('Enter');await win.locator('#msg').getByText(/Нет ответа/).waitFor();assert.equal(await win.locator('#composer .files023 button').count(),2);await box.fill('С файлами');await box.press('Enter');
  await win.waitForFunction(()=>!document.querySelector('#prompt').value);
  const messages=await app.evaluate(()=>global.qaMessages);assert.equal(messages[0].content,'Ответь кратко');assert.match(messages.at(-1).content,/Данные один.txt.*Данные два.md/);

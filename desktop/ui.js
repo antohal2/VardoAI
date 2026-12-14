@@ -139,6 +139,7 @@ function drawRequest(){
  $('requestDecision').onclick=view.waiting?guard(async()=>{await flushDraft();await v.backgroundReview(state.folder,{id:request.id,digest:request.digest});await draw()}):null;
 }
 $('pendingSelect').onchange=guard(async()=>{selectedPending=$('pendingSelect').value;await draw()});
+let retryChat;
 function renderRun(r){
  const a=document.createElement('article'),view=window.vardoResultView.summarizeRun(r);a.dataset.runId=r.id;a.dataset.outcome=view.outcome;
  if(!compact&&navigationContext().run?.id===r.id){
@@ -146,6 +147,13 @@ function renderRun(r){
   const mark=document.createElement('p');mark.className='selection-marker';mark.textContent='Выбрано';a.append(mark);
  }
  const title=document.createElement('h3');title.textContent=r.prompt;const status=document.createElement('p');status.className='run-status';status.textContent=view.label;const body=document.createElement('p');body.className='result-summary';body.textContent=r.file===''&&r.result?r.result:view.summary;body.hidden=view.outcome==='active'&&view.summary===view.label;a.append(title,status,body);
+ if(r.recovery&&!compact&&r.id===state.dialogRuns?.[0]?.id&&$('dialogHistory').value==='dialog'){
+  if(r.recovery.action==='settings')a.append(action('Открыть настройки',()=>v.open020()));
+  else if(r.recovery.action==='retry'&&retryChat?.dialog===r.dialogId&&retryChat.text===r.prompt)a.append(action('Повторить',()=>{
+   if(!a.isConnected||!retryChat.matches())throw Error('Черновик или вложения изменились. Проверьте их перед отправкой.');
+   $('send').click();
+  }));
+ }
  if(r.historyLimited){const hint=document.createElement('small');hint.className='history025';hint.textContent='Часть истории не вошла в запрос';a.append(hint)}
  if(r.validatedMCPResults?.length){const note=document.createElement('p');note.className='run-status';note.textContent='Данные инструмента · не проверены независимо';a.append(note)}
  const reason=waitingReason(r);if(reason){const pending=document.createElement('p');pending.className='pending-reason';pending.textContent=reason;a.append(pending)}
@@ -390,7 +398,7 @@ $('dialogSelect').onchange=guard(async()=>{const target=$('dialogSelect').value;
 $('dialogDefault').onchange=guard(async()=>{await v.dialogDefault(state.folder,$('dialogDefault').value);await draw()});
 $('dialogHistory').onchange=guard(draw);
 function enable(){for(const id of ['mcpConfig','mcpConnect','mcpCredentialImport','mcpConnection','mcpTool','mcpArgs','mcpCall'])$(id).disabled=!state.folder;$('mcpCancel').disabled=!state.busy;for(const id of ['terminalExecutable','terminalArgv','terminalCwd','terminalEnv','terminalTimeout','terminalOutputLimit','terminalRun'])$(id).disabled=!state.folder;$('terminalCancel').disabled=!state.busy;const p=state.project;const bound=draftSourceAvailable()||(!$('file').value&&!state.draft?.source&&$('runMode').value==='result'&&$('modelFamily').value==='builtin'&&!$('memoryInclude').checked&&!$('skillsInclude').checked);drawSourceBinding();$('send').disabled=!bound||!dialogRoute()||!$('prompt').value.trim()||!!state.draft?.sending||submitting||!!draftConflict;for(const id of ['choose','projects','model','addRoot','addSource','runMode','proposalDestination'])$(id).disabled=(!state.folder&&!['choose','projects'].includes(id));$('prompt').readOnly=!!state.draft?.sending&&!state.draft.file;$('cancel').disabled=!state.busy;filesEnable()}
-function guard(fn){return async()=>{try{await fn();$('msg').textContent=''}catch(e){$('msg').textContent=e.message;enable()}}}
+function guard(fn){return async()=>{try{await fn();$('msg').textContent=''}catch(e){$('msg').textContent=e.message.replace(/^Error invoking remote method 'v:send': Error: /,'');enable()}}}
 function action(label,fn,disabled=false){const button=document.createElement('button');button.textContent=label;button.disabled=disabled;button.onclick=guard(fn);return button}
 let latestDraw;
 function draw(){return latestDraw=drawState()}
@@ -434,9 +442,12 @@ for(const [id,fn] of Object.entries({choose:()=>v.choose(),swap:async()=>{await 
  if(before!==JSON.stringify(draftContext())||text!==$('prompt').value||submitting||state.draft?.sending||draftConflict||!dialogRoute())return;
  const focusTicket={context:JSON.stringify(draftContext()),intent:composerIntent};let completion;submitting=true;enable();try{const memory=$('memoryInclude').checked?{ids:[{id:memorySelected?.id,revision:memorySelected?.revision}],candidate:$('memoryGenerate').checked}:undefined;$('memoryInclude').checked=false;$('memoryGenerate').checked=false;const skillResource=$('skillsInclude').checked?{id:$('skillsChoice').value,path:$('skillsPath').value}:undefined;$('skillsInclude').checked=false;const modelFamily=$('modelFamily').value;const skillSelection=modelFamily==='skill'?{id:$('skillsChoice').value,path:$('skillsPath').value}:undefined;const mcpSelection=modelFamily==='mcp'?{connectionId:$('mcpConnection').value,tool:$('mcpModelTool').value,catalogueRevision:$('mcpModelTool').dataset.catalogueRevision}:undefined;const moduleSelection=modelFamily==='installed'?{id:$('moduleModelChoice').value}:undefined;$('modelFamily').value='builtin';
  const batch=window.projectAttachments023?.();
+ retryChat=$('file').value?null:{dialog:state.dialogState.activeDialogId,text,matches:()=>
+  before===JSON.stringify(draftContext())&&text===$('prompt').value&&batch?.suffix===window.projectAttachments023?.().suffix&&
+  !$('file').value&&$('runMode').value==='result'&&$('modelFamily').value==='builtin'&&!$('memoryInclude').checked&&!$('skillsInclude').checked};
  if(!compact&&$('dialogHistory').value==='dialog'&&!state.backgroundOpen)$('conversation').scrollTop=$('conversation').scrollHeight;
  completion=await v.send({...selectedDraftSource(),...(batch?.suffix?{attachmentText:batch.suffix}:{}),modelFamily,...(moduleSelection?{moduleSelection}:{}),...(skillSelection?{skillSelection}:{}),...(mcpSelection?{mcpSelection}:{}),folder:state.folder,dialogId:state.dialogState.activeDialogId,prompt:$('prompt').value,file:$('file').value,model:dialogRoute().model,mode:$('runMode').value,...(memory?{memory}:{}),...(skillResource?{skillResource}:{}),...($('runMode').value==='proposal'&&$('proposalDestination').value?{destination:$('proposalDestination').value}:{})})
- batch?.clear();
+ if(!completion?.stopped)batch?.clear();
  }finally{submitting=false;await draw();await returnComposer(completion,focusTicket)}}}))$(id).onclick=guard(fn);
 $('installLocal').onclick=guard(async()=>{$('moduleInstallResult').textContent='Проверка staging…';const result=await v.installLocal();$('moduleInstallResult').textContent=JSON.stringify(result,null,2);await draw()});
 $('installGitHub').onclick=guard(async()=>{$('moduleInstallResult').textContent='Получение неизменяемой ревизии…';const result=await v.installGitHub({owner:$('moduleOwner').value,repo:$('moduleRepo').value,commit:$('moduleCommit').value});$('moduleInstallResult').textContent=JSON.stringify(result,null,2);await draw()});

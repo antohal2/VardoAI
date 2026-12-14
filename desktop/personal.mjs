@@ -1,3 +1,4 @@
+import {safeCode,recovery} from './chat-recovery.mjs';
 import {personalInstruction,personalWindow,sizeError} from './chat-window.mjs';
 import {randomUUID} from 'node:crypto';
 import path from 'node:path';
@@ -38,16 +39,18 @@ export function createPersonal({db,userData},providers={}){
  function transaction(fn){db.exec('SAVEPOINT personal_write');try{const result=fn();db.exec('RELEASE personal_write');return result}catch(e){db.exec('ROLLBACK TO personal_write; RELEASE personal_write');throw e}}
  function getConnection(id){if(!text(id,200))throw fail('INVALID_INPUT');const c=db.prepare('SELECT id,provider,model FROM personal_connections WHERE id=?').get(id);if(!c)throw fail('PERSONAL_UNKNOWN_CONNECTION');return c}
  function messages(id){return db.prepare('SELECT role,content FROM personal_messages WHERE dialog_id=? ORDER BY seq').all(id).map(r=>({...r}))}
- function lastAttempt(id){return db.prepare(`SELECT status,error_code,EXISTS(SELECT 1 FROM personal_limited025 WHERE attempt=a.id) limited
+ function lastAttempt(id){return db.prepare(`SELECT status,error_code,mode,EXISTS(SELECT 1 FROM personal_limited025 WHERE attempt=a.id) limited
   FROM personal_attempts a WHERE dialog_id=? ORDER BY rowid DESC LIMIT 1`).get(id)}
  function state(owner){
   const active=runtime.active;
   const dialogs=db.prepare('SELECT id,title,connection_id AS connectionId FROM personal_dialogs ORDER BY rowid').all().map(r=>{
    const attempt=lastAttempt(r.id),status=attempt?.status;
    return {...r,messages:messages(r.id),...status&&status!=='completed'?{status}:{},
+    ...['failed','interrupted','cancelled'].includes(status)?{recovery:recovery(attempt.error_code),retryMode:attempt.mode}:{},
     ...attempt?.limited?{historyLimited:true}:{},...attempt?.error_code==='CHAT_INPUT_TOO_LARGE'?{inputTooLarge:true}:{}};
   });
-  return {connections:db.prepare('SELECT id,model,provider FROM personal_connections ORDER BY rowid').all().map(r=>({...r})),dialogs,
+  const answered=new Set(dialogs.filter(d=>d.messages.some(m=>m.role==='assistant')).map(d=>d.connectionId));
+  return {connections:db.prepare('SELECT id,model,provider FROM personal_connections ORDER BY rowid').all().map(r=>({...r,answered:answered.has(r.id)})),dialogs,
    defaultId:db.prepare('SELECT default_id FROM personal_settings WHERE id=1').get()?.default_id??null,busy:!!active,
    ...active&&active.owner===owner?{active:{attemptId:active.attemptId,dialogId:active.dialogId}}:{}};
  }
@@ -95,7 +98,7 @@ export function createPersonal({db,userData},providers={}){
    transaction(()=>{check(ac.signal);db.prepare('INSERT INTO personal_messages(dialog_id,role,content) VALUES(?,?,?)').run(id,'assistant',answer);db.prepare("UPDATE personal_attempts SET status='completed' WHERE id=?").run(attempt)});
    return id;
   }catch(error){
-   const code=ac.signal.aborted?'CANCELLED':typeof error?.code==='string'&&/^[A-Z_]{1,80}$/.test(error.code)?error.code:'PERSONAL_PROVIDER_ERROR';
+   const code=ac.signal.aborted?'CANCELLED':safeCode(error?.code);
    db.prepare('UPDATE personal_attempts SET status=?,error_code=? WHERE id=?').run(code==='CANCELLED'?'cancelled':'failed',code,attempt);throw code==='CHAT_INPUT_TOO_LARGE'?sizeError():fail(code);
   }finally{if(runtime.active?.ac===ac)runtime.active=null}
  }

@@ -14,7 +14,7 @@ export function subscriptionLogin(resources){
  };
 }
 export function personalCodex(host,login){
- function check(){if(!host().available())throw Error('Для Codex нужна сборка с подписочным адаптером')}
+ function check(){if(!host().available())throw Object.assign(Error('Для Codex нужна сборка с подписочным адаптером'),{code:'CODEX_UNPACKAGED'})}
  return {
   async models(){check();if(!await login.authenticated())throw Error('Войдите в Codex через выделенный профиль подписки');return [route.model]},
   async login(){throw Error('Вход доступен только в настройках')},
