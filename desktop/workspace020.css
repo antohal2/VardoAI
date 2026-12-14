@@ -126,6 +126,7 @@ body.stage3-shell:has(#surface020[data-project-dialog]):has(#mainCard[data-shell
 #surface020 .line svg{flex:none;margin:0}
 #surface020 .line small{margin-left:auto;text-align:right}
 #surface020 .summary021 span,#surface020 .pending021{font-size:.94rem;color:var(--muted)}
+#runs .history025,#surface020 .history025{display:block;color:var(--muted);margin-block:.35rem}
 #surface020 .retry021 button{color:var(--focus);background:var(--soft);margin-left:.5rem}
 #surface020 .entry button:disabled{opacity:.5;cursor:default}
 #surface020 aside .foot strong{font-size:.9rem;min-width:0;overflow-wrap:anywhere}

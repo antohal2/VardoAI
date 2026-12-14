@@ -146,6 +146,7 @@ function renderRun(r){
   const mark=document.createElement('p');mark.className='selection-marker';mark.textContent='Выбрано';a.append(mark);
  }
  const title=document.createElement('h3');title.textContent=r.prompt;const status=document.createElement('p');status.className='run-status';status.textContent=view.label;const body=document.createElement('p');body.className='result-summary';body.textContent=r.file===''&&r.result?r.result:view.summary;body.hidden=view.outcome==='active'&&view.summary===view.label;a.append(title,status,body);
+ if(r.historyLimited){const hint=document.createElement('small');hint.className='history025';hint.textContent='Часть истории не вошла в запрос';a.append(hint)}
  if(r.validatedMCPResults?.length){const note=document.createElement('p');note.className='run-status';note.textContent='Данные инструмента · не проверены независимо';a.append(note)}
  const reason=waitingReason(r);if(reason){const pending=document.createElement('p');pending.className='pending-reason';pending.textContent=reason;a.append(pending)}
  const navigate=action('Открыть это поручение',async()=>{await flushDraft();await v.focusRun(r.id)});navigate.dataset.focusRun=r.id;a.append(navigate);

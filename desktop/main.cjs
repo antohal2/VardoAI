@@ -60,6 +60,9 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   bind('stage3Theme',(_, ...args)=>appearanceHealth.setTheme(...args));
   bind('stage3Appearance',(_, ...args)=>{if(args.length)throw Error('INVALID_THEME');return appearanceHealth.appearance()});
   const {personalCodex,subscriptionLogin}=await import('./personal-codex.mjs');
+  const {projectWindow,tooLarge}=await import('./chat-window.mjs');
+  store.db.exec('CREATE TABLE IF NOT EXISTS project_limited025(run TEXT PRIMARY KEY REFERENCES runs(id))');
+  const limitedRun=store.db.prepare('SELECT 1 FROM project_limited025 WHERE run=?');
   const personal=(await import('./personal.mjs')).createPersonal({db:store.db,userData:app.getPath('userData')},{codex:personalCodex(()=>codexHost,subscriptionLogin(process.resourcesPath))});
   const {overview}=await import('./overview020.mjs');
   let catalogCalls=0;
@@ -125,7 +128,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    // Acknowledge the persisted turn before inference; never navigate on completion.
    if(input.action==='send'&&!personal.state().busy){
     const task=personal.request(input,e.sender),started=personal.state(e.sender).active;
-    if(!started)return await task;
+    if(!started){try{return await task}finally{refresh()}}
     void task.then(refresh,refresh);refresh();return started.dialogId;
    }
    try{return await personal.request(input,e.sender)}
@@ -230,7 +233,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   const artifactsFor=(projectId,prepareMemory)=>createArtifacts({projectId,getRun:id=>store.db.prepare('select * from runs where id=?').get(id),getEvents:runEvents,record:(id,e)=>store.record(id,'artifact:'+e.kind,JSON.stringify(e)),projectContext:()=>store.project(projectId),prepareMemory});
   const {validateMCPSelection,validatedMCPResults}=require('./mcp-model.cjs');
   let visibleApprovals=[];
-  const artifactState=r=>{const events=runEvents(r.id),e=events.find(e=>e.kind==='ExtractionSnapshot');const taskBinding=store.db.prepare('select taskId,snapshot from task_attempts where runId=?').get(r.id);const binding=store.db.prepare('select dialog as dialogId,connection as connectionId,model,origin from run_dialog_bindings where run=?').get(r.id)??(taskBinding?JSON.parse(taskBinding.snapshot).route:null);const waitingApproval=visibleApprovals.find(a=>a.runId===r.id);return {...r,taskId:taskBinding?.taskId??null,waitingApproval:waitingApproval?{...waitingApproval,tool:waitingApproval.preview.tool,resource:waitingApproval.preview.resource}:null,technicalEvidence:events.filter(e=>['Receipt','MCPReceipt','ModelToolResult'].includes(e.kind)),validatedMCPResults:validatedMCPResults(r,events),route:binding?.connectionId?{...binding}:null,artifacts:events.filter(e=>e.kind==='Artifact'),extraction:e?{status:e.result.status,completeness:e.result.completeness,truncated:e.result.truncated,warnings:e.result.warnings,units:e.result.units.length,revision:e.result.revision}:null}};
+  const artifactState=r=>{const events=runEvents(r.id),e=events.find(e=>e.kind==='ExtractionSnapshot');const taskBinding=store.db.prepare('select taskId,snapshot from task_attempts where runId=?').get(r.id);const binding=store.db.prepare('select dialog as dialogId,connection as connectionId,model,origin from run_dialog_bindings where run=?').get(r.id)??(taskBinding?JSON.parse(taskBinding.snapshot).route:null);const waitingApproval=visibleApprovals.find(a=>a.runId===r.id);return {...r,...r.file===''&&limitedRun.get(r.id)?{historyLimited:true}:{},taskId:taskBinding?.taskId??null,waitingApproval:waitingApproval?{...waitingApproval,tool:waitingApproval.preview.tool,resource:waitingApproval.preview.resource}:null,technicalEvidence:events.filter(e=>['Receipt','MCPReceipt','ModelToolResult'].includes(e.kind)),validatedMCPResults:validatedMCPResults(r,events),route:binding?.connectionId?{...binding}:null,artifacts:events.filter(e=>e.kind==='Artifact'),extraction:e?{status:e.result.status,completeness:e.result.completeness,truncated:e.result.truncated,warnings:e.result.warnings,units:e.result.units.length,revision:e.result.revision}:null}};
   const {registerBackgroundApproval}=await import('./background-approval.mjs');
   backgroundApproval=registerBackgroundApproval({bind:(key,handler)=>bind(key,(e,...args)=>{if(key==='backgroundReview'&&projectTasks?.ownsCheckpoint(args[1]?.id))return projectTaskHost.review(e,...args);const result=handler(e,...args);return key==='backgroundApprovals'?[...result,...(projectTasks?.approvals(args[0])??[])]:result}),store,queue:scheduler.queue,selected,refresh,dialog,windowFor:e=>BrowserWindow.fromWebContents(e.sender),Notification:require('electron').Notification,showMain:target=>{if(!target)return show(main);const row=store.db.prepare('select folder from runs where id=?').get(target.runId);if(row?.folder!==target.projectId)return;runNavigation.open(target);panel.hide();app.focus({steal:true});show(main,false);refresh()},isQuitting:()=>quitting});
   const {registerStage4Privacy}=await import('./stage4-privacy-host.mjs');
@@ -407,8 +410,9 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   registerDialogHost({store,bind,selected,refresh,guardRoute:privacy.guard,reviewDefault:async(e,p,id)=>{const view=hubs.connections.snapshot(p);if(view.defaultId===id)return {ok:true};await hubs.connections.request(e,{operation:'default',projectId:p,connectionId:id,key:view.key});return {ok:true}},codexAvailable:codexHost.available,confirm:(e,options)=>approval(BrowserWindow.fromWebContents(e.sender),options)});
   bind('send',submitDraft(routeDialogSend({store,project:()=>scheduler.project(),withRoute:withLocalLMRoute,send:async(e,req)=>{
    const folder=scheduler.project();
+   if(typeof req?.prompt==='string'&&req.prompt.length>16000)throw Error('Сократите запрос до 16 000 символов.');
    const refs=folder&&typeof req?.dialogId==='string'?hubs.knowledge.draft(folder,req.dialogId).attachments:[];
-   if(!folder||!req||req.folder!==folder||Object.keys(req).some(k=>!['attachmentText','source','dialogId','file','folder','model','prompt','mode','destination','skillResource','memory','modelFamily','mcpSelection','skillSelection','moduleSelection'].includes(k))||(req.mode!==undefined&&!['result','proposal'].includes(req.mode))||(req.skillResource!==undefined&&req.mode==='proposal')||(req.destination!==undefined&&(typeof req.destination!=='string'||req.destination.length>240))||typeof req.prompt!=='string'||!req.prompt.trim()||req.prompt.length>16000||typeof req.file!=='string'||req.file.length>1024)throw Error('Проверьте проект, файл и модель');
+   if(!folder||!req||req.folder!==folder||Object.keys(req).some(k=>!['attachmentText','source','dialogId','file','folder','model','prompt','mode','destination','skillResource','memory','modelFamily','mcpSelection','skillSelection','moduleSelection'].includes(k))||(req.mode!==undefined&&!['result','proposal'].includes(req.mode))||(req.skillResource!==undefined&&req.mode==='proposal')||(req.destination!==undefined&&(typeof req.destination!=='string'||req.destination.length>240))||typeof req.prompt!=='string'||!req.prompt.trim()||typeof req.file!=='string'||req.file.length>1024)throw Error('Проверьте проект, файл и модель');
    require('./stage4-admission.cjs').requireAdmission(store);const project=selected(folder);
    if(refs.length&&(codexRoute.isCodex(store.dialogRoute(folder,req.dialogId))||req.mode==='proposal'||req.modelFamily&&req.modelFamily!=='builtin'||req.memory||req.skillResource||req.destination))throw Error('Знания: выберите локальный LM Studio и режим нового Markdown без дополнительных инструментов');
    const sourceSelection=req.source===undefined?undefined:require('../core/source-selection.cjs').validateSourceSelection(req.source);
@@ -450,9 +454,9 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
       if(codex)privacy.guard(folder,{kind:'codex-subscription'});
      };
      fresh();
-     const messages=store.dialogRuns(folder,req.dialogId).filter(x=>x.file===''&&x.status==='Завершено'&&x.result).slice(0,8).reverse().flatMap(x=>[{role:'user',content:x.prompt},{role:'assistant',content:x.result}]);
-     const instructions=projects023.metadata(folder)?.instructions;if(instructions)messages.unshift({role:'system',content:instructions});
-     messages.push({role:'user',content:prompt+(req.attachmentText||'')});
+     const {messages,limited}=projectWindow({provider:codex?'codex':'lm',model,system:projects023.metadata(folder)?.instructions,
+      text:prompt+(req.attachmentText||'')},store.dialogRuns(folder,req.dialogId));
+     if(limited)store.db.prepare('INSERT INTO project_limited025 VALUES(?)').run(id);
      const signal=ac.signal;
      const answer=codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal}):
       (await localLM.complete(localLM.connection(model),messages,[],signal,undefined,{authorizeSend:send=>{fresh();return send()}})).content;
@@ -519,7 +523,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      approve:async({name,markdown,text,summary,tool,resource,purpose,actionDigest})=>{if(ac.signal.aborted)return false;store.update(id,'Ожидает подтверждения',name??resource);refresh();const a=await approval(BrowserWindow.fromWebContents(e.sender),{type:'question',title:'Разрешение VardoAI',message:['files_read','files_extract_document'].includes(tool)?'Прочитать файл для AI?':mode==='proposal'?'Создать предложенную редакцию в новом файле?':'Создать файл '+(name??path.basename(resource))+'?',detail:resource+'\n'+(purpose??summary??'')+'\nAction digest: '+actionDigest+'\n\n'+(markdown??text??'Содержимое будет извлечено и передано выбранной модели. Предпросмотр содержимого до разрешения не выполняется.'),buttons:['files_read','files_extract_document'].includes(tool)?['Отклонить','Разрешить один раз','Отмена']:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:['files_read','files_extract_document'].includes(tool)?2:0,signal:ac.signal});const ok=a.response===1&&!ac.signal.aborted;if(!ok&&!ac.signal.aborted&&['files_read','files_extract_document'].includes(tool)&&[0,2].includes(a.response))composerReturn.denied(focusTicket,nativeAnswers.get(a));store.record(id,ok?'approved_once':'denied',JSON.stringify({name,resource,tool,actionDigest}));return ok}
     });const lineageEvent=runEvents(id).find(e=>['context_assembled','proposal_snapshot_read'].includes(e.eventType));const lineage=(lineageEvent?.lineage??[]).map(s=>({sourceId:s.sourceId,rootId:s.root,path:s.path,revision:s.sha256,document:false,readTool:'files_read',completeness:'complete',scope:'bounded UTF-8 snapshot; not a claim of model comprehension'}));artifactsFor(folder).register(id,out,out.document??{lineage,basis:out.proposal?'model proposed edition of immutable snapshots':'model result from verified source snapshots',completeness:'complete'});store.update(id,out.proposal?'Создана предложенная редакция':'Завершено',out.path)
    }catch(err){
-    if(chatOnly){const message=ac.signal.aborted?'Остановлено':`Нет ответа от ${model}. Проверьте подключение или выберите другую модель для нового чата. Текст сохранён.`;
+    if(chatOnly){const message=ac.signal.aborted?'Остановлено':err.code==='CHAT_INPUT_TOO_LARGE'?tooLarge:`Нет ответа от ${model}. Проверьте подключение или выберите другую модель для нового чата. Текст сохранён.`;
      liveStatus.failed(Object.assign(Error(message),{code:ac.signal.aborted?'CANCELLED':'CHAT_FAILED'}));throw Error(message)}
     liveStatus.failed(err)
    }

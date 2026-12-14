@@ -1,0 +1,54 @@
+// Hidden source Electron, synthetic profile and closed fetch fixture only.
+import {Store} from '../desktop/store.cjs';
+import {createPersonal} from '../desktop/personal.mjs';
+import {_electron} from 'playwright-core';import assert from 'node:assert/strict';
+import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
+const dir=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'workspace020-')));
+const file=path.join(dir,'vardo.sqlite'),store=new Store(file);
+const [a,b]=['Дизайн приложения','Исследования'].map(x=>{const p=path.join(dir,x);fs.mkdirSync(p);store.createProject(p);store.setConnection(p,'Qwen');return p});
+const id=store.dialogState(a).activeDialogId;
+for(let i=0;i<10;i++){
+ const run=store.beginDialogRun(a,{dialogId:id,model:'Qwen',file:'',prompt:'Q'+i});
+ store.update(run,'Завершено','A'+i);
+ store.db.prepare('UPDATE runs SET created=? WHERE id=?').run(i,run);
+}
+const other=store.createDialog(a).id;
+store.update(store.beginDialogRun(a,{dialogId:other,model:'Qwen',file:'',prompt:'foreign'}),'Завершено','foreign');
+store.selectDialog(a,id);store.select(a);
+const personal=createPersonal({db:store.db,userData:dir},{lm:{models:async()=>['Qwen'],complete:async()=> 'я'.repeat(67000)}});
+const connectionId=await personal.request({action:'connect',provider:'lm',model:'Qwen'});
+await personal.request({action:'send',connectionId,dialogId:null,text:'Личный 025',mode:'chat'});
+store.close();
+const shot=async(p,name)=>{if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,name+'.png')})};
+const base=process.env.SHOTS,qa=base+'/Quiet.app/Contents';
+assert.equal((await import('node:child_process')).execFileSync('/usr/bin/plutil',['-extract','LSBackgroundOnly','raw',qa+'/Info.plist']).toString().trim(),'true');
+const app=await _electron.launch({executablePath:qa+'/MacOS/Electron',args:[path.resolve('tests/quiet021.cjs'),'--user-data-dir='+dir],env:{HOME:dir,PATH:'/usr/bin:/bin',TMPDIR:dir,QA_DIR:dir,QA_ROOT:process.env.ASAR||process.cwd()},timeout:12000});
+try{
+ await app.firstWindow();await new Promise(r=>setTimeout(r,700));
+ const win=app.windows().find(p=>p.url().endsWith('index.html'));
+ win.setDefaultTimeout(5000);
+ const side=win.locator('#surface020 aside');
+ await side.getByLabel('Чаты · Дизайн приложения').click();
+ await side.getByText(/^Q0/).first().click();
+ await app.evaluate(()=>{
+  const send=global.fetch;global.posts=0;global.requests025=0;
+  global.fetch=(url,options)=>{global.requests025++;if(options.body)global.posts++;return send(url,options)};
+ });
+ const box=win.locator('#prompt');await box.fill('Текущий');await box.press('Enter');
+ await win.locator('#runs .result-summary').getByText('Ответ: Текущий',{exact:true}).waitFor();
+ assert(await app.evaluate(()=>global.posts===1&&global.qaMessages.length===17&&global.qaMessages[0].content==='Q2'&&!JSON.stringify(global.qaMessages).includes('foreign')));
+ await win.locator('#runs .history025').waitFor();await shot(win,'project');
+ await assert.rejects(win.evaluate(({folder,dialogId})=>window.vardo.send({folder,dialogId,model:'Qwen',file:'',prompt:'\u0001'.repeat(16000),attachmentText:'\u0001'.repeat(12000)}),{folder:a,dialogId:id}),/слишком большой/);
+ assert.equal(await app.evaluate(()=>global.posts),1);
+ await win.locator('#project021 button').first().click();await side.getByText('Личный 025',{exact:true}).first().click();
+ const input=win.locator('#surface020 .entry textarea');await input.fill('Продолжение');await input.press('Enter');
+ await win.locator('#surface020 .answer').getByText('Ответ: Продолжение',{exact:true}).waitFor();
+ await win.locator('#surface020 .history025').waitFor();await shot(win,'personal');
+ assert(await app.evaluate(()=>global.posts===2&&global.qaMessages.length===2&&global.qaMessages[0].role==='system'));
+ const before=await app.evaluate(()=>global.requests025);
+ await input.fill('界'.repeat(45000));await input.press('Enter');
+ await win.locator('#surface020 .retry021').filter({hasText:'слишком большой'}).waitFor();
+ assert.equal(await app.evaluate(()=>global.posts),2);assert.equal(await app.evaluate(()=>global.requests025),before);
+ assert(await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().every(w=>!w.isVisible())));
+ console.log('PASS project + personal, pair cap, isolation, two POSTs, oversized input blocked');
+}finally{await app.close()}

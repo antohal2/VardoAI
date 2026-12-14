@@ -207,9 +207,10 @@ function chat(){
  const active=data.active?.dialogId===dialog?.id?data.active:null;
  const action=active?button('Стоп',()=>personal({action:'cancel',...active}),'primary'):button('↑',send,'primary');
  action.disabled=data.busy&&!active;action.title=active?'Отменить этот запрос':'Отправить';
+ if(dialog?.historyLimited)stream.append(el('small','Часть истории не вошла в запрос','history025'));
  if(data.busy)stream.append(el('p',dialog?.status==='running'?'Отправлено · ожидаю ответ…':'Ответ готовится в другом чате или окне','pending021'));
  if(['failed','cancelled','interrupted'].includes(dialog?.status)){
-  const retry=el('div',null,'retry021');retry.append(el('span',dialog.status==='failed'?'Ответ не получен':'Запрос остановлен'));
+  const retry=el('div',null,'retry021');retry.append(el('span',dialog.inputTooLarge?'Запрос слишком большой. Сократите текст или уберите вложения.':dialog.status==='failed'?'Ответ не получен':'Запрос остановлен'));
   if(!data.busy)retry.append(button('Вернуть текст',()=>{
    if(input.value){issue.textContent='Сохраните текущий черновик перед возвратом текста.';return}
    issue.textContent='';input.value=dialog.messages.at(-1).content;input.oninput();input.focus();

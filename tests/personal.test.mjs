@@ -77,17 +77,40 @@ test('request mutation during catalogue discovery cannot change persisted provid
 test('closed SQLite profile restores history and interrupted attempts without replay',async t=>{
  const dir=mkdtempSync(path.join(process.env.TMPDIR,'personal-reopen-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
  let db=new DatabaseSync(path.join(dir,'state.sqlite'));const p=createPersonal({db,userData:dir},{lm});const c=await connect(p),id=await send(p,c,'Persist on disk');
+ db.prepare('INSERT INTO personal_messages(dialog_id,role,content) VALUES(?,?,?)').run(id,'user','orphan');
  db.prepare('INSERT INTO personal_attempts VALUES(?,?,?,?,NULL)').run('interrupted',id,'chat','running');db.close();
- db=new DatabaseSync(path.join(dir,'state.sqlite'));t.after(()=>db.close());const reopened=createPersonal({db,userData:dir},{lm});
+ db=new DatabaseSync(path.join(dir,'state.sqlite'));t.after(()=>db.close());const calls=[];const reopened=createPersonal({db,userData:dir},{lm:{...lm,complete:async({messages})=>{calls.push(messages);return 'ok'}}});
  assert.equal(reopened.state().dialogs[0].messages[1].content,'Reply: Persist on disk');assert.equal(reopened.state().defaultId,c);assert.equal(reopened.state().busy,false);
  assert.equal(db.prepare('SELECT status FROM personal_attempts WHERE id=?').get('interrupted').status,'interrupted');
- assert.equal(reopened.state().dialogs[0].messages.length,2);
+ assert.equal(reopened.state().dialogs[0].messages.length,3);assert.equal(calls.length,0);
+ await send(reopened,c,'new',id);assert.equal(calls.length,1);
+ assert.deepEqual(calls[0].map(m=>m.content),['Persist on disk','Reply: Persist on disk','new']);
 });
 
 test('incompatible Codex and terminal-only login fail closed without connections',async t=>{
  const {p}=fixture(t);await assert.rejects(p.request({action:'connect',provider:'codex',model:'gpt-6.2-sol'}),{code:'CODEX_PERSONAL_UNSUPPORTED'});
  await assert.rejects(p.request({action:'login'}),{code:'CODEX_LOGIN_REQUIRES_TERMINAL'});
  assert.deepEqual(p.state().connections,[]);
+});
+
+for(const provider of ['lm','codex'])test(provider+': retain local transcript, never replay orphan requests or send oversized input',async t=>{
+ const calls=[];
+ const {p,db}=fixture(t,{[provider]:{...lm,complete:async({messages})=>{
+  calls.push(messages);if(calls.length===2)throw Error();return calls.length===1?'😀'.repeat(35000):'ok';
+ }}});
+ const c=await p.request({action:'connect',provider,model:'synthetic-model'});
+ const id=await send(p,c,'first');
+ await assert.rejects(send(p,c,'lost',id));
+ await send(p,c,'next',id);
+ assert.equal(calls[2].length,1);assert.equal(calls[2][0].content,'next');
+ assert.equal(p.state().dialogs[0].historyLimited,true);
+ assert.equal(p.state().dialogs[0].messages.length,5);
+ const other=await send(p,c,'separate');assert.equal(calls[3].length,1);assert.notEqual(id,other);
+ await assert.rejects(send(p,c,'界'.repeat(50000),id),{code:'CHAT_INPUT_TOO_LARGE'});
+ assert.equal(calls.length,4);assert(p.state().dialogs[0].inputTooLarge);
+ await send(p,c,'last',id);assert.deepEqual(calls[4].map(m=>m.role),['user','assistant','user']);
+ assert.equal(calls[4][0].content,'next');assert.equal(calls.length,5);
+ assert.equal(db.prepare('SELECT count(*) n FROM personal_messages WHERE dialog_id=?').get(id).n,8);
 });
 
 test('failed retry reuses one user turn; a completed repeat is a new turn',async t=>{
