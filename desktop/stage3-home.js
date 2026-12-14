@@ -305,11 +305,14 @@
       const next=await getSnapshot();if(dead||snapshot?.folder!==projectId||next.folder!==projectId)return;
       accept(next);if(typeof openBriefingRun==='function')await openBriefingRun({projectId,runId});
     }
+    const localDate=value=>new Date(value).toLocaleString('ru-RU');
+    const due=value=>value?new Date(value+'T00:00:00Z').toLocaleDateString('ru-RU',{timeZone:'UTC'}):'не задан';
     function briefingSource(f,parent,prefix) {
       const p=snapshot.folder;if(f.projectId!==p)return;
-      const label=(f.kind==='task'?'Задача: ':'Поручение: ')+(f.localTitle||f.id);
+      const label=(f.kind==='task'?'Задача: ':'Поручение: ')+(f.localTitle||'Без названия');
       parent.append(button(label,prefix+f.factId,()=>f.kind==='task'?go({route:'tasks',projectId:p,taskId:f.id}):briefingRun(p,f.id)));
-      paragraph('Точная запись: '+f.id+' · название показано только на этом Mac',parent);
+      const more=briefingDetail('Точная запись',prefix+'exact-'+f.factId,parent);
+      paragraph([f.id,f.createdAt,f.dueDate,'Название показано только на этом Mac'].filter(Boolean).join(' · '),more);
     }
     function briefingDetail(label,key,parent) {
       const d=node('details'),summary=keyed(node('summary',label),key);d.open=briefingDetails.get(key)===true;d.ontoggle=()=>briefingDetails.set(key,d.open);d.append(summary);parent.append(d);return d;
@@ -330,13 +333,14 @@
       if(b.hiddenReason)paragraph(b.hiddenReason,box);
       if(last){
         box.setAttribute('data-briefing-run',last.runId);
-        paragraph((last.stale?'Устаревший брифинг · ':'Брифинг · ')+new Date(last.asOf).toISOString(),box);
+        paragraph((last.stale?'Устаревший брифинг · ':'Брифинг · ')+localDate(last.asOf),box);
         if(last.staleReason)paragraph(last.staleReason+'. Обновление — только вручную.',box);
-        paragraph('Сформирован: '+new Date(last.generatedAt).toISOString()+' · '+last.recipient.model+' · '+last.recipient.origin,box);
+        paragraph('Сформирован: '+localDate(last.generatedAt)+' · '+last.recipient.model+' · '+last.recipient.origin,box);
         paragraph('AI выбрал записи и их порядок. Формулировки проверены Core по метаданным; это не решения AI и не анализ содержимого.',box);
-        const items=node('ol');for(const item of list(last.items)){const source=list(last.sources).find(f=>f.factId===item.factId&&f.projectId===snapshot.folder);if(!source)continue;const row=node('li');row.setAttribute('data-briefing-fact',item.factId);briefingSource(source,row,'briefing-result-');paragraph(item.text,row);items.append(row)}box.append(items);
+        const items=node('ol');for(const item of list(last.items)){const source=list(last.sources).find(f=>f.factId===item.factId&&f.projectId===snapshot.folder);if(!source)continue;const row=node('li');row.setAttribute('data-briefing-fact',item.factId);briefingSource(source,row,'briefing-result-');paragraph(source.createdAt?item.text.replace(source.createdAt,localDate(source.createdAt)):source.dueDate?item.text.replace(source.dueDate,due(source.dueDate)):item.text,row);items.append(row)}box.append(items);
         const evidence=briefingDetail('Происхождение и квитанция','briefing-evidence-'+last.runId,box);
         evidence.append(button('Открыть Run брифинга','briefing-run-'+last.runId,()=>briefingRun(snapshot.folder,last.runId)));
+        paragraph('Снимок: '+new Date(last.asOf).toISOString()+' · сформирован: '+new Date(last.generatedAt).toISOString(),evidence);
         paragraph('Квитанция: '+last.receiptId+'\nSHA-256 фактов: '+last.digest+'\nSHA-256 ответа AI: '+last.answerSHA,evidence);
         paragraph('Выбранные AI ссылки в исходном порядке: '+list(last.factIds).join(', '),evidence);
         paragraph('Физические файлы не читались и не создавались. Успех сохранён в локальном журнале Core.',evidence);
@@ -346,7 +350,7 @@
       if(recipient?.kind==='codex-subscription')paragraph('Codex получит проекцию из памяти через виртуальный callback files_read/source.txt. Это не чтение реального файла и не файловое разрешение.',box);
       if(b.projection){const preview=briefingDetail('Какие записи будут переданы ('+list(b.sources).length+')','briefing-preview-'+snapshot.folder,box);
         paragraph('Не включено в ограниченную выборку: задач '+b.projection.omitted.tasks+', поручений '+b.projection.omitted.runs+'. Максимум 12 записей каждого типа. Брифинг не охватывает весь проект.',preview);
-        for(const f of list(b.sources)){const row=node('div',undefined,'stage3-home-row');briefingSource(f,row,'briefing-source-');paragraph(f.kind==='task'?'Статус: '+f.status+' · приоритет: '+f.priority+' · срок: '+(f.dueDate??'не задан'):'Статус: '+f.status,row);preview.append(row)}
+        for(const f of list(b.sources)){const row=node('div',undefined,'stage3-home-row');briefingSource(f,row,'briefing-source-');paragraph(f.kind==='task'?'Статус: '+f.status+' · приоритет: '+f.priority+' · срок: '+due(f.dueDate):'Статус: '+f.status,row);preview.append(row)}
         const raw=briefingDetail('Точная передаваемая проекция (время фиксируется при запуске)','briefing-json-'+snapshot.folder,preview);paragraph(JSON.stringify(b.projection,null,2),raw);
       }
       const status=paragraph(working?(b.busy?.status??'Подготовка запроса…'):(b.reason||b.lastAttempt?.reason||'Запуск только по вашей команде. Затем — отдельное согласие на точный состав.'),box);status.setAttribute('role','status');status.setAttribute('aria-live','polite');

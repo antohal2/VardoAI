@@ -29,6 +29,7 @@ try{
  const ui=win.locator('#surface020'),side=ui.locator('aside');
  const click=(root,s)=>root.getByText(s,{exact:true}).first().click();
  const entry=ui.locator('.entry textarea');await entry.fill('Сохранить меня');
+ await click(side,'Поиск');await ui.locator('input[type=search]').fill('обновить документацию');await ui.locator('.stream').getByText('Что осталось до выпуска?',{exact:true}).waitFor();await shot(win,'personal-text-search');await ui.locator('input[type=search]').fill('9087654321');await ui.getByText('Ничего не найдено').waitFor();await shot(win,'empty-search');
  await click(side,'Обзор');await click(ui,'История запусков');await ui.locator('h1').filter({hasText:'История запусков'}).waitFor();
  await ui.getByText(/Заявка A/).waitFor();await shot(win,'history');await click(ui,'Заявка Б').catch(()=>ui.getByText(/Заявка Б/).click());
  await win.locator('#mainCard[data-shell-view=runs]').waitFor();assert(!await win.locator('#composer').isVisible());assert.equal((await win.evaluate(()=>window.vardo.state())).folder,b);
@@ -37,7 +38,7 @@ try{
  await click(ui,'Сводка и AI-брифинг');const generate=win.locator('[data-home-key=briefing-generate]');await generate.waitFor();assert.equal((await win.evaluate(()=>window.vardo.state())).folder,a);await generate.click();
  const review=app.windows().find(w=>w.url().endsWith('review-details.html'))||await app.waitForEvent('window',{predicate:w=>w.url().endsWith('review-details.html'),timeout:4000});
  await review.waitForFunction(()=>document.querySelector('pre').textContent.includes('project-briefing-facts/1')&&!!document.querySelector('button').onclick,null,{timeout:3500});
- await review.locator('button').click();await win.locator('[data-briefing-fact]').first().waitFor();await shot(win,'briefing');
+ await review.locator('button').click();await win.locator('[data-briefing-fact]').first().waitFor();assert.doesNotMatch(await win.locator('[data-widget=briefing]').innerText(),/[a-f0-9]{8}-[a-f0-9]{4}-|T\d\d:\d\d:/);await shot(win,'briefing');
  await click(side,'Маяк');await click(ui,'Задачи');const task=k=>win.locator(`[data-task-key="${k}"]`);
  await win.locator('.stage3-tasks-project').filter({hasText:'Проект · Маяк'}).waitFor();await task('new').click();await task('title').fill('Без срока 024');await task('prompt').fill('Не запускать');await task('save').click();await task('save').waitFor({state:'detached'});
  for(const v of ['board','table','calendar']){await task('view-'+v).click();await win.getByText('Без срока 024',{exact:true}).first().waitFor()}
@@ -46,7 +47,8 @@ try{
   await win.evaluate(t=>window.vardo.stage3Theme(t),theme);await win.waitForFunction(t=>document.documentElement.dataset.effectiveTheme===t,theme);
   for(const width of [540,1000,1480]){
    await win.setViewportSize({width,height:760});const railWidth=async()=>Math.round((await side.boundingBox()).width);const w=await railWidth();
-   const last=win.locator('#stage3TaskInspector button:visible').last();await last.focus();await last.scrollIntoViewIfNeeded();assert(await last.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}));
+   if(width===540){const warning=win.locator('#quickAccessWarning button').first();await warning.scrollIntoViewIfNeeded();await warning.click({trial:true});await task('new').click({trial:true})}
+   await task('edit').click({trial:true});const last=task('edit');await last.focus();await last.scrollIntoViewIfNeeded();assert(await last.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}));
    await shot(win,`calendar-${width}-${theme}`);await win.locator('#return020').click();assert.equal(await railWidth(),w);
    await side.getByLabel('Чаты · Маяк').click();await side.locator('.nested:visible button:not(.pin)').first().click();await win.locator('#project021').waitFor();assert.equal(await railWidth(),w);await shot(win,`chat-${width}-${theme}`);
    await side.getByLabel('Чаты · Маяк').click();await click(side,'Маяк');await click(ui,'Задачи');await task('view-calendar').click();

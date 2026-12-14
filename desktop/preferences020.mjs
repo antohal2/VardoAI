@@ -87,12 +87,12 @@ async function draw(tab){
  }
  if(tab==='Расширения'){
   const list=await request('catalog');if(rev!==revision)return;
-  stream.append(el('h2','Общий каталог'),el('p','Переключатели: всё приложение / личный чат. Для проектов — в меню проекта. Проверка вызова: «+» → «Инструменты».'));
+  stream.append(el('h2','Общий каталог'),el('p','Каталог — доступность в приложении. Личный — отдельное разрешение в личном чате. Для проектов — в меню проекта. Проверка вызова: «+» → «Инструменты».'));
   const limits={sdk:'Только один инструмент чтения с аргументом text, без capabilities. Доверенный код с правами пользователя, без OS sandbox.',mcp:'Только HTTP 127.0.0.1, порт 1024–65535, путь /mcp. Без авторизации и секретов. Один аргумент text, ответ — текст.'};
   for(const item of list){
    const row=el('div',null,'line');row.append(el('strong',item.name));
    const apply=async payload=>{await request('catalog',payload);await draw(tab)};
-   for(const [scope,label,active] of [[null,'Везде',item.global],['','Личный',item.enabled]]){
+   for(const [scope,label,active] of [[null,'Каталог',item.global],['','Личный',item.enabled]]){
     const b=button(label+(active?' ✓':' —'),()=>apply({scope,id:item.id,enabled:!active}));b.disabled=scope!==null&&!item.global;b.setAttribute('aria-pressed',String(active));row.append(b);
    }
    if(['skill','mcp','sdk'].includes(item.kind))row.append(button('Удалить',()=>apply({id:item.id})));

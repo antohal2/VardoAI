@@ -60,7 +60,7 @@ try{
    await address.fill(server.url+'/extra');assert.equal(await choice.count(),0);await address.fill(server.url);await find.click();await choice.selectOption('echo');
    await settings.getByText('Добавить в каталог',{exact:true}).click();const entry=settings.locator('.line').filter({hasText:'echo'});await entry.getByText('Личный —').click();await entry.getByText('Личный ✓').waitFor();assert.equal(server.calls(),0);
    await ui.locator('.entry button').first().click();await ui.locator('dialog').getByText('Инструменты',{exact:true}).click();await ui.getByText(/^echo · MCP :/).click();await ui.getByText('echo: Маяк',{exact:true}).waitFor();await shot(win,'mcp-call');await win.keyboard.press('Escape');
-   await entry.getByText('Везде ✓').click();await entry.getByText('Везде —').waitFor();
+   await entry.getByText('Каталог ✓').click();await entry.getByText('Каталог —').waitFor();
    const item=await settings.evaluate(async()=> (await window.preferences.request('catalog')).find(x=>x.name.startsWith('echo · MCP :')));
    await assert.rejects(win.evaluate(id=>window.vardo.catalog023({scope:'',id,text:'повтор'}),item.id),/Недоступно/);
    assert.equal(server.calls(),1);assert(!server.auth);console.log('MCP no project: cancel 0 requests, two pages, filtered selection, edit invalidation, grant 0 calls, explicit 1 call, revoke blocked; no auth');

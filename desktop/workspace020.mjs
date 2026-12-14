@@ -40,6 +40,7 @@ function attachments(host,getKey,extra=[]){
  const row=el('div',null,'files023');row.role='status';let message='';
  const paint=()=>{
   const list=files(getKey());row.replaceChildren();
+  if(host!==composer&&state.draft?.sending&&!state.draft.file)return;
   for(const item of list)row.append(button(item.name+' · готово ×',()=>{list.splice(list.indexOf(item),1);message='';paint()}));
   if(list.length)row.append(el('small','Текст будет отправлен выбранной модели.'));
   if(message)row.append(el('p',message));
@@ -66,6 +67,7 @@ function attachments(host,getKey,extra=[]){
   const key=getKey(),scope=host===composer?'':state.folder,field=host===composer?input:$('prompt');
   const list=(await api.catalog023({scope})).filter(x=>x.kind!=='model'&&x.enabled&&x.global);
   if(key!==getKey())return;
+  if(!list.length)return choice('Инструменты','Нет разрешённых инструментов. Откройте раздел «Расширения» и проверьте доступ чата или проекта.',[['Открыть настройки',()=>api.open020()]]);
   choice('Инструменты',list.length?'Только текст поля ввода. Результат не отправляется автоматически.':'Включите инструменты в настройках.',list.map(item=>[item.name,async()=>{
    if(key!==getKey())return;
    try{
@@ -102,7 +104,7 @@ function projectChrome(){
  const sync=()=>{
   const id=state.dialogState?.activeDialogId;
   const task=$('activeTask'),run=task.dataset.runId;
-  task.classList.toggle('duplicate021',!!run&&!task.dataset.checkpointId&&!state.queue?.jobs?.some(j=>j.id===run)&&
+  task.classList.toggle('duplicate021',!!run&&!task.dataset.checkpointId&&
    state.dialogRuns?.some(r=>r.id===run&&!r.waitingApproval)&&[...$('runs').children].some(a=>!a.hidden&&a.dataset.runId===run));
   title.textContent=(data.projects.find(x=>x.folder===state.folder)?.meta?.name||state.folder?.split('/').pop()||'Проект')+'  /  '+($('dialogSelect').selectedOptions[0]?.textContent?.split(' · ')[0]||'Чат');
   title.title=title.textContent;modelButton.replaceChildren(...(state.dialogState?.connections||[]).map(c=>Object.assign(new Option((c.connectionId===dialogRoute()?.connectionId?shortModel(c.model):c.model)+' · '+(c.origin==='codex:subscription'?'Codex':'LM Studio'),c.connectionId),{title:c.model+' · '+c.origin})),new Option('Подключить…',''));
@@ -186,7 +188,7 @@ async function send(){
  }catch(error){if(nav.current===from&&back.hidden)failure(error)}finally{submittingPersonal=false}
 }
 input.oninput=()=>{edits++;drafts.set(nav.current.key,input.value);if(!nav.current.key)draftRecipient=input.value?model:null};
-input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey){e.preventDefault();if(!data.busy)send().catch(failure)}};
+input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();if(!data.busy)send().catch(failure)}};
 function chat(){
  const dialog=current();bar.append(el('strong',dialog?.title||'Новый чат'));
  if(data.connections.length){
@@ -226,7 +228,7 @@ function render(){
   const recipient=data.connections.find(c=>c.id===(draftRecipient||data.defaultId));
   draft.oninput=()=>{drafts.set(null,draft.value);draftRecipient=draft.value?recipient?.id:null;edits++};
   const open=()=>{enter('chat');input.focus()};
-  draft.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey){e.preventDefault();open()}};
+  draft.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();open()}};
   composer.hidden=false;composer.append(el('span',recipient?label(recipient):'Личный чат','muted'),draft,button('К чату',open));
  }
  if(nav.current.screen==='models'){bar.append(button('К чату',resume));connections()}

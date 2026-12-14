@@ -18,6 +18,8 @@ function applySharedDraft(editing){
  if(state.draft.revision<d.revision)return;d.revision=state.draft.revision;
  for(const field of draftFields)if(typeof state.draft[field]==='string'&&$(field).value!==state.draft[field]){$(field).value=state.draft[field];if(field==='mcpConnection')drawMCPModelTools();}
  if(changed&&Object.keys(d.pending).length)for(const [field,value] of Object.entries(d.pending))$(field).value=value;
+ // Keep the durable draft intact until Core confirms success. A rejected request restores it.
+ if(state.draft.sending&&!state.draft.file&&!d.conflict)$('prompt').value='';
  resizePrompt();
 }
 function resizePrompt(){const el=$('prompt');if(!el.style)return;el.style.height='auto';el.style.height=Math.min(el.scrollHeight,compact?130:160)+'px'}
@@ -143,7 +145,7 @@ function renderRun(r){
   a.setAttribute('aria-current','true');a.setAttribute('aria-label','Выбрано: '+r.prompt);
   const mark=document.createElement('p');mark.className='selection-marker';mark.textContent='Выбрано';a.append(mark);
  }
- const title=document.createElement('h3');title.textContent=r.prompt;const status=document.createElement('p');status.className='run-status';status.textContent=view.label;const body=document.createElement('p');body.className='result-summary';body.textContent=r.file===''&&r.result?r.result:view.summary;a.append(title,status,body);
+ const title=document.createElement('h3');title.textContent=r.prompt;const status=document.createElement('p');status.className='run-status';status.textContent=view.label;const body=document.createElement('p');body.className='result-summary';body.textContent=r.file===''&&r.result?r.result:view.summary;body.hidden=view.outcome==='active'&&view.summary===view.label;a.append(title,status,body);
  if(r.validatedMCPResults?.length){const note=document.createElement('p');note.className='run-status';note.textContent='Данные инструмента · не проверены независимо';a.append(note)}
  const reason=waitingReason(r);if(reason){const pending=document.createElement('p');pending.className='pending-reason';pending.textContent=reason;a.append(pending)}
  const navigate=action('Открыть это поручение',async()=>{await flushDraft();await v.focusRun(r.id)});navigate.dataset.focusRun=r.id;a.append(navigate);
@@ -386,7 +388,7 @@ $('dialogCreate').onclick=guard(async()=>{await flushDraft();await v.dialogCreat
 $('dialogSelect').onchange=guard(async()=>{const target=$('dialogSelect').value;await flushDraft();await v.dialogSelect(state.folder,target);await draw()});
 $('dialogDefault').onchange=guard(async()=>{await v.dialogDefault(state.folder,$('dialogDefault').value);await draw()});
 $('dialogHistory').onchange=guard(draw);
-function enable(){for(const id of ['mcpConfig','mcpConnect','mcpCredentialImport','mcpConnection','mcpTool','mcpArgs','mcpCall'])$(id).disabled=!state.folder;$('mcpCancel').disabled=!state.busy;for(const id of ['terminalExecutable','terminalArgv','terminalCwd','terminalEnv','terminalTimeout','terminalOutputLimit','terminalRun'])$(id).disabled=!state.folder;$('terminalCancel').disabled=!state.busy;const p=state.project;const bound=draftSourceAvailable()||(!$('file').value&&!state.draft?.source&&$('runMode').value==='result'&&$('modelFamily').value==='builtin'&&!$('memoryInclude').checked&&!$('skillsInclude').checked);drawSourceBinding();$('send').disabled=!bound||!dialogRoute()||!$('prompt').value.trim()||!!state.draft?.sending||submitting||!!draftConflict;for(const id of ['choose','projects','model','addRoot','addSource','runMode','proposalDestination'])$(id).disabled=(!state.folder&&!['choose','projects'].includes(id));$('cancel').disabled=!state.busy;filesEnable()}
+function enable(){for(const id of ['mcpConfig','mcpConnect','mcpCredentialImport','mcpConnection','mcpTool','mcpArgs','mcpCall'])$(id).disabled=!state.folder;$('mcpCancel').disabled=!state.busy;for(const id of ['terminalExecutable','terminalArgv','terminalCwd','terminalEnv','terminalTimeout','terminalOutputLimit','terminalRun'])$(id).disabled=!state.folder;$('terminalCancel').disabled=!state.busy;const p=state.project;const bound=draftSourceAvailable()||(!$('file').value&&!state.draft?.source&&$('runMode').value==='result'&&$('modelFamily').value==='builtin'&&!$('memoryInclude').checked&&!$('skillsInclude').checked);drawSourceBinding();$('send').disabled=!bound||!dialogRoute()||!$('prompt').value.trim()||!!state.draft?.sending||submitting||!!draftConflict;for(const id of ['choose','projects','model','addRoot','addSource','runMode','proposalDestination'])$(id).disabled=(!state.folder&&!['choose','projects'].includes(id));$('prompt').readOnly=!!state.draft?.sending&&!state.draft.file;$('cancel').disabled=!state.busy;filesEnable()}
 function guard(fn){return async()=>{try{await fn();$('msg').textContent=''}catch(e){$('msg').textContent=e.message;enable()}}}
 function action(label,fn,disabled=false){const button=document.createElement('button');button.textContent=label;button.disabled=disabled;button.onclick=guard(fn);return button}
 let latestDraw;
@@ -412,12 +414,16 @@ options($('mcpConnection'),(state.mcp??[]).map(c=>c.id),$('mcpConnection').value
  $('sources').replaceChildren(...sources.map(s=>{const row=document.createElement('div');row.textContent=s.root+'/'+s.file+(s.enabled?' · активен ':' · отозван ');row.append(action(s.enabled?'Отозвать источник':'Восстановить явно',()=>s.enabled?v.revokeSource(state.folder,s.id):v.restoreSource(state.folder,s.id),!s.enabled&&state.busy));return row}));
  options($('sourceChoices'),sources.filter(s=>s.enabled&&s.root===state.folder).map(s=>s.file));
  const activePanel=compact?window.vardoResultView.panelTask(state,pendingProject===state.folder&&pendingNavigation===JSON.stringify(state.backgroundOpen)?selectedPending:null).active:null;
- $('runs').replaceChildren(...($('dialogHistory').value==='project'?state.runs:[...(state.dialogRuns??[]),...state.runs.filter(r=>r.id===state.backgroundOpen?.runId&&!(state.dialogRuns??[]).some(d=>d.id===r.id))]).filter(r=>r.id!==activePanel?.id).map(renderRun));applySharedDraft(editing);drawWorkspace();enable();
+ const thread=$('conversation'),inChat=!compact&&$('dialogHistory').value==='dialog'&&!state.backgroundOpen;
+ const follow=inChat&&thread.scrollHeight-thread.scrollTop-thread.clientHeight<24;
+ const turns=compact?state.dialogRuns??[]:[...(state.dialogRuns??[])].reverse();
+ $('runs').replaceChildren(...($('dialogHistory').value==='project'?state.runs:[...turns,...state.runs.filter(r=>r.id===state.backgroundOpen?.runId&&!(state.dialogRuns??[]).some(d=>d.id===r.id))]).filter(r=>r.id!==activePanel?.id).map(renderRun));applySharedDraft(editing);drawWorkspace();enable();
  if(artifactOrigin?.current&&!artifactOrigin.current())clearArtifact();
  reconcileResultReturn();drawOtherTasks();
  window.vardoStage3Shell?.applyAppearance(document,state);productShell?.render(state);quickAccessUI?.render(state.quickAccess);
- const target=state.backgroundOpen;if(!compact&&target&&openedBackgroundRun!==JSON.stringify(target)){const article=!$('requestView').hidden?$('requestView'):[...$('runs').children].find(a=>a.dataset.runId===target.runId);if(article){openedBackgroundRun=JSON.stringify(target);article.dataset.backgroundOpened='true';const obsoleteReturn=resultReturn?.phase==='returning'&&resultReturn.origin.runId===target.runId&&resultReturn.intent!==resultIntent;if(!obsoleteReturn){$('settingsDrawer').hidden=true;article.tabIndex=-1;article.scrollIntoView?.({block:'start'});article.focus?.({preventScroll:true})}}}
- productShell?.restore(shellBookmark);
+ const target=state.backgroundOpen,opening=!compact&&target&&openedBackgroundRun!==JSON.stringify(target);if(opening){const article=!$('requestView').hidden?$('requestView'):[...$('runs').children].find(a=>a.dataset.runId===target.runId);if(article){openedBackgroundRun=JSON.stringify(target);article.dataset.backgroundOpened='true';const obsoleteReturn=resultReturn?.phase==='returning'&&resultReturn.origin.runId===target.runId&&resultReturn.intent!==resultIntent;if(!obsoleteReturn){$('settingsDrawer').hidden=true;article.tabIndex=-1;article.scrollIntoView?.({block:'start'});article.focus?.({preventScroll:true})}}}
+ if(!opening)productShell?.restore(shellBookmark);
+ if(follow)thread.scrollTop=thread.scrollHeight;
 }
 async function models(){catalog=await v.models();await draw();if(!catalog.length)$('msg').textContent='Модели не найдены'}
 for(const [id,fn] of Object.entries({choose:()=>v.choose(),swap:async()=>{await flushDraft();return compact?v.main():v.panel()},cancel:()=>v.cancel(),reload:models,addRoot:()=>v.addRoot(state.folder),addSource:()=>v.addSource(state.folder,{root:$('sourceRoot').value,file:$('sourceFile').value}),setMode:()=>v.setMode(state.folder,$('autonomy').value),setPolicy:()=>{const scope=$('policyScope').value;return v.setPolicy(state.folder,{project:scope==='global'?null:state.folder,scope,resource:['root','resource'].includes(scope)?$('policyResource').value:'',tool:$('policyTool').value,decision:$('policyDecision').value})},send:async()=>{
@@ -427,6 +433,7 @@ for(const [id,fn] of Object.entries({choose:()=>v.choose(),swap:async()=>{await 
  if(before!==JSON.stringify(draftContext())||text!==$('prompt').value||submitting||state.draft?.sending||draftConflict||!dialogRoute())return;
  const focusTicket={context:JSON.stringify(draftContext()),intent:composerIntent};let completion;submitting=true;enable();try{const memory=$('memoryInclude').checked?{ids:[{id:memorySelected?.id,revision:memorySelected?.revision}],candidate:$('memoryGenerate').checked}:undefined;$('memoryInclude').checked=false;$('memoryGenerate').checked=false;const skillResource=$('skillsInclude').checked?{id:$('skillsChoice').value,path:$('skillsPath').value}:undefined;$('skillsInclude').checked=false;const modelFamily=$('modelFamily').value;const skillSelection=modelFamily==='skill'?{id:$('skillsChoice').value,path:$('skillsPath').value}:undefined;const mcpSelection=modelFamily==='mcp'?{connectionId:$('mcpConnection').value,tool:$('mcpModelTool').value,catalogueRevision:$('mcpModelTool').dataset.catalogueRevision}:undefined;const moduleSelection=modelFamily==='installed'?{id:$('moduleModelChoice').value}:undefined;$('modelFamily').value='builtin';
  const batch=window.projectAttachments023?.();
+ if(!compact&&$('dialogHistory').value==='dialog'&&!state.backgroundOpen)$('conversation').scrollTop=$('conversation').scrollHeight;
  completion=await v.send({...selectedDraftSource(),...(batch?.suffix?{attachmentText:batch.suffix}:{}),modelFamily,...(moduleSelection?{moduleSelection}:{}),...(skillSelection?{skillSelection}:{}),...(mcpSelection?{mcpSelection}:{}),folder:state.folder,dialogId:state.dialogState.activeDialogId,prompt:$('prompt').value,file:$('file').value,model:dialogRoute().model,mode:$('runMode').value,...(memory?{memory}:{}),...(skillResource?{skillResource}:{}),...($('runMode').value==='proposal'&&$('proposalDestination').value?{destination:$('proposalDestination').value}:{})})
  batch?.clear();
  }finally{submitting=false;await draw();await returnComposer(completion,focusTicket)}}}))$(id).onclick=guard(fn);
@@ -439,7 +446,7 @@ $('openSettings').onclick=()=>openSettings();$('closeSettings').onclick=closeSet
 $('keepDraft').onclick=guard(async()=>{const d=draftEntry();d.conflict=null;draftConflict=null;await flushDraft();await draw()});
 $('useSharedDraft').onclick=guard(async()=>{const d=draftEntry();d.pending={};d.conflict=null;draftConflict=null;await draw()});
 if(document.body)document.body.classList.toggle('compact',compact);
-$('prompt').onkeydown=event=>{if(!event.shiftKey&&!event.altKey&&!event.repeat&&event.key==='Enter'&&!event.isComposing&&event.keyCode!==229){event.preventDefault();if(!$('send').disabled)$('send').onclick()}};
+$('prompt').onkeydown=event=>{if(!event.shiftKey&&!event.altKey&&!event.ctrlKey&&!event.repeat&&event.key==='Enter'&&!event.isComposing&&event.keyCode!==229){if(!event.metaKey&&($('file').value||state.draft?.source||$('runMode').value!=='result'||$('modelFamily').value!=='builtin'||$('memoryInclude').checked||$('skillsInclude').checked))return;event.preventDefault();if(!$('send').disabled)$('send').onclick()}};
 if(document.addEventListener)document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!$('settingsDrawer').hidden)closeSettings();else $('runOptions').open=false}});
 v.onComposerFocus?.(guard(focusDraft));
 v.onQuickAccessSettings?.(()=>openSettings('quickAccessChoice'));

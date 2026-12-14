@@ -156,12 +156,13 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
  foot.append(mark,el('strong','Профиль'),button('⚙',settings));foot.lastChild.setAttribute('aria-label','Настройки');side.append(foot);
  const fold=button('',()=>root.classList.toggle('folded'));fold.append(icon('M3 4H21V20H3Z M9 4V20'));fold.setAttribute('aria-label','Боковая панель');bar.prepend(fold);
  if(screen==='search'){
-  bar.append(button('К чату',resume));const q=el('input'),results=el('div');q.type='search';q.placeholder='Чаты, проекты, разделы';stream.append(q,results);
+  bar.append(button('К чату',resume));const q=el('input'),results=el('div');q.type='search';q.placeholder='Названия чатов, проектов и разделов';stream.append(q,el('small','Названия чатов, проектов, разделов и текст личных сообщений'),results);
   function filter(){
    const match=t=>t.toLocaleLowerCase().includes(q.value.toLocaleLowerCase());results.replaceChildren();
-   for(const x of items)if(match(x.title)||x.messages?.some(m=>match(m.content)))results.append(row(x));
+   for(const x of items)if(match(x.title)||x.kind==='personal'&&x.messages?.some(m=>match(m.content)))results.append(row(x));
    for(const p of data.projects)if(match(name(p.folder)))results.append(button(name(p.folder),()=>enter('project',p.folder),'line'));
    if(!location.hash)for(const x of window.vardoStage3Shell.searchIndex({}).filter(x=>match(x.label)))results.append(button(x.label,()=>legacy(x.target.route),'line'));
+   if(!results.childElementCount)results.append(el('p','Ничего не найдено'));
   }
   q.oninput=filter;filter();q.focus();
  }

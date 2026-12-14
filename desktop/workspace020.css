@@ -2,6 +2,10 @@
 @media(max-width:720px){:root{--rail024:176px}}
 #mainCard[data-shell-view=runs] :is(#composer,#conversationHeading,#project021){display:none!important}
 body.modern020 > :not(#surface020){display:none!important}
+@media(max-width:720px){
+ body:has(#surface020[data-project-dialog]) #quickAccessWarning{max-height:18vh;overflow:auto;padding:6px 10px}
+ body:has(#surface020[data-project-dialog]) #shellHeader{max-height:26vh;overflow:auto}
+}
 #return020:not([hidden]){position:static;flex:none;background:var(--surface);color:var(--ink)}
 #surface020:not([hidden]){position:fixed;inset:0;display:grid;grid-template-columns:var(--rail024) minmax(0,1fr);background:var(--surface);color:var(--ink);font:1rem/1.5 system-ui;z-index:60;--blue:#0766dc}
 #surface020 :is(button,input,select,textarea){font:inherit;color:inherit;background:transparent;border:0;border-radius:9px;padding:.45rem .7rem;max-width:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

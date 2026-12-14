@@ -212,11 +212,12 @@
     }
     function visibleTasks(){return tasks().filter(t=>(filter==='all'||t.boardStatus===filter)&&(!query||text(t.title).toLocaleLowerCase().includes(query.toLocaleLowerCase())));}
     function taskLink(row){const n=button(row.title,'select-'+row.id,()=>select(row.id));n.className='stage3-tasks-link';n.setAttribute('aria-current',String(selected===row.id));n.setAttribute('data-task-id',row.id);return n;}
-    function metadata(parent,row){paragraph(parent,(PRIORITIES[row.priority]??'Приоритет неизвестен')+' · '+(row.dueDate??'Без срока'),'stage3-tasks-meta');paragraph(parent,latest(row)?.status??'Ещё не запускалась','stage3-tasks-meta');}
+    const displayDue=value=>value?new Date(value+'T00:00:00Z').toLocaleDateString('ru-RU',{timeZone:'UTC'}):'Без срока';
+    function metadata(parent,row){paragraph(parent,(PRIORITIES[row.priority]??'Приоритет неизвестен')+' · '+(displayDue(row.dueDate)),'stage3-tasks-meta');paragraph(parent,latest(row)?.status??'Ещё не запускалась','stage3-tasks-meta');}
     function table(parent,rows) {
       const scroll=el('div',undefined,'stage3-tasks-table-scroll'),t=el('table');scroll.setAttribute('data-task-scroll','table');t.append(el('caption','Задачи текущего проекта · статус доски не равен результату Run'));
       const head=el('thead'),tr=el('tr');for(const name of ['Задача','На доске','Приоритет','Срок','Выполнение']){const th=el('th',name);th.setAttribute('scope','col');tr.append(th);}head.append(tr);t.append(head);
-      const body=el('tbody');for(const row of rows){const r=el('tr');r.setAttribute('aria-selected',String(selected===row.id));const title=el('td');title.append(taskLink(row));r.append(title);for(const copy of [BOARDS[row.boardStatus]??'Нет данных',PRIORITIES[row.priority]??'Нет данных',row.dueDate??'Без срока',latest(row)?.status??'Ещё не запускалась'])r.append(el('td',copy));body.append(r);}t.append(body);scroll.append(t);parent.append(scroll);
+      const body=el('tbody');for(const row of rows){const r=el('tr');r.setAttribute('aria-selected',String(selected===row.id));const title=el('td');title.append(taskLink(row));r.append(title);for(const copy of [BOARDS[row.boardStatus]??'Нет данных',PRIORITIES[row.priority]??'Нет данных',displayDue(row.dueDate),latest(row)?.status??'Ещё не запускалась'])r.append(el('td',copy));body.append(r);}t.append(body);scroll.append(t);parent.append(scroll);
     }
     function board(parent,rows) {
       const grid=el('div',undefined,'stage3-tasks-board');grid.setAttribute('data-task-scroll','board');
@@ -251,7 +252,7 @@
       const enabled=enabledSources();
       for(const source of enabled){const label=el('label'),checkbox=key(el('input'),'source-'+source.id);checkbox.type='checkbox';checkbox.checked=v.sourceIds.includes(source.id);checkbox.disabled=busy;checkbox.onchange=()=>{v.sourceIds=checkbox.checked?[...new Set([...v.sourceIds,source.id])]:v.sourceIds.filter(id=>id!==source.id);};label.append(checkbox,el('span',source.file));sources.append(label);}
       if(!enabled.length)paragraph(sources,'Нет разрешённых источников. Задачу можно сохранить, но запуску нужны актуальные источник и подключение.');
-      for(const id of v.sourceIds.filter(id=>!enabled.some(s=>s.id===id)))paragraph(sources,'Источник недоступен · '+id);
+      for(const id of v.sourceIds.filter(id=>!enabled.some(s=>s.id===id)))paragraph(sources,'Источник недоступен');
       parent.append(sources);
       if(f.id&&find(f.id)?.revision!==f.revision)paragraph(parent,'Редакция задачи изменилась в Core. Закройте форму и откройте актуальную версию.','stage3-tasks-warning');
       if(f.unknown)paragraph(parent,'Исход создания неизвестен. Проверьте список задач; эта форма больше не отправляется.','stage3-tasks-warning');
@@ -261,19 +262,21 @@
       const aside=el('aside',undefined,'stage3-tasks-inspector');aside.id='stage3TaskInspector';aside.setAttribute('data-task-scroll','inspector');aside.hidden=!inspectorVisible;aside.setAttribute('aria-label','Инспектор задачи');parent.append(aside);
       if(editor){form(aside);return;}
       const row=find(selected);if(!row){aside.append(el('h2','Инспектор задачи'));paragraph(aside,'Выберите задачу, чтобы увидеть попытки, результат и точный запрос Core.','stage3-tasks-muted');return;}
-      const heading=key(el('h2',row.title),'inspector-title');heading.tabIndex=-1;aside.append(heading);paragraph(aside,'Задача · '+row.id,'stage3-tasks-id');paragraph(aside,'Проект · '+row.projectId,'stage3-tasks-id');
+      const heading=key(el('h2',row.title),'inspector-title');heading.tabIndex=-1;aside.append(heading);const exact=el('details');exact.setAttribute('data-task-disclosure','exact-'+row.id);exact.append(el('summary','Точная запись'));aside.append(exact);
+      paragraph(exact,'Задача · '+row.id,'stage3-tasks-id');paragraph(exact,'Проект · '+row.projectId,'stage3-tasks-id');
+      if(row.dueDate)paragraph(exact,'Срок · '+row.dueDate);if(row.connectionId)paragraph(exact,'Подключение · '+row.connectionId);
       metadata(aside,row);paragraph(aside,'На доске: '+(BOARDS[row.boardStatus]??'Нет данных')+' · редакция '+row.revision,'stage3-tasks-meta');
       aside.append(el('h3','Получатель задачи'));const recipient=connection(row.connectionId);
-      aside.append(key(el('p',recipient?[recipient.model,recipient.origin,recipient.connectionId].join(' · '):row.connectionId?'Подключение недоступно · '+row.connectionId:'Подключение не выбрано'),'recipient'));
+      aside.append(key(el('p',recipient?[recipient.model,recipient.origin].join(' · '):row.connectionId?'Подключение недоступно':'Подключение не выбрано'),'recipient'));
       aside.append(el('h3','Выбранные источники'));const selectedSources=key(el('ul'),'selected-sources');
-      for(const id of array(row.sourceIds)){const source=array(snapshot.project?.sources).find(s=>s.id===id);selectedSources.append(el('li',source?source.file+' · '+source.root+' · '+id+(enabledSources().some(s=>s.id===id)?'':' · недоступен'):'Источник недоступен · '+id));}
+      for(const id of array(row.sourceIds)){const source=array(snapshot.project?.sources).find(s=>s.id===id);paragraph(exact,'Источник · '+id);selectedSources.append(el('li',source?source.file+' · '+source.root+(enabledSources().some(s=>s.id===id)?'':' · недоступен'):'Источник недоступен'));}
       if(!array(row.sourceIds).length)selectedSources.append(el('li','Источники не выбраны'));aside.append(selectedSources);
       const actions=el('div',undefined,'stage3-tasks-actions'),last=latest(row),reason=blocked(row)||readable[selectionError(row,true)]||'';
       actions.append(button('Изменить','edit',()=>edit(row),{disabled:busy||!available()}),button(last?'Повторить · новый Run':'Запустить',''+(last?'retry':'start'),()=>start(row),{primary:true,disabled:busy||!available()||!!reason}));aside.append(actions);if(reason)paragraph(aside,reason,'stage3-tasks-warning');
       aside.append(el('h3','Поручение'));paragraph(aside,row.prompt,'stage3-tasks-prompt');
       aside.append(el('h3','Попытки'));const rows=attempts(row);if(!rows.length){paragraph(aside,'Ещё не запускалась. На доске можно менять состояние независимо от выполнения.','stage3-tasks-muted');return;}
       const nav=el('div',undefined,'stage3-tasks-attempts');for(const [i,a] of rows.entries()){const b=button('Попытка '+(i+1)+' · '+a.status,'attempt-'+a.runId,()=>{selectedRun=a.runId;draw();});b.setAttribute('aria-pressed',String((selectedRun??last.runId)===a.runId));nav.append(b);}aside.append(nav);
-      const a=rows.find(a=>a.runId===selectedRun)??last,c=pending(row,a);paragraph(aside,'Run · '+a.runId,'stage3-tasks-id');paragraph(aside,'Статус Run: '+a.status);paragraph(aside,'Редакция задачи при запуске: '+a.taskRevision,'stage3-tasks-meta');
+      const a=rows.find(a=>a.runId===selectedRun)??last,c=pending(row,a);paragraph(exact,'Run · '+a.runId,'stage3-tasks-id');paragraph(aside,'Статус Run: '+a.status);paragraph(aside,'Редакция задачи при запуске: '+a.taskRevision,'stage3-tasks-meta');
       aside.append(button('Открыть Run','open-run-'+a.runId,()=>openRun(row,a,c),{disabled:busy||!available()}));
       if(ACTIVE.has(a.status))aside.append(button('Остановить Run','cancel-'+a.runId,()=>cancel(row,a),{disabled:busy||!available()}));
       // Reading state contains no cached text. Identity includes the project,
