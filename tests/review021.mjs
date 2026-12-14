@@ -41,7 +41,7 @@ try{
  console.log('seed',JSON.parse(fs.readFileSync(source+'/package.json')).version,'->',win.url(),'history, draft, pins, model, run, policy, integrity OK');
  assert.equal(await win.locator('#activeTask:visible').count(),0);assert.equal(await win.locator('#runs article:visible').count(),1);
  await shot(win,'project');console.log(await win.evaluate(()=>Array.from(document.querySelectorAll('body *[id]')).filter(e=>e.offsetWidth).map(e=>e.id).join(' ')));
- await win.locator('#source021').click();await win.locator('#file').fill('Документ.md');await win.locator('#prompt').fill('Сохранить текст');
+ await win.locator('#source021').click();await win.locator('dialog[open]').getByText('Источник проекта',{exact:true}).click();await win.locator('#file').fill('Документ.md');await win.locator('#prompt').fill('Сохранить текст');
  await win.locator('#project021 button').last().click();await win.evaluate(()=>window.vardo.panel());await panel.locator('#prompt').waitFor({timeout:3000});
  await side.getByText('Поиск',{exact:true}).click();await ui.locator('input').fill('Qwen');await ui.locator('.stream').getByText(/^Qwen/).first().click();await win.locator('#project021').waitFor();
  assert.equal(await win.locator('#prompt').inputValue(),'Сохранить текст');await side.getByText('Дизайн приложения',{exact:true}).click();await ui.locator('.stream').getByText(/^Qwen/).first().click();await win.locator('#project021').waitFor();await check();console.log('project routes OK');
@@ -73,10 +73,10 @@ try{
   await settings.getByText('Войти через ChatGPT',{exact:true}).click();await settings.getByText('Вход отменён',{exact:true}).waitFor();
  }
  await shot(settings,'B070');await check();await settings.close();assert.equal(await win.locator('#prompt').inputValue(),'Сохранить текст');
- const box=ui.locator('textarea'),choose=ui.locator('.bar select'),modal=ui.locator('dialog[open]');
+ const box=ui.locator('textarea'),choose=ui.locator('.entry select[aria-label="Модель"]'),modal=ui.locator('dialog[open]');
  const openChat=()=>side.getByText('Что осталось до выпуска?',{exact:true}).click();
  await openChat();await box.fill('Мой черновик');
- for(const act of [()=>ui.locator('.entry button').first().click(),()=>ui.locator('.entry select').selectOption('agent'),()=>choose.selectOption(second)]){
+ for(const act of [()=>ui.locator('.entry button').first().click(),()=>ui.locator('.entry select[aria-label="Режим"]').selectOption('agent'),()=>choose.selectOption(second)]){
   await act();await modal.getByText('Отмена').click();assert.equal(await box.inputValue(),'Мой черновик');assert.equal(await choose.inputValue(),connectionId);
  }
  await choose.selectOption(second);await modal.getByText('Новый чат',{exact:true}).click();assert.equal(await choose.inputValue(),second);assert.equal(await box.inputValue(),'');assert.equal(await ui.locator('.bubble').count(),0);

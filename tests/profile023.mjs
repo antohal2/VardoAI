@@ -30,7 +30,8 @@ try{
  for(const theme of ['light','dark'])for(const width of [1000,540]){
   await win.evaluate(t=>window.vardo.stage3Theme(t),theme);await win.waitForFunction(t=>document.documentElement.dataset.effectiveTheme===t,theme);
   await win.setViewportSize({width,height:590});if(theme==='dark'){const session=await win.context().newCDPSession(win);await session.send('Emulation.setDeviceMetricsOverride',{width,height:590,deviceScaleFactor:2,mobile:false});await win.evaluate(()=>document.documentElement.style.zoom='110%')}await win.waitForTimeout(120);
-  await shot(win,'logo-'+(process.env.BEFORE?'before-':'after-')+theme+width);
+  for(const node of [side.locator('.foot strong'),side.locator('.create')])assert(await node.evaluate(x=>x.scrollWidth<=x.clientWidth),await node.innerText());
+  await shot(win,'labels-'+(process.env.BEFORE?'before-':'after-')+theme+width);
   const rect=await mark.boundingBox();console.log(theme,width,rect,await win.evaluate(()=>devicePixelRatio));if(!rect||rect.width!==rect.height||!await mark.locator('svg').count())failed=true;
  }
  assert(!failed);console.log('square mark OK');

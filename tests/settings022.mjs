@@ -41,7 +41,7 @@ try{
  console.log('seed',JSON.parse(fs.readFileSync(source+'/package.json')).version,'->',win.url(),'history, draft, pins, model, run, policy, integrity OK');
  assert.equal(await win.locator('#activeTask:visible').count(),0);assert.equal(await win.locator('#runs article:visible').count(),1);
  await shot(win,'project');console.log(await win.evaluate(()=>Array.from(document.querySelectorAll('body *[id]')).filter(e=>e.offsetWidth).map(e=>e.id).join(' ')));
- await win.locator('#source021').click();await win.locator('#file').fill('Документ.md');await win.locator('#prompt').fill('Сохранить текст');
+ await win.locator('#source021').click();await win.locator('dialog[open]').getByText('Источник проекта',{exact:true}).click();await win.locator('#file').fill('Документ.md');await win.locator('#prompt').fill('Сохранить текст');
  await win.locator('#project021 button').last().click();await win.evaluate(()=>window.vardo.panel());await panel.locator('#prompt').waitFor({timeout:3000});
  await side.getByText('Поиск',{exact:true}).click();await ui.locator('input').fill('Qwen');await ui.locator('.stream').getByText(/^Qwen/).first().click();await win.locator('#project021').waitFor();
  assert.equal(await win.locator('#prompt').inputValue(),'Сохранить текст');await side.getByText('Дизайн приложения',{exact:true}).click();await ui.locator('.stream').getByText(/^Qwen/).first().click();await win.locator('#project021').waitFor();await check();console.log('project routes OK');
