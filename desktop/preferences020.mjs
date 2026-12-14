@@ -1,4 +1,5 @@
 import {el,select,button,failure} from './surface020.mjs';
+import {icon} from './rail020.mjs';
 import {manage} from './manage022.mjs';
 import {routes} from './navigation020.mjs';
 const {request,onAppearance}=window.preferences;
@@ -15,7 +16,7 @@ window.preferences.onStale(()=>{
 async function detail(tab,id,receipt){
  const seq=++revision;dispose?.();dispose=null;
  let {token,state}=await request('route',id);if(seq!==revision)return;
- const back=button('‹ '+tab,()=>draw(tab));back.id='returnPrefs';
+ const back=button('‹ '+tab,async()=>{await draw(tab);bar.querySelector('[aria-current]')?.focus()});back.id='returnPrefs';
  const box=el('section');box.id='detail021';stream.replaceChildren(back,el('h1',labels[id]),box);
  const api={};for(const key of ['connectionsHub','securityPause','extensionsInspect','privacy','memoryHub','secrets','recoveryRoute','recovery','improve','quickAccessSet','quickAccessCancel','quickAccessConfirm'])api[key]=(...args)=>request('control',{token,key,args});
  const refresh=async()=>{
@@ -24,7 +25,7 @@ async function detail(tab,id,receipt){
   try{
    const fresh=await request('route',id);if(seq!==revision)return;
    if(fresh.state.folder!==state.folder)throw Error('STALE_SETTINGS');
-   token=fresh.token;state=fresh.state;view.show(box,id,state);
+   token=fresh.token;state=fresh.state;view.show(inspect,id,state);
   }catch{if(seq===revision){view.invalidate();note('Контекст изменился. Откройте раздел заново.')}}
  };
  const note=text=>{document.querySelector('.issue').textContent=text};
@@ -48,12 +49,17 @@ async function detail(tab,id,receipt){
   const node=document.getElementById(key);if(node){node.closest('details')?.setAttribute('open','');node.scrollIntoView();node.focus();return}
   return detail(tab,({installPanel:'modules',mcpPanel:'mcp',skillsPanel:'skills',terminalPanel:'terminal',sourceFile:'security',localModel:'provider'})[key]||'security');
  }});
- view.show(box,id,state);box.querySelector('[data-shell-key^="legacy-"]')?.remove();dispose=()=>view.leave();mount();if(box.lastChild?.id==='control022')box.prepend(box.lastChild);
+ mount();let inspect=box;
+ if(box.querySelector('#control022')){
+  const disclosure=el('details');inspect=el('div');disclosure.append(el('summary',id==='security'?'Пауза и проверка разрешений':'Проверка расширений и журнал'),inspect);box.append(disclosure);
+ }
+ view.show(inspect,id,state);inspect.querySelector('[data-shell-key^="legacy-"]')?.remove();dispose=()=>view.leave();
 }
 async function draw(tab){
  const rev=++revision;dispose?.();dispose=null;await request('leave');const a=await request('read');if(rev!==revision)return;theme(a);
  document.querySelector('.issue').textContent='';bar.replaceChildren();stream.replaceChildren(el('h1',tab));
- for(const name of tabs){const b=button(name,()=>draw(name));if(name===tab)b.setAttribute('aria-current','page');bar.append(b)}
+ const symbols=['M4 6H20 M4 12H20 M4 18H20 M8 4V8 M16 10V14 M10 16V20','M2 7L12 2L22 7L12 12Z M2 12L12 17L22 12 M2 17L12 22L22 17','M3 4H10A3 3 0 1 1 16 4H20V11A3 3 0 1 1 20 17V21H3Z','M12 2L21 6V12Q21 18 12 22Q3 18 3 12V6Z','M12 2A10 10 0 1 1 11.99 2 M7 12H8 M12 12H13 M17 12H18'];
+ for(const name of tabs){const b=button(name,()=>draw(name));b.prepend(icon(symbols[tabs.indexOf(name)]));if(name===tab)b.setAttribute('aria-current','page');bar.append(b)}
  if(tab==='Основные'){
   for(const [label,key,options] of [['При запуске','start',[['new','Новый чат'],['last','Последний диалог'],['overview','Обзор']]],['Оформление','theme',[['system','Системное'],['light','Светлое'],['dark','Тёмное']]]]){
    const row=el('label',label,'line');row.append(select(label,options,a[key],value=>request(key,value)));stream.append(row);
@@ -83,4 +89,8 @@ async function draw(tab){
  }
  for(const id of [...routes[tab],...tab==='Расширения'?['terminal']:tab==='Ещё'?['recovery']:[]])stream.append(button(labels[id]+' ›',()=>detail(tab,id),'line'));
 }
+window.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||e.defaultPrevented||document.querySelector('dialog[open]'))return;
+ const back=document.getElementById('returnPrefs');if(back)back.click();else window.close();
+});
 draw('Основные').catch(failure);

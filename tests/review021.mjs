@@ -45,7 +45,7 @@ try{
  await win.locator('#project021 button').last().click();await win.evaluate(()=>window.vardo.panel());await panel.locator('#prompt').waitFor({timeout:3000});
  await side.getByText('Поиск',{exact:true}).click();await ui.locator('input').fill('Qwen');await ui.locator('.stream').getByText(/^Qwen/).first().click();await win.locator('#project021').waitFor();
  assert.equal(await win.locator('#prompt').inputValue(),'Сохранить текст');await side.getByText('Дизайн приложения',{exact:true}).click();await ui.locator('.stream').getByText(/^Qwen/).first().click();await win.locator('#project021').waitFor();await check();console.log('project routes OK');
- await win.evaluate(()=>window.vardo.open020());await new Promise(r=>setTimeout(r,450));
+ await win.keyboard.press('Meta+Comma');await new Promise(r=>setTimeout(r,450));
  const settings=app.windows().find(p=>p.url().endsWith('settings020.html'));settings.setDefaultTimeout(2800);settings.on('pageerror',console.error);
  assert.equal(await settings.evaluate(()=>typeof window.vardo),'undefined');
  for(const name of ['Основные','Расширения','Приватность','Ещё','Модели']){
@@ -63,7 +63,7 @@ try{
     assert.match(await detail.innerText(),/Загружен проверенный снимок/);await app.evaluate(()=>{global.qaConsent=false});await shot(settings,'memory');
    }
    const body=await settings.locator('#detail021').innerText();assert(body.trim()&&!/не загружено|Не удалось открыть|Недоверенный источник/i.test(body),item+body);console.log(item,body.slice(0,55));
-   if(item.includes('Диагностика'))await shot(settings,'B069');await settings.locator('#returnPrefs').click();await settings.getByRole('heading',{name,exact:true}).waitFor();
+   if(item.includes('Диагностика')){await shot(settings,'B069');await settings.keyboard.press('Escape')}else await settings.locator('#returnPrefs').click();await settings.getByRole('heading',{name,exact:true}).waitFor();
   }
  }
  await assert.rejects(settings.evaluate(()=>window.preferences.request('control',{token:'stale',key:'send',args:[{}]})),/INVALID_SETTINGS_REQUEST/);
@@ -92,9 +92,12 @@ try{
  assert.equal(await app.evaluate(()=>global.qaMessages.filter(m=>m.content==='Ошибка').length),1);
  for(const theme of ['light','dark']){
   await win.evaluate(t=>window.vardo.stage3Theme(t),theme);await win.waitForFunction(t=>document.documentElement.dataset.effectiveTheme===t,theme);
+  await win.setViewportSize({width:540,height:490});await box.fill('ОченьДлинныйТекст'.repeat(60));
+  assert(await ui.locator('.entry').evaluate(e=>e.scrollWidth<=e.clientWidth));await shot(win,'compact-'+theme);await box.fill('');
+  await win.setViewportSize({width:1000,height:680});await shot(win,'wide-'+theme);
   await win.setViewportSize({width:700,height:580});await shot(win,'chat-'+theme);
   await side.getByText('Обзор',{exact:true}).click();await ui.locator('.summary021').waitFor();assert.equal(await side.locator('[aria-current]').count(),1);
-  assert(await ui.evaluate(e=>e.scrollWidth<=e.clientWidth));await shot(win,'overview-'+theme);await openChat();
+  assert(await ui.evaluate(e=>e.scrollWidth<=e.clientWidth));await shot(win,'overview-'+theme);await box.fill('Черновик обзора');await box.press('Enter');assert.equal(await box.inputValue(),'Черновик обзора');await box.fill('');await openChat();
  }
  await check();console.log('model boundary, explicit project, two windows, delayed response, cancellation, retry, themes OK');
 }finally{await app.close()}

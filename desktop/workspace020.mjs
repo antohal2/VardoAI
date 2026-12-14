@@ -143,13 +143,22 @@ function chat(){
  stream.scrollTop=stream.scrollHeight;
 }
 function render(){
- const focused=document.activeElement===input,search=stream.querySelector('input[type=search]'),selection=[input.selectionStart,input.selectionEnd];
+ const overviewFocus=composer.contains(document.activeElement)&&nav.current.screen==='overview',focused=document.activeElement===input,search=stream.querySelector('input[type=search]'),selection=[input.selectionStart,input.selectionEnd];
 
  stream.replaceChildren();bar.replaceChildren();composer.replaceChildren();composer.hidden=nav.current.screen!=='chat';
+ if(nav.current.screen==='overview'){
+  const draft=el('textarea');draft.rows=1;draft.placeholder='Новый личный чат…';draft.setAttribute('aria-label','Новый личный чат');draft.value=drafts.get(null)||'';
+  const recipient=data.connections.find(c=>c.id===(draftRecipient||data.defaultId));
+  draft.oninput=()=>{drafts.set(null,draft.value);draftRecipient=draft.value?recipient?.id:null;edits++};
+  const open=()=>{enter('chat');input.focus()};
+  draft.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey){e.preventDefault();open()}};
+  composer.hidden=false;composer.append(el('span',recipient?label(recipient):'Личный чат','muted'),draft,button('К чату',open));
+ }
  if(nav.current.screen==='models'){bar.append(button('К чату',resume));connections()}
  else if(nav.current.screen==='chat')chat();
  rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,settings:()=>api.open020()});
- if(focused&&!composer.hidden){input.focus({preventScroll:true});input.setSelectionRange(...selection)}
+ if(overviewFocus)composer.querySelector('textarea')?.focus();
+ if(focused&&input.isConnected){input.focus({preventScroll:true});input.setSelectionRange(...selection)}
  const q=stream.querySelector('input[type=search]');if(q&&search){q.value=search.value;q.oninput();q.setSelectionRange(search.selectionStart,search.selectionEnd)}
 }
 async function update(){const seq=++generation;const result=await personal('state');if(seq!==generation||JSON.stringify(result)===JSON.stringify(data))return;if(data?.defaultId!==result.defaultId&&!nav.current.key&&!drafts.get(null))model=result.defaultId;data=result;render()}

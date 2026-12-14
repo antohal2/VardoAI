@@ -53,21 +53,26 @@ try{
  const field=id=>settings.locator('#'+id),open=async(tab,name)=>{
   await settings.getByRole('button',{name:tab,exact:true}).click();await settings.locator('.stream button.line').filter({hasText:name}).first().click();await field('control022').waitFor();
  };
+ const capture=async name=>{
+  const text=await field('control022').innerText();assert(!/\/private\/|workspace020-|staging|worker|hooks|"stdout"/.test(text),text.slice(0,120));
+  assert(await field('control022').evaluate(e=>e.scrollWidth<=e.clientWidth));
+  await settings.locator('.stream').evaluate(e=>e.scrollTop=0);await shot(settings,name);
+ };
  const ops=name=>open('Расширения',name),rights=()=>open('Приватность','Безопасность');
- const wait=async text=>{await settings.waitForFunction(t=>document.querySelector('#receipt022')?.innerText.includes(t),text,{timeout:6000}).catch(async e=>{console.log((await settings.locator('.stream').innerText()).slice(0,480));throw e})};
+ const wait=async text=>{await settings.waitForFunction(t=>document.querySelector('#receipt022')?.textContent.includes(t),text,{timeout:6000}).catch(async e=>{console.log((await settings.locator('.stream').innerText()).slice(0,480));throw e})};
  const pick=p=>app.evaluate((_,p)=>{global.qaPick=p},p);
  try{
  await app.evaluate(()=>{global.qaConsent=true});
  app.on('window',async p=>{if(p.url().endsWith('review-details.html')){await p.waitForFunction(()=>!!document.querySelector('button').onclick);await p.locator('button').click()}});
- await ops('Terminal');await field('terminalExecutable').fill('/bin/echo');await field('terminalArgv').fill('["Beacon022"]');await field('terminalRun').click();await wait('Beacon022');await shot(settings,'terminal');
- await ops('Модули');const pkg=path.join(dir,'module');await (await import('./installed-module-fixture.mjs')).makeInstalledFixture(pkg,{id:'fixture.echo'});await pick(pkg);await field('installLocal').click();await field('installedModules').getByText(/fixture.echo/).first().waitFor();await shot(settings,'modules');await field('installedModules').getByText(/Активировать/).click();await field('installedModules').getByText(/Отозвать/).click();await field('installedModules').getByText(/Активировать/).waitFor();console.log('module installed, activated and revoked');
+ await ops('Terminal');await field('terminalExecutable').fill('/bin/echo');await field('terminalArgv').fill('["Beacon022"]');await field('terminalRun').click();await wait('Beacon022');assert.match(await field('receipt022').innerText(),/Выполнено[\s\S]*Beacon022/);await capture('terminal');
+ await ops('Модули');const pkg=path.join(dir,'module');await (await import('./installed-module-fixture.mjs')).makeInstalledFixture(pkg,{id:'fixture.echo'});await pick(pkg);await field('installLocal').click();await field('installedModules').getByText(/fixture.echo/).first().waitFor();await capture('modules');await field('installedModules').getByText(/Активировать/).click();await field('installedModules').getByText(/Отозвать/).click();await field('installedModules').getByText(/Активировать/).waitFor();console.log('module installed, activated and revoked');
  const skill=path.join(dir,'harmless-local');fs.mkdirSync(skill);fs.writeFileSync(path.join(skill,'SKILL.md'),'---\nname: harmless-local\ndescription: Local synthetic skill\n---\nFixture data only.');await pick(skill);
  await ops('Навыки');await field('skillsImport').click();await field('skillsList').getByText(/Включить/).click();await field('skillsList').getByText(/Отозвать/).click();await field('skillsList').getByText(/Включить/).waitFor();console.log('skill revoke OK');
  await ops('MCP');await field('mcpConfig').fill(JSON.stringify({transport:'http',url:server.url,protocolVersion:'2025-11-25'}));await field('mcpConnect').click();await field('mcpConnections').getByText('Отозвать MCP').waitFor();assert(server.requests.length);await field('mcpTool').fill('echo');await field('mcpArgs').fill(JSON.stringify({text:'Echo022'}));await field('mcpCall').click();await wait('Echo022');assert(server.requests.some(x=>JSON.stringify(x).includes('Echo022')));await field('mcpConnections').getByText('Отозвать MCP').click();await field('mcpConnections').getByText('Отозвать MCP').waitFor({state:'detached'});console.log('MCP discovery and revoke OK');
- await rights();await field('policyTool').selectOption('terminal_execute');await field('policyDecision').selectOption('deny');await field('setPolicy').click();await field('policyRules').getByText(/terminal_execute/).first().waitFor();
+ await rights();await field('policyTool').selectOption('terminal_execute');await field('policyDecision').selectOption('deny');await field('setPolicy').click();await settings.waitForFunction(()=>document.querySelector('#policyRules')?.textContent.includes('terminal_execute'));
  await ops('Terminal');await field('terminalExecutable').fill('/bin/echo');await field('terminalRun').click();await wait('DENIED');
- await rights();await field('policyRules').getByText(/Удалить/).first().click();await field('policyRules').getByText(/terminal_execute/).waitFor({state:'detached'});
- fs.writeFileSync(path.join(a,'sample.md'),'fixture');await field('sourceFile').fill('sample.md');await field('addSource').click();await field('sources').getByText('Отозвать источник').click();await field('sources').getByText(/Восстановить/).waitFor();await shot(settings,'permissions');
- await win.evaluate(b=>window.vardo.select(b),b);await settings.getByText(/Проект или права изменены/).waitFor();assert.equal(await field('control022').count(),0);await rights();assert((await field('control022').innerText()).includes(b));await check();console.log('policy deny, removal, source revoke and switch OK');
- }catch(e){console.error((await settings.locator('.stream').innerText()).slice(0,390));throw e}finally{await server.close()}
+ await rights();await field('policyRules').getByText(/Удалить/).first().click();await settings.waitForFunction(()=>document.querySelector('#policyRules')&&!document.querySelector('#policyRules').textContent.includes('terminal_execute'));
+ fs.writeFileSync(path.join(a,'sample.md'),'fixture');await field('sourceFile').fill('sample.md');await field('addSource').click();await field('sources').getByText('Отозвать источник').click();await field('sources').getByText(/Восстановить/).waitFor();await capture('permissions');
+ await win.evaluate(b=>window.vardo.select(b),b);await settings.getByText(/Проект или права изменены/).waitFor();assert.equal(await field('control022').count(),0);await rights();await field('control022').locator('summary').first().click();assert((await field('control022').innerText()).includes(b));await check();console.log('policy deny, removal, source revoke and switch OK');
+ }catch(e){console.error(await settings.locator('.issue').innerText());throw e}finally{await server.close()}
 }finally{await app.close()}

@@ -1,12 +1,13 @@
 import {el,button,failure} from './surface020.mjs';
+export function icon(path){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(svg.namespaceURI,'path');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');p.setAttribute('d',path);svg.append(p);return svg;
+ }
 const folded=new Set(),expanded=new Set(),tabs=new Map();
 const name=p=>p.split('/').pop()||p;
 export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,settings}){
  const {screen,key}=root.hasAttribute('data-project-dialog')?{screen:'chat',key:root.dataset.projectDialog||'legacy'}:nav.current;
- function icon(path){
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(svg.namespaceURI,'path');
-  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');p.setAttribute('d',path);svg.append(p);return svg;
- }
+
  const items=data.dialogs.slice().reverse().map(d=>({...d,kind:'personal',open:()=>enter('chat',d.id)}));
  for(const {folder,dialogs} of data.projects)for(const d of dialogs)items.push({...d,folder,kind:'project',title:d.title||(d.legacy?'Архив':d.model+' · '+new Date(d.created).toLocaleString('ru')),open:()=>legacy('chat',{projectId:folder,dialogId:d.id})});
  const pinKey=x=>x.kind+':'+x.id,pinned=x=>data.pins.includes(pinKey(x));
@@ -115,15 +116,12 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
  const count=requests.length+active.length+Number(data.busy);
  if(!root.hasAttribute('data-project-dialog')&&count&&screen!=='overview')bar.after(button('〽   В работе: '+(active.length+Number(data.busy))+'   ·   Ждут решения: '+requests.length+'     Обзор ›',()=>enter('overview'),'activity'));
  if(screen==='overview'){
-  bar.append(el('strong','Обзор'),button('К чату',resume));
+  bar.append(el('strong','Обзор'),button('Вернуться',resume));
   const hour=new Date().getHours();
   stream.append(el('h1',hour<6?'Доброй ночи':hour<12?'Доброе утро':hour<18?'Добрый день':'Добрый вечер','overview'));
-  const summary=el('div',null,'summary021');
-  for(const [title,n] of [['В работе',active.length+Number(data.busy)],['Ждут решения',requests.length],['По расписанию',schedules.length]]){
-   const stat=el('div');stat.append(el('strong',n),el('span',title));summary.append(stat);
-  }
+  const summary=el('div',new Date().toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'}),'summary021 muted');
   stream.append(summary);
-  const commands=el('div',null,'line');commands.append(button('Задачи',()=>legacy('tasks')),button('История запусков',()=>legacy('runs')),button('Автоматизация',()=>legacy('automation')));stream.append(commands);
+  const commands=el('div',null,'line');commands.append(button('Задачи',()=>legacy('tasks')),button('История запусков',()=>legacy('runs')),button('Автоматизация',()=>legacy('automation')));
   if(data.busy)stream.append(el('p','Личный чат · ожидается ответ'));
   if(!count&&!schedules.length&&!history.length)stream.append(el('p','Поручений пока нет. Начните с нового чата.'));
   const seen=new Set();
@@ -133,8 +131,11 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
    for(const x of visible){
     if(x.runId)seen.add(x.runId);
     const b=button(x.title==='Память · load'?'Просмотр памяти':x.title||'Поручение',()=>legacy(x.runId?'runs':'automation',{projectId:x.folder,...x.runId?{runId:x.runId}:{},...x.checkpointId?{checkpointId:x.checkpointId}:{}}),'line');
+    if(rows===requests)b.classList.add('attention022');
+    b.prepend(icon(rows===schedules?'M12 2A10 10 0 1 1 11.99 2 M12 6V12L16 14':'M5 3H15L20 8V21H5Z M9 12H16 M9 16H14'));
     b.append(el('small',name(x.folder)+' · '+(x.runId?x.status||'История':new Date(x.nextDue).toLocaleString('ru')),'muted'));stream.append(b);
    }
   }
+  stream.append(commands);
  }
 }

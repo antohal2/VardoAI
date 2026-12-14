@@ -112,9 +112,11 @@ body.stage3-shell:has(#surface020[data-project-dialog]):has(#mainCard[data-shell
 #surface020.preferences #detail021 :is(button,select){background:var(--soft);white-space:normal;margin:.2rem}
 #surface020.preferences #detail021 #settingsDrawer{display:block;position:static;width:auto;box-shadow:none;padding:0}
 #surface020.preferences #detail021 #quickAccessWarning{display:none}
-#surface020 .summary021{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.8rem;margin:1.6rem 0}
-#surface020 .summary021>div{background:var(--soft);border-radius:16px;padding:1rem}
-#surface020 .summary021 strong{display:block;font:600 1.8rem/1.35 system-ui;color:var(--focus)}
+#surface020 .summary021{margin:-.6rem 0 1.6rem}
+#surface020 .summary021::first-letter{text-transform:uppercase}
+#surface020 .line.attention022{background:color-mix(in srgb,#eca337 14%,var(--surface))}
+#surface020 .line svg{flex:none;margin:0}
+#surface020 .line small{margin-left:auto;text-align:right}
 #surface020 .summary021 span,#surface020 .pending021{font-size:.94rem;color:var(--muted)}
 #surface020 .retry021 button{color:var(--focus);background:var(--soft);margin-left:.5rem}
 #surface020 .entry button:disabled{opacity:.5;cursor:default}
@@ -143,3 +145,21 @@ body.stage3-shell #project021 button:last-child{min-width:3rem}
 #control022 :is(input,textarea,select){display:block;width:100%;margin-top:.35rem;background:var(--soft);border:1px solid var(--line);padding:.5rem}
 #control022 pre{white-space:pre-wrap;max-height:14rem;overflow:auto;overflow-wrap:anywhere}
 #surface020.preferences #control022 button{color:var(--focus);border:1px solid var(--line)}
+#surface020.preferences .bar{justify-content:center;gap:clamp(.15rem,2vw,1.3rem);padding:.5rem;flex-wrap:nowrap}
+#surface020.preferences .bar button{text-align:center;font-size:.92rem;padding:.3rem .6rem}
+#surface020.preferences .bar button[aria-current]{background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--focus)}
+#surface020.preferences .bar svg{display:block;margin:.15rem auto .3rem;width:1.55rem;height:1.55rem}
+#surface020.preferences .stream{padding:1rem 1.7rem}
+#surface020.preferences .line{padding:.45rem .8rem}
+#surface020.preferences .line p{margin:.25rem 0;font-size:.94rem;color:var(--muted)}
+#surface020.preferences #control022 details.more022{padding:.25rem 0;border:none;background:none;margin:.4rem 0}
+#control022 .more022 summary{font-weight:500;color:var(--focus)}
+#control022 .adminRow{display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:wrap}
+#control022 p{font-size:.94rem;line-height:1.45}
+#control022 #receipt022:not(:empty){border-radius:10px;padding:.6rem 1rem;background:var(--soft)}
+#control022 #receipt022 pre{margin:.25rem 0}
+#surface020 .entry:focus-within{border-color:var(--focus)}
+#surface020 .entry textarea:focus{outline:none;white-space:pre-wrap}
+@media(min-width:620px){#surface020 .entry:not([hidden]){flex-wrap:nowrap}#surface020 .entry textarea{order:0;flex:1;min-width:0}}
+@media(max-width:550px){#surface020.preferences .bar{gap:0}#surface020.preferences .bar button{font-size:.84rem;padding:.35rem}#surface020 .line{flex-wrap:wrap}}
+#surface020 .entry .muted{max-width:36%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
