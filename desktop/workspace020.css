@@ -31,7 +31,8 @@ body.modern020 > :not(#surface020){display:none!important}
 #surface020 .nested{padding-left:12px}
 #surface020 .command{font-weight:510}
 #surface020 svg{width:1.28rem;height:1.28rem;vertical-align:-.24rem;margin-right:.7rem;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
-#surface020 .avatar{background:var(--blue);color:white;padding:.45rem;border-radius:50%;font-weight:550;font-size:.88rem;margin-right:.65rem}
+#surface020 .avatar{background:var(--blue);color:white;inline-size:2rem;aspect-ratio:1;display:grid;place-items:center;flex:none;border-radius:50%}
+#surface020 .avatar svg{margin:0;width:74%;height:74%;fill:currentColor;stroke:none;transform:translateY(3%)}
 #surface020 aside .foot strong{flex:1}
 #surface020 aside .foot button:last-child{flex:0 0 2.5rem;padding:.2rem;font-size:1.55rem;text-align:center}
 #surface020 .bar strong{text-align:center;font-size:1.12rem}
@@ -77,7 +78,7 @@ body:has(#surface020[data-project-dialog]) #shellHeader .shell-header-center{fle
 body:has(#surface020[data-project-dialog]) #shellSearchButton{min-width:80px}
 #surface020 aside .foot button[aria-label]{min-width:2.4rem}
 #surface020 .stream .railRow button[aria-current]{background:var(--blue);color:white}
-@media(max-width:720px){#surface020 aside .foot{padding:.35rem 0}#surface020 .foot .avatar{display:none}#surface020 .command{padding-inline:.25rem;font-size:.88rem}#surface020 .command svg{margin-right:.4rem}}
+@media(max-width:720px){#surface020 aside .foot{padding:.35rem 0}#surface020 .foot .avatar{inline-size:1.75rem}#surface020 .command{padding-inline:.25rem;font-size:.88rem}#surface020 .command svg{margin-right:.4rem}}
 #surface020 .railRow button[aria-current=page]{background:var(--blue);color:white}
 
 #project021,#source021,#attachment021{display:none}
@@ -100,10 +101,10 @@ body.stage3-shell:has(#surface020[data-project-dialog]):has(#mainCard[data-shell
   #runs .run-status{font-size:.9rem;color:var(--muted)}
   #setupNotice:not([hidden]){margin:.75rem 1rem;background:none;border:none;font-size:.94rem;color:var(--muted)}
   #composer{margin:1rem;padding:.55rem;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;background:var(--bg);border:1px solid var(--line);border-radius:24px}
-  #composer label:has(#prompt){flex:1;min-width:5rem;font-size:0;display:block;margin:0}
-  #composer #prompt{width:100%;font:1rem/1.5 system-ui;background:none;border:0;resize:vertical;min-height:2.6rem;height:2.6rem;max-height:30vh;padding:.55rem}
-  #composer .composer-footer{margin:0;flex:none}
-  #composer #send{background:#0766dc;color:white;border:0;border-radius:10px}
+  #composer label:has(#prompt){flex:1 0 100%;order:-1;min-width:0;font-size:0;display:block;margin:0}
+  #composer #prompt{width:100%;font:1rem/1.5 system-ui;background:none;border:0;resize:none;field-sizing:content;min-height:2.6rem;height:auto;max-height:30vh;padding:.55rem}
+  #composer .composer-footer{margin:0 0 0 auto;flex:none}
+  #composer #send{background:#0766dc;color:white;border:0;border-radius:50%;width:34px;height:34px;min-width:34px;padding:0;font:650 20px system-ui}
   #composer :is(#attachment021:not(:empty),#msg:not(:empty),#draftConflict:not([hidden])){display:block;flex-basis:100%;padding-inline:.8rem;overflow-wrap:anywhere}
  }
 }
@@ -163,3 +164,21 @@ body.stage3-shell #project021 button:last-child{min-width:3rem}
 @media(min-width:620px){#surface020 .entry:not([hidden]){flex-wrap:nowrap}#surface020 .entry textarea{order:0;flex:1;min-width:0}}
 @media(max-width:550px){#surface020.preferences .bar{gap:0}#surface020.preferences .bar button{font-size:.84rem;padding:.35rem}#surface020 .line{flex-wrap:wrap}}
 #surface020 .entry .muted{max-width:36%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#surface020 .wizard023{width:min(440px,85vw);overflow-wrap:anywhere;padding:1.6rem}
+#surface020 .wizard023 :is(input,textarea,select){display:block;width:100%;margin:.3rem 0 .7rem;background:var(--soft);border:1px solid var(--line)}
+@media(max-width:720px){#surface020:not(.preferences):not(.folded){grid-template-columns:176px minmax(0,1fr)}}
+#surface020 aside .create{padding-inline:.25rem;white-space:normal}
+#surface020 aside .foot strong{flex:1 0 auto;overflow:visible}
+#surface020 .entry:not([hidden]){flex-wrap:wrap;gap:.3rem}
+#surface020 .entry textarea,body.stage3-shell #mainCard:not(.expanded021) #composer label:has(#prompt){flex:1 0 100%;order:-1;min-width:0}
+#surface020 .entry textarea,body.stage3-shell #mainCard:not(.expanded021) #composer #prompt{field-sizing:content;height:auto;min-height:3rem;max-height:28vh;resize:none;overflow:auto;white-space:pre-wrap}
+#surface020 .entry select,#composer .model023{min-width:0;max-width:42%;flex:1;text-overflow:ellipsis;background:var(--soft);border:0;border-radius:.65rem;padding:.4rem}
+#surface020 .entry .primary,body.stage3-shell #mainCard #composer .composer-footer{margin-left:auto}
+.files023:not(:empty){flex:1 0 100%;order:-2;overflow:auto;max-height:15vh;overflow-wrap:anywhere}
+.files023 button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#surface020 .entry:has(.files023) button{min-width:2rem}
+@media(max-width:650px){#surface020 .entry:has(.files023) select{max-width:34%;padding:.2rem;font-size:.8rem}#surface020 .entry:has(.files023) button{padding:.2rem}}
+#surface020 .entry .files023:not(:empty),#composer .files023:not(:empty){display:flex;flex-wrap:wrap;gap:.45rem;padding:.3rem}
+#surface020 .entry .files023 button,#composer .files023 button{background:var(--soft);border:1px solid var(--line);border-radius:1rem;padding:.25rem .6rem;color:inherit}
+.files023 small{flex:1 0 100%;color:var(--muted)}
+#surface020 .entry button.primary[title="Отправить"]{width:34px;height:34px;min-width:34px;border-radius:50%;padding:0}

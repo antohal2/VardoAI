@@ -103,8 +103,11 @@ export class ModuleInstaller{
  });}
  #promote(r){if(!r.pending)return;const next=r.pending;if(toolSignature(r.manifest)!==toolSignature(next.manifest)){next.capabilityEpoch=r.capabilityEpoch+1;this.#enabled.delete(r.id);}this.#records[r.id]=next;}
  setEnabled(id,enabled){return this.#serial(async()=>{check(this.#records[id],'MODULE_NOT_FOUND');check(typeof enabled==='boolean','TRUST_REQUIRED');if(enabled)this.#enabled.add(id);else this.#enabled.delete(id);});}
- acquire(id){return this.#serial(async()=>{
-  const r=this.#records[id];check(r,'MODULE_NOT_FOUND');check(this.#enabled.has(id),'MODULE_DISABLED');check(!r.pending,'UPDATE_PENDING');const data=await inspect(path.join(this.#root,'packages',r.revision));check(data.revision===r.revision && data.manifestHash===r.manifestHash,'REVISION_CHANGED');this.#leases.set(id,(this.#leases.get(id)??0)+1);let released=false;
+ // One reviewed invocation; never enable a module for another consumer.
+ acquireReviewed(id,revision){return this.#acquire(id,revision)}
+ acquire(id){return this.#acquire(id,null)}
+ #acquire(id,revision){return this.#serial(async()=>{
+  const r=this.#records[id];check(r,'MODULE_NOT_FOUND');check(revision===null?this.#enabled.has(id):typeof revision==='string'&&revision===r.revision&&r.trust==='user_reviewed','MODULE_DISABLED');check(!r.pending,'UPDATE_PENDING');const data=await inspect(path.join(this.#root,'packages',r.revision));check(data.revision===r.revision && data.manifestHash===r.manifestHash,'REVISION_CHANGED');this.#leases.set(id,(this.#leases.get(id)??0)+1);let released=false;
   return Object.freeze({descriptor:data.descriptor,installationId:r.installationId,capabilityEpoch:r.capabilityEpoch,release:()=>this.#serial(async()=>{if(released)return;released=true;const count=this.#leases.get(id)-1;this.#leases.set(id,count);if(count===0 && this.#records[id].pending){this.#promote(this.#records[id]);await this.#save();}})});
  });}
 }

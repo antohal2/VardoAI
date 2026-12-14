@@ -3,9 +3,9 @@ import {registerSettings,readSettings} from './module-settings.mjs';
 import {createInstalledModelModules} from './installed-model-modules.mjs';
 import {createInstalledModelTools} from '../core/model-tools.mjs';
 import {check,exact} from '../sdk/protocol.mjs';
-export function registerInstalledModelHost({installer,store,scheduler,bind,selected,refresh,approval,windowFor,isQuitting}){
+export function registerInstalledModelHost({installer,access,store,scheduler,bind,selected,refresh,approval,windowFor,isQuitting}){
  registerSettings({installer,store,bind,selected,refresh,approval,windowFor});
- const service=createInstalledModelModules({installer,currentProject:()=>isQuitting()?null:store.state().folder});
+ const service=createInstalledModelModules({installer,access,currentProject:()=>isQuitting()?null:store.state().folder});
  const bump=project=>store.transaction(()=>{store.bump(project,'contextEpoch');store.bump(project,'capabilityEpoch')});
  bind('moduleModelActivate',async(e,...args)=>{
   check(args.length===1&&typeof args[0]==='string','INVALID_INPUT');const project=scheduler.project();selected(project);const before=JSON.stringify(store.epochs(project));

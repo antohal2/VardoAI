@@ -1,0 +1,13 @@
+#!/bin/sh
+# Git supplies one record per proposed update. Check the destination, not HEAD.
+set -eu
+while read -r local_ref local_oid remote_ref remote_oid extra; do
+    if [ "$remote_ref" = refs/heads/main ]; then
+        printf '%s\n' 'VardoAI: прямой push в refs/heads/main запрещён, включая удаление. Только PR после ревью Codex.' >&2
+        exit 1
+    fi
+    if [ -z "$remote_oid" ] || [ -n "$extra" ]; then
+        printf '%s\n' 'VardoAI: неверный формат данных pre-push.' >&2
+        exit 1
+    fi
+done

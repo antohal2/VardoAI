@@ -72,7 +72,7 @@ export function createPersonal({db,userData},providers={}){
   let dialog;
   if(r.dialogId!==null){dialog=db.prepare('SELECT id,connection_id FROM personal_dialogs WHERE id=?').get(r.dialogId);if(!dialog)throw fail('PERSONAL_UNKNOWN_DIALOG');if(dialog.connection_id!==c.id)throw fail('PERSONAL_CONNECTION_MISMATCH')}
   const ac=new AbortController();const attempt=randomUUID(),id=dialog?.id??randomUUID();
-  runtime.active={owner,ac,attemptId:attempt,dialogId:id};
+  runtime.active={connectionId:c.id,owner,ac,attemptId:attempt,dialogId:id};
   try{
    transaction(()=>{
     if(!dialog)db.prepare('INSERT INTO personal_dialogs VALUES(?,?,?)').run(id,r.text.trim().slice(0,80),c.id);
@@ -90,5 +90,5 @@ export function createPersonal({db,userData},providers={}){
    db.prepare('UPDATE personal_attempts SET status=?,error_code=? WHERE id=?').run(code==='CANCELLED'?'cancelled':'failed',code,attempt);throw fail(code);
   }finally{if(runtime.active?.ac===ac)runtime.active=null}
  }
- return {state,request};
+ return {state,request,connections:()=>db.prepare('SELECT id,model,provider FROM personal_connections ORDER BY rowid').all(),revoke(id){if(runtime.active?.connectionId===id)runtime.active.ac.abort()}};
 }

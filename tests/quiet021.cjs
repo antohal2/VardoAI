@@ -1,7 +1,7 @@
 const el=require('electron'), Module=require('node:module'),path=require('node:path');
 const dir=process.env.QA_DIR,root=process.env.QA_ROOT;
 if(!dir||dir!==process.env.HOME||!dir.includes('/workspace020-')||!process.execPath.includes('/Quiet.app/'))throw Error('test profile required');
-el.app.setActivationPolicy('prohibited');el.app.focus=()=>{};el.app.setPath('userData',dir);el.app.setAppPath(root);
+el.app.setActivationPolicy('prohibited');el.app.focus=()=>{};el.app.setPath('userData',dir);el.app.setAppPath(root);if(require('node:fs').existsSync(path.join(dir,'Documents')))el.app.setPath('documents',path.join(dir,'Documents'));
 if(root.endsWith('.asar')){Object.defineProperty(process,'resourcesPath',{value:path.dirname(root)});Object.defineProperty(el.app,'isPackaged',{value:true})}
 class Hidden extends el.BrowserWindow {
  constructor(o){super({...o,show:false,focusable:false,alwaysOnTop:false,webPreferences:{...o.webPreferences,backgroundThrottling:false}})}
@@ -16,7 +16,7 @@ global.fetch=async(url,{body,signal})=>{
  if(url!=='http://127.0.0.1:1234/v1/chat/completions')throw Error('Unexpected network request');
  const {messages,model}=JSON.parse(body),text=messages.at(-1).content;
  global.qaMessages=messages;
- if(text==='Ошибка'&&!global.qaFailed){global.qaFailed=true;return new Response('',{status:503})}
+ if((text==='Ошибка'||text.startsWith('Ошибка\n\nВложения'))&&!global.qaFailed){global.qaFailed=true;return new Response('',{status:503})}
  if(text.startsWith('Ждать'))await new Promise((resolve,reject)=>{global.qaResolve=resolve;signal.addEventListener('abort',()=>reject(signal.reason),{once:true})});
  return Response.json({model,choices:[{finish_reason:'stop',message:{role:'assistant',content:'Ответ: '+text}}]});
 };

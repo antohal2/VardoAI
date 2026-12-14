@@ -25,6 +25,7 @@ export function createTaskExecution({store,attempt,queue,clock,changed,getCodexS
  }};
  function routeFresh(){
   assertManagedEventAttempt(store,attempt,clock);
+  store.checkCatalogModel?.(projectId,s.route);
   const live=store.dialogState(projectId).connections.find(c=>c.connectionId===s.route.connectionId);
   if(!live||!isDeepStrictEqual({...live},s.route))throw fail('TASK_ROUTE_CHANGED');
  }
