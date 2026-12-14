@@ -49,3 +49,12 @@ test('jump survives transient hidden layout, click targets the start of a long r
  thread.jump.onclick();assert.equal(target,'start');assert(thread.jump.hidden);
  track(thread,'a','2',false);assert(thread.jump.hidden);
 });
+test('jump reappears when the reader scrolls above an already rendered answer',()=>{
+ const thread=Object.assign(node('section'),{scrollTop:650,scrollHeight:900,clientHeight:250,after(x){this.jump=x},addEventListener(k,f){this[k]=f},focus(){},
+  getBoundingClientRect:()=>({bottom:250}),querySelectorAll:()=>[{dataset:{runId:'late'},querySelector:()=>({getBoundingClientRect:()=>({top:780-thread.scrollTop})})}]});
+ track(thread,'a','late',true);assert(thread.jump.hidden);
+ thread.scrollTop=0;thread.scroll();assert(!thread.jump.hidden);
+ track(thread,'a','late',false);assert(!thread.jump.hidden);
+ thread.jump.onclick();assert(thread.jump.hidden);
+ track(thread,null,null,false);thread.scrollTop=0;thread.scroll();assert(thread.jump.hidden);
+});

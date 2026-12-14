@@ -137,3 +137,29 @@ test('failed retry reuses one user turn; a completed repeat is a new turn',async
  await send(p,c,'Again',id);await send(p,c,'Again',id);
  assert.equal(p.state().dialogs[0].messages.length,4);
 });
+
+test('B103 Codex sees the question only on transcript delivery, with no silent retry or duplicate user turn',async t=>{
+ const {personalCodex}=await import('../desktop/personal-codex.mjs');
+ const {verifiedAnswer}=await import('../desktop/codex-host.mjs');
+ const {default:{model}}=await import('../desktop/codex-route.cjs');
+ const transcript=[],prompts=[];
+ const host={available:()=>true,async run({lease,prompt}){
+  prompts.push(prompt);
+  assert(!prompt.includes('QA_MARKER_802'));
+  assert(!prompt.includes('Уточнение'));
+  if(prompts.length===2)return verifiedAnswer(lease.complete(),'unverified');
+  await lease.reply({kind:'callback',callId:'1',tool:'files_read',arguments:{path:'source.txt'}},
+   frame=>transcript.push(JSON.parse(frame.result.text)));
+  return verifiedAnswer(lease.complete(),'OK');
+ }};
+ const {p}=fixture(t,{codex:personalCodex(()=>host,{authenticated:async()=>true})});
+ const connectionId=await p.request({action:'connect',provider:'codex',model});
+ const id=await send(p,connectionId,'QA_MARKER_802');
+ await assert.rejects(send(p,connectionId,'Уточнение',id),{code:'CODEX_CONTEXT_UNCONFIRMED'});
+ assert.equal(prompts.length,2);
+ assert.equal(p.state().dialogs[0].recovery.category,'context');
+ await send(p,connectionId,'Уточнение',id);
+ assert.equal(prompts.length,3);assert.equal(new Set(prompts).size,1);
+ assert.deepEqual(transcript[1].map(m=>m.content),['QA_MARKER_802','OK','Уточнение']);
+ assert.deepEqual(p.state().dialogs[0].messages.map(m=>m.content),['QA_MARKER_802','OK','Уточнение','OK']);
+});

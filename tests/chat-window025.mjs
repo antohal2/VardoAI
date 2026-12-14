@@ -80,6 +80,11 @@ try{
  await win.locator('.jump025').waitFor({state:'hidden'});
  await win.waitForFunction(()=>{const t=document.querySelector('#conversation');return t.scrollHeight-t.scrollTop-t.clientHeight<24});
  await shot(win,'formatted-project');
+ // The response is already complete and the previous notification was consumed.
+ await win.locator('#conversation').evaluate(t=>{t.scrollTop=0});
+ await jump.waitFor({state:'visible'});
+ await shot(win,'jump-after-scroll');await jump.click();
+ await jump.waitFor({state:'hidden'});
  assert.equal(await app.evaluate(()=>global.posts),4);
  console.log('PASS both chats, pair cap, isolation, oversized blocked, Markdown, retained scroll and jump; four explicit POSTs');
 }finally{await app.close()}

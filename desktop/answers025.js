@@ -69,18 +69,33 @@
    thread.after(jump);
    state = {jump};
    streams.set(thread, state);
+   const answer = () => Array.from(thread.querySelectorAll?.('article[data-run-id]') || [])
+    .find(row => row.dataset.runId === state.latest)?.querySelector('.result-summary');
+   // Re-evaluate the actual position on every scroll, including a late layout
+   // or a reply which arrived before the current dialog was painted.
+   state.paint = () => {
+    if (!state.key || !state.latest || !thread.clientHeight) { jump.hidden = true; return; }
+    const gap = thread.scrollHeight - thread.scrollTop - thread.clientHeight;
+    const body = answer();
+    const below = body && body.getBoundingClientRect && thread.getBoundingClientRect
+     ? body.getBoundingClientRect().top >= thread.getBoundingClientRect().bottom - 2
+     : false;
+    jump.hidden = gap < 24 || !(state.pending || below);
+   };
    thread.addEventListener('scroll', () => {
-    if (thread.clientHeight && thread.scrollHeight - thread.scrollTop - thread.clientHeight < 24) {
-     state.pending = false;
-     jump.hidden = true;
-    }
+    if (thread.clientHeight && thread.scrollHeight - thread.scrollTop - thread.clientHeight < 24) state.pending = false;
+    state.paint();
    });
+   if (window.ResizeObserver) {
+    const observer = new window.ResizeObserver(state.paint);
+    observer.observe(thread);
+    const runs = thread.querySelector('#runs');
+    if (runs) observer.observe(runs);
+   }
    jump.onclick = () => {
     jump.hidden = true;
     state.pending = false;
-    const article = Array.from(thread.querySelectorAll?.('article[data-run-id]') || [])
-     .find(row => row.dataset.runId === state.latest);
-    const body = article?.querySelector('.result-summary');
+    const body = answer();
     if (body && body.offsetHeight > thread.clientHeight) body.scrollIntoView({block:'start'});
     else thread.scrollTop = thread.scrollHeight;
     thread.focus({preventScroll:true});
@@ -88,12 +103,10 @@
   }
   if (!key || key !== state.key) state.pending = false;
   else if (latest && latest !== state.latest) state.pending = !follow || !thread.clientHeight;
-  // A transient empty render or zero-height layout must not consume an unread reply.
-  if (state.pending && thread.clientHeight && latest) {
-   state.jump.hidden = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 24;
-  } else state.jump.hidden = true;
   if (latest || key !== state.key) state.latest = latest;
   state.key = key;
+  if (latest) state.paint();
+  else state.jump.hidden = true;
  }
  window.vardoAnswers025 = {format, track};
 })();
