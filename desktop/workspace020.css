@@ -126,6 +126,7 @@ body.stage3-shell:has(#surface020[data-project-dialog]):has(#mainCard[data-shell
 #surface020 .line svg{flex:none;margin:0}
 #surface020 .line small{margin-left:auto;text-align:right}
 #surface020 .summary021 span,#surface020 .pending021{font-size:.94rem;color:var(--muted)}
+#runs .history025,#surface020 .history025{display:block;color:var(--muted);margin-block:.35rem}
 #surface020 .retry021 button{color:var(--focus);background:var(--soft);margin-left:.5rem}
 #surface020 .entry button:disabled{opacity:.5;cursor:default}
 #surface020 aside .foot strong{font-size:.9rem;min-width:0;overflow-wrap:anywhere}
@@ -189,3 +190,19 @@ body.stage3-shell #project021 button:last-child{min-width:3rem}
 #surface020 .entry .files023 button,#composer .files023 button{background:var(--soft);border:1px solid var(--line);border-radius:1rem;padding:.25rem .6rem;color:inherit}
 .files023 small{flex:1 0 100%;color:var(--muted)}
 #surface020 .entry button.primary[title="Отправить"]{width:34px;height:34px;min-width:34px;border-radius:50%;padding:0}
+
+/* Only model replies are formatted. Keep the original in technical details. */
+#surface020 .answer>.formatted025 strong::before{content:none}
+:is(#surface020,#runs) .formatted025{overflow-wrap:anywhere;white-space:pre-wrap;min-width:0}
+:is(#surface020,#runs) .formatted025 :is(h3,h4,h5,h6){margin:.65em 0 .25em;background:none;padding:0;max-width:100%;font:650 1.06em/1.4 system-ui}
+:is(#surface020,#runs) .formatted025 :is(ul,ol){padding-inline-start:1.55em;margin:.3em 0}
+:is(#surface020,#runs) .formatted025 code{font: .92em/1.5 ui-monospace,monospace;background:var(--soft);border-radius:.3em;padding:.1em .25em}
+:is(#surface020,#runs) .formatted025 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);padding:.8em;border-radius:.65em;margin:.45em 0}
+:is(#surface020,#runs) .formatted025 pre code{padding:0}
+#mainCard .jump025{align-self:center;flex:none;border-radius:20px;padding:.42rem .9rem;margin:.25rem auto;background:#075bc5;color:white;border:1px solid var(--line);font-weight:600}
+#mainCard:not([data-shell-view=chat]) .jump025,#mainCard .jump025[hidden],#mainCard:has(#artifactViewer:not([hidden]),#requestView:not([hidden])) .jump025{display:none}
+.point025{width:min(34rem,85vw);max-height:85vh;border:1px solid var(--border);border-radius:1rem;background:var(--card,Canvas);color:inherit;padding:1.2rem}
+.point025::backdrop{background:#0005}
+.point025 textarea{display:block;width:100%;height:35vh;resize:vertical;box-sizing:border-box;font:inherit;line-height:1.45;margin:.8rem 0}
+.point025 button{margin:.25rem .4rem .25rem 0}
+.pointOpen025{font-size:.8rem;opacity:.8;padding:.15rem .5rem}

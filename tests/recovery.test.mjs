@@ -143,7 +143,7 @@ test('closed persisted-v1 reader covers canonical Files shapes; only registered 
   files_write_text:{rootId:'/synthetic',path:'synthetic.txt',sha256:'c'.repeat(64),expectedRevision:null},
   files_move:{rootId:'/synthetic',path:'synthetic.txt',destinationRootId:'/synthetic',destination:'moved.txt',expectedRevision:'c'.repeat(64)}
  };
- for(const [tool,args] of Object.entries(inputs)){
+ for(const [tool,args] of [...Object.entries(inputs),['files_search_text',{...inputs.files_search_text,path:'sub'}]]){
   const root=mkdtempSync(path.join(scratch,'vardo-recovery-shape-'));
   try{
    const database=storedFixture(root,({gate,record})=>{const a=gate.invocation(tool,args);record(a);record(gate.receipt(a,'prepared'));record(gate.receipt(a,'dispatched'))});

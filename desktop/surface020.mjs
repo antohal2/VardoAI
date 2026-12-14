@@ -4,7 +4,7 @@ export function el(tag,text,cls){
 export function button(text,run,cls){
  const node=el('button',text,cls);node.type='button';node.onclick=()=>Promise.resolve().then(run).catch(failure);return node;
 }
-export function failure(e){document.getElementById('issue020').textContent=e.message||String(e)}
+export function failure(e){document.getElementById('issue020').textContent=(e.message||String(e)).replace(/^Error invoking remote method 'v:personal': Error: /,'')}
 export function select(label,entries,value,change){
  const node=el('select');node.setAttribute('aria-label',label);
  for(const [id,title] of entries)node.add(new Option(title,id));

@@ -9,7 +9,7 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url),{Store}=require('../desktop/store.cjs');
 const source=fs.readFileSync(new URL('../desktop/main.cjs',import.meta.url),'utf8');
 const line=prefix=>{const found=source.split('\n').find(l=>l.trimStart().startsWith(prefix));assert.ok(found,prefix);return found;};
-const ipcScope=()=>({mainOnly:new Set(),gateIPC:null,hubs:undefined,quickAccess:undefined,projectBriefing:undefined,selectionScope:new (require('node:async_hooks').AsyncLocalStorage)()});
+const ipcScope=()=>({contextLabel025:()=>null,mainOnly:new Set(),gateIPC:null,hubs:undefined,quickAccess:undefined,projectBriefing:undefined,selectionScope:new (require('node:async_hooks').AsyncLocalStorage)()});
 function service(options){const file=new URL('../desktop/appearance-health.cjs',import.meta.url);assert.ok(fs.existsSync(file),'host appearance/health service is implemented');return require(file.pathname).createAppearanceHealth(options);}
 function native(){const n=new EventEmitter();let mode='system';n.osDark=false;Object.defineProperties(n,{themeSource:{get:()=>mode,set:value=>{mode=value;n.emit('updated');}},shouldUseDarkColors:{get:()=>mode==='dark'||mode==='system'&&n.osDark}});return n;}
 function fixture(t,options={}){
@@ -80,7 +80,7 @@ test('host guards theme/state IPC using the existing trusted sender/main-frame g
  const f=fixture(t),sender={mainFrame:{url:'file:///trusted/index.html#panel'}},handlers=new Map(),context={...ipcScope(),quitting:false,main:{webContents:sender},panel:null,page:'file:///trusted/index.html',ipcMain:{handle:(k,fn)=>handlers.set(k,fn)},scheduler:{scoped:fn=>fn},composerReturn:{invalidate(){}},appearanceHealth:f.s};
  vm.runInNewContext(line('function bind(')+";bind('stage3Theme',(_, ...args)=>appearanceHealth.setTheme(...args));bind('state',()=>({folder:null,projects:[],runs:[],dialogState:null}));",context);
  const theme=handlers.get('v:stage3Theme');for(const e of [{sender:{}},{sender,senderFrame:{}},{sender,senderFrame:{url:'https://evil/'}}])assert.throws(()=>theme(e,'dark'),/Недоверенный/);
- const event={sender,senderFrame:sender.mainFrame};theme(event,'dark');assert.equal(f.theme.themeSource,'dark');const state=await handlers.get('v:state')(event);assert.equal(state.core.available,true);assert.equal(state.appearance.theme,'dark');
+ const event={sender,senderFrame:sender.mainFrame};theme(event,'dark');assert.equal(f.theme.themeSource,'dark');const state=await handlers.get('v:state')(event);assert.equal(state.context025,null);assert.equal(state.core.available,true);assert.equal(state.appearance.theme,'dark');
 });
 
 test('successful current host state supplies coherent Core metadata; absent route is not readiness',async t=>{

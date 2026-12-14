@@ -5,7 +5,7 @@ test('subscription projection admits exactly one virtual transcript, never a pro
   const frame={kind:'callback',callId:'1',tool:'files_read',arguments:{path:'source.txt'}};
   await assert.rejects(lease.reply({...frame,arguments:{path:'notes.md'}},assert.fail));
   await lease.reply(frame,r=>assert.deepEqual(JSON.parse(r.result.text),[{role:'user',content:'Привет'}]));
-  assert(lease.complete());await assert.rejects(lease.reply(frame,assert.fail));assert.match(prompt,/Привет/);return 'OK';
+  assert(lease.complete());await assert.rejects(lease.reply(frame,assert.fail));assert.doesNotMatch(prompt,/Привет/);assert.match(prompt,/vardo[.]files_read/);return 'OK';
  }}));assert.equal(await provider.complete({model:'gpt-6.2-sol',messages:[{role:'user',content:'Привет'}],mode:'plan',signal:new AbortController().signal}),'OK');
 });
 test('Codex verification refuses unauthenticated subscriptions without fallback',async()=>{

@@ -73,5 +73,6 @@ exports.projects=({store,personal,documents,dialog,parent,refresh,guard=()=>{}})
   }
   picked.delete(e.sender);refresh();return open?{folder,dialogId:store.dialogState(folder).activeDialogId}:folder;
  }
- return {metadata,request};
+ const names=db.prepare('SELECT folder,name FROM projects LEFT JOIN project_meta023 USING(folder)');
+ return {metadata,request,names:()=>names.all()};
 };

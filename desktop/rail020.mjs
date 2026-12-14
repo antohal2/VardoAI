@@ -6,7 +6,7 @@ export function icon(path){
 const folded=new Set(),expanded=new Set(),tabs=new Map();
 
 export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,settings}){
- const name=p=>data.projects.find(x=>x.folder===p)?.meta?.name||p.split('/').pop()||p;
+ const name=p=>data.projectLabels?.[p]||p?.split('/').pop()||p;
  async function wizard(folder=''){
   const {base}=await api.project023({action:'start'}),meta=data.projects.find(x=>x.folder===folder)?.meta;
   const box=el('dialog',null,'wizard023');root.append(box);box.onclose=()=>box.remove();
@@ -14,7 +14,7 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
   function field(text,value='',tag='input'){
    const label=el('label',text),input=el(tag);input.value=value;label.append(input);box.append(label);return input;
   }
-  const title=field('Имя проекта',folder?name(folder):''),description=field('Описание',meta?.description||''),target=el('p');
+  const title=field('Имя проекта',folder?(meta?.name||folder.split('/').pop()||folder):''),description=field('Описание',meta?.description||''),target=el('p');
   let chosen=folder;const preview=()=>{target.textContent=chosen||base+'/'+title.value.trim().normalize('NFC')};title.oninput=preview;preview();box.append(target);
   if(!folder)box.append(button('Выбрать папку…',async()=>{chosen=await api.project023({action:'pick'})||chosen;preview()}),button('Стандартная папка',()=>{chosen='';preview()}));
   const model=field('Модель новых чатов','','select'),note=el('small'),add=el('details'),choices=el('div');
@@ -42,7 +42,7 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
    try{
     const names=await api.personal({action:'models',provider});if(!names.length)throw Error('Нет моделей для чата');
     const list=el('select');list.setAttribute('aria-label','Доступные модели');for(const name of names)list.add(new Option(name,name));
-    choices.replaceChildren(list,button('Добавить',async()=>{
+    choices.replaceChildren(el('small','Найдена · ответ не проверен'),list,button('Добавить',async()=>{
      try{await populate(await api.personal({action:'connect',provider,model:list.value}));add.open=false}catch(e){choices.textContent=e.message}
     }));
    }catch(e){choices.textContent=e.message}
@@ -157,17 +157,29 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
  const fold=button('',()=>root.classList.toggle('folded'));fold.append(icon('M3 4H21V20H3Z M9 4V20'));fold.setAttribute('aria-label','Боковая панель');bar.prepend(fold);
  if(screen==='search'){
   bar.append(button('К чату',resume));const q=el('input'),results=el('div');q.type='search';q.placeholder='Названия чатов, проектов и разделов';stream.append(q,el('small','Названия чатов, проектов, разделов и текст личных сообщений'),results);
+  let choices=[],index=-1;
+  q.onkeydown=e=>{
+   if(e.isComposing||!choices.length||!['ArrowDown','ArrowUp','Enter'].includes(e.key))return;
+   e.preventDefault();e.stopPropagation();
+   if(e.key==='Enter'){choices[Math.max(index,0)].click();return}
+   choices[index]?.removeAttribute('aria-selected');
+   index=((index<0&&e.key==='ArrowUp'?0:index)+(e.key==='ArrowDown'?1:-1)+choices.length)%choices.length;
+   choices[index].setAttribute('aria-selected','true');choices[index].scrollIntoView({block:'nearest'});
+  };
   function filter(){
    const match=t=>t.toLocaleLowerCase().includes(q.value.toLocaleLowerCase());results.replaceChildren();
    for(const x of items)if(match(x.title)||x.kind==='personal'&&x.messages?.some(m=>match(m.content)))results.append(row(x));
    for(const p of data.projects)if(match(name(p.folder)))results.append(button(name(p.folder),()=>enter('project',p.folder),'line'));
    if(!location.hash)for(const x of window.vardoStage3Shell.searchIndex({}).filter(x=>match(x.label)))results.append(button(x.label,()=>legacy(x.target.route),'line'));
+   index=-1;choices=Array.from(results.children,n=>n.matches('button')?n:n.querySelector('button:not(.pin)')).filter(Boolean);
    if(!results.childElementCount)results.append(el('p','Ничего не найдено'));
   }
   q.oninput=filter;filter();q.focus();
  }
  if(screen==='project'){
-  bar.append(el('strong',name(key)),button('К чату',resume));bar.append(button('Настройки проекта',()=>wizard(key)));const tab=tabs.get(key)||'Обзор',tabsBar=el('div',null,'line');stream.append(tabsBar);
+  const available=items.filter(x=>x.folder===key&&!x.legacy),active=data.projects.find(p=>p.folder===key)?.activeDialogId;
+  const target=available.find(x=>x.id===active)||available[0];
+  bar.append(el('strong',name(key)),button('Открыть чат проекта',target?target.open:()=>wizard(key)));bar.append(button('Настройки проекта',()=>wizard(key)));const tab=tabs.get(key)||'Обзор',tabsBar=el('div',null,'line');stream.append(tabsBar);
   for(const t of ['Обзор','Чаты','Файлы']){const b=button(t,()=>{tabs.set(key,t);enter('project',key)});if(tab===t)b.setAttribute('aria-selected','true');tabsBar.append(b)}
   if(tab==='Обзор'){
    const chats=items.filter(x=>x.folder===key),open=data.overview.requests.filter(x=>x.folder===key);

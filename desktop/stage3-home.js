@@ -378,7 +378,7 @@
       }
       if(id==='projects') {
         if(!projects().length)paragraph('Проектов пока нет.',box);
-        for(const projectId of projects())box.append(button(projectId.split('/').filter(Boolean).at(-1)||projectId,'project-'+projectId,()=>go({route:'projects',projectId},{project:true})));
+        for(const projectId of projects())box.append(button(snapshot.projectLabels?.[projectId]||projectId.split('/').filter(Boolean).at(-1)||projectId,'project-'+projectId,()=>go({route:'projects',projectId},{project:true})));
         setup('Создать проект / выбрать папку…','create-project','projects',box);
       }
       if(id==='results') {
@@ -414,7 +414,7 @@
       const bar=node('div',undefined,'stage3-home-actions');bar.append(button(saved.wizard.started&&!saved.wizard.completed?'Продолжить настройку':'Настроить VardoAI','open-wizard',openWizard));retry(bar);host.append(bar);
       if(!snapshot?.folder){paragraph('Следующий шаг: создайте проект или подключите AI. История и результаты появятся после реальных действий.');setup('Выбрать проект…','choose-project','projects');setup('Подключить AI…','empty-ai','provider');}
       const compose=node('section',undefined,'stage3-home-composer');compose.setAttribute('aria-label','Быстрый ввод · без запуска');
-      const projectChoices=Object.fromEntries(projects().map(id=>[id,id]));if(!Object.keys(projectChoices).length)projectChoices['']='Нет проекта';
+      const projectChoices=Object.fromEntries(projects().map(id=>[id,snapshot.projectLabels?.[id]||id]));if(!Object.keys(projectChoices).length)projectChoices['']='Нет проекта';
       compose.append(select('Проект','quick-project',projectChoices,selectedProject??'',async value=>{
         if(!value||value===snapshot?.folder)return;
         selectedProject=value;quickText='';

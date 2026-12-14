@@ -15,10 +15,14 @@ const conforms=(x,s)=>exact(x,Object.keys(s))&&Object.entries(s).every(([k,test]
 const relative=x=>text(x)&&x.length<=1024&&!x.startsWith('/')&&!x.includes('\\')&&!x.includes('\0')&&!x.split('/').some(p=>!p||p==='.'||p==='..');
 const revision=x=>x===null||hash(x),cursor=x=>x===null||id(x),limit=x=>pos(x)&&x<=100;
 const filesShapes={files_extract_document:{rootId:text,path:relative,expectedRevision:revision},files_read_text:{rootId:text,path:relative},files_write_text:{rootId:text,path:relative,sha256:hash,expectedRevision:revision},files_move:{rootId:text,path:relative,destinationRootId:text,destination:relative,expectedRevision:hash},files_list:{rootId:text,path:x=>x===''||relative(x),limit,cursor},files_search_paths:{rootId:text,query:text,limit,cursor},files_search_text:{rootId:text,query:text,limit,cursor}};
-function filesInvocation(tool,args){return Object.hasOwn(filesShapes,tool)&&conforms(args,filesShapes[tool])}
+function fileShape(tool,args){
+ const shape=filesShapes[tool];
+ return ['files_search_text','files_search_paths'].includes(tool)&&obj(args)&&Object.hasOwn(args,'path')?{...shape,path:relative}:shape;
+}
+function filesInvocation(tool,args){return Object.hasOwn(filesShapes,tool)&&conforms(args,fileShape(tool,args))}
 export function validateFilesRequest(request){
  check(obj(request)&&typeof request.operation==='string','INVALID_INPUT');
- const tool='files_'+request.operation;let shape=filesShapes[tool];check(!!shape,'INVALID_INPUT');
+ const tool='files_'+request.operation;let shape=fileShape(tool,request);check(!!shape,'INVALID_INPUT');
  if(tool==='files_write_text'){const {sha256,...rest}=shape;shape={...rest,text:x=>typeof x==='string'&&Buffer.byteLength(x)<=1048576&&!x.includes('\0')&&Buffer.from(x,'utf8').toString('utf8')===x};}
  check(conforms(request,{operation:x=>x===request.operation,...shape}),'INVALID_INPUT');return request;
 }
