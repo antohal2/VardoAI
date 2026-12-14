@@ -101,6 +101,16 @@ exports.install=({store,globalCatalog,updates,installCatalog,main,panel,bind,sto
   if(quitting()||!win||e.sender!==win.webContents||!e.senderFrame||e.senderFrame!==win.webContents.mainFrame||e.senderFrame.url!==page||args.length!==2)throw Error('INVALID_SETTINGS_SENDER');
   const [action,value]=args;
   if(action==='read'&&value===null)return read();
+  if(action==='updates'&&value==='manual'){
+   const s=await updates.request('state');
+   if(!s.restriction||!s.available||s.busy)return s;
+   const answer=await require('electron').dialog.showMessageBox(win,{
+    message:'Скачать VardoAI '+s.available+' в «Загрузки»?',
+    detail:'После проверки SHA-256 файл появится в Finder. Подпись издателя не подтверждена. Автоматическая установка отключена.',
+    buttons:['Отмена','Скачать DMG'],defaultId:0,cancelId:0});
+   if(answer.response!==1||!accepts(e))return updates.request('state');
+   return updates.request('manual',s.manualId);
+  }
   if(action==='updates'&&['releases','state','check','fetch','install','cancel','later','auto','preview','download'].includes(value)){
    if(value==='install'){
     const answer=await require('electron').dialog.showMessageBox(win,{message:'Установить обновление и перезапустить VardoAI?',buttons:['Отмена','Установить'],defaultId:0,cancelId:0});

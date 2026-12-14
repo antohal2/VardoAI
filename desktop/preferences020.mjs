@@ -65,7 +65,7 @@ async function draw(tab){
   dispose=()=>clearTimeout(timer);
   async function show(action='state'){
    clearTimeout(timer);
-   if(['check','fetch','install'].includes(action))box.replaceChildren(el('p','Выполняется…'),button('Отменить',()=>show('cancel')));
+   if(['check','fetch','install','manual'].includes(action))box.replaceChildren(el('p','Выполняется…'),button('Отменить',()=>show('cancel')));
    const s=await request('updates',action);if(rev!==revision)return;
    box.replaceChildren(el('h2','Обновления · '+s.version),el('p','Последняя проверка: '+(s.last?new Date(s.last).toLocaleString('ru'):'ещё не было')));
    if(s.restriction)box.append(el('p',s.restriction));
@@ -78,6 +78,7 @@ async function draw(tab){
    }
    box.append(button('Проверить обновления…',()=>show('check')));
    box.append(button('Открыть GitHub Releases ↗',()=>show('releases')));
+   if(s.available&&s.restriction)box.append(button('Скачать DMG и показать в Finder',()=>show('manual'),'primary'));
    if(s.available&&!s.restriction)box.append(button(s.ready?'Установить и перезапустить':'Загрузить',()=>show(s.ready?'install':'fetch'),'primary'),button('Позже',()=>show('later')));
   }
   await show();if(rev!==revision)return;
