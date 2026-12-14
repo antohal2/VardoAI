@@ -50,5 +50,36 @@ try{
  await win.locator('#surface020 .retry021').filter({hasText:'слишком большой'}).waitFor();
  assert.equal(await app.evaluate(()=>global.posts),2);assert.equal(await app.evaluate(()=>global.requests025),before);
  assert(await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().every(w=>!w.isVisible())));
- console.log('PASS project + personal, pair cap, isolation, two POSTs, oversized input blocked');
+ await input.fill('**Сумма** и `код`');await input.press('Enter');
+ await win.locator('#surface020 .answer .formatted025 strong').filter({hasText:'Сумма'}).waitFor();
+ await shot(win,'formatted-personal');
+ await side.getByText(/^Q0/).first().click();
+ await box.waitFor();
+ await app.evaluate(()=>{
+  const send=global.fetch;
+  global.fetch=async (url,options)=>{
+   if(options?.body)await new Promise(resolve=>{global.release025=resolve});
+   return send(url,options);
+  };
+ });
+ await box.fill('**Итог** и `код` <img src=x>');await box.press('Enter');
+ await assert.doesNotReject(async()=>{
+  for(let n=0;n<100;n++){
+   if(await app.evaluate(()=>!!global.release025))return;
+   await new Promise(resolve=>setTimeout(resolve,30));
+  }
+  throw Error('missing test request');
+ });
+ await win.locator('#conversation').evaluate(t=>{t.scrollTop=0});
+ await app.evaluate(()=>global.release025());
+ await win.locator('#runs .formatted025 strong').filter({hasText:'Итог'}).waitFor();
+ assert.equal(await win.locator('#runs .formatted025 img').count(),0);
+ const jump=win.getByRole('button',{name:'Новый ответ ↓',exact:true});await jump.waitFor();
+ assert.equal(await win.locator('#conversation').evaluate(t=>t.scrollTop),0);
+ await shot(win,'new-answer');await jump.click();
+ await win.locator('.jump025').waitFor({state:'hidden'});
+ await win.waitForFunction(()=>{const t=document.querySelector('#conversation');return t.scrollHeight-t.scrollTop-t.clientHeight<24});
+ await shot(win,'formatted-project');
+ assert.equal(await app.evaluate(()=>global.posts),4);
+ console.log('PASS both chats, pair cap, isolation, oversized blocked, Markdown, retained scroll and jump; four explicit POSTs');
 }finally{await app.close()}

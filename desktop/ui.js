@@ -146,7 +146,7 @@ function renderRun(r){
   a.setAttribute('aria-current','true');a.setAttribute('aria-label','Выбрано: '+r.prompt);
   const mark=document.createElement('p');mark.className='selection-marker';mark.textContent='Выбрано';a.append(mark);
  }
- const title=document.createElement('h3');title.textContent=r.prompt;const status=document.createElement('p');status.className='run-status';status.textContent=view.label;const body=document.createElement('p');body.className='result-summary';body.textContent=r.file===''&&r.result?r.result:view.summary;body.hidden=view.outcome==='active'&&view.summary===view.label;a.append(title,status,body);
+ const title=document.createElement('h3');title.textContent=r.prompt;const status=document.createElement('p');status.className='run-status';status.textContent=view.label;const body=document.createElement('div');body.className='result-summary';body.textContent=r.file===''&&r.result?r.result:view.summary;if(!compact&&r.file===''&&r.result&&r.status==='Завершено')window.vardoAnswers025?.format(body,r.result);body.hidden=view.outcome==='active'&&view.summary===view.label;a.append(title,status,body);
  if(r.recovery&&!compact&&r.id===state.dialogRuns?.[0]?.id&&$('dialogHistory').value==='dialog'){
   if(r.recovery.action==='settings')a.append(action('Открыть настройки',()=>v.open020()));
   else if(r.recovery.action==='retry'&&retryChat?.dialog===r.dialogId&&retryChat.text===r.prompt)a.append(action('Повторить',()=>{
@@ -432,6 +432,11 @@ options($('mcpConnection'),(state.mcp??[]).map(c=>c.id),$('mcpConnection').value
  window.vardoStage3Shell?.applyAppearance(document,state);productShell?.render(state);quickAccessUI?.render(state.quickAccess);
  const target=state.backgroundOpen,opening=!compact&&target&&openedBackgroundRun!==JSON.stringify(target);if(opening){const article=!$('requestView').hidden?$('requestView'):[...$('runs').children].find(a=>a.dataset.runId===target.runId);if(article){openedBackgroundRun=JSON.stringify(target);article.dataset.backgroundOpened='true';const obsoleteReturn=resultReturn?.phase==='returning'&&resultReturn.origin.runId===target.runId&&resultReturn.intent!==resultIntent;if(!obsoleteReturn){$('settingsDrawer').hidden=true;article.tabIndex=-1;article.scrollIntoView?.({block:'start'});article.focus?.({preventScroll:true})}}}
  if(!opening)productShell?.restore(shellBookmark);
+ if(window.vardoAnswers025){
+  const key=inChat&&state.dialogState?.activeDialogId?JSON.stringify([state.folder,state.dialogState.activeDialogId]):null;
+  const latest=key&&state.dialogRuns?.find(r=>r.status==='Завершено'&&r.result)?.id;
+  window.vardoAnswers025.track(thread,key,latest,follow);
+ }
  if(follow)thread.scrollTop=thread.scrollHeight;
 }
 async function models(){catalog=await v.models();await draw();if(!catalog.length)$('msg').textContent='Модели не найдены'}

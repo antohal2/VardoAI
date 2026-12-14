@@ -198,7 +198,9 @@ function chat(){
  for(const message of dialog?.messages??[]){
   const box=el('div',null,message.role==='user'?'bubble':'answer');
   if(message.role!=='user')box.append(el('strong','VardoAI'));
-  box.append(el('div',message.content));stream.append(box);
+  const content=el('div',message.content);
+  if(message.role==='assistant')window.vardoAnswers025?.format(content,message.content);
+  box.append(content);stream.append(box);
  }
  const value=drafts.get(nav.current.key)??'';if(input.value!==value)input.value=value;
  const {row,plus}=attachments(composer,personalKey);
