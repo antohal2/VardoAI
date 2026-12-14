@@ -50,7 +50,6 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
  app.whenReady().then(async()=>{
   const {createTextModuleService}=await import('./text-module.mjs');textModule=createTextModuleService({packaged:app.isPackaged,resourcesPath:process.resourcesPath,appPath:app.getAppPath()});
   const {createTerminalModuleService}=await import('./terminal-module.mjs');terminalModule=createTerminalModuleService({packaged:app.isPackaged,resourcesPath:process.resourcesPath,appPath:app.getAppPath()});
-  textModule.ready().then(refresh,error=>{console.error('Text module startup:',error.code??error.message);refresh()});
   const {ModuleInstaller}=await import('../sdk/install.mjs');moduleInstaller=await ModuleInstaller.open(path.join(app.getPath('userData'),'managed-modules'));
   store=new Store(path.join(app.getPath('userData'),'vardo.sqlite'));
   const {resolveSourceSelection}=require('../core/source-selection.cjs');
@@ -64,7 +63,21 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   const personal=(await import('./personal.mjs')).createPersonal({db:store.db,userData:app.getPath('userData')},{codex:personalCodex(()=>codexHost,subscriptionLogin(process.resourcesPath))});
   const {overview}=await import('./overview020.mjs');
   let catalogCalls=0;
-  const globalCatalog=(await import('./catalog023.mjs')).catalog({store,personal,textModule,installer:moduleInstaller,transport:'electron'});
+  const activeRoutes=new Map();
+  function revoke(scope,item){
+   if(item.kind==='model'){
+    if(scope===null||scope==='')personal.revoke(item.id);
+    for(const [ac,{folder,route}] of activeRoutes)if(scope===null||scope===folder){
+     try{globalCatalog.model(folder,route)}catch{ac.abort()}
+    }
+   }
+   if(item.kind==='sdk'&&(scope===null||scope===store.state().folder)){
+    installedModels.invalidate(item.name).catch(()=>console.error('Module shutdown failed'));
+    moduleUI.revoke(item.name).catch(()=>console.error('Module UI shutdown failed'));
+   }
+  }
+  const globalCatalog=(await import('./catalog023.mjs')).catalog({store,personal,textModule,installer:moduleInstaller,transport:'electron',revoke});
+  if(globalCatalog.textAllowed(null))textModule.ready().then(refresh,error=>{console.error('Text module startup:',error.code??error.message);refresh()});
   bind('catalog023',async(e,...args)=>{
    const q=args[0],keys=Object.keys(q||{}).sort().join();
    if(args.length!==1||typeof q?.scope!=='string')throw Error('Неверный контекст');
@@ -149,9 +162,9 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   app.on('activate',()=>show(main));
   bind('panel',()=>show(panel,true));bind('main',()=>show(main,true));
   bind('focusRun',(_, ...args)=>{if(args.length<1||args.length>2||typeof args[0]!=='string'||(args.length===2&&(typeof args[1]!=='string'||!args[1])))throw Error('INVALID_RUN_TARGET');const [runId,id]=args,project=scheduler.project();selected(project);if(store.db.prepare('select folder from runs where id=?').get(runId)?.folder!==project)throw Error('RUN_PROJECT_MISMATCH');const target={projectId:project,runId,...(id?{id}:{})};if(projectTasks?.ownsRun(project,runId)){if(id&&!store.db.prepare('select 1 from task_checkpoints where id=? and occurrenceId=? and projectId=?').get(id,runId,project))throw Error('CHECKPOINT_RUN_MISMATCH');delete target.id}runNavigation.open(target);panel.hide();app.focus({steal:true});show(main,false);refresh()});
-  const {registerInstalledModelHost}=await import('./installed-model-host.mjs');installedModels=registerInstalledModelHost({installer:moduleInstaller,store,scheduler,bind,selected,refresh,approval,windowFor:e=>BrowserWindow.fromWebContents(e.sender),isQuitting:()=>quitting});
+  const {registerInstalledModelHost}=await import('./installed-model-host.mjs');installedModels=registerInstalledModelHost({access:globalCatalog.packageAllowed,installer:moduleInstaller,store,scheduler,bind,selected,refresh,approval,windowFor:e=>BrowserWindow.fromWebContents(e.sender),isQuitting:()=>quitting});
   const {createModuleUIService}=await import('./module-ui.mjs');
-  moduleUI=createModuleUIService({dialog,installer:moduleInstaller,currentProject:()=>quitting?null:store.state().folder,changed:refresh,invoke:scheduler.scoped(async({entry,tool,args,current})=>{
+  moduleUI=createModuleUIService({dialog,access:globalCatalog.packageAllowed,installer:moduleInstaller,currentProject:()=>quitting?null:store.state().folder,changed:refresh,invoke:scheduler.scoped(async({entry,tool,args,current})=>{
    selected(entry.projectId);if(!current())throw Error('STALE_UI');
    const id=beginRun('Module UI · '+tool,entry.id,'supplied JSON'),ac=new AbortController();scheduler.activate({id,ac});const abort=()=>ac.abort();entry.ac.signal.addEventListener('abort',abort,{once:true});refresh();
    try{
@@ -269,14 +282,16 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   bind('setMode',async(e,project,mode)=>{selected(project);if(!require('../core/policy.cjs').modes.includes(mode))throw Error('Invalid autonomy mode');return confirmPolicy(e,project,'Режим: '+mode,()=>store.setMode(project,mode))});
   bind('text',async(e,request)=>{
    const folder=scheduler.project();if(!folder)throw Error('Выберите проект');selected(folder);
+   const textFresh=globalCatalog.textLease(folder);if(!textFresh())throw Error('Модуль отключён');
    // Only supplied text. Origin/project/run/approval fields are not accepted.
    if(!request||typeof request!=='object'||Object.keys(request).join()!=='text'||typeof request.text!=='string'||request.text.length>100000)return {ok:false,code:'INVALID_INPUT'};
    const args=Object.freeze({text:request.text}),id=beginRun('Text · statistics','Text SDK v1','supplied text'),ac=new AbortController();scheduler.activate({id,ac});refresh();
    try{
     await scheduler.start();
     const snapshot={runId:id,projectId:folder,...scheduler.epochs()};
-    const {createCoreModuleBroker}=await import('../core/module-broker.mjs'),worker=await textModule.ready();
-    const broker=createCoreModuleBroker({worker,installationId:textModule.installationId,snapshot,current:()=>({active:scheduler.current()?.id===id&&!quitting&&scheduler.current()?.projectId===folder,...store.epochs(folder)}),policy:()=>store.policy(folder),signal:ac.signal,journal:m=>store.record(id,'sdk:'+(m.kind??'Receipt'),JSON.stringify(m)),approve:async preview=>{
+    const {createCoreModuleBroker}=await import('../core/module-broker.mjs');
+    if(!textFresh())throw Error('Модуль отключён');const worker=await textModule.ready();
+    const broker=createCoreModuleBroker({worker,installationId:textModule.installationId,snapshot,current:()=>({active:textFresh()&&scheduler.current()?.id===id&&!quitting&&scheduler.current()?.projectId===folder,...store.epochs(folder)}),policy:()=>store.policy(folder),signal:ac.signal,journal:m=>store.record(id,'sdk:'+(m.kind??'Receipt'),JSON.stringify(m)),approve:async preview=>{
      store.update(id,'Ожидает подтверждения',preview.resource);refresh();const answer=await approval(BrowserWindow.fromWebContents(e.sender),{type:'question',title:'Разрешение Text',message:preview.tool+' · '+preview.resource,detail:preview.summary+'\nAction digest: '+preview.actionDigest+'\n\n'+preview.text,buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal:ac.signal});return answer.response===1&&!ac.signal.aborted;
     }});
     const result=await broker.invoke(args);store.update(id,'Завершено',JSON.stringify(result.output));return {ok:true,...result};
@@ -424,6 +439,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    const filePrompt=guidance?`${guidance}\n\n${prompt}`:prompt;
    const measuredRoute=store.runRoute(id),measuredEpochs=store.epochs(folder);
    const execute=async()=>{
+   activeRoutes.set(ac,{folder,route:measuredRoute});
    try{
     if(sourceSelection)store.record(id,'source:Selection',JSON.stringify(sourceSelection));
     await scheduler.start([...(refs.length||chatOnly?[]:[fileResource(sourceSelection?.rootId??folder,file)]),...(codex?[{key:'codex:subscription',mode:'exclusive'}]:[]),...(req.memory!==undefined?[{key:'memory:'+folder,mode:'exclusive'}]:[]),...(mode==='proposal'&&destination?[fileResource(folder,destination,'exclusive')]:[])]);
@@ -474,7 +490,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      try{const {codexDerived}=await import('./codex-derived.mjs');const derived=await codexDerived({store,folder,file,sourceRoot:sourceSelection?.rootId??folder,runId:id,broker,signal:ac.signal,current:p=>scheduler.current()?.id===id&&p===folder&&!ac.signal.aborted,artifactsFor,approve:async preview=>(await approval(BrowserWindow.fromWebContents(e.sender),{title:'Память · производный отчёт Codex',message:'Разрешить использование точных записей памяти?',detail:JSON.stringify(preview,null,2),buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal:ac.signal})).response===1});const lease=selectedCodexSource({snapshot,file,sourceSelection,broker,signal:ac.signal,journal,derived,projectContext:()=>{scheduler.fresh();if(scheduler.current()?.id!==id||scheduler.project()!==folder||store.dialogState(folder).activeDialogId!==req.dialogId)throw Error('STALE_DIALOG');return store.project(folder)}});
       const {codexProjection}=await import('./codex-projection.mjs');lease.fresh();const continuity=codexProjection(store,folder,id,lease.sourceId);store.record(id,'codex:source',JSON.stringify({sourceId:lease.sourceId}));if(continuity)store.record(id,'codex:continuation',JSON.stringify(continuity));
       if(req.modelFamily&&req.modelFamily!=='builtin'){const {codexModelEpisode}=await import('./codex-model-episode.mjs');const registry=await selectedModelTools({contextEpoch:snapshot.contextEpoch,capabilityEpoch:snapshot.capabilityEpoch},lease.checkSource);episode=codexModelEpisode({source:lease,registry,snapshot});registryFresh=episode.registryFresh;lease.fresh()}
-      const answer=await privacy.codexFor(folder,codexHost).run({lease:episode??lease,prompt:continuity?'Продолжение диалога в новом потоке. Используй только текущий выбранный источник.\n'+filePrompt:filePrompt,signal:ac.signal,observe:(name,value)=>store.record(id,'codex:'+name,JSON.stringify(value))});journal(broker.event('provider_completed'));const proof=episode?.toolLineage();const out=await lease.save(proof?answer+'\n\n## Verified tool result\n\n'+JSON.stringify({tool:proof.tool,callId:proof.callId,operationId:proof.operationId,sha256:proof.sha256}):answer);artifactsFor(folder).register(id,out,out.document);store.update(id,'Завершено',out.path);return {composerReturn:composerReturn.complete(focusTicket)};
+      globalCatalog.model(folder,measuredRoute);const answer=await privacy.codexFor(folder,codexHost).run({lease:episode??lease,prompt:continuity?'Продолжение диалога в новом потоке. Используй только текущий выбранный источник.\n'+filePrompt:filePrompt,signal:ac.signal,observe:(name,value)=>store.record(id,'codex:'+name,JSON.stringify(value))});journal(broker.event('provider_completed'));const proof=episode?.toolLineage();const out=await lease.save(proof?answer+'\n\n## Verified tool result\n\n'+JSON.stringify({tool:proof.tool,callId:proof.callId,operationId:proof.operationId,sha256:proof.sha256}):answer);artifactsFor(folder).register(id,out,out.document);store.update(id,'Завершено',out.path);return {composerReturn:composerReturn.complete(focusTicket)};
      }catch(err){broker.cancelPending(err);if(episode?.needsReconciliation())liveStatus.onEvent({type:'needs_reconciliation',runId:id,code:'MCP_OUTCOME_UNKNOWN'});throw err}
     }
     if(req.memory!==undefined){
@@ -489,9 +505,10 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     const skillLease=documentRun?{value:[],fresh:()=>[]}:await skills.authorizeContext(folder,skillReadOptions(e,folder),req.skillResource===undefined?[]:[req.skillResource]),skillSnapshot=skillLease.value;
     store.record(id,'skill:Context',JSON.stringify({runId:id,projectId:folder,skills:skillSnapshot.map(({id,revision,resources})=>({id,revision,...(resources?{resources:resources.map(({handle,revision,sha256,path})=>({handle,revision,sha256,path}))}:{})})),authority:'data-only'}));
     for(const s of skillSnapshot)for(const r of s.resources??[])store.record(id,'skill:Read',JSON.stringify({runId:id,projectId:folder,id:s.id,handle:r.handle,revision:r.revision,sha256:r.sha256,path:r.path,authority:r.authority,purpose:'explicit resource transmission to selected model'}));
-    if(mode==='result'&&!documentRun){
-     const {createBuiltinModelTools}=await import('../core/model-tools.mjs'),worker=await textModule.ready();
-     modelTools=createBuiltinModelTools({worker,installationId:textModule.installationId,snapshot:{runId:id,projectId:folder,...initialEpochs},current:()=>({active:scheduler.current()?.id===id&&!quitting&&scheduler.current()?.projectId===folder,...store.epochs(folder)}),policy:()=>store.policy(folder),signal:ac.signal,validateResources:skillLease.fresh,skillSources:skillSnapshot,journal:m=>store.record(id,'model-tool:'+(m.kind??'Receipt'),JSON.stringify(m)),approve:async preview=>{
+    if(mode==='result'&&!documentRun&&globalCatalog.textAllowed(folder)){
+     const textFresh=globalCatalog.textLease(folder),{createBuiltinModelTools}=await import('../core/model-tools.mjs');
+     if(!textFresh())throw Error('Модуль отключён');const worker=await textModule.ready();
+     modelTools=createBuiltinModelTools({worker,installationId:textModule.installationId,snapshot:{runId:id,projectId:folder,...initialEpochs},current:()=>({active:textFresh()&&scheduler.current()?.id===id&&!quitting&&scheduler.current()?.projectId===folder,...store.epochs(folder)}),policy:()=>store.policy(folder),signal:ac.signal,validateResources:skillLease.fresh,skillSources:skillSnapshot,journal:m=>store.record(id,'model-tool:'+(m.kind??'Receipt'),JSON.stringify(m)),approve:async preview=>{
       store.update(id,'Ожидает подтверждения',preview.tool);refresh();const a=await approval(BrowserWindow.fromWebContents(e.sender),{type:'question',title:'Разрешение инструмента модели',message:preview.tool+' · '+preview.resource,detail:preview.summary+'\nAction digest: '+preview.actionDigest+'\n\n'+preview.text+'\n\nТолько переданный текст; никакого shell/файлов/сети. Доверенный встроенный worker, НЕ OS sandbox.',buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal:ac.signal});return a.response===1&&!ac.signal.aborted;
      }});
     }
@@ -506,7 +523,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      liveStatus.failed(Object.assign(Error(message),{code:ac.signal.aborted?'CANCELLED':'CHAT_FAILED'}));throw Error(message)}
     liveStatus.failed(err)
    }
-   finally{scheduler.finish();refresh()}
+   finally{activeRoutes.delete(ac);scheduler.finish();refresh()}
    return {composerReturn:!ac.signal.aborted?composerReturn.complete(focusTicket):null};
    };
    if(!supportsAIObservation(req,refs))return execute();

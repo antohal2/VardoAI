@@ -108,6 +108,16 @@ exports.install=({store,globalCatalog,updates,installCatalog,main,panel,bind,sto
    }
    return updates.request(value);
   }
+  if(action==='importSkill023'&&value===null){
+   const {dialog}=require('electron');
+   const pick=await dialog.showOpenDialog(win,{title:'Импорт текста SKILL.md',properties:['openFile'],filters:[{name:'SKILL.md',extensions:['md']}]});
+   if(pick.canceled||!accepts(e))return;
+   const {name,content}=await globalCatalog.readSkill(pick.filePaths[0]);
+   if(!accepts(e))return;
+   const answer=await dialog.showMessageBox(win,{type:'warning',message:'Сохранить отключённый навык «'+name+'»?',detail:'Проверьте текст на секреты. Только этот текст, без скриптов и соседних файлов. Включение отдельно для каждого контекста.\n\n'+content,buttons:['Отмена','Импортировать'],defaultId:0,cancelId:0});
+   if(answer.response===1&&accepts(e)){globalCatalog.install('skill',name,content);refresh()}
+   return;
+  }
   if(action==='installCatalog'&&value===null)return installCatalog(e);
   if(action==='catalog'){
    if(value===null)return globalCatalog.list('');

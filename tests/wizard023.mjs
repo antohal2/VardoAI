@@ -39,11 +39,29 @@ try{
   await settings.getByRole('button',{name:'Расширения',exact:true}).click();await settings.getByText('Личный —',{exact:true}).click();await settings.getByText('Личный ✓',{exact:true}).waitFor();await shot(settings,'catalog');
   await app.evaluate(()=>{global.qaConsent=true});await side.getByText('Новый чат',{exact:true}).click();await ui.locator('.entry textarea').fill('Маяк');await ui.locator('.entry button').first().click();await ui.locator('dialog').getByText('Инструменты',{exact:true}).click();await ui.getByText('Статистика текста',{exact:true}).click();await ui.getByText(/Символов: 4/).waitFor();await shot(win,'catalog-result');await win.keyboard.press('Escape');
   assert.equal((await win.evaluate(()=>window.vardo.state())).projects.length,0);console.log('zero-project SDK OK');
+  const skill=path.join(dir,'SKILL.md');fs.writeFileSync(skill,'---\nname: Стиль\ndescription: Тест\n---\nОтветь кратко');
+  await app.evaluate((_,file)=>{global.qaPick=file;global.qaConsent=false},skill);
+  const pick=settings.getByText('Импортировать SKILL.md…',{exact:true});await pick.click();
+  await settings.waitForTimeout(200);assert.equal(await settings.getByText('Стиль',{exact:true}).count(),0);
+  await app.evaluate(()=>{global.qaConsent=true});await pick.click();
+  const row=settings.locator('.line').filter({hasText:'Стиль'});await row.getByText('Личный —').click();await row.getByText('Личный ✓').waitFor();await shot(settings,'skill-settings');
+  await settings.getByText('Добавить · MCP',{exact:true}).click();
+  await settings.getByPlaceholder('Имя инструмента').scrollIntoViewIfNeeded();
+  assert.match(await settings.locator('details[open]').filter({hasText:'Добавить · MCP'}).innerText(),/Без авторизации/);await shot(settings,'catalog-limits');
+  await ui.locator('.entry button').first().click();await ui.locator('dialog').getByText('Инструменты',{exact:true}).click();await ui.getByText('Стиль',{exact:true}).click();await shot(win,'skill-preview');
+  await ui.getByText('Добавить в черновик',{exact:true}).click();assert.equal(await ui.locator('.entry textarea').inputValue(),'Маяк\nОтветь кратко');
+  assert.equal((await win.evaluate(()=>window.vardo.state())).projects.length,0);await app.evaluate(()=>{global.qaPick=null});console.log('SKILL picker cancel, import, grant and insert without project OK');
  }
  const dest=path.join(dir,'Documents','VardoAI Project','Маяк');await start();assert((await dialog.innerText()).includes(dest));await shot(win,'wizard');await win.keyboard.press('Escape');assert(!fs.existsSync(dest));
  await start();await app.evaluate(()=>{global.qaConsent=true});await dialog.getByText('Создать',{exact:true}).click();await dialog.waitFor({state:'detached'});assert(fs.statSync(dest).isDirectory());
  const created=await win.evaluate(()=>window.vardo.state());assert.equal(created.folder,dest);assert.equal(Boolean(created.dialogState?.activeDialogId),!clean);
  await side.getByText('Маяк',{exact:true}).click({button:'right'});await ui.locator('dialog').getByText('Настройки проекта').click();
+ if(clean){
+  await dialog.getByText('Общий каталог · доступ проекта').click();
+  await dialog.getByText('Стиль · отключено',{exact:true}).click();await dialog.getByText('Стиль · включено',{exact:true}).waitFor();await shot(win,'skill-project');
+  const skill=await win.evaluate(async scope=>{const item=(await window.vardo.catalog023({scope})).find(x=>x.name==='Стиль');return window.vardo.catalog023({scope,id:item.id,text:''})},dest);
+  assert.equal(skill,'Ответь кратко');console.log('project opted in to same imported SKILL OK');
+ }
  await dialog.locator('summary').filter({hasText:'Инструкции'}).click();await dialog.locator('textarea').fill('Отвечай кратко');if(!clean)await dialog.locator('select').first().selectOption(second);
  await dialog.getByText('Сохранить',{exact:true}).click();await dialog.waitFor({state:'detached'});
  const ds=(await win.evaluate(()=>window.vardo.state())).dialogState;assert.equal(ds.activeDialogId,created.dialogState.activeDialogId);

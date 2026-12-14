@@ -6,18 +6,19 @@ import path from 'node:path';
 import os from 'node:os';
 const {VARDO_APP_PATH:executablePath,SHOTS,LIVE_PROVIDER:provider,LIVE_MODEL:model}=process.env;
 assert(executablePath.endsWith('/mount/VardoAI.app/Contents/MacOS/VardoAI'));
-assert.equal(provider,'lm');
+assert(['lm','codex'].includes(provider));
 const dir=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'live023-')));
-for(let cycle=0;cycle<3;cycle++){
+for(let cycle=0;cycle<(provider==='lm'?3:2);cycle++){
  const app=await _electron.launch({executablePath,args:['--user-data-dir='+dir],env:{HOME:dir,TMPDIR:dir,PATH:'/usr/bin:/bin'},timeout:20000});
  try{
   assert.deepEqual(await app.evaluate(({app})=>[app.getPath('userData'),app.getVersion(),app.isPackaged]),[dir,'0.2.3',true]);
   await app.firstWindow();await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith('index.html'))?.focus());
   const win=app.windows().find(w=>w.url().endsWith('index.html'))||await app.waitForEvent('window',{predicate:w=>w.url().endsWith('index.html'),timeout:6000});
   win.setDefaultTimeout(7500);const ui=win.locator('#surface020'),box=ui.locator('textarea');await box.waitFor();
-  const state=()=>win.evaluate(()=>window.vardo.personal({action:'state'}));const s=await state();assert.equal(s.projects.length,cycle?1:0);
+  const state=()=>win.evaluate(()=>window.vardo.personal({action:'state'}));const s=await state();assert.equal(s.projects.length,cycle&&provider==='lm'?1:0);
   if(cycle){
    assert.equal(s.dialogs.length,1);assert.equal(s.dialogs[0].messages.length,2);assert.equal(s.dialogs[0].messages[1].role,'assistant');assert.match(s.dialogs[0].messages[1].content,/маяк/i);
+   if(provider==='codex'){console.log('subscription restart OK, zero projects');continue}
    await ui.getByLabel('Чаты · Тест').click();await ui.locator('.nested button:not(.pin)').first().click();await win.locator('#project021').waitFor();
    if(cycle===1){
     const field=win.locator('#prompt');await field.fill('Ответь только словом Маяк');await field.press('Enter');
@@ -41,7 +42,7 @@ for(let cycle=0;cycle<3;cycle++){
   await ui.locator('.answer,.retry021,.issue:not(:empty)').first().waitFor({timeout:180000});
   await win.screenshot({path:path.join(SHOTS,provider+'-live.png')});const data=await state();assert.equal(data.projects.length,0);assert.equal(data.dialogs[0].messages.length,2);assert.match(await ui.locator('.answer').innerText(),/маяк/i);console.log('live assistant Маяк',provider,model);
  }finally{await app.close()}
- if(!cycle){
+ if(!cycle&&provider==='lm'){
   const {Store}=await import('../desktop/store.cjs'),db=new Store(path.join(dir,'vardo.sqlite'));
   const folder=path.join(dir,'Тест');fs.mkdirSync(folder);db.createProject(folder);db.setConnection(folder,model);db.db.close();
  }

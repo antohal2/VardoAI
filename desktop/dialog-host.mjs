@@ -20,7 +20,7 @@ export function registerDialogHost({store,bind,selected,refresh,confirm,guardRou
 // comes from the immutable Run; roots, sources and permissions remain live.
 export function dialogProjectContext(store,project,runId){
  if(store.db.prepare('select folder from runs where id=?').get(runId)?.folder!==project)throw Error('RUN_PROJECT_MISMATCH');
- const route=store.runRoute(runId);return {...store.project(project),connection:{id:route.model,connectionId:route.connectionId,origin:route.origin}};
+ const route=store.runRoute(runId);store.checkCatalogModel?.(project,route);return {...store.project(project),connection:{id:route.model,connectionId:route.connectionId,origin:route.origin}};
 }
 export function routeDialogSend({store,project,withRoute,send}){
  return async(e,req)=>{
@@ -28,6 +28,7 @@ export function routeDialogSend({store,project,withRoute,send}){
   if(['origin','connectionId','route','baseURL'].some(k=>Object.hasOwn(req,k)))throw Error('INVALID_ROUTE_AUTHORITY');
   if(store.dialogState(folder).activeDialogId!==req.dialogId)throw Error('STALE_DIALOG');
   const route=store.dialogRoute(folder,req.dialogId);if(req.model!==route.model)throw Error('DIALOG_MODEL_MISMATCH');
+  store.checkCatalogModel?.(folder,route);
   if(codex.isCodex(route))return send(e,req);
   return withRoute(route,()=>send(e,req));
  };

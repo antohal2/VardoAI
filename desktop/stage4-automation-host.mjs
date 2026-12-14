@@ -37,6 +37,7 @@ export function createStage4Automation({store,queue,background,powerMonitor,getC
   if(!s||s.definitionRevision!==r.definitionRevision)throw fail('STALE_SCHEDULE_REVISION');
   if(!s.definition.enabled)throw fail('SCHEDULE_DISABLED');
   const recipient=s.definition.connection==='codex:subscription'?codexScheduleRoute(store,s,getCodexService):null;
+  store.checkCatalogModel?.(s.projectId,recipient??{model:s.definition.model,origin:'http://127.0.0.1:1234'});
   if(!recipient&&(s.definition.connection!=='lmstudio'||p.connection?.id!==s.definition.model))throw fail('SCHEDULE_CONNECTION_REQUIRED');
   if(s.definition.tools.length!==2||s.definition.tools.some(t=>!['files_read','files_create_markdown'].includes(t)))throw fail('SCHEDULE_TOOLS_UNSUPPORTED');
   const source=p.sources.find(s=>s.id===r.sourceId&&s.root===project&&s.enabled&&p.roots.some(root=>root.folder===s.root&&root.enabled));
