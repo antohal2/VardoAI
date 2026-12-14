@@ -28,6 +28,12 @@ try{
  win.setDefaultTimeout(3500);win.on('pageerror',console.error);
  const ui=win.locator('#surface020'),side=ui.locator('aside');
  const click=(root,s)=>root.getByText(s,{exact:true}).first().click();
+ await win.keyboard.press('Meta+k');const query=ui.locator('input[type=search]');await query.fill('обновить документацию');
+ for(const key of ['ArrowDown','ArrowUp','Enter'])await query.press(key);
+ await ui.getByText(/^Личный чат · Что осталось/).waitFor();await ui.locator('.answer').filter({hasText:'обновить документацию'}).waitFor();
+ await click(side,'Дизайн приложения');await click(ui,'Открыть чат проекта');await win.locator('#project021').waitFor();
+ const active=await win.evaluate(()=>window.vardo.state());assert.equal(active.folder,a);assert.equal(await win.locator('#dialogSelect').inputValue(),id);
+ await shot(win,'project-open');await win.locator('#project021 button').first().click();await click(side,'Новый чат');
  const entry=ui.locator('.entry textarea');await entry.fill('Сохранить меня');
  await click(side,'Поиск');await ui.locator('input[type=search]').fill('обновить документацию');await ui.locator('.stream').getByText('Что осталось до выпуска?',{exact:true}).waitFor();await shot(win,'personal-text-search');await ui.locator('input[type=search]').fill('9087654321');await ui.getByText('Ничего не найдено').waitFor();await shot(win,'empty-search');
  await click(side,'Обзор');await click(ui,'История запусков');await ui.locator('h1').filter({hasText:'История запусков'}).waitFor();

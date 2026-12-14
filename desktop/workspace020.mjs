@@ -190,7 +190,7 @@ async function send(sendMode=mode){
 input.oninput=()=>{edits++;drafts.set(nav.current.key,input.value);if(!nav.current.key)draftRecipient=input.value?model:null};
 input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();if(!data.busy)send().catch(failure)}};
 function chat(){
- const dialog=current();bar.append(el('strong',dialog?.title||'Новый чат'));
+ const dialog=current();bar.append(el('strong','Личный чат · '+(dialog?.title||'Новый чат')));
  if(data.connections.length){
   model=dialog?.connectionId??model??data.defaultId??data.connections[0].id;
   }
@@ -264,7 +264,7 @@ start().catch(failure);
 window.addEventListener('keydown',e=>{
  if(e.isComposing||!e.metaKey)return;
  if(e.code==='Comma'){e.preventDefault();e.stopImmediatePropagation();api.open020().catch(failure);return}
- const route={n:'chat',k:'search',o:'overview'}[e.key.toLowerCase()];if(!route)return;
+ const route={n:'chat',k:'search',o:'overview'}[e.code==='KeyK'?'k':e.key.toLowerCase()];if(!route)return;
  e.preventDefault();e.stopImmediatePropagation();back.hidden=true;root.hidden=false;document.body.classList.add('modern020');enter(route);
 },true);
 api.onComposerFocus(async()=>{
