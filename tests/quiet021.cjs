@@ -7,12 +7,17 @@ class Hidden extends el.BrowserWindow {
  constructor(o){super({...o,show:false,focusable:false,alwaysOnTop:false,webPreferences:{...o.webPreferences,backgroundThrottling:false}})}
  show(){} focus(){} showInactive(){}
 }
-const overrides={BrowserWindow:Hidden,Tray:class{setToolTip(){}on(){}destroy(){}},globalShortcut:{register:()=>false,isRegistered:()=>false,unregister(){},unregisterAll(){}},dialog:{showOpenDialog:async()=>global.qaPick?{canceled:false,filePaths:[global.qaPick]}:{canceled:true},showErrorBox(a,b){console.error(a,b)},showMessageBox:async()=>({response:global.qaConsent?1:0})},shell:{}};
+const overrides={BrowserWindow:Hidden,Tray:class{setToolTip(){}on(){}destroy(){}},globalShortcut:{register:()=>false,isRegistered:()=>false,unregister(){},unregisterAll(){}},dialog:{showOpenDialog:async()=>global.qaPick?{canceled:false,filePaths:[global.qaPick]}:{canceled:true},showErrorBox(a,b){console.error(a,b)},showMessageBox:async()=>({response:global.qaConsent?1:0})},shell:{showItemInFolder:file=>{global.qaRevealed=file}}};
 const facade=new Proxy(el,{get:(t,k)=>overrides[k]??t[k]}),load=Module._load;
 Module._load=function(id,...args){return id==='electron'?facade:load.call(this,id,...args)};
 // Closed synthetic LM transport. Never fall through to a local service.
-global.fetch=async(url,{body,signal})=>{
- if(url==='http://127.0.0.1:1234/v1/models')return Response.json({data:[{id:'Qwen'},{id:'Fixture'},{id:'text-embedding-nomic'},{id:'reranker-v2'}]});
+global.fetch=async(url,{body,signal,credentials})=>{
+ if(global.qaManual&&credentials==='omit'){
+  const name='VardoAI-99.0.0-arm64.dmg';
+  if(url==='https://api.github.com/repos/antohal2/VardoAI/releases?per_page=100')return Response.json([{tag_name:'v99.0.0',draft:false,prerelease:false,assets:[{name,size:3,digest:'sha256:'+require('node:crypto').createHash('sha256').update('abc').digest('hex')}]}]);
+  if(url==='https://github.com/antohal2/VardoAI/releases/download/v99.0.0/'+name){global.qaDownloads++;return new Response('abc')}
+ }
+ if(url==='http://127.0.0.1:1234/v1/models')return Response.json({data:global.qaOffline?[{id:'Qwen'}]:[{id:'Qwen'},{id:'Fixture'},{id:'text-embedding-nomic'},{id:'reranker-v2'}]});
  if(url!=='http://127.0.0.1:1234/v1/chat/completions')throw Error('Unexpected network request');
  const {messages,model}=JSON.parse(body),text=messages.at(-1).content;
  global.qaModel=model;global.qaMessages=messages;

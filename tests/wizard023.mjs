@@ -33,12 +33,21 @@ try{
  const dialog=win.locator('dialog.wizard023');win.setDefaultTimeout(4000);
  const start=async()=>{await win.getByText('＋ Создать проект',{exact:true}).click();await dialog.waitFor();assert(await dialog.locator('input').first().evaluate(x=>document.activeElement===x));await dialog.locator('input').first().fill('Маяк')};
  if(clean){
+  await side.getByText('Обзор',{exact:true}).click();await ui.getByText('История запусков',{exact:true}).click();await ui.getByText('Запусков пока нет').waitFor();await shot(win,'empty-history');await ui.getByText('К чату',{exact:true}).click();
   await win.keyboard.press('Meta+Comma');await win.waitForTimeout(500);
   const settings=app.windows().find(p=>p.url().endsWith('settings020.html'));settings.setDefaultTimeout(4000);
   const updates=settings.locator('#updates023');await updates.getByText(/Автоустановка недоступна.*Developer ID/).waitFor();
   assert.equal(await updates.getByText(/Автозагрузка/).count(),0);await updates.getByText('Открыть GitHub Releases ↗').waitFor();await shot(settings,'updates-blocked');
   await assert.rejects(settings.evaluate(()=>window.preferences.request('updates',{action:'releases',url:'https://example.org'})),/INVALID_SETTINGS_REQUEST/);
   console.log('Developer ID restriction before check; no download control; arbitrary URL rejected');await settings.getByText('Проверить обновления…').click();await settings.getByText(/Обновление не выполнено|Некорректная версия/).waitFor();await shot(settings,'updates-error');
+  const downloads=path.join(dir,'Downloads');fs.mkdirSync(downloads,{recursive:true});
+  await app.evaluate(({app},target)=>{app.setPath('downloads',target);global.qaManual=true;global.qaDownloads=0;global.qaConsent=false},downloads);
+  await updates.getByText('Проверить обновления…').click();const manual=updates.getByText('Скачать DMG и показать в Finder');await manual.waitFor();await shot(settings,'manual-offer');
+  await manual.click();await manual.waitFor();assert.equal(await app.evaluate(()=>global.qaDownloads),0);
+  await app.evaluate(()=>{global.qaConsent=true});await manual.click();await updates.getByText(/DMG сохранён/).waitFor();await shot(settings,'manual-saved');
+  const target=path.join(downloads,'VardoAI-99.0.0-arm64.dmg');assert.deepEqual(await app.evaluate(()=>[global.qaDownloads,global.qaRevealed]),[1,target]);assert.equal(fs.readFileSync(target,'utf8'),'abc');
+  assert.match((await import('node:child_process')).execFileSync('/usr/bin/xattr',['-p','com.apple.quarantine',target],{encoding:'utf8'}),/^0083;/);
+  await app.evaluate(()=>{global.qaConsent=false;global.qaManual=false});console.log('manual ASAR fixture: decline 0, approve 1, bytes, quarantine, Finder target OK');
   await settings.getByRole('button',{name:'Расширения',exact:true}).click();await settings.getByText('Личный —',{exact:true}).click();await settings.getByText('Личный ✓',{exact:true}).waitFor();await shot(settings,'catalog');
   await app.evaluate(()=>{global.qaConsent=true});await side.getByText('Новый чат',{exact:true}).click();await ui.locator('.entry textarea').fill('Маяк');await ui.locator('.entry button').first().click();await ui.locator('dialog').getByText('Инструменты',{exact:true}).click();await ui.getByText('Статистика текста',{exact:true}).click();await ui.getByText(/Символов: 4/).waitFor();await shot(win,'catalog-result');await win.keyboard.press('Escape');
   assert.equal((await win.evaluate(()=>window.vardo.state())).projects.length,0);console.log('zero-project SDK OK');
@@ -102,7 +111,10 @@ try{
   await dialog.getByText('Создать',{exact:true}).click();await dialog.waitFor({state:'detached'});
   assert.equal((await win.evaluate(()=>window.vardo.state())).dialogState.dialogs.length,0);
   await ui.getByText('Настройки проекта',{exact:true}).click();const open=dialog.getByText('Новый чат с выбранной моделью');assert(await open.isDisabled());
-  await dialog.locator('select').first().selectOption(second);await open.click();await win.locator('#project021').waitFor();
+  await dialog.locator('select').first().selectOption(second);
+  await app.evaluate(()=>{global.qaOffline=true});await open.click();await dialog.getByText(/Модель недоступна/).waitFor();await shot(win,'offline');
+  assert.equal((await win.evaluate(()=>window.vardo.state())).dialogState.dialogs.length,0);
+  await app.evaluate(()=>{global.qaOffline=false});await open.click();await win.locator('#project021').waitFor();
   const first=(await win.evaluate(()=>window.vardo.state())).dialogState;assert.equal(first.dialogs.length,1);assert.equal(first.activeDialogId,first.dialogs[0].id);
   assert.equal(await ui.getAttribute('data-project-dialog'),first.activeDialogId);await shot(win,'single-first-chat');console.log('choose later → one active visible chat OK');
   await win.locator('#project021 button').first().click();

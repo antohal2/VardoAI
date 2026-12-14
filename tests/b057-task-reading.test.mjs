@@ -17,7 +17,7 @@ test('B057 S05 preserves keyboard reading of the exact attempt across metadata r
   const a=attempt({status:'Ожидает подтверждения',checkpoint:pending,snapshot:{prompt:'Значимый полный снимок\n'.repeat(100)+'КОНЕЦ СНИМКА'}});
   await page.evaluate(s=>{window.snapshot=s;window.ui=window.stage3Tasks.create({mount:document.querySelector('#mount'),getState:async()=>window.snapshot,refresh:async()=>{},navigate:async()=>{}});window.ui.render(s)},state([task({attempts:[a]})]));
   await page.locator('[data-task-key="select-'+ids.task+'"]').click();
-  const pre=page.locator('.stage3-tasks-checkpoint pre'),details=page.locator('.stage3-tasks-inspector details'),summary=details.locator('summary');
+  const pre=page.locator('.stage3-tasks-checkpoint pre'),details=page.locator('.stage3-tasks-inspector details[data-task-disclosure^="snapshot-"]'),summary=details.locator('summary');
   await t.test('checkpoint reading position and focus survive two real renderer draws',async()=>{
     await pre.scrollIntoViewIfNeeded();await pre.focus();await page.keyboard.press('PageDown');await page.waitForFunction(()=>document.querySelector('.stage3-tasks-checkpoint pre').scrollTop>0);await page.waitForTimeout(200);
     const before=await pre.evaluate(e=>({top:e.scrollTop,text:e.textContent,focus:e===document.activeElement}));assert.ok(before.top>0,'keyboard must scroll actual pre');assert.ok(before.focus);
