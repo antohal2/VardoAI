@@ -175,13 +175,22 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
  root.querySelector('.activity')?.remove();
  const count=requests.length+active.length+Number(data.busy);
  if(!root.hasAttribute('data-project-dialog')&&count&&screen!=='overview')bar.after(button('〽   В работе: '+(active.length+Number(data.busy))+'   ·   Ждут решения: '+requests.length+'     Обзор ›',()=>enter('overview'),'activity'));
+ if(screen==='history'){
+  bar.append(button('Обзор',()=>enter('overview')),button('К чату',resume));stream.append(el('h1','История запусков'));
+  const recent=new Map([...requests,...active,...history].map(x=>[x.runId,x]));
+  if(!recent.size)stream.append(el('p','Запусков пока нет'));
+  for(const x of recent.values()){
+   const b=button('',()=>legacy('runs',{projectId:x.folder,runId:x.runId}),'line');
+   b.append(el('span',x.title||'Поручение'),el('small',[name(x.folder),x.status,x.created&&new Date(x.created).toLocaleString('ru')].filter(Boolean).join(' · '),'muted'));stream.append(b);
+  }
+ }
  if(screen==='overview'){
   bar.append(el('strong','Обзор'),button('Вернуться',resume));
   const hour=new Date().getHours();
   stream.append(el('h1',hour<6?'Доброй ночи':hour<12?'Доброе утро':hour<18?'Добрый день':'Добрый вечер','overview'));
   const summary=el('div',new Date().toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'}),'summary021 muted');
   stream.append(summary);
-  const commands=el('div',null,'line');commands.append(button('Задачи',()=>legacy('tasks')),button('История запусков',()=>legacy('runs')),button('Автоматизация',()=>legacy('automation')));
+  const commands=el('div',null,'line');commands.append(button('Задачи',()=>legacy('tasks')),button('История запусков',()=>enter('history')),button('Автоматизация',()=>legacy('automation')));
   if(data.busy)stream.append(el('p','Личный чат · ожидается ответ'));
   if(!count&&!schedules.length&&!history.length)stream.append(el('p','Поручений пока нет. Начните с нового чата.'));
   const seen=new Set();

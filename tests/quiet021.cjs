@@ -18,6 +18,6 @@ global.fetch=async(url,{body,signal})=>{
  global.qaModel=model;global.qaMessages=messages;
  if((text==='Ошибка'||text.startsWith('Ошибка\n\nВложения'))&&!global.qaFailed){global.qaFailed=true;return new Response('',{status:503})}
  if(text.startsWith('Ждать'))await new Promise((resolve,reject)=>{global.qaResolve=resolve;signal.addEventListener('abort',()=>reject(signal.reason),{once:true})});
- return Response.json({model,choices:[{finish_reason:'stop',message:{role:'assistant',content:'Ответ: '+text}}]});
+ return Response.json({model,choices:[{finish_reason:'stop',message:{role:'assistant',content:messages[0].content.startsWith('Выбери до пяти записей')?JSON.stringify({factIds:[JSON.parse(text).facts[0].factId]}):'Ответ: '+text}}]});
 };
 require(path.join(root,'desktop/main.cjs'));

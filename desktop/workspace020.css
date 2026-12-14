@@ -1,6 +1,9 @@
+:root{--rail024:clamp(195px,23vw,300px)}
+@media(max-width:720px){:root{--rail024:176px}}
+#mainCard[data-shell-view=runs] :is(#composer,#conversationHeading,#project021){display:none!important}
 body.modern020 > :not(#surface020){display:none!important}
-#return020:not([hidden]){position:fixed;right:12px;bottom:8px;z-index:90;background:var(--surface);color:var(--ink)}
-#surface020:not([hidden]){position:fixed;inset:0;display:grid;grid-template-columns:clamp(195px,23vw,300px) minmax(0,1fr);background:var(--surface);color:var(--ink);font:1rem/1.5 system-ui;z-index:60;--blue:#0766dc}
+#return020:not([hidden]){position:static;flex:none;background:var(--surface);color:var(--ink)}
+#surface020:not([hidden]){position:fixed;inset:0;display:grid;grid-template-columns:var(--rail024) minmax(0,1fr);background:var(--surface);color:var(--ink);font:1rem/1.5 system-ui;z-index:60;--blue:#0766dc}
 #surface020 :is(button,input,select,textarea){font:inherit;color:inherit;background:transparent;border:0;border-radius:9px;padding:.45rem .7rem;max-width:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #surface020 button{text-align:left;cursor:pointer}
 #surface020 button:hover,#surface020 select{background:var(--soft)}
@@ -68,8 +71,8 @@ body.modern020 > :not(#surface020){display:none!important}
 @media(prefers-contrast:more){#surface020{--muted:var(--ink);--line:currentColor}#surface020 button{border:1px solid currentColor}}
 @media(prefers-reduced-motion:reduce){#surface020 *{transition:none!important;animation:none!important;scroll-behavior:auto}}
 :root[data-effective-theme=dark] #surface020{--blue:#1262bf}
-body.stage3-shell:has(#surface020[data-project-dialog]){padding-left:clamp(175px,20vw,265px)}
-body.stage3-shell #surface020[data-project-dialog]{width:clamp(175px,20vw,265px);display:flex;z-index:5}
+body.stage3-shell:has(#surface020[data-project-dialog]){padding-left:var(--rail024)}
+body.stage3-shell #surface020[data-project-dialog]{width:var(--rail024);display:flex;z-index:5}
 body.stage3-shell #surface020[data-project-dialog] aside{visibility:visible;width:100%}
 body.stage3-shell #surface020[data-project-dialog] .page,body:has(#surface020[data-project-dialog]) :is(#shellSidebar,#shellSidebarToggle,#shellCoreStatus){display:none!important}
 body:has(#surface020[data-project-dialog]) #shellHeader{flex-wrap:wrap;height:auto;min-height:54px;padding:6px;gap:6px}
@@ -123,7 +126,7 @@ body.stage3-shell:has(#surface020[data-project-dialog]):has(#mainCard[data-shell
 #surface020 .entry button:disabled{opacity:.5;cursor:default}
 #surface020 aside .foot strong{font-size:.9rem;min-width:0;overflow-wrap:anywhere}
 #surface020 aside .railRow button[title]:not(.pin),#surface020 dialog .line{white-space:normal;overflow-wrap:anywhere;text-align:left}
-#surface020 aside .railRow button[title]:not(.pin){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#surface020 aside .railRow button[title]:not(.pin){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #surface020 .stream .line small{overflow-wrap:anywhere}
 #surface020 .bar button{flex-shrink:0}
 #surface020 .bar strong{min-width:0}

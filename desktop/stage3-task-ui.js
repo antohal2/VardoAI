@@ -290,7 +290,7 @@
     function draw() {
       const bookmark=capture(),focused=host.contains(doc.activeElement)?doc.activeElement:null,focusedKey=focused?.getAttribute('data-task-key'),selection=focused&&typeof focused.selectionStart==='number'?[focused.selectionStart,focused.selectionEnd]:null;
       host.dataset.inspectorVisible=String(inspectorVisible);host.replaceChildren();const toolbar=el('div',undefined,'stage3-tasks-toolbar');toolbar.append(el('h1','Задачи'));const actions=el('div',undefined,'stage3-tasks-actions');actions.append(button('Обновить','refresh',reload,{disabled:busy}),button('Новая задача','new',()=>createFromDraft(''),{primary:true,disabled:busy||!available()||!!editor}));toolbar.append(actions);host.append(toolbar);
-      paragraph(host,snapshot?.folder?'Проект · '+snapshot.folder:'Выберите проект для работы с задачами.','stage3-tasks-project');
+      paragraph(host,snapshot?.folder?'Проект · '+(snapshot.projectName||snapshot.folder):'Выберите проект для работы с задачами.','stage3-tasks-project');
       const status=el('p',busy?'Проверяется актуальное состояние Core…':notice,'stage3-tasks-notice');status.setAttribute('role','status');status.setAttribute('aria-live','polite');host.append(status);
       if(!available())paragraph(host,'Core или список задач недоступен. Последний снимок — только для просмотра; обновите состояние.','stage3-tasks-warning');
       const filters=el('div',undefined,'stage3-tasks-filters'),views=el('div',undefined,'stage3-tasks-views');views.setAttribute('role','group');views.setAttribute('aria-label','Вид задач');for(const [id,label] of Object.entries(VIEWS)){const b=button(label,'view-'+id,()=>{view=id;draw();});b.setAttribute('aria-pressed',String(id===view));views.append(b);}filters.append(views);

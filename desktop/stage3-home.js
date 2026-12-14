@@ -396,9 +396,16 @@
       const order=saved.preferences.order, visible=order.filter(widget=>!saved.preferences.hidden.includes(widget)),at=visible.indexOf(id),other=visible[at+delta];
       if(!other)return;const from=order.indexOf(id),to=order.indexOf(other);[order[from],order[to]]=[order[to],order[from]];persist();draw();focus((delta<0?'move-up-':'move-down-')+id);
     }
+    let summaryProject=null;
+    function showSummary(project){summaryProject=project;showHome();mount.scrollTop=0;}
     function home() {
-      const title=keyed(node('h1','Главная'),'home-title');title.tabIndex=-1;host.append(title);
+      const summary=summaryProject&&summaryProject===snapshot?.folder;
+      const title=keyed(node('h1',summary?'Сводка · '+(snapshot.projectName||summaryProject):'Главная'),'home-title');title.tabIndex=-1;host.append(title);
       const status=node('p',coreLabel()+' · '+aiLabel(),'stage3-home-status');status.setAttribute('role','status');host.append(status);
+      if(summary){
+        const box=node('section',undefined,'stage3-home-widget');box.setAttribute('data-widget','briefing');
+        box.append(node('h2','AI-брифинг'));briefingBody(box);host.append(box);
+      }
       if(!available())coreDiagnostic(host);
       const bar=node('div',undefined,'stage3-home-actions');bar.append(button(saved.wizard.started&&!saved.wizard.completed?'Продолжить настройку':'Настроить VardoAI','open-wizard',openWizard));retry(bar);host.append(bar);
       if(!snapshot?.folder){paragraph('Следующий шаг: создайте проект или подключите AI. История и результаты появятся после реальных действий.');setup('Выбрать проект…','choose-project','projects');setup('Подключить AI…','empty-ai','provider');}
@@ -422,7 +429,7 @@
       for(const id of saved.preferences.order.filter(id=>saved.preferences.hidden.includes(id)))layout.append(button('Показать: '+WIDGETS[id],'show-'+id,()=>{saved.preferences.hidden=saved.preferences.hidden.filter(item=>item!==id);layoutOpen=true;persist();draw();focus('hide-'+id);}));
       host.append(layout);
       const grid=node('div',undefined,'stage3-home-grid');
-      for(const id of saved.preferences.order.filter(id=>!saved.preferences.hidden.includes(id))){
+      for(const id of saved.preferences.order.filter(id=>!(summary&&id==='briefing')&&!saved.preferences.hidden.includes(id))){
         const box=node('section',undefined,'stage3-home-widget');box.setAttribute('data-widget',id);
         const header=node('div',undefined,'stage3-home-widget-heading');header.append(node('h2',WIDGETS[id]));
         const controls=node('div',undefined,'stage3-home-widget-controls');
@@ -468,7 +475,7 @@
     function showHome() {if(dead)return;view='home';notice='';draw();focus('home-title');}
     function destroy() {dead=true;++generation;quickText='';snapshot=null;host.remove();}
     draw();
-    return {render,refresh,openWizard,resumeWizard,showHome,destroy};
+    return {render,refresh,openWizard,resumeWizard,showHome,showSummary,destroy};
   }
   const api={create};if(typeof module!=='undefined')module.exports=api;
   root.vardoStage3Home=api;

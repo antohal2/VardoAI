@@ -127,10 +127,10 @@ async function legacy(route='home',context={}){
  }
  document.body.classList.remove('modern020');root.hidden=panel;back.hidden=false;root.dataset.projectDialog=context.dialogId||'';localStorage.setItem('vardo.active020','project');render();
  if(panel)return;
- try{await productShell.navigate({route,...context});projectChrome()}catch(e){back.click();throw e}
+ try{await productShell.navigate({route,...context},{summary:route==='home'&&!!context.projectId});projectChrome()}catch(e){back.click();throw e}
 }
 const back=button('‹ Вернуться к чату',()=>{reveal();resume()});
-back.id='return020';back.hidden=true;document.body.append(root,back);document.body.classList.add('modern020');
+back.id='return020';back.hidden=true;document.body.append(root);(document.getElementById('shellHeader')||document.body).append(back);document.body.classList.add('modern020');
 function connections(){
  stream.append(el('h1','Модели'),el('p','Личные подключения работают без проекта. Embedding и rerank не подходят для чата и скрыты. Для неизвестных моделей совместимость не подтверждена. У чата нет доступа к файлам, памяти и инструментам проекта.'));
  for(const provider of ['lm','codex']){
