@@ -22,7 +22,7 @@ function win(compact){const w=new BrowserWindow({title:compact?'VardoAI · Бы�
 function show(w,composer=false){w.show();w.focus();if(composer)w.webContents.send('v:composer-focus')}
 function refresh(){if(quitting)return;appearanceHealth?.reconcile();privacy?.reconcileContext();stage4Secrets?.reconcileContext();hubs?.reconcile();notifyPreferences?.reconcile?.();installedModels?.reconcileProject(store?.state().folder);moduleUI?.reconcileProject(store?.state().folder);for(const w of [main,panel])if(w&&!w.isDestroyed())w.webContents.send('v:changed')}
 const selectionScope=new (require('node:async_hooks').AsyncLocalStorage)();
-const mainOnly=new Set(['briefingGenerate','quickAccessSet','quickAccessConfirm','quickAccessCancel','privacy','secrets','connectionsHub','checkAI','extensionsInspect','memoryHub','knowledge','improve','stage4Files','stage4Docs','securityPause','recovery','recoveryRoute','automationConfigure']);
+const mainOnly=new Set(['point025','briefingGenerate','quickAccessSet','quickAccessConfirm','quickAccessCancel','privacy','secrets','connectionsHub','checkAI','extensionsInspect','memoryHub','knowledge','improve','stage4Files','stage4Docs','securityPause','recovery','recoveryRoute','automationConfigure']);
 const preferenceHandlers=new Map();
 function registerPreference(k,f){
  if(!require('./settings020.cjs').managed(k)&&!['state','memoryHub','privacy','secrets','connectionsHub','extensionsInspect','improve','securityPause','quickAccessSet','quickAccessConfirm','quickAccessCancel','queueLimit'].includes(k))return;
@@ -83,6 +83,12 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    }
   }
   const globalCatalog=(await import('./catalog023.mjs')).catalog({store,personal,textModule,installer:moduleInstaller,transport:'electron',revoke});
+  const pointService=(await import('./points025.mjs')).points(store);
+  bind('point025',(_,...args)=>{
+   const q=args[0];if(args.length!==1||!q||Object.keys(q).sort().join()!=='answer,dialog,project'||typeof q.project!=='string')throw Error('INVALID_INPUT');
+   if(q.project){selected(q.project);if(store.dialogState(q.project).activeDialogId!==q.dialog)throw Error('STALE_DIALOG')}
+   return pointService.preview(q);
+  });
   if(globalCatalog.textAllowed(null))textModule.ready().then(refresh,error=>{console.error('Text module startup:',error.code??error.message);refresh()});
   bind('catalog023',async(e,...args)=>{
    const q=args[0],keys=Object.keys(q||{}).sort().join();
@@ -236,7 +242,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   const artifactsFor=(projectId,prepareMemory)=>createArtifacts({projectId,getRun:id=>store.db.prepare('select * from runs where id=?').get(id),getEvents:runEvents,record:(id,e)=>store.record(id,'artifact:'+e.kind,JSON.stringify(e)),projectContext:()=>store.project(projectId),prepareMemory});
   const {validateMCPSelection,validatedMCPResults}=require('./mcp-model.cjs');
   let visibleApprovals=[];
-  const artifactState=r=>{const events=runEvents(r.id),e=events.find(e=>e.kind==='ExtractionSnapshot');const taskBinding=store.db.prepare('select taskId,snapshot from task_attempts where runId=?').get(r.id);const binding=store.db.prepare('select dialog as dialogId,connection as connectionId,model,origin from run_dialog_bindings where run=?').get(r.id)??(taskBinding?JSON.parse(taskBinding.snapshot).route:null);const waitingApproval=visibleApprovals.find(a=>a.runId===r.id);const failure=r.file===''&&failureCode.get(r.id);return {...r,...failure?{recovery:recovery(failure.code)}:{},...r.file===''&&limitedRun.get(r.id)?{historyLimited:true}:{},taskId:taskBinding?.taskId??null,waitingApproval:waitingApproval?{...waitingApproval,tool:waitingApproval.preview.tool,resource:waitingApproval.preview.resource}:null,technicalEvidence:events.filter(e=>['Receipt','MCPReceipt','ModelToolResult'].includes(e.kind)),validatedMCPResults:validatedMCPResults(r,events),route:binding?.connectionId?{...binding}:null,artifacts:events.filter(e=>e.kind==='Artifact'),extraction:e?{status:e.result.status,completeness:e.result.completeness,truncated:e.result.truncated,warnings:e.result.warnings,units:e.result.units.length,revision:e.result.revision}:null}};
+  const artifactState=r=>{const events=runEvents(r.id),e=events.find(e=>e.kind==='ExtractionSnapshot');const taskBinding=store.db.prepare('select taskId,snapshot from task_attempts where runId=?').get(r.id);const binding=store.db.prepare('select dialog as dialogId,connection as connectionId,model,origin from run_dialog_bindings where run=?').get(r.id)??(taskBinding?JSON.parse(taskBinding.snapshot).route:null);const waitingApproval=visibleApprovals.find(a=>a.runId===r.id);const failure=r.file===''&&failureCode.get(r.id);return {...r,plain025:r.file===''&&!!store.db.prepare('SELECT 1 FROM plain025 WHERE run=?').get(r.id),...failure?{recovery:recovery(failure.code)}:{},...r.file===''&&limitedRun.get(r.id)?{historyLimited:true}:{},taskId:taskBinding?.taskId??null,waitingApproval:waitingApproval?{...waitingApproval,tool:waitingApproval.preview.tool,resource:waitingApproval.preview.resource}:null,technicalEvidence:events.filter(e=>['Receipt','MCPReceipt','ModelToolResult'].includes(e.kind)),validatedMCPResults:validatedMCPResults(r,events),route:binding?.connectionId?{...binding}:null,artifacts:events.filter(e=>e.kind==='Artifact'),extraction:e?{status:e.result.status,completeness:e.result.completeness,truncated:e.result.truncated,warnings:e.result.warnings,units:e.result.units.length,revision:e.result.revision}:null}};
   const {registerBackgroundApproval}=await import('./background-approval.mjs');
   backgroundApproval=registerBackgroundApproval({bind:(key,handler)=>bind(key,(e,...args)=>{if(key==='backgroundReview'&&projectTasks?.ownsCheckpoint(args[1]?.id))return projectTaskHost.review(e,...args);const result=handler(e,...args);return key==='backgroundApprovals'?[...result,...(projectTasks?.approvals(args[0])??[])]:result}),store,queue:scheduler.queue,selected,refresh,dialog,windowFor:e=>BrowserWindow.fromWebContents(e.sender),Notification:require('electron').Notification,showMain:target=>{if(!target)return show(main);const row=store.db.prepare('select folder from runs where id=?').get(target.runId);if(row?.folder!==target.projectId)return;runNavigation.open(target);panel.hide();app.focus({steal:true});show(main,false);refresh()},isQuitting:()=>quitting});
   const {registerStage4Privacy}=await import('./stage4-privacy-host.mjs');
@@ -465,6 +471,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      const answer=codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal}):
       (await localLM.complete(localLM.connection(model),messages,[],signal,undefined,{authorizeSend:send=>{fresh();return send()}})).content;
      fresh();if(typeof answer!=='string'||!answer.trim())throw Error('EMPTY_RESPONSE');
+     if(!req.attachmentText)pointService.mark(id);
      store.update(id,'Завершено',answer);drafts.consume(folder,req.dialogId,prompt);
      return {composerReturn:composerReturn.complete(focusTicket)};
     }

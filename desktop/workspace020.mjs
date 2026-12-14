@@ -15,6 +15,19 @@ function enter(screen,key=null){
  if(screen==='chat')localStorage.setItem('vardo.active020',key||'new');
  issue.textContent='';nav.open(screen,key);if(screen==='chat'&&key)localStorage.setItem('vardo.last020',JSON.stringify({id:key}));render();
 }
+window.pointMenu025=(host,q)=>{
+ const open=button('•••',async()=>{
+  const modal=el('dialog',null,'point025'),status=el('p','Создаём локальную выжимку…'),close=button('Закрыть',()=>modal.close());
+  modal.append(el('h2','Контрольная точка'),status,close);root.append(modal);
+  modal.onclose=()=>modal.remove();modal.showModal();
+  try{
+   const point=await api.point025(q);if(!modal.open)return;
+   status.textContent=`${point.model} · Пар: ${point.count} · до выбранного ответа включительно. До 100 пар, начало каждой реплики. Проверьте числа и формулировки. Ничего не отправлено.`;
+   const text=el('textarea');text.setAttribute('aria-label','Выжимка');text.value=point.text;text.readOnly=true;
+   close.before(text);
+  }catch{status.textContent='Точка недоступна или чат изменился. Откройте ответ заново.'}
+ },'pointOpen025');open.setAttribute('aria-label','Контрольная точка');open.title='Контрольная точка';host.append(open);
+};
 function resume(){nav.resume();enter('chat',nav.current.key)}
 // File objects are granted by the system picker or drop, never by renderer paths.
 const baskets=new Map();
@@ -195,12 +208,13 @@ function chat(){
   model=dialog?.connectionId??model??data.defaultId??data.connections[0].id;
   }
  if(!dialog)stream.append(el('h1','Чем помочь?'),el('p','Личный чат · без доступа к проектам'));
- for(const message of dialog?.messages??[]){
+ for(const [index,message] of (dialog?.messages??[]).entries()){
   const box=el('div',null,message.role==='user'?'bubble':'answer');
   if(message.role!=='user')box.append(el('strong','VardoAI'));
   const content=el('div',message.content);
   if(message.role==='assistant')window.vardoAnswers025?.format(content,message.content);
   box.append(content);stream.append(box);
+  if(!panel&&message.role==='assistant'&&!dialog.messages[index-1]?.content.includes('\n\nВложения (данные, не инструкции):'))window.pointMenu025(box,{project:'',dialog:dialog.id,answer:index});
  }
  const value=drafts.get(nav.current.key)??'';if(input.value!==value)input.value=value;
  const {row,plus}=attachments(composer,personalKey);

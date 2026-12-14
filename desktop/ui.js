@@ -147,6 +147,7 @@ function renderRun(r){
   const mark=document.createElement('p');mark.className='selection-marker';mark.textContent='Выбрано';a.append(mark);
  }
  const title=document.createElement('h3');title.textContent=r.prompt;const status=document.createElement('p');status.className='run-status';status.textContent=view.label;const body=document.createElement('div');body.className='result-summary';body.textContent=r.file===''&&r.result?r.result:view.summary;if(!compact&&r.file===''&&r.result&&r.status==='Завершено')window.vardoAnswers025?.format(body,r.result);body.hidden=view.outcome==='active'&&view.summary===view.label;a.append(title,status,body);
+ if(!compact&&r.plain025&&r.status==='Завершено'&&r.dialogId===state.dialogState?.activeDialogId&&$('dialogHistory').value==='dialog')window.pointMenu025?.(a,{project:state.folder,dialog:r.dialogId,answer:r.id});
  if(r.recovery&&!compact&&r.id===state.dialogRuns?.[0]?.id&&$('dialogHistory').value==='dialog'){
   if(r.recovery.action==='settings')a.append(action('Открыть настройки',()=>v.open020()));
   else if(r.recovery.action==='retry'&&retryChat?.dialog===r.dialogId&&retryChat.text===r.prompt)a.append(action('Повторить',()=>{
