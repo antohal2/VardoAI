@@ -125,7 +125,7 @@ async function draw(tab){
  }
  if(tab==='Модели'){
   const {connections,defaultId}=await request('connections');if(rev!==revision)return;
-  stream.append(el('p','Личные подключения доступны без проекта.'));
+  stream.append(el('p','Личные подключения доступны без проекта. Embedding и rerank не подходят для чата и скрыты. Для неизвестных моделей совместимость не подтверждена.'));
   for(const provider of ['lm','codex']){
    const row=el('div',null,'line');row.append(el('strong',provider==='lm'?'LM Studio':'Codex · подписка'));
    if(provider==='codex'){

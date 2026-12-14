@@ -79,9 +79,23 @@ try{
   const skill=await win.evaluate(async scope=>{const item=(await window.vardo.catalog023({scope})).find(x=>x.name==='Стиль');return window.vardo.catalog023({scope,id:item.id,text:''})},dest);
   assert.equal(skill,'Ответь кратко');console.log('project opted in to same imported SKILL OK');
  }
- await dialog.locator('summary').filter({hasText:'Инструкции'}).click();await dialog.locator('textarea').fill('Отвечай кратко');if(!clean)await dialog.locator('select').first().selectOption(second);
+ await dialog.locator('summary').filter({hasText:'Инструкции'}).click();await dialog.locator('textarea').fill('Отвечай кратко');if(!clean){
+  assert.match(await dialog.locator('select').first().locator('option:checked').innerText(),/LM Studio · Qwen · из общих/);
+  await dialog.locator('select').first().selectOption(second);await shot(win,'project-model');
+ }
  await dialog.getByText('Сохранить',{exact:true}).click();await dialog.waitFor({state:'detached'});
  const ds=(await win.evaluate(()=>window.vardo.state())).dialogState;assert.equal(ds.activeDialogId,created.dialogState.activeDialogId);
  if(!clean)assert.equal(ds.connections.find(x=>x.connectionId===ds.defaultConnectionId).model,'Fixture');else assert(!ds.defaultConnectionId);
+ if(!clean){
+  const first=await win.evaluate(async folder=>{
+   const d=await window.vardo.dialogCreate(folder);
+   await window.vardo.send({folder,dialogId:d.id,model:'Fixture',file:'',prompt:'Маршрут 024'});return d.id;
+  },dest);
+  assert.equal(await app.evaluate(()=>global.qaModel),'Fixture');
+  assert.deepEqual(await app.evaluate(()=>global.qaMessages.map(m=>m.content)),['Отвечай кратко','Маршрут 024']);
+  await win.evaluate(async({folder,id})=>{await window.vardo.dialogSelect(folder,id);await window.vardo.send({folder,dialogId:id,model:'Qwen',file:'',prompt:'Старый чат'})},{folder:dest,id:ds.activeDialogId});
+  assert.equal(await app.evaluate(()=>global.qaModel),'Qwen');
+  assert.notEqual(first,ds.activeDialogId);console.log('wire new Fixture, old Qwen, no transferred context OK');
+ }
  console.log('edit and default OK, clean:',clean);await start();await dialog.getByText('Создать',{exact:true}).click();await dialog.getByText(/уже существует/).waitFor();console.log('wizard cancel, creation, model, duplicate OK');
 }finally{await app.close()}

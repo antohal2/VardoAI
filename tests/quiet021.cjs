@@ -12,10 +12,10 @@ const facade=new Proxy(el,{get:(t,k)=>overrides[k]??t[k]}),load=Module._load;
 Module._load=function(id,...args){return id==='electron'?facade:load.call(this,id,...args)};
 // Closed synthetic LM transport. Never fall through to a local service.
 global.fetch=async(url,{body,signal})=>{
- if(url==='http://127.0.0.1:1234/v1/models')return Response.json({data:[{id:'Qwen'},{id:'Fixture'}]});
+ if(url==='http://127.0.0.1:1234/v1/models')return Response.json({data:[{id:'Qwen'},{id:'Fixture'},{id:'text-embedding-nomic'},{id:'reranker-v2'}]});
  if(url!=='http://127.0.0.1:1234/v1/chat/completions')throw Error('Unexpected network request');
  const {messages,model}=JSON.parse(body),text=messages.at(-1).content;
- global.qaMessages=messages;
+ global.qaModel=model;global.qaMessages=messages;
  if((text==='Ошибка'||text.startsWith('Ошибка\n\nВложения'))&&!global.qaFailed){global.qaFailed=true;return new Response('',{status:503})}
  if(text.startsWith('Ждать'))await new Promise((resolve,reject)=>{global.qaResolve=resolve;signal.addEventListener('abort',()=>reject(signal.reason),{once:true})});
  return Response.json({model,choices:[{finish_reason:'stop',message:{role:'assistant',content:'Ответ: '+text}}]});

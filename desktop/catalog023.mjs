@@ -53,6 +53,7 @@ async function readSkill(file){
  }finally{await handle.close()}
 }
 // Empty scope denotes a personal chat, never a project path. null is an administrative switch.
+import {chatModel} from './chat-model.cjs';
 export function catalog({store,personal,textModule,installer,transport,revoke=()=>{}}){
  const {db}=store,versions=new Map();
  const key=(scope,id)=>JSON.stringify([scope,id]);
@@ -73,6 +74,7 @@ export function catalog({store,personal,textModule,installer,transport,revoke=()
  }
  function check(scope,id){const x=list(scope).find(x=>x.id===id);if(!x?.global||!x.enabled)throw Error('Недоступно: проверьте каталог и разрешения');return x}
  function model(scope,route){
+  if(!chatModel(route.model))throw Error('Модель недоступна для чата');
   const c=connections().find(c=>c.model===route.model&&(c.provider==='codex'?route.origin==='codex:subscription':route.origin==='http://127.0.0.1:1234'));
   if(c&&(!allowed(null,c.id,true)||!allowed(scope,c.id,true)))throw Error('Недоступно: проверьте каталог и разрешения');
  }

@@ -132,7 +132,7 @@ async function legacy(route='home',context={}){
 const back=button('‹ Вернуться к чату',()=>{reveal();resume()});
 back.id='return020';back.hidden=true;document.body.append(root,back);document.body.classList.add('modern020');
 function connections(){
- stream.append(el('h1','Модели'),el('p','Личные подключения работают без проекта. У чата нет доступа к файлам, памяти и инструментам проекта.'));
+ stream.append(el('h1','Модели'),el('p','Личные подключения работают без проекта. Embedding и rerank не подходят для чата и скрыты. Для неизвестных моделей совместимость не подтверждена. У чата нет доступа к файлам, памяти и инструментам проекта.'));
  for(const provider of ['lm','codex']){
   const row=el('div',null,'line');row.append(el('strong',provider==='lm'?'LM Studio · 127.0.0.1:1234':'Codex · подписка'));
   if(provider==='codex')row.append(button('Настройки → Модели',()=>api.open020()));

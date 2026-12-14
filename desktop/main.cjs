@@ -98,7 +98,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     return await invoke();
    }finally{catalogCalls--}
   });
-  const projects023=require('./project023.cjs').projects({store,personal,documents:app.getPath('documents'),dialog,parent:w=>BrowserWindow.fromWebContents(w),refresh});
+  const projects023=require('./project023.cjs').projects({store,personal,guard:(...args)=>privacy.guard(...args),documents:app.getPath('documents'),dialog,parent:w=>BrowserWindow.fromWebContents(w),refresh});
   bind('project023',projects023.request);
   const sidebar=(await import('./sidebar020.mjs')).sidebar(store,personal,projects023.metadata);
   const {moveDialog}=await import('./move-dialog.mjs');
