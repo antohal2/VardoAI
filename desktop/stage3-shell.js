@@ -48,7 +48,7 @@
  function searchIndex(s={}){
   const rows=[];const add=(label,kind,target,detail='')=>rows.push({label,kind,target,detail,search:[label,kind,detail,...Object.values(target)].join(' ').toLocaleLowerCase()});
   for(const [route,label] of Object.entries(LABELS))add(label,'Раздел',{route});
-  for(const projectId of array(s.projects).filter(p=>typeof p==='string'))add(name(projectId),'Проект',{route:'projects',projectId},projectId);
+  for(const projectId of array(s.projects).filter(p=>typeof p==='string'))add(s.projectLabels?.[projectId]||name(projectId),'Проект',{route:'projects',projectId},projectId);
   if(s.core?.available===false||!s.folder)return rows;
   for(const t of tasks(s))add(t.title||t.id,'Задача',{route:'tasks',projectId:s.folder,taskId:t.id},t.id);
   for(const r of runs(s)){
@@ -231,7 +231,7 @@
    const old=hub.scrollTop;hub.replaceChildren(el('h1',LABELS[route]));
    if(route==='projects'){
     hubCard('Проекты','Контекст, источники и задачи принадлежат конкретному проекту.',[['Добавить проект…',async()=>{await beforeNavigate();await api.choose();await refresh();}]]);
-    for(const p of array(snapshot.projects))hubCard(name(p),p+(p===snapshot.folder?' · текущий':''),[['Открыть чат',()=>navigate({route:'chat',projectId:p})],['Задачи',()=>navigate({route:'tasks',projectId:p})],['Папки и источники',async()=>{await navigate({route:'projects',projectId:p});openSettings('sourceFile');}]]);
+    for(const p of array(snapshot.projects))hubCard(snapshot.projectLabels?.[p]||name(p),p+(p===snapshot.folder?' · текущий':''),[['Открыть чат',()=>navigate({route:'chat',projectId:p})],['Задачи',()=>navigate({route:'tasks',projectId:p})],['Папки и источники',async()=>{await navigate({route:'projects',projectId:p});openSettings('sourceFile');}]]);
    }else if(route==='journal'){
     hubCard('Запуски и квитанции','Журнал показывает фактические состояния Core, а не утверждения модели.',[['Все Run',()=>navigate({route:'runs'})]]);
     for(const r of runs(snapshot))hubCard(r.prompt||r.id,(r.status??'Нет данных')+' · '+r.id,[['Открыть Run',()=>navigate({route:'runs',projectId:snapshot.folder,runId:r.id})]]);

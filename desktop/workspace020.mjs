@@ -106,7 +106,7 @@ function projectChrome(){
   const task=$('activeTask'),run=task.dataset.runId;
   task.classList.toggle('duplicate021',!!run&&!task.dataset.checkpointId&&
    state.dialogRuns?.some(r=>r.id===run&&!r.waitingApproval)&&[...$('runs').children].some(a=>!a.hidden&&a.dataset.runId===run));
-  title.textContent=(data.projects.find(x=>x.folder===state.folder)?.meta?.name||state.folder?.split('/').pop()||'Проект')+'  /  '+($('dialogSelect').selectedOptions[0]?.textContent?.split(' · ')[0]||'Чат');
+  title.textContent=(state.projectName||state.folder?.split('/').pop()||'Проект')+'  /  '+($('dialogSelect').selectedOptions[0]?.textContent?.split(' · ')[0]||'Чат');
   title.title=title.textContent;modelButton.replaceChildren(...(state.dialogState?.connections||[]).map(c=>Object.assign(new Option((c.connectionId===dialogRoute()?.connectionId?shortModel(c.model):c.model)+' · '+(c.origin==='codex:subscription'?'Codex':'LM Studio'),c.connectionId),{title:c.model+' · '+c.origin})),new Option('Подключить…',''));
   modelButton.value=dialogRoute()?.connectionId||'';modelButton.title=modelButton.selectedOptions[0]?.title||'Подключить модель';projectFiles.paint();
   source.textContent=$('file').value?'Источник: '+$('file').value:'';
@@ -156,7 +156,7 @@ function choice(title,description,options){
  box.append(button('Отмена',()=>box.close()));box.showModal();box.lastChild.focus();
 }
 function pickProject(route){
- const options=data.projects.map(({folder})=>[folder,async()=>{
+ const options=data.projects.map(({folder})=>[data.projectLabels?.[folder]||folder,async()=>{
   if(panel&&route==='docs'){enter('project',folder);return}
   await legacy(route,{projectId:folder});
  }]);

@@ -42,6 +42,10 @@ try{
  await click(side,'Маяк');await click(ui,'Задачи');const task=k=>win.locator(`[data-task-key="${k}"]`);
  await win.locator('.stage3-tasks-project').filter({hasText:'Проект · Маяк'}).waitFor();await task('new').click();await task('title').fill('Без срока 024');await task('prompt').fill('Не запускать');await task('save').click();await task('save').waitFor({state:'detached'});
  for(const v of ['board','table','calendar']){await task('view-'+v).click();await win.getByText('Без срока 024',{exact:true}).first().waitFor()}
+ const selector=win.locator('#projects');
+ assert.equal(await selector.locator('option:checked').textContent(),'Маяк');
+ assert.equal(await selector.inputValue(),a);
+ assert.equal(await selector.locator('option').evaluateAll((opts,id)=>opts.find(o=>o.value===id).textContent,b),'Исследования');
  assert.equal((await win.evaluate(()=>window.vardo.state())).tasks[0].attempts?.length||0,0);
  for(const theme of ['light','dark']){
   await win.evaluate(t=>window.vardo.stage3Theme(t),theme);await win.waitForFunction(t=>document.documentElement.dataset.effectiveTheme===t,theme);

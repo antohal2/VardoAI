@@ -368,7 +368,7 @@ $('mcpCancel').onclick=guard(()=>v.cancel());
 $('terminalCancel').onclick=guard(()=>v.cancel());
 $('filesNext').onclick=guard(()=>filesCall(filesPage.operation,filesPage.cursor));
 $('swap').hidden=!compact;$('swap').textContent='Основное окно';if(compact)document.querySelector('h1').textContent='Быстрая панель';
-function options(el,arr,val){el.replaceChildren(...arr.map(x=>new Option(el.id==='projects'?x.split('/').filter(Boolean).at(-1):x,x)));if(arr.includes(val))el.value=val}
+function options(el,arr,val){el.replaceChildren(...arr.map(x=>new Option(el.id==='projects'?(state.projectLabels?.[x]||x.split('/').filter(Boolean).at(-1)||x):x,x)));if(arr.includes(val))el.value=val}
 function drawMCPModelTools(){const c=(state.mcp??[]).find(c=>c.id===$('mcpConnection').value&&c.state==='ready');options($('mcpModelTool'),(c?.tools??[]).filter(t=>t.modelEligible===true).map(t=>t.name),$('mcpModelTool').value);$('mcpModelTool').dataset.catalogueRevision=c?.catalogueRevision??'';$('mcpModelTool').disabled=!c||!$('mcpModelTool').value;}
 $('mcpConnection').onchange=drawMCPModelTools;
 function activeDialog(){return state.dialogState?.dialogs.find(d=>d.id===state.dialogState.activeDialogId)}

@@ -6,7 +6,7 @@ export function icon(path){
 const folded=new Set(),expanded=new Set(),tabs=new Map();
 
 export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,settings}){
- const name=p=>data.projects.find(x=>x.folder===p)?.meta?.name||p.split('/').pop()||p;
+ const name=p=>data.projectLabels?.[p]||p?.split('/').pop()||p;
  async function wizard(folder=''){
   const {base}=await api.project023({action:'start'}),meta=data.projects.find(x=>x.folder===folder)?.meta;
   const box=el('dialog',null,'wizard023');root.append(box);box.onclose=()=>box.remove();
@@ -14,7 +14,7 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
   function field(text,value='',tag='input'){
    const label=el('label',text),input=el(tag);input.value=value;label.append(input);box.append(label);return input;
   }
-  const title=field('Имя проекта',folder?name(folder):''),description=field('Описание',meta?.description||''),target=el('p');
+  const title=field('Имя проекта',folder?(meta?.name||folder.split('/').pop()||folder):''),description=field('Описание',meta?.description||''),target=el('p');
   let chosen=folder;const preview=()=>{target.textContent=chosen||base+'/'+title.value.trim().normalize('NFC')};title.oninput=preview;preview();box.append(target);
   if(!folder)box.append(button('Выбрать папку…',async()=>{chosen=await api.project023({action:'pick'})||chosen;preview()}),button('Стандартная папка',()=>{chosen='';preview()}));
   const model=field('Модель новых чатов','','select'),note=el('small'),add=el('details'),choices=el('div');
