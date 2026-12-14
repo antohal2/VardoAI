@@ -27,7 +27,15 @@
   const sourceAllowed=s=>rootAllowed(s.rootId)&&!array(snapshot?.project?.sources).some(x=>x.root===s.rootId&&x.file===s.path&&!x.enabled)&&(!s.sourceId||array(snapshot?.project?.sources).some(x=>x.id===s.sourceId&&x.enabled));
   const allowed=d=>d?.projectId===snapshot.folder&&d.available!==false&&(d.kind==='managed'?rootAllowed(snapshot.folder):sourceAllowed(d.source))&&array(d.lineage).every(sourceAllowed);
   function button(title,key,fn,disabled=false){const n=make('button',title,key);n.type='button';n.disabled=disabled||busy||!online();n.onclick=async()=>{if(n.disabled||busy)return;try{return await fn();}catch(e){notice=message(e);draw();}};return n;}
+  function accessHint(code,r=rootId,relative=''){
+   if(!['FILE_ACCESS_DENIED','FILE_IO'].includes(code))return '';
+   const denied=code==='FILE_ACCESS_DENIED';
+   const docs=/^\/Users\/[^/]+\/Documents(?:\/|$)/.test([r,relative].filter(Boolean).join('/').replace(/\/+/g,'/'));
+   const reason=denied?'macOS отказала в доступе. ':'Не удалось прочитать данные. Проверьте, что папка доступна. ';
+   return reason+(docs?'Проверьте доступ VardoAI к «Документам» в macOS. Откройте «Системные настройки» → «Конфиденциальность и безопасность» → «Файлы и папки» → VardoAI → «Документы». Если приложения нет в списке, выберите папку заново и подтвердите запрос macOS. ':'Проверьте права на чтение и при необходимости выберите папку заново. ')+'Повторите действие.';
+  }
   function message(e){const code=e?.code??e?.message??'DOCUMENT_FAILED';if(e?.uiMessage)return e.uiMessage;
+   if(e?.readHint)return e.readHint;
    if(['APPROVAL_DENIED','CANCELLED'].includes(code)){
     const denied=code==='APPROVAL_DENIED';
     if(['createManaged','importManaged'].includes(e.operation))return (denied?'Вы отклонили создание управляемого документа.':'Создание управляемого документа отменено.')+' Документ не создан; исходные файлы не изменены.';
@@ -53,7 +61,13 @@
    snapshot=next;return next;
   }
   async function call(request,token=generation){await fresh(token);const response=await api.stage4Docs(snapshot.folder,request);if(token!==generation)throw fail('STALE_VIEW');await fresh(token);if(response?.epochs&&!sameEpoch(response.epochs,epochs(snapshot)))throw fail('STALE_VIEW');if(!response?.ok&&!['DRAFT_CONFLICT','VERSION_CONFLICT'].includes(response?.code))throw Object.assign(fail(response?.code??'DOCUMENT_FAILED'),response,{operation:request.operation});return response;}
-  async function files(request,token=generation){await fresh(token);if(typeof helpers.files!=='function')throw fail('FILES_HOST_REQUIRED');const mutating=['write_text','move'].includes(request.operation);if(mutating&&unknownMutation)throw fail('WRITE_UNKNOWN');try{const p=snapshot.folder,r=await helpers.files(p,request);if(token!==generation)throw fail('STALE_VIEW');await fresh(token);if(!r?.ok)throw Object.assign(fail(r?.code??'FILES_FAILED'),r);if(r.epochs&&!sameEpoch(r.epochs,epochs(snapshot)))throw fail('STALE_VIEW');if(mutating){tree.clear();listing=null;listRequest=null;fileComparison=null;compareSides=[null,null]}return r;}catch(e){if(mutating&&!['DESTINATION_EXISTS','REVISION_CONFLICT','INVALID_INPUT','SCOPE_DENIED','POLICY_DENIED','APPROVAL_DENIED','CANCELLED','STALE_EPOCH','UNSUPPORTED_FILE','UNSUPPORTED_ATOMIC_REPLACE'].includes(e.code))unknownMutation=true;throw e;}}
+  async function files(request,token=generation){await fresh(token);if(typeof helpers.files!=='function')throw fail('FILES_HOST_REQUIRED');const mutating=['write_text','move'].includes(request.operation);if(mutating&&unknownMutation)throw fail('WRITE_UNKNOWN');try{const p=snapshot.folder,r=await helpers.files(p,request);if(token!==generation)throw fail('STALE_VIEW');await fresh(token);if(!r?.ok)throw Object.assign(fail(r?.code??'FILES_FAILED'),r);if(r.epochs&&!sameEpoch(r.epochs,epochs(snapshot)))throw fail('STALE_VIEW');if(mutating){tree.clear();listing=null;listRequest=null;fileComparison=null;compareSides=[null,null]}return r;}catch(e){
+   if(!mutating&&token===generation&&accessHint(e.code,request.rootId,request.path)){
+    e.readHint=accessHint(e.code,request.rootId,request.path);
+    listing=null;listRequest=null;preview=null;
+    if(request.operation==='list')dropBranch(request.rootId,request.path);
+   }
+   if(mutating&&!['DESTINATION_EXISTS','REVISION_CONFLICT','INVALID_INPUT','SCOPE_DENIED','POLICY_DENIED','APPROVAL_DENIED','CANCELLED','STALE_EPOCH','UNSUPPORTED_FILE','UNSUPPORTED_ATOMIC_REPLACE'].includes(e.code))unknownMutation=true;throw e;}}
   async function action(work){if(busy)return;const token=generation;busy=true;notice='Выполняется…';draw();try{await work(token)}catch(e){if(token===generation){notice=message(e);e.uiMessage=notice;if(['SOURCE_REVOKED','STALE_VIEW','SCOPE_DENIED','POLICY_DENIED','STALE_EPOCH','CANCELLED'].includes(e.code)){opened=null;preview=null;editor=null;comparison=null;tree.clear();anchors.clear();listing=null;listRequest=null;compareSides=[null,null];fileComparison=null;}throw e}}finally{if(token===generation){busy=false;draw()}}}
   function remember(d){const {drafts,versions,unknownPublications,...metadata}=d;documents=[metadata,...documents.filter(x=>x.id!==d.id)];}
   async function reload(){return action(async token=>{const r=await call({operation:'list'},token);documents=r.documents;notice=documents.length?'Список обновлён.':'Пока нет документов. Выберите Markdown-файл в разделе «Файлы».';});}
@@ -90,7 +104,8 @@
   async function toggleTree(r,p){const node=tree.get(treeKey(r,p));if(node){await fresh(generation);node.open=!node.open;draw();return;}return loadTree(r,p);}
   async function listFiles(operation='list',cursor=null){
    if(operation==='list'){const r=rootId,p=folder;await loadTree(r,p,cursor);if(tree.has(treeKey(r,p)))anchors.set(r,p);draw();return;}
-   return action(async token=>{const req=cursor?{...listRequest,cursor}:{operation,rootId,query,limit:50,cursor:null,...(folder?{path:folder}:{})};const r=await files(req,token);listing=cursor?{...r,items:[...listing.items,...r.items]}:r;listRequest=req;preview=null;notice='Результаты поиска — отдельный ограниченный снимок, не раскрытие всего дерева.';});
+   return action(async token=>{const req=cursor?{...listRequest,cursor}:{operation,rootId,query,limit:50,cursor:null,...(folder?{path:folder}:{})};const r=await files(req,token);listing=cursor?{...r,items:[...listing.items,...r.items]}:r;listRequest=req;preview=null;const warning=array(r.warnings).find(w=>accessHint(w.code,req.rootId,w.path));
+   notice=warning?'Поиск выполнен не полностью. '+accessHint(warning.code,req.rootId,warning.path||req.path):'Результаты поиска — отдельный ограниченный снимок, не раскрытие всего дерева.';});
   }
   async function readFile(file,r=rootId){return action(async token=>{if(!sourceAllowed({rootId:r,path:file}))throw fail('SOURCE_REVOKED');const extension=file.split('.').pop().toLowerCase(),extract=['pdf','docx','xlsx'].includes(extension);const result=await files({operation:extract?'extract_document':'read_text',rootId:r,path:file,...(extract?{expectedRevision:null}:{})},token);preview={...result,source:{rootId:r,path:file,revision:result.revision??result.sha256},extraction:extract};moveForm=null;notice=extract?'Извлечение только поддержанных единиц. Не доказательство изучения всего документа.':'Открыт ограниченный текстовый снимок; ссылки и HTML не исполняются.';});}
   function selectCompare(side){if(!preview||preview.extraction||!preview.identity)throw fail('VERIFIED_TEXT_IDENTITY_REQUIRED');compareSides[side]={...preview.source,identity:preview.identity};fileComparison=null;draw();}
@@ -116,7 +131,7 @@
     if(directory&&child?.open){row.append(button('Обновить папку','tree-refresh-'+treeKey(node.rootId,full),()=>loadTree(node.rootId,full)));renderTree(row,child);}
     items.append(row);
    }
-   list.append(items);if(!node.result.items.length)list.append(make('p','Папка пуста.'));
+   list.append(items);if(!node.result.items.length)list.append(make('p',node.result.truncated||array(node.result.warnings).length?'Список неполный.':'Папка пуста.'));
    info(list,'Границы папки '+(node.path||'/'),{completeness:node.result.completeness,truncated:node.result.truncated,warnings:node.result.warnings});
    if(node.result.continuation)list.append(button('Продолжить папку '+(node.path||'/'),top?'more':'tree-more-'+treeKey(node.rootId,node.path),()=>loadTree(node.rootId,node.path,node.result.continuation)));
    if(node.result.truncated)list.append(make('p','Достигнут предел снимка Core (до 512 элементов папки); продолжение не обещает полный обход.'));

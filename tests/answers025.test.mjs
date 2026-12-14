@@ -38,3 +38,14 @@ test('jump tracks only new replies in the same project dialog and clears on scro
  thread.scrollTop=650;thread.scroll();assert(thread.jump.hidden);
  update(null,null);assert(thread.jump.hidden);
 });
+test('jump survives transient hidden layout, click targets the start of a long reply',()=>{
+ const thread=Object.assign(node('section'),{scrollTop:0,scrollHeight:900,clientHeight:250,after(x){this.jump=x},addEventListener(k,f){this[k]=f},focus(){}});
+ track(thread,'a','1',false);
+ thread.clientHeight=0;track(thread,'a','2',true);thread.scroll();
+ thread.clientHeight=250;track(thread,'a','2',false);assert(!thread.jump.hidden);
+ track(thread,'a',null,false);track(thread,'a','2',false);assert(!thread.jump.hidden);
+ let target;
+ thread.querySelectorAll=()=>[{dataset:{runId:'2'},querySelector:()=>({offsetHeight:650,scrollIntoView:o=>target=o.block})}];
+ thread.jump.onclick();assert.equal(target,'start');assert(thread.jump.hidden);
+ track(thread,'a','2',false);assert(thread.jump.hidden);
+});

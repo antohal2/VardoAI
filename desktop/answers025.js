@@ -70,18 +70,30 @@
    state = {jump};
    streams.set(thread, state);
    thread.addEventListener('scroll', () => {
-    if (!jump.hidden && thread.scrollHeight - thread.scrollTop - thread.clientHeight < 24) jump.hidden = true;
+    if (thread.clientHeight && thread.scrollHeight - thread.scrollTop - thread.clientHeight < 24) {
+     state.pending = false;
+     jump.hidden = true;
+    }
    });
    jump.onclick = () => {
     jump.hidden = true;
-    thread.scrollTop = thread.scrollHeight;
+    state.pending = false;
+    const article = Array.from(thread.querySelectorAll?.('article[data-run-id]') || [])
+     .find(row => row.dataset.runId === state.latest);
+    const body = article?.querySelector('.result-summary');
+    if (body && body.offsetHeight > thread.clientHeight) body.scrollIntoView({block:'start'});
+    else thread.scrollTop = thread.scrollHeight;
     thread.focus({preventScroll:true});
    };
   }
-  if (!key || key !== state.key || follow || !latest) state.jump.hidden = true;
-  else if (latest !== state.latest && thread.scrollHeight - thread.scrollTop - thread.clientHeight >= 24) state.jump.hidden = false;
+  if (!key || key !== state.key) state.pending = false;
+  else if (latest && latest !== state.latest) state.pending = !follow || !thread.clientHeight;
+  // A transient empty render or zero-height layout must not consume an unread reply.
+  if (state.pending && thread.clientHeight && latest) {
+   state.jump.hidden = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 24;
+  } else state.jump.hidden = true;
+  if (latest || key !== state.key) state.latest = latest;
   state.key = key;
-  state.latest = latest;
  }
  window.vardoAnswers025 = {format, track};
 })();

@@ -10,12 +10,22 @@ const model='gpt-6.2-sol';
 import {newCodexRuntime} from './codex-runtime.mjs';
 // One app-owned AuthManager; each task gets a distinct thread and startup ceiling.
 // This object is never exposed over IPC. No refresh fallback, private endpoint or credential IPC.
+export function verifiedAnswer(complete,answer){
+ if(!complete)throw fail('CODEX_CONTEXT_UNCONFIRMED','Context delivery unconfirmed');
+ if(answer===undefined)throw fail('CODEX_NO_ANSWER','No answer event after context delivery');
+ if(typeof answer!=='string')throw fail('CODEX_STATE','Invalid answer event');
+ if(!answer.trim())throw fail('CODEX_EMPTY_ANSWER','Empty answer event');
+ return answer;
+}
 export function codexService(resources){
  const tools=path.join(resources,'vardo-codex'),exe=path.join(tools,'vardo-codex-subscription');let session,busy=false;
  const available=()=>fs.existsSync(exe)&&fs.existsSync(path.join(tools,'peer-check'));
  async function start(fresh){
   if(!available())throw fail('CODEX_UNPACKAGED','Подписочный host отсутствует в этой сборке');
-  const ips=[...new Set((await Promise.all(['chatgpt.com','auth.openai.com'].map(h=>dns.lookup(h,{family:4,all:true})))).flat().map(x=>x.address))];fresh();
+  let ips;
+  try{ips=[...new Set((await Promise.all(['chatgpt.com','auth.openai.com'].map(h=>dns.lookup(h,{family:4,all:true})))).flat().map(x=>x.address))]}
+  catch{throw fail('CODEX_DNS','Codex name resolution failed')}
+  fresh();
   const relay=await createClosedConnectProxy({peerChecker:path.join(tools,'peer-check')});let child,runtime;
   try{fresh();runtime=newCodexRuntime();const {cwd,home}=runtime;runtime.fresh();
    child=spawn(exe,[],{cwd,env:{HOME:home,CODEX_HOME:path.join(cwd,'state'),TMPDIR:path.join(cwd,'tmp'),PATH:'/usr/bin:/bin:/usr/sbin:/sbin',LANG:'en_US.UTF-8',RUST_MIN_STACK:'16777216',HTTPS_PROXY:'http://127.0.0.1:54235'},stdio:['pipe','pipe','ignore']});
@@ -31,7 +41,7 @@ export function codexService(resources){
   const stop=()=>session?.child.kill('SIGKILL');const abort=()=>{if(!awaitingGrant)stop()};const guard=()=>{if(expired||signal.aborted)throw fail('CANCELLED','Codex run stopped');session?.fresh();lease.fresh()};signal.addEventListener('abort',abort,{once:true});const timer=setTimeout(()=>{expired=true;stop()},660000);
   try{guard();const s=session??await start(guard);guard();if(!s.ready)throw fail('CODEX_STATE','Engine not idle');s.ready=false;s.send(lease.catalogue?{kind:'begin',catalogue:lease.catalogue}:{kind:'begin'});
    const started=await s.read();guard();if(started.kind!=='session_started'||started.model!==model||started.isolation!=='isolated')throw fail('CODEX_STATE','Unexpected thread');observe('thread',{model,pid:s.child.pid,namespace:started.direct_only_namespace});guard();s.send({kind:'task',prompt});
-   let callbacks=0,answer='',terminal=false,denied,timing,lastCallback;const complete=()=>lease.complete?lease.complete():callbacks===1;
+   let callbacks=0,answer,terminal=false,denied,timing,lastCallback;const complete=()=>lease.complete?lease.complete():callbacks===1;
    while(true){
     // Only the final protocol wait, AFTER tool consent/read/delivery and its
     // journal write. Not startup, tool time, cleanup, output saving or CPU time.
@@ -43,10 +53,10 @@ export function codexService(resources){
     if(terminal)throw fail('CODEX_STATE','Frame after terminal state');
     if(f.kind==='callback'&&!complete()&&!denied){try{guard();awaitingGrant=true;await lease.reply(f,r=>{guard();s.send(r)});callbacks++;observe('delivered',{callId:f.callId,tool:f.tool});lastCallback=f.callId}catch(e){denied=e;s.send({kind:'interrupt'})}finally{awaitingGrant=false}}
     else if(f.kind==='answer'){if(complete()&&!denied)answer=f.text}
-    else if(f.kind==='turn_complete'||f.kind==='turn_aborted'){terminal=true;if(f.kind==='turn_aborted')denied??=fail('CANCELLED','Codex task aborted')}
+    else if(f.kind==='turn_complete'||f.kind==='turn_aborted'){terminal=true;if(f.kind==='turn_aborted')denied??=fail('CODEX_ABORTED','Codex task aborted')}
     else throw fail('CODEX_STATE','Unexpected tool or frame');
    }
-   if(denied)throw denied;guard();if(!complete()||!answer)throw fail('CODEX_INCOMPLETE','Нет результата подтверждённого callback');return answer;
+   if(denied)throw denied;guard();return verifiedAnswer(complete(),answer);
   }catch(e){if(session&&!session.ready){const s=session;stop();await s.closed}if(signal.aborted)throw fail('CANCELLED','Codex run stopped');if(expired)throw fail('PROVIDER_TIMEOUT','Codex timed out');throw e}finally{clearTimeout(timer);signal.removeEventListener('abort',abort);busy=false}
  }};
 }

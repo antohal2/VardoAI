@@ -54,7 +54,10 @@ test('strict validation rejects hidden context, empty input, absent models and u
 });
 
 test('stored failure categories survive reopen, never expose provider details or imply a reply',async t=>{
- for(const [provider,code,category] of [['lm','PROVIDER_TIMEOUT','timeout'],['lm','LOCAL_LM_MODEL_MISMATCH','model'],['codex','CODEX_EXIT','exit'],['codex','SECRET_MARKER','unknown']]){
+ for(const [provider,code,category] of [['lm','PROVIDER_TIMEOUT','timeout'],['lm','LOCAL_LM_MODEL_MISMATCH','model'],['codex','CODEX_EXIT','exit'],
+ ['codex','CODEX_DNS','offline'],['codex','CODEX_CONTEXT_UNCONFIRMED','context'],
+ ['codex','CODEX_EMPTY_ANSWER','empty'],['codex','CODEX_NO_ANSWER','incomplete'],
+ ['codex','CODEX_STATE','invalid'],['codex','CODEX_ABORTED','interrupted'],['codex','SECRET_MARKER','unknown']]){
   let calls=0;
   const {p,db,dir}=fixture(t,{[provider]:{...lm,complete:async()=>{calls++;throw Object.assign(Error('PRIVATE_DETAIL'),{code})}}});
   const connectionId=await p.request({action:'connect',provider,model:'synthetic-model'});
