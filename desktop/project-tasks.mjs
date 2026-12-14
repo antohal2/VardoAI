@@ -16,6 +16,7 @@ export function createProjectTasks({store,queue,changed=()=>{},clock=Date.now,ge
   const sources=definition.sourceIds.map(id=>{const source=p.sources.find(s=>s.id===id&&s.enabled&&p.roots.some(r=>r.enabled&&r.folder===s.root));if(!source)throw fail('TASK_SOURCE_REQUIRED');return {...source}});
   if(starting&&(!sources.length||sources[0].root!==project))throw fail('TASK_SOURCE_REQUIRED');
   if(sources.some(s=>['.pdf','.docx','.xlsx'].includes(path.extname(s.file).toLowerCase())))throw fail('TASK_SOURCE_UNSUPPORTED');
+  if(starting)store.checkCatalogModel?.(project,route);
   if(route&&codex.isCodex(route)&&sources.length>1)throw fail('TASK_CODEX_SELECTED_SOURCE_ONLY');
   if(starting&&route&&codex.isCodex(route)&&getCodexService?.()?.isAuthenticated?.()!==true)throw fail('CODEX_AUTH_REQUIRED');
   return {route:route?{...route}:null,sources,roots:p.roots.filter(r=>r.enabled&&sources.some(s=>s.root===r.folder)).map(r=>({...r}))};
@@ -69,6 +70,7 @@ export function createProjectTasks({store,queue,changed=()=>{},clock=Date.now,ge
   const guard=()=>{
    if(stopped||ac.signal.aborted)throw interruption??fail('CANCELLED');
    const d=store.db.prepare('select state from task_dispatches where id=?').get(runId);if(!active.has(d.state))throw fail('CANCELLED');
+   store.checkCatalogModel?.(a.projectId,a.snapshot.route);
    const epochs=e.facade.epochs(a.projectId);if(!isDeepStrictEqual({...epochs},a.snapshot.epochs))throw fail('STALE_SCOPE');
    const p=e.facade.project(a.projectId);if(a.snapshot.sourceIds.some(id=>!p.sources.some(s=>s.id===id&&s.enabled&&p.roots.some(r=>r.folder===s.root&&r.enabled))))throw fail('SOURCE_REVOKED');
    if(time()>a.created+14400000)throw fail('DEADLINE_EXPIRED');

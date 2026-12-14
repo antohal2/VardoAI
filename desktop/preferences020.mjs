@@ -61,8 +61,45 @@ async function draw(tab){
  const symbols=['M4 6H20 M4 12H20 M4 18H20 M8 4V8 M16 10V14 M10 16V20','M2 7L12 2L22 7L12 12Z M2 12L12 17L22 12 M2 17L12 22L22 17','M3 4H10A3 3 0 1 1 16 4H20V11A3 3 0 1 1 20 17V21H3Z','M12 2L21 6V12Q21 18 12 22Q3 18 3 12V6Z','M12 2A10 10 0 1 1 11.99 2 M7 12H8 M12 12H13 M17 12H18'];
  for(const name of tabs){const b=button(name,()=>draw(name));b.prepend(icon(symbols[tabs.indexOf(name)]));if(name===tab)b.setAttribute('aria-current','page');bar.append(b)}
  if(tab==='Основные'){
+  const box=el('section');box.id='updates023';stream.append(box);let timer;
+  dispose=()=>clearTimeout(timer);
+  async function show(action='state'){
+   clearTimeout(timer);
+   if(['check','fetch','install'].includes(action))box.replaceChildren(el('p','Выполняется…'),button('Отменить',()=>show('cancel')));
+   const s=await request('updates',action);if(rev!==revision)return;
+   box.replaceChildren(el('h2','Обновления · '+s.version),el('p','Последняя проверка: '+(s.last?new Date(s.last).toLocaleString('ru'):'ещё не было')));
+   if(s.available)box.append(el('strong','VardoAI '+s.available),el('p',s.notes));
+   box.append(el('p',s.message));
+   if(s.busy){box.append(button('Отменить',()=>show('cancel')));timer=setTimeout(()=>show().catch(failure),900);return}
+   for(const [key,text] of [['auto','Автопроверка'],['download','Автозагрузка'],['preview','Предварительные версии']]){
+    const b=button(text+(s[key]?' ✓':' —'),()=>show(key));b.setAttribute('aria-pressed',String(s[key]));box.append(b);
+   }
+   box.append(button('Проверить обновления…',()=>show('check')));
+   if(s.available)box.append(button(s.ready?'Установить и перезапустить':'Загрузить',()=>show(s.ready?'install':'fetch'),'primary'),button('Позже',()=>show('later')));
+  }
+  await show();if(rev!==revision)return;
   for(const [label,key,options] of [['При запуске','start',[['new','Новый чат'],['last','Последний диалог'],['overview','Обзор']]],['Оформление','theme',[['system','Системное'],['light','Светлое'],['dark','Тёмное']]]]){
    const row=el('label',label,'line');row.append(select(label,options,a[key],value=>request(key,value)));stream.append(row);
+  }
+ }
+ if(tab==='Расширения'){
+  const list=await request('catalog');if(rev!==revision)return;
+  stream.append(el('h2','Общий каталог'),el('p','Переключатели: всё приложение / личный чат. Для проектов — в меню проекта. Проверка вызова: «+» → «Инструменты».'));
+  const limits={sdk:'Только один инструмент чтения с аргументом text, без capabilities. Доверенный код с правами пользователя, без OS sandbox.',mcp:'Только HTTP 127.0.0.1, порт 1024–65535, путь /mcp. Без авторизации и секретов. Один аргумент text, ответ — текст.'};
+  for(const item of list){
+   const row=el('div',null,'line');row.append(el('strong',item.name));
+   const apply=async payload=>{await request('catalog',payload);await draw(tab)};
+   for(const [scope,label,active] of [[null,'Везде',item.global],['','Личный',item.enabled]]){
+    const b=button(label+(active?' ✓':' —'),()=>apply({scope,id:item.id,enabled:!active}));b.disabled=scope!==null&&!item.global;b.setAttribute('aria-pressed',String(active));row.append(b);
+   }
+   if(['skill','mcp','sdk'].includes(item.kind))row.append(button('Удалить',()=>apply({id:item.id})));
+   stream.append(row);if(limits[item.kind])stream.append(el('p',limits[item.kind]));
+  }
+  stream.append(button('Импортировать SKILL.md…',async()=>{await request('importSkill023');await draw(tab)}),el('p','UTF-8, до 8000 символов. Только текст, заголовок name и description необязателен. Проверьте, что нет секретов. После импорта включите навык и выберите «+» → «Инструменты» → «Добавить в черновик».'));
+  stream.append(el('p',limits.sdk),button('Установить текстовый модуль…',async()=>{await request('installCatalog');await draw(tab)}));
+  for(const [kind,label,hint] of [['skill','Навык','Текст инструкции без скриптов'],['mcp','MCP',limits.mcp]]){
+   const form=el('details'),name=el('input'),content=el('textarea');name.placeholder=kind==='skill'?'Название':'Имя инструмента';content.placeholder=hint;
+   form.append(el('summary','Добавить · '+label),el('p',hint),name,content,button('Добавить',async()=>{await request('catalog',{kind,name:name.value,content:content.value});await draw(tab)}));stream.append(form);
   }
  }
  if(tab==='Модели'){
@@ -93,4 +130,5 @@ window.addEventListener('keydown',e=>{
  if(e.key!=='Escape'||e.defaultPrevented||document.querySelector('dialog[open]'))return;
  const back=document.getElementById('returnPrefs');if(back)back.click();else window.close();
 });
+window.preferences.onUpdates?.(()=>draw('Основные').catch(failure));
 draw('Основные').catch(failure);

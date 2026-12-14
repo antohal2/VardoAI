@@ -1,6 +1,6 @@
 // An opaque worker or MCP peer cannot be certified local by its manifest. Serialize
 // tightening the rule with all host entries that can start those consumers.
-const opaque=new Set(['moduleModelActivate','openModuleUI','mcpConnect','mcpCall','mcpOAuthAuthorize','terminal','skillsScript','installGitHub']);
+const opaque=new Set(['catalogTool','moduleModelActivate','openModuleUI','mcpConnect','mcpCall','mcpOAuthAuthorize','terminal','skillsScript','installGitHub']);
 const fail=message=>Object.assign(Error(message),{code:message});
 export function privacyAdmission({policy,consumers}){
  const running=new Map(),changing=new Set();
