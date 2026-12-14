@@ -65,6 +65,24 @@ async function draw(tab){
    const row=el('label',label,'line');row.append(select(label,options,a[key],value=>request(key,value)));stream.append(row);
   }
  }
+ if(tab==='Расширения'){
+  const list=await request('catalog');if(rev!==revision)return;
+  stream.append(el('h2','Общий каталог'),el('p','Переключатели: всё приложение / личный чат. Для проектов — в меню проекта. Проверка вызова: «+» → «Инструменты».'));
+  for(const item of list){
+   const row=el('div',null,'line');row.append(el('strong',item.name));
+   const apply=async payload=>{await request('catalog',payload);await draw(tab)};
+   for(const [scope,label,active] of [[null,'Везде',item.global],['','Личный',item.enabled]]){
+    const b=button(label+(active?' ✓':' —'),()=>apply({scope,id:item.id,enabled:!active}));b.disabled=scope!==null&&!item.global;b.setAttribute('aria-pressed',String(active));row.append(b);
+   }
+   if(['skill','mcp','sdk'].includes(item.kind))row.append(button('Удалить',()=>apply({id:item.id})));
+   stream.append(row);
+  }
+  stream.append(button('Установить текстовый модуль…',async()=>{await request('installCatalog');await draw(tab)}));
+  for(const [kind,label,hint] of [['skill','Навык','Текст инструкции без скриптов'],['mcp','MCP','http://127.0.0.1:порт/mcp · один аргумент text']]){
+   const form=el('details'),name=el('input'),content=el('textarea');name.placeholder=kind==='skill'?'Название':'Имя инструмента';content.placeholder=hint;
+   form.append(el('summary','Добавить · '+label),el('p',hint),name,content,button('Добавить',async()=>{await request('catalog',{kind,name:name.value,content:content.value});await draw(tab)}));stream.append(form);
+  }
+ }
  if(tab==='Модели'){
   const {connections,defaultId}=await request('connections');if(rev!==revision)return;
   stream.append(el('p','Личные подключения доступны без проекта.'));

@@ -103,8 +103,8 @@ body.stage3-shell:has(#surface020[data-project-dialog]):has(#mainCard[data-shell
   #composer{margin:1rem;padding:.55rem;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;background:var(--bg);border:1px solid var(--line);border-radius:24px}
   #composer label:has(#prompt){flex:1 0 100%;order:-1;min-width:0;font-size:0;display:block;margin:0}
   #composer #prompt{width:100%;font:1rem/1.5 system-ui;background:none;border:0;resize:none;field-sizing:content;min-height:2.6rem;height:auto;max-height:30vh;padding:.55rem}
-  #composer .composer-footer{margin:0;flex:none}
-  #composer #send{background:#0766dc;color:white;border:0;border-radius:10px}
+  #composer .composer-footer{margin:0 0 0 auto;flex:none}
+  #composer #send{background:#0766dc;color:white;border:0;border-radius:50%;width:34px;height:34px;min-width:34px;padding:0;font:650 20px system-ui}
   #composer :is(#attachment021:not(:empty),#msg:not(:empty),#draftConflict:not([hidden])){display:block;flex-basis:100%;padding-inline:.8rem;overflow-wrap:anywhere}
  }
 }
@@ -178,3 +178,7 @@ body.stage3-shell #project021 button:last-child{min-width:3rem}
 .files023 button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 #surface020 .entry:has(.files023) button{min-width:2rem}
 @media(max-width:650px){#surface020 .entry:has(.files023) select{max-width:34%;padding:.2rem;font-size:.8rem}#surface020 .entry:has(.files023) button{padding:.2rem}}
+#surface020 .entry .files023:not(:empty),#composer .files023:not(:empty){display:flex;flex-wrap:wrap;gap:.45rem;padding:.3rem}
+#surface020 .entry .files023 button,#composer .files023 button{background:var(--soft);border:1px solid var(--line);border-radius:1rem;padding:.25rem .6rem;color:inherit}
+.files023 small{flex:1 0 100%;color:var(--muted)}
+#surface020 .entry button.primary[title="Отправить"]{width:34px;height:34px;min-width:34px;border-radius:50%;padding:0}

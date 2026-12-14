@@ -63,6 +63,21 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   const {personalCodex,subscriptionLogin}=await import('./personal-codex.mjs');
   const personal=(await import('./personal.mjs')).createPersonal({db:store.db,userData:app.getPath('userData')},{codex:personalCodex(()=>codexHost,subscriptionLogin(process.resourcesPath))});
   const {overview}=await import('./overview020.mjs');
+  const globalCatalog=(await import('./catalog023.mjs')).catalog({store,personal,textModule,installer:moduleInstaller,transport:'electron'});
+  bind('catalog023',async(e,...args)=>{
+   const q=args[0],keys=Object.keys(q||{}).sort().join();
+   if(args.length!==1||typeof q?.scope!=='string')throw Error('Неверный контекст');
+   const {scope,id,enabled,text}=q;
+   if(keys==='scope')return globalCatalog.list(scope);
+   const confirm=async detail=>(await dialog.showMessageBox(BrowserWindow.fromWebContents(e.sender),{message:'Разрешить действие?',detail,buttons:['Отмена','Разрешить'],defaultId:0,cancelId:0})).response===1;
+   if(keys==='enabled,id,scope'&&scope){
+    const item=globalCatalog.list(scope).find(x=>x.id===id);if(!item||typeof enabled!=='boolean')throw Error('Нет элемента');
+    if(await confirm([scope,item.name,enabled?'Включить':'Отключить'].join('\n'))&&!quitting&&!e.sender.isDestroyed()){globalCatalog.set(scope,id,enabled);refresh()}return;
+   }
+   if(keys!=='id,scope,text')throw Error('Неверная операция');
+   const current=()=>{if(scope)selected(scope);return !quitting&&!e.sender.isDestroyed()};
+   return globalCatalog.call(scope,id,text,confirm,current);
+  });
   const projects023=require('./project023.cjs').projects({store,personal,documents:app.getPath('documents'),dialog,parent:w=>BrowserWindow.fromWebContents(w),refresh});
   bind('project023',projects023.request);
   const sidebar=(await import('./sidebar020.mjs')).sidebar(store,personal,projects023.metadata);
@@ -85,6 +100,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    if(args.length!==1||!args[0]||typeof args[0]!=='object')throw Error('INVALID_PERSONAL_REQUEST');
    const input=args[0];
    if(input.action==='state'&&Object.keys(input).length===1)return {...personal.state(e.sender),...sidebar.read(),overview:overview(store,scheduler.state().jobs,p=>[...(backgroundApproval?.list(p)??[]),...(projectTasks?.approvals(p)??[])])};
+   if(input.action==='send')globalCatalog.check('',input.connectionId);
    if(input.action==='send'||input.action==='login')require('./stage4-admission.cjs').requireAdmission(store);
    // Acknowledge the persisted turn before inference; never navigate on completion.
    if(input.action==='send'&&!personal.state().busy){
@@ -96,7 +112,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    finally{if(input.action!=='models')refresh()}
   });
   main=win(false);panel=win(true);main.once('ready-to-show',()=>show(main));
-  notifyPreferences=require('./settings020.cjs').install({store,main,panel,bind,stop:(p,id)=>scheduler.abort(p,id),personal,handlers:preferenceHandlers,
+  notifyPreferences=require('./settings020.cjs').install({store,globalCatalog,installCatalog:async e=>{const result=await preferenceHandlers.get('installLocal')(e);if(result?.revision&&!result.pending)globalCatalog.register(result);refresh()},main,panel,bind,stop:(p,id)=>scheduler.abort(p,id),personal,handlers:preferenceHandlers,
    quick:()=>quickAccess.snapshot(),generation:()=>hubs.generation(),extra:s=>({...hubs.extra(s),quickAccess:quickAccess.snapshot()}),
    recoveryOptions:{directory:path.join(app.getPath('userData'),'stage4-recovery'),review:(...args)=>stageReview(...args)},appearance:appearanceHealth,refresh,quitting:()=>quitting});
   const modalOpen=()=>composerReturn.hasNative()||BrowserWindow.getAllWindows().some(w=>w.isModal()&&w.isVisible());
@@ -376,6 +392,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    if(sourceSelection&&(refs.length||req.memory!==undefined))throw Error('Точный источник нельзя подменять памятью или цитатами. Уберите вложение явно.');
    if(req.memory!==undefined&&(req.mode==='proposal'||req.skillResource!==undefined||req.destination!==undefined))throw Error('Memory: result only, no Skills or destination');
    const {file,prompt,model,mode='result',destination}=req,documentRun=['.pdf','.docx','.xlsx'].includes(path.extname(file).toLowerCase());
+   globalCatalog.model(folder,store.dialogRoute(folder,req.dialogId));
    const codex=codexRoute.isCodex(store.dialogRoute(folder,req.dialogId));
    if(codex)privacy.guard(folder,{kind:'codex-subscription'});
 
@@ -397,8 +414,9 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    try{
     if(sourceSelection)store.record(id,'source:Selection',JSON.stringify(sourceSelection));
     await scheduler.start([...(refs.length||chatOnly?[]:[fileResource(sourceSelection?.rootId??folder,file)]),...(codex?[{key:'codex:subscription',mode:'exclusive'}]:[]),...(req.memory!==undefined?[{key:'memory:'+folder,mode:'exclusive'}]:[]),...(mode==='proposal'&&destination?[fileResource(folder,destination,'exclusive')]:[])]);
+    globalCatalog.model(folder,measuredRoute);
     if(chatOnly){
-     const fresh=()=>{scheduler.fresh();selected(folder);require('./stage4-admission.cjs').requireAdmission(store);
+     const fresh=()=>{scheduler.fresh();selected(folder);globalCatalog.model(folder,measuredRoute);require('./stage4-admission.cjs').requireAdmission(store);
       if(store.dialogState(folder).activeDialogId!==req.dialogId)throw Error('STALE_DIALOG');
       if(codex)privacy.guard(folder,{kind:'codex-subscription'});
      };

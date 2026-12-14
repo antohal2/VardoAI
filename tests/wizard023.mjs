@@ -32,11 +32,18 @@ try{
 
  const dialog=win.locator('dialog.wizard023');win.setDefaultTimeout(4000);
  const start=async()=>{await win.getByText('＋ Создать проект',{exact:true}).click();await dialog.waitFor();assert(await dialog.locator('input').first().evaluate(x=>document.activeElement===x));await dialog.locator('input').first().fill('Маяк')};
+ if(clean){
+  await win.keyboard.press('Meta+Comma');await win.waitForTimeout(500);
+  const settings=app.windows().find(p=>p.url().endsWith('settings020.html'));settings.setDefaultTimeout(4000);
+  await settings.getByRole('button',{name:'Расширения',exact:true}).click();await settings.getByText('Личный —',{exact:true}).click();await settings.getByText('Личный ✓',{exact:true}).waitFor();await shot(settings,'catalog');
+  await app.evaluate(()=>{global.qaConsent=true});await side.getByText('Новый чат',{exact:true}).click();await ui.locator('.entry textarea').fill('Маяк');await ui.locator('.entry button').first().click();await ui.locator('dialog').getByText('Инструменты',{exact:true}).click();await ui.getByText('Статистика текста',{exact:true}).click();await ui.getByText(/Символов: 4/).waitFor();await shot(win,'catalog-result');await win.keyboard.press('Escape');
+  assert.equal((await win.evaluate(()=>window.vardo.state())).projects.length,0);console.log('zero-project SDK OK');
+ }
  const dest=path.join(dir,'Documents','VardoAI Project','Маяк');await start();assert((await dialog.innerText()).includes(dest));await shot(win,'wizard');await win.keyboard.press('Escape');assert(!fs.existsSync(dest));
  await start();await app.evaluate(()=>{global.qaConsent=true});await dialog.getByText('Создать',{exact:true}).click();await dialog.waitFor({state:'detached'});assert(fs.statSync(dest).isDirectory());
  const created=await win.evaluate(()=>window.vardo.state());assert.equal(created.folder,dest);assert.equal(Boolean(created.dialogState?.activeDialogId),!clean);
  await side.getByText('Маяк',{exact:true}).click({button:'right'});await ui.locator('dialog').getByText('Настройки проекта').click();
- await dialog.locator('summary').click();await dialog.locator('textarea').fill('Отвечай кратко');if(!clean)await dialog.locator('select').first().selectOption(second);
+ await dialog.locator('summary').filter({hasText:'Инструкции'}).click();await dialog.locator('textarea').fill('Отвечай кратко');if(!clean)await dialog.locator('select').first().selectOption(second);
  await dialog.getByText('Сохранить',{exact:true}).click();await dialog.waitFor({state:'detached'});
  const ds=(await win.evaluate(()=>window.vardo.state())).dialogState;assert.equal(ds.activeDialogId,created.dialogState.activeDialogId);
  if(!clean)assert.equal(ds.connections.find(x=>x.connectionId===ds.defaultConnectionId).model,'Fixture');else assert(!ds.defaultConnectionId);

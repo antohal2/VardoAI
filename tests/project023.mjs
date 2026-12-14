@@ -45,11 +45,16 @@ try{
  await app.evaluate(()=>{global.qaConsent=true});
  await win.evaluate(folder=>window.vardo.project023({action:'edit',folder,name:'Маяк',description:'',connection:'',instructions:'Ответь кратко'}),a);
  const drop=async host=>host.evaluate(node=>{const dt=new DataTransfer();for(const name of ['один.txt','два.md'])dt.items.add(new File(['Данные '+name],name));node.dispatchEvent(new DragEvent('drop',{dataTransfer:dt,bubbles:true,cancelable:true}))});
- await drop(win.locator('#composer'));await win.locator('#composer .files023 button').nth(1).waitFor();await box.fill('С файлами');await shot(win,'files-project');await box.press('Enter');
+ await drop(win.locator('#composer'));await win.locator('#composer .files023 button').nth(1).waitFor();await box.fill('С файлами');await shot(win,'files-project-v2');
+ await app.evaluate(()=>{global.qaFailed=false});await box.fill('Ошибка');await box.press('Enter');await win.locator('#msg').getByText(/Нет ответа/).waitFor();assert.equal(await win.locator('#composer .files023 button').count(),2);await box.fill('С файлами');await box.press('Enter');
  await win.waitForFunction(()=>!document.querySelector('#prompt').value);
  const messages=await app.evaluate(()=>global.qaMessages);assert.equal(messages[0].content,'Ответь кратко');assert.match(messages.at(-1).content,/Данные один.txt.*Данные два.md/);
  await win.locator('#project021 button').first().click();await side.getByText('Что осталось до выпуска?',{exact:true}).click();
  const entry=ui.locator('.entry');await entry.locator('button').first().click();const picking=win.waitForEvent('filechooser');await ui.getByText('Выбрать файлы…').click();await (await picking).setFiles({name:'макет.txt',mimeType:'text/plain',buffer:Buffer.from('Сигнал')});
- await entry.locator('.files023 button').click();await drop(entry);await entry.locator('.files023 button').nth(1).waitFor();await entry.locator('textarea').fill('С файлами');await win.setViewportSize({width:540,height:590});await win.evaluate(()=>window.vardo.stage3Theme('dark'));await win.waitForTimeout(250);await shot(win,'files-personal');await entry.locator('textarea').press('Enter');await win.waitForTimeout(500);
+ await entry.locator('.files023 button').click();await drop(entry);await entry.locator('.files023 button').nth(1).waitFor();await entry.locator('textarea').fill('С файлами');await win.setViewportSize({width:540,height:590});await win.evaluate(()=>window.vardo.stage3Theme('dark'));await win.waitForTimeout(250);await shot(win,'files-personal-v2');
+ await side.getByText('Новый чат',{exact:true}).click();assert.equal(await entry.locator('.files023 button').count(),0);await side.getByText('Что осталось до выпуска?',{exact:true}).click();assert.equal(await entry.locator('.files023 button').count(),2);await entry.locator('textarea').press('Enter');await win.waitForTimeout(500);
  assert.match((await app.evaluate(()=>global.qaMessages)).at(-1).content,/Данные один.txt.*Данные два.md/);assert.equal(await entry.locator('.files023 button').count(),0);console.log('picker, removal, drop, project instructions, personal OK');
+ await win.keyboard.press('Meta+Comma');await win.waitForTimeout(500);const settings=app.windows().find(p=>p.url().endsWith('settings020.html'));
+ await settings.evaluate(id=>window.preferences.request('catalog',{scope:null,id,enabled:false}),connectionId);
+ await entry.locator('textarea').fill('Отозвано');await entry.locator('textarea').press('Enter');await ui.locator('.issue').getByText(/Недоступно/).waitFor();assert.equal(await entry.locator('textarea').inputValue(),'Отозвано');console.log('open chat revoked OK');
 }finally{await app.close()}

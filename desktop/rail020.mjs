@@ -20,6 +20,16 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
   const model=field('Модель новых чатов','','select');model.add(new Option(folder?'Не менять':'По умолчанию',folder?'':'default'));
   for(const c of data.connections)model.add(new Option(c.provider+' · '+c.model,c.id));if(!folder)model.add(new Option('Выбрать позже',''));
   const section=el('details'),instructions=field('Инструкции для ИИ',meta?.instructions||'','textarea');section.append(el('summary','Инструкции для ИИ'),instructions.parentElement);box.append(section);
+  if(folder){
+   const tools=el('details');tools.append(el('summary','Общий каталог · доступ проекта'));box.append(tools);
+   for(const item of await api.catalog023({scope:folder})){
+    const b=button(item.name+(item.global?(item.enabled?' · включено':' · отключено'):' · отключено везде'),async()=>{
+     await api.catalog023({scope:folder,id:item.id,enabled:!item.enabled});
+     const next=(await api.catalog023({scope:folder})).find(x=>x.id===item.id);item.enabled=next?.enabled;b.textContent=item.name+(item.enabled?' · включено':' · отключено');
+    },'line');b.disabled=!item.global;tools.append(b);
+   }
+   tools.append(el('small','Изменения доступа применяются сразу.'));
+  }
   const error=el('p');error.role='alert';const save=button(folder?'Сохранить':'Создать',async()=>{
    save.disabled=true;
    try{const id=await api.project023({action:folder?'edit':'create',name:title.value,description:description.value,instructions:instructions.value,folder:chosen,connection:model.value});

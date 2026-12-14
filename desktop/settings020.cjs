@@ -42,7 +42,7 @@ const operations={
  }
 };
 exports.managed=key=>Object.values(operations).some(group=>Object.hasOwn(group,key));
-exports.install=({store,main,panel,bind,stop,personal,handlers,generation,extra,quick,recoveryOptions,appearance,refresh,quitting})=>{
+exports.install=({store,globalCatalog,installCatalog,main,panel,bind,stop,personal,handlers,generation,extra,quick,recoveryOptions,appearance,refresh,quitting})=>{
  let win,owner,session,recovery,login;
  async function signIn(e){
   const gate=()=>{require('./stage4-admission.cjs').requireAdmission(store);if(personal.state().busy||!accepts(e))throw Error('Вход недоступен')};
@@ -101,6 +101,16 @@ exports.install=({store,main,panel,bind,stop,personal,handlers,generation,extra,
   if(quitting()||!win||e.sender!==win.webContents||!e.senderFrame||e.senderFrame!==win.webContents.mainFrame||e.senderFrame.url!==page||args.length!==2)throw Error('INVALID_SETTINGS_SENDER');
   const [action,value]=args;
   if(action==='read'&&value===null)return read();
+  if(action==='installCatalog'&&value===null)return installCatalog(e);
+  if(action==='catalog'){
+   if(value===null)return globalCatalog.list('');
+   const keys=Object.keys(value).sort().join(),{id,enabled,scope,kind,name,content}=value;
+   if(keys==='enabled,id,scope'&&(scope===null||scope===''))globalCatalog.set(scope,id,enabled);
+   else if(keys==='content,kind,name')globalCatalog.install(kind,name,content);
+   else if(keys==='id')globalCatalog.remove(id);
+   else throw Error('Неверная операция каталога');
+   refresh();return;
+  }
   if(action==='theme')return appearance.setTheme(value);
   if(action==='start'&&starts.includes(value)){
    store.db.prepare("insert or replace into preferences values ('ui.start',?)").run(starts.indexOf(value));return start();

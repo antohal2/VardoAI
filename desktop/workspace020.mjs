@@ -57,6 +57,17 @@ function attachments(host,getKey,extra=[]){
  host.ondragover=e=>e.preventDefault();host.ondrop=e=>{e.preventDefault();ingest([...e.dataTransfer.files],getKey())};
  const plus=button('＋',()=>choice('Добавить файлы','До 4 текстовых файлов (TXT, MD, CSV, UTF-8). Передаётся только выбранный текст, не папка.',[['Выбрать файлы…',()=>{
   const key=getKey(),picker=el('input');picker.type='file';picker.multiple=true;picker.accept='.txt,.md,.csv';picker.onchange=()=>ingest([...picker.files],key);picker.click();
+  }],['Инструменты',async()=>{
+  const key=getKey(),scope=host===composer?'':state.folder,field=host===composer?input:$('prompt');
+  const list=(await api.catalog023({scope})).filter(x=>x.kind!=='model'&&x.enabled&&x.global);
+  if(key!==getKey())return;
+  choice('Инструменты',list.length?'Только текст поля ввода. Результат не отправляется автоматически.':'Включите инструменты в настройках.',list.map(item=>[item.name,async()=>{
+   if(key!==getKey())return;
+   try{
+    const result=await api.catalog023({scope,id:item.id,text:field.value});
+    if(key===getKey())choice('Результат',result,[['Добавить в черновик',()=>{if(key===getKey()){field.value+='\n'+result;field.dispatchEvent(new Event('input'))}}]]);
+   }catch(error){choice('Вызов не выполнен',error.message,[])}
+  }]));
  }],...extra]));plus.title='Добавить файлы';paint();return {plus,row,paint};
 }
 function projectChrome(){
@@ -75,7 +86,7 @@ function projectChrome(){
    await api.dialogCreate(folder);await settledDraw();
   }]])
  };
- head.id='project021';
+ head.id='project021';$('send').textContent='↑';$('send').setAttribute('aria-label','Отправить');$('send').title='Отправить';
  const toggle=button('•••',()=>{const open=main.classList.toggle('expanded021');toggle.setAttribute('aria-expanded',String(open))});
  toggle.setAttribute('aria-label','Параметры, история и Inspector');
  const add=button('＋',()=>{main.classList.add('expanded021');toggle.setAttribute('aria-expanded','true');$('file').focus()});
@@ -89,8 +100,8 @@ function projectChrome(){
   task.classList.toggle('duplicate021',!!run&&!task.dataset.checkpointId&&!state.queue?.jobs?.some(j=>j.id===run)&&
    state.dialogRuns?.some(r=>r.id===run&&!r.waitingApproval)&&[...$('runs').children].some(a=>!a.hidden&&a.dataset.runId===run));
   title.textContent=(data.projects.find(x=>x.folder===state.folder)?.meta?.name||state.folder?.split('/').pop()||'Проект')+'  /  '+($('dialogSelect').selectedOptions[0]?.textContent?.split(' · ')[0]||'Чат');
-  title.title=title.textContent;modelButton.replaceChildren(...(state.dialogState?.connections||[]).map(c=>new Option(c.model+' · '+c.origin,c.connectionId)),new Option('Подключить…',''));
-  modelButton.value=dialogRoute()?.connectionId||'';modelButton.title=dialogRoute()?.model||'Подключить модель';projectFiles.paint();
+  title.title=title.textContent;modelButton.replaceChildren(...(state.dialogState?.connections||[]).map(c=>Object.assign(new Option(c.model+' · '+(c.origin==='codex:subscription'?'Codex':'LM Studio'),c.connectionId),{title:c.origin})),new Option('Подключить…',''));
+  modelButton.value=dialogRoute()?.connectionId||'';modelButton.title=dialogRoute()?.origin||'Подключить модель';projectFiles.paint();
   source.textContent=$('file').value?'Источник: '+$('file').value:'';
   if(!back.hidden&&main.dataset.shellView==='chat'&&id&&root.dataset.projectDialog!==id){root.dataset.projectDialog=id;render()}
  };
