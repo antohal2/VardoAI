@@ -62,7 +62,7 @@ function connections(){
  stream.append(el('h1','Модели'),el('p','Личные подключения работают без проекта. У чата нет доступа к файлам, памяти и инструментам проекта.'));
  for(const provider of ['lm','codex']){
   const row=el('div',null,'line');row.append(el('strong',provider==='lm'?'LM Studio · 127.0.0.1:1234':'Codex · подписка'));
-  if(provider==='codex')row.append(button('Войти',async()=>{issue.textContent=await personal({action:'login'})}));
+  if(provider==='codex')row.append(button('Настройки → Модели',()=>api.open020()));
   row.append(button('Проверить',async()=>{
    const names=await personal({action:'models',provider});if(!names.length)throw Error('Нет доступных моделей');
    const choice=select('Модель '+provider,names.map(x=>[x,x]),names[0],()=>{});

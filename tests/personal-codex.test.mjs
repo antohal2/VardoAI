@@ -11,5 +11,5 @@ test('subscription projection admits exactly one virtual transcript, never a pro
 test('Codex verification refuses unauthenticated subscriptions without fallback',async()=>{
  let opened=false;
  const adapter=personalCodex(()=>({available:()=>true}),{authenticated:async()=>false,reveal:()=>{opened=true}});
- await assert.rejects(adapter.models(),/Войдите/);assert(!opened);await adapter.login();assert(opened);
+ await assert.rejects(adapter.models(),/Войдите/);assert(!opened);await assert.rejects(adapter.login(),/настройках/);assert(!opened);
 });

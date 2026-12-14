@@ -377,6 +377,28 @@ def auth_command(binary):
     return [str(binary), 'login']
 
 
+def browser(binary, cwd, env, cancelled):
+    # Only the pinned CLI handles the callback, browser URL and Keychain.
+    if cancelled():
+        return 3
+    child = subprocess.Popen(auth_command(binary), cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    deadline = time.monotonic() + 300
+    while child.poll() is None:
+        if cancelled() or time.monotonic() >= deadline:
+            child.terminate()
+            try:
+                child.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait()
+            return 3
+        time.sleep(0.15)
+    if child.poll() or cancelled() or os.path.lexists(Path(env['CODEX_HOME']) / 'auth.json'):
+        return 2
+    return 0 if auth_status(binary, cwd, env)['classification'] == 'CHATGPT_LOGGED_IN' else 2
+
+
 def main():
     global REAL_HOME, BASE
     if sys.argv[1:] == ['test-bootstrap']:
@@ -387,14 +409,16 @@ def main():
             BASE = Path(REAL_HOME) / 'Library/Application Support/VardoAI/CodexSubscription'
             sys.argv[1] = 'bootstrap'
             return main()
-    actions = ('bootstrap', 'prepare', 'check', 'status', 'login', 'prepare-skills', 'skills-check')
+    actions = ('browser-login', 'bootstrap', 'prepare', 'check', 'status', 'login', 'prepare-skills', 'skills-check')
     require(len(sys.argv) == 2 and sys.argv[1] in actions,
             'Usage: vardo-codex {bootstrap|prepare|check|status|login|prepare-skills|skills-check}; no extra flags')
     action = sys.argv[1]
     if action == 'login':
         require(sys.stdin.isatty() and sys.stdout.isatty() and sys.stderr.isatty(),
                 'Login must run directly in your unrecorded local terminal')
-    binary, cwd, env = setup(install=action in ('prepare', 'bootstrap'))
+    if action == 'browser-login':
+        require(sys.stdin.buffer.readline(40) == b'confirmed-chatgpt\n', 'Missing confirmation')
+    binary, cwd, env = setup(install=action in ('prepare', 'bootstrap', 'browser-login'))
     version = subprocess.run([str(binary), '--version'], env=env, cwd=cwd,
                              capture_output=True, text=True, check=True, timeout=10)
     require(version.stdout.strip() == 'codex-cli 0.173.0', 'Version mismatch')
@@ -421,6 +445,12 @@ def main():
     elif action == 'skills-check':
         report['skills'] = skills_check(binary, cwd, env)
     require(not os.path.lexists(Path(env['CODEX_HOME']) / 'auth.json'), 'File credentials appeared')
+    if action == 'browser-login':
+        require_login_gate(report)
+        if report['auth_only_gate'] == 'ALREADY_AUTHENTICATED':
+            return 0
+        import select
+        return browser(binary, cwd, env, lambda: bool(select.select([sys.stdin], [], [], 0)[0]))
     print(json.dumps(report), flush=True)
     if action == 'login':
         require_login_gate(report)

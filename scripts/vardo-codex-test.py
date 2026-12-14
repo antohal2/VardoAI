@@ -19,7 +19,7 @@ spec.loader.exec_module(launcher)
 
 class Boundaries(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix='vardo-login-test-', dir='/Users/apetrenko/.hermes/cache/scratch')
+        self.temp = tempfile.TemporaryDirectory(prefix='vardo-login-test-', dir=os.path.realpath(tempfile.gettempdir()))
         self.root = Path(self.temp.name)
         self.source = self.root / 'source'
         self.source.write_bytes(b'fixture only: never executed')
@@ -31,6 +31,23 @@ class Boundaries(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         for p in self.patches:
             self.addCleanup(p.stop)
+
+    def test_browser_is_private_and_requires_fresh_user_intent(self):
+        binary, cwd, env = launcher.setup(True)
+        with patch.object(launcher.subprocess, 'Popen') as spawn, patch.object(launcher, 'auth_status', return_value={'classification':'CHATGPT_LOGGED_IN'}):
+            child = spawn.return_value
+            child.poll.return_value = None
+            self.assertEqual(launcher.browser(binary, cwd, env, lambda: True), 3)
+            spawn.assert_not_called()
+            self.assertEqual(launcher.browser(binary, cwd, env, lambda: child.poll.call_count > 0), 3)
+            child.terminate.assert_called_once()
+            child.poll.return_value = 1
+            self.assertEqual(launcher.browser(binary, cwd, env, lambda: False), 2)
+            child.poll.return_value = 0
+            self.assertEqual(launcher.browser(binary, cwd, env, lambda: False), 0)
+            self.assertEqual(spawn.call_args.args[0], [str(binary), 'login'])
+            for k in ('stdin','stdout','stderr'):
+                self.assertEqual(spawn.call_args.kwargs[k], subprocess.DEVNULL)
 
     def test_environment_and_git_root(self):
         with patch.dict(os.environ, {'OPENAI_API_KEY': 'synthetic-only', 'CODEX_HOME': '/invalid', 'GIT_DIR': '/invalid'}):

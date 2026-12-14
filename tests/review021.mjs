@@ -67,6 +67,11 @@ try{
   }
  }
  await assert.rejects(settings.evaluate(()=>window.preferences.request('control',{token:'stale',key:'send',args:[{}]})),/INVALID_SETTINGS_REQUEST/);
+ await shot(settings,'B074');
+ await app.evaluate(()=>{global.qaConsent=false});
+ for(let retry=0;retry<2;retry++){
+  await settings.getByText('Войти через ChatGPT',{exact:true}).click();await settings.getByText('Вход отменён',{exact:true}).waitFor();
+ }
  await shot(settings,'B070');await check();await settings.close();assert.equal(await win.locator('#prompt').inputValue(),'Сохранить текст');
  const box=ui.locator('textarea'),choose=ui.locator('.bar select'),modal=ui.locator('dialog[open]');
  const openChat=()=>side.getByText('Что осталось до выпуска?',{exact:true}).click();

@@ -64,7 +64,15 @@ async function draw(tab){
   stream.append(el('p','Личные подключения доступны без проекта.'));
   for(const provider of ['lm','codex']){
    const row=el('div',null,'line');row.append(el('strong',provider==='lm'?'LM Studio':'Codex · подписка'));
-   if(provider==='codex')row.append(el('p','Откройте Codex-login.command вручную в Терминале без записи. Команда подготовит отдельный профиль и предложит вход через ChatGPT в браузере. Затем вернитесь и нажмите «Проверить». Не вставляйте код или токен в чат.'),button('Показать команду входа',async()=>{document.querySelector('.issue').textContent=await request('personal',{action:'login'})}));
+   if(provider==='codex'){
+    const note=el('p','Вход через ChatGPT в системном браузере. Пароли и коды в VardoAI не нужны.');note.role='status';
+    const cancel=button('Отменить',()=>request('cancelLogin'));cancel.hidden=true;
+    const start=button('Войти через ChatGPT',async()=>{
+     start.disabled=true;cancel.hidden=false;note.textContent='Подтвердите вход и завершите его в браузере…';
+     try{note.textContent=await request('signIn')}catch{note.textContent='Не удалось войти. Проверьте доступ к Связке ключей и повторите.'}
+     finally{start.disabled=false;cancel.hidden=true}
+    });row.append(note,start,cancel);
+   }
    row.append(button('Проверить',async()=>{
     const models=await request('personal',{action:'models',provider});if(!models.length)throw Error('Нет доступных моделей');
     const model=select('Модель '+provider,models.map(x=>[x,x]),models[0],()=>{});

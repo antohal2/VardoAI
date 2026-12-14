@@ -13,6 +13,6 @@ export async function stageLogin(dir){
  const work=await fs.mkdtemp(path.join((await import('node:os')).tmpdir(),'vardo-auth-'));
  try{
   execFileSync('uvx',['--python','3.12','--from','pyinstaller==6.16.0','pyinstaller','--onefile','--clean','--specpath',work,'--workpath',work,'--distpath',dir,'scripts/vardo-codex.py'],{stdio:'inherit'});
-  await fs.copyFile('scripts/Codex-login.command',path.join(dir,'Codex-login.command'));
+
  }finally{await fs.rm(work,{recursive:true,force:true})}
 }

@@ -43,7 +43,26 @@ const operations={
 };
 exports.managed=key=>Object.values(operations).some(group=>Object.hasOwn(group,key));
 exports.install=({store,main,panel,bind,stop,personal,handlers,generation,extra,quick,recoveryOptions,appearance,refresh,quitting})=>{
- let win,owner,session,recovery;
+ let win,owner,session,recovery,login;
+ async function signIn(e){
+  const gate=()=>{require('./stage4-admission.cjs').requireAdmission(store);if(personal.state().busy||!accepts(e))throw Error('Вход недоступен')};
+  gate();if(login)throw Error('Вход уже начат');
+  const attempt=login={};
+  try{
+   const {response}=await require('electron').dialog.showMessageBox(win,{message:'Войти через ChatGPT?',detail:'Codex проверит отдельный профиль и при необходимости откроет системный браузер. Учётные данные сохранит Codex в Связке ключей macOS.',buttons:['Отмена','Продолжить'],defaultId:0,cancelId:0});
+   if(response!==1||attempt.cancelled||!accepts(e))return 'Вход отменён';
+   gate();const cwd=path.join(process.resourcesPath,'vardo-codex');
+   const code=await new Promise(resolve=>{
+    const child=require('node:child_process').spawn(path.join(cwd,'vardo-codex'),['browser-login'],{cwd,env:{PATH:'/usr/bin:/bin'},stdio:['pipe','ignore','ignore']});
+    attempt.pipe=child.stdin;child.stdin.on('error',()=>{});child.once('error',()=>resolve(2));child.once('close',resolve);
+    child.stdin.write('confirmed-chatgpt\n');
+   });
+   if(code===3||attempt.cancelled)return 'Ожидание остановлено. Проверьте состояние подключения.';
+   if(code!==0)throw Error('Не удалось войти. Проверьте доступ к Связке ключей и повторите.');
+   return 'Вход подтверждён. Нажмите «Проверить» для выбора модели.';
+  }finally{login=null}
+ }
+ function cancelLogin(){if(login){login.cancelled=true;login.pipe?.end()}}
  const methods={settings:['quickAccessSet','quickAccessCancel','quickAccessConfirm'],resources:['queueLimit'],provider:['connectionsHub'],privacy:['privacy'],secrets:['secrets'],security:['securityPause'],memory:['memoryHub'],improve:['improve'],modules:['extensionsInspect'],skills:['extensionsInspect'],mcp:['extensionsInspect'],terminal:[],journal:[],recovery:['recovery','recoveryRoute']};
  const accepts=e=>!!win&&!quitting()&&e.sender===win.webContents&&e.senderFrame===e.sender.mainFrame&&e.senderFrame?.url===page;
  const invalidate=()=>{
@@ -73,7 +92,7 @@ exports.install=({store,main,panel,bind,stop,personal,handlers,generation,extra,
   owner=parent;
   win=new BrowserWindow({width:680,height:510,minWidth:490,minHeight:380,show:false,title:'Настройки',webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,preload:path.join(__dirname,'preferences-preload.cjs')}});
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());
-  win.once('ready-to-show',()=>win?.show());win.webContents.on('did-start-loading',invalidate);win.on('closed',()=>{invalidate();win=null;if(!quitting()&&!owner.isDestroyed()){owner.focus();owner.webContents.send('v:restore020')}});win.loadURL(page);
+  win.once('ready-to-show',()=>win?.show());win.webContents.on('did-start-loading',invalidate);win.on('closed',()=>{cancelLogin();invalidate();win=null;if(!quitting()&&!owner.isDestroyed()){owner.focus();owner.webContents.send('v:restore020')}});win.loadURL(page);
  }
  bind('open020',(e,...args)=>{if(args.length)throw Error('INVALID_INPUT');open(BrowserWindow.fromWebContents(e.sender))});
  bind('start020',(_, ...args)=>{if(args.length)throw Error('INVALID_INPUT');return start()});
@@ -87,14 +106,15 @@ exports.install=({store,main,panel,bind,stop,personal,handlers,generation,extra,
    store.db.prepare("insert or replace into preferences values ('ui.start',?)").run(starts.indexOf(value));return start();
   }
   if(action==='connections'&&value===null){const {connections,defaultId}=personal.state();return {connections,defaultId}}
-  if(action==='personal'&&['connect','default','login','models'].includes(value?.action)){
-   if(value.action==='login')require('./stage4-admission.cjs').requireAdmission(store);
+  if(action==='signIn'&&value===null)return signIn(e);
+  if(action==='cancelLogin'&&value===null)return cancelLogin();
+  if(action==='personal'&&['connect','default','models'].includes(value?.action)){
    const result=await personal.request(value);refresh();return result;
   }
   if(action==='route'&&['settings','provider','mcp','modules','skills','terminal','privacy','memory','security','secrets','journal','resources','improve','recovery'].includes(value)){
    return snapshot(e,value);
   }
-  if(action==='leave'&&value===null){invalidate();return}
+  if(action==='leave'&&value===null){cancelLogin();invalidate();return}
   if(action==='manage'&&session?.folder&&session.epoch===generation()&&value?.token===session.token&&Object.keys(value).sort().join()==='args,key,token'){
    const ticket=session,{key,args}=value,group=operations[ticket.id];
    if(typeof key!=='string'||!Array.isArray(args)||!group)throw Error('INVALID_CONTROL');

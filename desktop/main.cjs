@@ -61,7 +61,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   bind('stage3Theme',(_, ...args)=>appearanceHealth.setTheme(...args));
   bind('stage3Appearance',(_, ...args)=>{if(args.length)throw Error('INVALID_THEME');return appearanceHealth.appearance()});
   const {personalCodex,subscriptionLogin}=await import('./personal-codex.mjs');
-  const personal=(await import('./personal.mjs')).createPersonal({db:store.db,userData:app.getPath('userData')},{codex:personalCodex(()=>codexHost,subscriptionLogin(process.resourcesPath,require('electron').shell))});
+  const personal=(await import('./personal.mjs')).createPersonal({db:store.db,userData:app.getPath('userData')},{codex:personalCodex(()=>codexHost,subscriptionLogin(process.resourcesPath))});
   const {overview}=await import('./overview020.mjs');
   const sidebar=(await import('./sidebar020.mjs')).sidebar(store,personal);
   const {moveDialog}=await import('./move-dialog.mjs');
