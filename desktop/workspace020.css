@@ -31,7 +31,8 @@ body.modern020 > :not(#surface020){display:none!important}
 #surface020 .nested{padding-left:12px}
 #surface020 .command{font-weight:510}
 #surface020 svg{width:1.28rem;height:1.28rem;vertical-align:-.24rem;margin-right:.7rem;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
-#surface020 .avatar{background:var(--blue);color:white;padding:.45rem;border-radius:50%;font-weight:550;font-size:.88rem;margin-right:.65rem}
+#surface020 .avatar{background:var(--blue);color:white;inline-size:2rem;aspect-ratio:1;display:grid;place-items:center;flex:none;border-radius:50%}
+#surface020 .avatar svg{margin:0;width:74%;height:74%;fill:currentColor;stroke:none;transform:translateY(3%)}
 #surface020 aside .foot strong{flex:1}
 #surface020 aside .foot button:last-child{flex:0 0 2.5rem;padding:.2rem;font-size:1.55rem;text-align:center}
 #surface020 .bar strong{text-align:center;font-size:1.12rem}
@@ -77,7 +78,7 @@ body:has(#surface020[data-project-dialog]) #shellHeader .shell-header-center{fle
 body:has(#surface020[data-project-dialog]) #shellSearchButton{min-width:80px}
 #surface020 aside .foot button[aria-label]{min-width:2.4rem}
 #surface020 .stream .railRow button[aria-current]{background:var(--blue);color:white}
-@media(max-width:720px){#surface020 aside .foot{padding:.35rem 0}#surface020 .foot .avatar{display:none}#surface020 .command{padding-inline:.25rem;font-size:.88rem}#surface020 .command svg{margin-right:.4rem}}
+@media(max-width:720px){#surface020 aside .foot{padding:.35rem 0}#surface020 .foot .avatar{inline-size:1.75rem}#surface020 .command{padding-inline:.25rem;font-size:.88rem}#surface020 .command svg{margin-right:.4rem}}
 #surface020 .railRow button[aria-current=page]{background:var(--blue);color:white}
 
 #project021,#source021,#attachment021{display:none}

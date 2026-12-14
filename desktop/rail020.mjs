@@ -109,7 +109,9 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
  }));
  side.append(button('＋ Создать проект',()=>wizard(),'create'));
  group('Недавние',items.filter(x=>!x.folder&&!pinned(x)).map(row));
- const foot=el('div',null,'railRow foot');foot.append(el('span','V','avatar'),el('strong','Профиль'),button('⚙',settings));foot.lastChild.setAttribute('aria-label','Настройки');side.append(foot);
+ const foot=el('div',null,'railRow foot');const mark=el('span',null,'avatar');
+ mark.append(icon('M1 4H5.7L12 17L18.3 4H23L14 21H10Z M12 2L13 5L16 6L13 7L12 10L11 7L8 6L11 5Z'));
+ foot.append(mark,el('strong','Профиль'),button('⚙',settings));foot.lastChild.setAttribute('aria-label','Настройки');side.append(foot);
  const fold=button('',()=>root.classList.toggle('folded'));fold.append(icon('M3 4H21V20H3Z M9 4V20'));fold.setAttribute('aria-label','Боковая панель');bar.prepend(fold);
  if(screen==='search'){
   bar.append(button('К чату',resume));const q=el('input'),results=el('div');q.type='search';q.placeholder='Чаты, проекты, разделы';stream.append(q,results);
