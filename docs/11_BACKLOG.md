@@ -1,5 +1,10 @@
 # Backlog для Hermes
 
+## 0.2.6-dev.0 · feature/agent-026
+
+- [B100 PASS_LOCAL](reports/B100.md) — «Только план» в проектном чате и архитектура режимов.
+- [B101 PASS_LOCAL](reports/B101.md) — подпись DMG на тестовых ключах. В публичных сборках выключена.
+
 ## 0.2.5-rc.1
 
 - [B099 PASS_LOCAL](reports/B099.md) — Ветки от контрольной точки.

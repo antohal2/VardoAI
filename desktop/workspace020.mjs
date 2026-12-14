@@ -147,10 +147,21 @@ function projectChrome(){
  const add=button('＋',()=>{main.classList.add('expanded021');toggle.setAttribute('aria-expanded','true');$('file').focus()});
  $('setupNext').addEventListener('click',()=>{if($('setupNext').textContent==='Выбрать источник'){main.classList.add('expanded021');toggle.setAttribute('aria-expanded','true')}},true);
  projectFiles=attachments($('composer'),projectKey,[['Источник проекта',()=>add.click()]]);
- projectFiles.plus.id='source021';$('composer').prepend(projectFiles.row,projectFiles.plus,modelButton);
+ const plans=new Set();
+ const plan=button('Только план',()=>{
+  const key=projectKey();
+  if(plans.has(key))plans.delete(key);else plans.add(key);
+  paintPlan();
+ });
+ plan.id='plan026';plan.type='button';
+ plan.title='Попросить модель составить план без чтения файлов и выполнения действий';
+ const paintPlan=()=>plan.setAttribute('aria-pressed',String(plans.has(projectKey())));
+ window.projectPlan026=()=>plans.has(projectKey());
+ projectFiles.plus.id='source021';$('composer').prepend(projectFiles.row,projectFiles.plus,modelButton,plan);
  const source=el('small');source.id='attachment021';$('composer').append(source);
  const sync=()=>{
   const id=state.dialogState?.activeDialogId;
+  paintPlan();
   const task=$('activeTask'),run=task.dataset.runId;
   task.classList.toggle('duplicate021',!!run&&!task.dataset.checkpointId&&
    state.dialogRuns?.some(r=>r.id===run&&!r.waitingApproval)&&[...$('runs').children].some(a=>!a.hidden&&a.dataset.runId===run));

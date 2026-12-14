@@ -1,5 +1,10 @@
 # Hermes — начало разработки VardoAI
 
+## 0.2.6-dev.0 · feature/agent-026
+
+- [B100 PASS_LOCAL](docs/reports/B100.md) — «Только план» в проектном чате и архитектура режимов.
+- [B101 PASS_LOCAL](docs/reports/B101.md) — подпись DMG на тестовых ключах. В публичных сборках выключена.
+
 **0.2.5-rc.1 · [B099](docs/reports/B099.md)** · `npm start` → Ветки от контрольной точки.
 
 **0.2.5-dev.0 · [B098](docs/reports/B098.md)** · `npm start` → Проверка выжимки и явное применение.

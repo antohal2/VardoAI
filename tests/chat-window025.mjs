@@ -58,7 +58,7 @@ try{
  await app.evaluate(()=>{
   const send=global.fetch;
   global.fetch=async (url,options)=>{
-   if(options?.body)await new Promise(resolve=>{global.release025=resolve});
+   if(options?.body&&!global.release025)await new Promise(resolve=>{global.release025=resolve});
    return send(url,options);
   };
  });
@@ -81,5 +81,18 @@ try{
  await win.waitForFunction(()=>{const t=document.querySelector('#conversation');return t.scrollHeight-t.scrollTop-t.clientHeight<24});
  await shot(win,'formatted-project');
  assert.equal(await app.evaluate(()=>global.posts),4);
- console.log('PASS both chats, pair cap, isolation, oversized blocked, Markdown, retained scroll and jump; four explicit POSTs');
+ if(process.env.PLAN026){
+  const plan=win.locator('#plan026');
+  await plan.click();
+  assert.equal(await plan.getAttribute('aria-pressed'),'true');
+  await box.fill('Проект за три дня');await box.press('Enter');
+  await win.waitForFunction(()=>document.querySelector('#runs').textContent.includes('Составь только план'));
+  assert(await app.evaluate(()=>global.posts===5&&global.qaMessages.at(-1).content.endsWith('Проект за три дня')));
+  await shot(win,'planning');
+  await assert.rejects(win.evaluate(({folder,dialogId})=>window.vardo.send({folder,dialogId,model:'Qwen',file:'danger.txt',prompt:'test',profile026:'plan',modelFamily:'builtin',mode:'result'}),{folder:a,dialogId:id}),/планирования/);
+  assert.equal(await app.evaluate(()=>global.posts),5);
+  await plan.click();assert.equal(await plan.getAttribute('aria-pressed'),'false');
+  console.log('PASS project plan and rejected file');
+ }
+ else console.log('PASS both chats, pair cap, isolation, oversized blocked, Markdown, retained scroll and jump; four explicit POSTs');
 }finally{await app.close()}

@@ -1,3 +1,4 @@
+import {publisherKey,verifyPublisher} from './release-proof026.mjs';
 import {createHash} from 'node:crypto';
 import {createReadStream} from 'node:fs';
 import {link,open,mkdtemp,mkdir,rm,rmdir,statfs,realpath,stat} from 'node:fs/promises';
@@ -116,7 +117,7 @@ export async function stage(updater,zip,version){
   try{updater.setFeedURL({url:`http://127.0.0.1:${server.address().port}/feed`});updater.checkForUpdates()}catch(e){finish(e)}
  })}finally{server.close()}
 }
-export function updates({app,updater,db,idle,openExternal,reveal,transport=fetch,preflight=verifyApp,prepareAsset=prepare}){
+export function updates({app,updater,db,idle,openExternal,reveal,transport=fetch,preflight=verifyApp,prepareAsset=prepare,releaseKey=publisherKey}){
  const version=app.getVersion(),current=join(process.execPath,'../../..');
  const get=(k,d)=>db.prepare('SELECT value FROM preferences WHERE key=?').get('update.'+k)?.value??d;
  const put=(k,v)=>db.prepare('INSERT OR REPLACE INTO preferences VALUES(?,?)').run('update.'+k,v);
@@ -154,13 +155,19 @@ export function updates({app,updater,db,idle,openExternal,reveal,transport=fetch
     message='Проверяю…';asset=null;put('last',Date.now());
     const response=await anonymous(feed,AbortSignal.any([signal,AbortSignal.timeout(20000)]),transport);
     const rows=await response.json();signal.throwIfAborted();
-    asset=choose(rows,version,state().preview);message=asset?'Доступна новая версия':'Нет совместимых обновлений';
+    const candidate=choose(rows,version,state().preview);
+    if(candidate&&releaseKey!==null){
+     const deadline=AbortSignal.any([signal,AbortSignal.timeout(20000)]);
+     await verifyPublisher(candidate,releaseKey,async url=>(await anonymous(url,deadline,transport)).body);
+     deadline.throwIfAborted();
+    }
+    asset=candidate;message=asset?'Доступна новая версия':'Нет совместимых обновлений';
     if(asset&&state().download)action='fetch';
    }
    if(action==='manual'&&restriction&&asset&&manualId()===expectedId){
     message='Загрузка DMG и проверка SHA-256…';
     const saved=await saveManualImage(asset,app.getPath('downloads'),signal,transport);
-    message='DMG сохранён в Загрузках. SHA-256 совпадает с GitHub. Подпись издателя не подтверждена. Установка вручную.';
+    message=releaseKey!==null?'DMG сохранён в Загрузках. Подпись выпуска и SHA-256 проверены. Установка вручную.':'DMG сохранён в Загрузках. SHA-256 совпадает с GitHub. Подпись издателя не подтверждена. Установка вручную.';
     try{reveal(saved)}catch{message+=' Не удалось показать файл в Finder.'}
    }
    if(action==='fetch'&&asset&&!restriction){

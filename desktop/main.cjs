@@ -440,6 +440,9 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    const folder=scheduler.project();
    if(typeof req?.prompt==='string'&&req.prompt.length>16000)throw Error('Сократите запрос до 16 000 символов.');
    const refs=folder&&typeof req?.dialogId==='string'?hubs.knowledge.draft(folder,req.dialogId).attachments:[];
+   const {planning,planPrompt}=require('./plan026.cjs');
+   const planOnly=req&&planning(req,refs);
+   if(planOnly){const {profile026,...ordinary}=req;req=ordinary}
    if(!folder||!req||req.folder!==folder||Object.keys(req).some(k=>!['attachmentText','source','dialogId','file','folder','model','prompt','mode','destination','skillResource','memory','modelFamily','mcpSelection','skillSelection','moduleSelection'].includes(k))||(req.mode!==undefined&&!['result','proposal'].includes(req.mode))||(req.skillResource!==undefined&&req.mode==='proposal')||(req.destination!==undefined&&(typeof req.destination!=='string'||req.destination.length>240))||typeof req.prompt!=='string'||!req.prompt.trim()||typeof req.file!=='string'||req.file.length>1024)throw Error('Проверьте проект, файл и модель');
    require('./stage4-admission.cjs').requireAdmission(store);const project=selected(folder);
    if(refs.length&&(codexRoute.isCodex(store.dialogRoute(folder,req.dialogId))||req.mode==='proposal'||req.modelFamily&&req.modelFamily!=='builtin'||req.memory||req.skillResource||req.destination))throw Error('Знания: выберите локальный LM Studio и режим нового Markdown без дополнительных инструментов');
@@ -484,7 +487,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      fresh();
      const {summary,runs}=pointService.projectInput(folder,req.dialogId);
      const {messages,limited}=projectWindow({summary,provider:codex?'codex':'lm',model,system:projects023.metadata(folder)?.instructions,
-      text:prompt+(req.attachmentText||'')},runs);
+      text:planOnly?planPrompt(prompt):prompt+(req.attachmentText||'')},runs);
      if(limited)store.db.prepare('INSERT INTO project_limited025 VALUES(?)').run(id);
      const signal=ac.signal;
      const answer=codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal}):
