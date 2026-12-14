@@ -21,6 +21,10 @@ export function sidebar(store,personal,metadata=()=>null){
   const projects=db.prepare('SELECT folder, (SELECT dialog FROM dialog_selection WHERE project=projects.folder) AS activeDialogId FROM projects ORDER BY folder').all().map(({folder,activeDialogId})=>({folder,activeDialogId,meta:metadata(folder),dialogs:db.prepare(`SELECT d.id,d.legacy,d.created,c.model,
    (SELECT substr(r.prompt,1,80) FROM runs r JOIN run_dialog_bindings b ON b.run=r.id WHERE b.dialog=d.id AND r.folder=d.project ORDER BY r.created LIMIT 1) AS title
    FROM dialogs d LEFT JOIN local_connections c ON c.id=d.connection AND c.project=d.project WHERE d.project=? ORDER BY d.created DESC`).all(folder)}));
+  if(db.prepare("SELECT 1 FROM sqlite_schema WHERE name='branch_labels025'").get()){
+   const branches=new Map(db.prepare("SELECT b.dialog,l.title FROM branches025 b JOIN branch_labels025 l ON b.dialog=l.dialog WHERE b.project<>''").all().map(row=>[row.dialog,row.title]));
+   for(const project of projects)for(const d of project.dialogs)if(branches.has(d.id))d.title=branches.get(d.id);
+  }
   return {pins,projects,projectLabels:projectLabels(projects.map(({folder,meta})=>({folder,name:meta?.name})))};
  }
  return {pin,read,projectLabels};

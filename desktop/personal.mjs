@@ -47,7 +47,8 @@ export function createPersonal({db,userData},providers={}){
   const active=runtime.active;
   const dialogs=db.prepare('SELECT id,title,connection_id AS connectionId FROM personal_dialogs ORDER BY rowid').all().map(r=>{
    const attempt=lastAttempt(r.id),status=attempt?.status;
-   return {...r,...pointService.context('',r.id)?{compressed025:true}:{},messages:messages(r.id),...status&&status!=='completed'?{status}:{},
+   const origin025=pointService.origin('',r.id);
+   return {...r,...origin025?{origin025}:{},...pointService.context('',r.id)?{compressed025:true}:{},messages:messages(r.id),...status&&status!=='completed'?{status}:{},
     ...['failed','interrupted','cancelled'].includes(status)?{recovery:recovery(attempt.error_code),retryMode:attempt.mode}:{},
     ...attempt?.limited?{historyLimited:true}:{},...attempt?.error_code==='CHAT_INPUT_TOO_LARGE'?{inputTooLarge:true}:{}};
   });

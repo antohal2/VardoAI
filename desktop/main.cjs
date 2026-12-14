@@ -85,9 +85,12 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   }
   const globalCatalog=(await import('./catalog023.mjs')).catalog({store,personal,textModule,installer:moduleInstaller,transport:'electron',revoke});
   const pointService=(await import('./points025.mjs')).points(store);
-  contextLabel025=s=>s?.folder&&s.dialogState?.activeDialogId&&pointService.context(s.folder,s.dialogState.activeDialogId)?'Выжимка активна':null;
+  contextLabel025=s=>{
+   const id=s?.dialogState?.activeDialogId;if(!s?.folder||!id)return null;
+   return {active:!!pointService.context(s.folder,id),origin:pointService.origin(s.folder,id)};
+  };
   bind('point025',(_,...args)=>{
-   const q=args[0];if(![1,3].includes(args.length)||!q||Object.keys(q).sort().join()!=='answer,dialog,project'||typeof q.project!=='string')throw Error('INVALID_INPUT');
+   const q=args[0];if(![1,3].includes(args.length)&&!(args.length===4&&args[3]==='branch'&&q?.answer!=='active')||!q||Object.keys(q).sort().join()!=='answer,dialog,project'||typeof q.project!=='string')throw Error('INVALID_INPUT');
    if(q.project){selected(q.project);if(store.dialogState(q.project).activeDialogId!==q.dialog)throw Error('STALE_DIALOG')}
    if(q.answer==='active'){
     if(args.length===1)return pointService.info(q.project,q.dialog);
@@ -102,7 +105,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     if(personal.state().busy)throw Error('BUSY');
     globalCatalog.check('',personal.state().dialogs.find(d=>d.id===q.dialog)?.connectionId);
    }
-   const result=pointService.commit(q,args[1],args[2]);refresh();return result;
+   const result=pointService.commit(q,args[1],args[2],args[3]==='branch');refresh();return result;
   });
   if(globalCatalog.textAllowed(null))textModule.ready().then(refresh,error=>{console.error('Text module startup:',error.code??error.message);refresh()});
   bind('catalog023',async(e,...args)=>{

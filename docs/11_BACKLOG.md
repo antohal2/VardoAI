@@ -1,5 +1,9 @@
 # Backlog для Hermes
 
+## 0.2.5-rc.1
+
+- [B099 PASS_LOCAL](reports/B099.md) — Ветки от контрольной точки.
+
 ## 0.2.5-dev.0
 
 - [B098 PASS_LOCAL](reports/B098.md) — Проверка выжимки и явное применение.

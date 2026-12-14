@@ -105,6 +105,8 @@ export async function moveDialog({store,from,to,id,confirm}={}) {
   }
   for(const g of guards)store.db.exec(g.sql);
   if(one(store,"SELECT 1 FROM sqlite_schema WHERE name='context025'")){
+   if(one(store,"SELECT 1 FROM sqlite_schema WHERE name='branch_labels025'"))store.db.prepare('UPDATE branch_labels025 SET detached=1 WHERE source=?').run(id);
+   if(one(store,"SELECT 1 FROM sqlite_schema WHERE name='branches025'"))store.db.prepare('DELETE FROM branches025 WHERE project=? AND dialog=?').run(from,id);
    store.db.prepare('DELETE FROM context025 WHERE project=? AND dialog=?').run(from,id);
    store.db.prepare('DELETE FROM points025 WHERE project=? AND dialog=?').run(from,id);
   }

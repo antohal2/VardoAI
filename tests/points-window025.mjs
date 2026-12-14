@@ -1,6 +1,7 @@
 // Hidden source Electron, synthetic profile and closed fetch fixture only.
-import {Store} from '../desktop/store.cjs';
-import {createPersonal} from '../desktop/personal.mjs';
+const baseline=process.env.BASELINE||process.cwd();
+const {Store}=await import(path.join(baseline,'desktop/store.cjs'));
+const {createPersonal}=await import(path.join(baseline,'desktop/personal.mjs'));
 import {_electron} from 'playwright-core';import assert from 'node:assert/strict';
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
 const dir=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'workspace020-')));
@@ -22,7 +23,8 @@ store.close();
 const shot=async(p,name)=>{if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,name+'.png')})};
 const base=process.env.SHOTS,qa=base+'/Quiet.app/Contents';
 assert.equal((await import('node:child_process')).execFileSync('/usr/bin/plutil',['-extract','LSBackgroundOnly','raw',qa+'/Info.plist']).toString().trim(),'true');
-const app=await _electron.launch({executablePath:qa+'/MacOS/Electron',args:[path.resolve('tests/quiet021.cjs'),'--user-data-dir='+dir],env:{HOME:dir,PATH:'/usr/bin:/bin',TMPDIR:dir,QA_DIR:dir,QA_ROOT:process.env.ASAR||process.cwd()},timeout:12000});
+const launch=()=>_electron.launch({executablePath:qa+'/MacOS/Electron',args:[path.resolve('tests/quiet021.cjs'),'--user-data-dir='+dir],env:{HOME:dir,PATH:'/usr/bin:/bin',TMPDIR:dir,QA_DIR:dir,QA_ROOT:process.env.ASAR||process.cwd()},timeout:12000});
+let app=await launch();
 try{
  await app.firstWindow();await new Promise(r=>setTimeout(r,700));
  const win=app.windows().find(p=>p.url().endsWith('index.html'));
@@ -46,7 +48,35 @@ try{
  assert.deepEqual(await roles(),['user','assistant','user']);
  await win.locator('#project021').getByText('Выжимка',{exact:true}).click();await text.waitFor();assert.equal(await text.inputValue(),'APPROVED');await shot(win,'active');
  await dialog.getByText('Отключить выжимку').click();await dialog.waitFor({state:'hidden'});
+ await box.fill('KEEP');await win.locator('#runs .pointOpen025').first().click();await text.fill('BRANCH');
+ await dialog.getByText('Создать ветку').click();await dialog.waitFor({state:'hidden'});
+ const origin=win.locator('#project021 .origin025');await origin.waitFor();assert((await origin.getAttribute('title')).includes(id));assert.match(await win.locator('#project021').innerText(),/Ветка 1 · Решили/);
+ assert.equal(await box.inputValue(),'');assert.equal(await app.evaluate(()=>global.posts),4);
+ await send(box,'branch1');await win.locator('#runs .pointOpen025').first().waitFor();
+ const request=()=>app.evaluate(()=>JSON.stringify(global.qaMessages));assert.match(await request(),/BRANCH/);assert.doesNotMatch(await request(),/FUTURE|KEEP|APPROVED|foreign/);
+ await shot(win,'project-branch');await win.locator('#project021').getByText('Выжимка',{exact:true}).click();await dialog.getByText('Отключить выжимку').click();await dialog.waitFor({state:'hidden'});
+ await send(box,'branch2');await win.locator('#runs .pointOpen025').nth(1).waitFor();assert.doesNotMatch(await request(),/FUTURE|KEEP|foreign/);assert.deepEqual(await app.evaluate(()=>global.qaMessages.filter(m=>m.role==='user').map(m=>m.content)),['branch1','branch2']);assert.match(await request(),/branch1/);
+ await side.getByText(/^Q0/).first().click();await win.waitForFunction(()=>document.querySelector('#prompt').value==='KEEP',null,{timeout:4000});
  await win.locator('#project021 button').first().click();await side.getByText('Личный 025',{exact:true}).first().click();
- await win.locator('#surface020 .pointOpen025').first().click();await text.waitFor();assert.match(await text.inputValue(),/Личный 025/);assert.equal(await app.evaluate(()=>global.posts),4);
- await dialog.getByText('Закрыть').click();console.log('PASS checkpoint and local preview, draft and prefix, no extra posts');
+ await win.locator('#surface020 .pointOpen025').first().click();await text.waitFor();assert.match(await text.inputValue(),/Личный 025/);assert.equal(await app.evaluate(()=>global.posts),6);
+ await text.fill('PERSONAL');await dialog.getByText('Создать ветку').click();await dialog.waitFor({state:'hidden'});
+ await win.locator('#surface020 .origin025').first().waitFor();assert.equal(await app.evaluate(()=>global.posts),6);await shot(win,'personal-branch');
+ await app.close();
+ const {DatabaseSync}=await import('node:sqlite');const fixture=new DatabaseSync(file);
+ const count=()=>fixture.prepare('SELECT count(*) n FROM branches025').get().n;
+ const before=count();fixture.prepare('INSERT OR REPLACE INTO access023 VALUES(?,?,0)').run(a,connectionId);fixture.close();
+ app=await launch();await app.firstWindow();
+ const restarted=await app.waitForEvent('window',{predicate:p=>p.url().endsWith('index.html'),timeout:2000}).catch(()=>app.windows().find(p=>p.url().endsWith('index.html')));
+ restarted.setDefaultTimeout(6000);
+ const restored=restarted.locator('dialog.point025');await restarted.locator('#surface020 aside').getByText('Ветка 1 · Личный 025',{exact:true}).first().click();
+ await restarted.locator('#surface020 .bar').getByText('Выжимка',{exact:true}).click();await restored.locator('textarea').waitFor();assert.equal(await restored.locator('textarea').inputValue(),'PERSONAL');
+ await restored.getByText('Отключить выжимку').click();await restored.waitFor({state:'hidden'});
+ await send(restarted.getByLabel('Сообщение',{exact:true}),'independent');await restarted.locator('#surface020 .pointOpen025').first().waitFor();
+ assert.doesNotMatch(await request(),/PERSONAL|Личный 025/);assert.match(await request(),/independent/);
+ const rail=restarted.locator('#surface020 aside');if(!await rail.getByText(/^Q0/).first().isVisible())await rail.getByLabel('Чаты · Дизайн приложения').click();
+ await rail.getByText(/^Q0/).first().click();await restarted.locator('#runs .pointOpen025').first().click();await restored.locator('textarea').waitFor();
+ await restored.getByText('Создать ветку').click();await restored.getByText(/Не создано/).waitFor();
+ const verify=new DatabaseSync(file,{readOnly:true});assert.equal(verify.prepare('SELECT count(*) n FROM branches025').get().n,before);verify.close();
+ console.log('PASS restart and project model revocation: no additional branch');
+ console.log('PASS isolated branches, no automatic dispatch, original draft, disable and route',process.env.BASELINE?'baseline':'source');console.log('PASS checkpoint and local preview, draft and prefix, no extra posts');
 }finally{await app.close()}

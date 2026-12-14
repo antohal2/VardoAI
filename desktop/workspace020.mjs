@@ -15,6 +15,13 @@ function enter(screen,key=null){
  if(screen==='chat')localStorage.setItem('vardo.active020',key||'new');
  issue.textContent='';nav.open(screen,key);if(screen==='chat'&&key)localStorage.setItem('vardo.last020',JSON.stringify({id:key}));render();
 }
+function source025(origin){
+ const chip=button(origin.detached?'Источник перенесён':'Источник',()=>{
+  const modal=el('dialog',null,'point025');modal.append(el('h2','Источник ветки'),el('p',chip.title),button('Закрыть',()=>modal.close()));
+  root.append(modal);modal.onclose=()=>modal.remove();modal.showModal();
+ },'origin025');
+ chip.title=(origin.detached?'Исходный чат перенесён. Переход недоступен. ':'')+'Чат: '+origin.source+' · '+(/^\d+$/.test(origin.answer)?'Реплика №'+(Number(origin.answer)+1):'Ответ: '+origin.answer);return chip;
+}
 async function active025(project,dialog){
  const q={project,dialog,answer:'active'},info=await api.point025(q);if(!info)return;
  const modal=el('dialog',null,'point025'),text=el('textarea'),status=el('p','После отключения используется обычная история только этого чата.');
@@ -37,11 +44,22 @@ window.pointMenu025=(host,q)=>{
    status.textContent=`${point.model} · Пар: ${point.count} · до выбранного ответа включительно. До 100 пар, начало каждой реплики. Проверьте числа и формулировки. Ничего не отправлено.`;
    const text=el('textarea');text.setAttribute('aria-label','Выжимка');text.value=point.text;
    const apply=button('Применить в этом чате',async()=>{
-    apply.disabled=true;
+    fork.disabled=apply.disabled=true;
     try{await api.point025(q,point.id,text.value);modal.close()}
-    catch{status.textContent='Не применено. Проверьте подключение, состояние чата и размер выжимки (до 16 000 байт).';apply.disabled=false}
+    catch{status.textContent='Не применено. Проверьте подключение, состояние чата и размер выжимки (до 16 000 байт).';fork.disabled=apply.disabled=false}
    },'primary');
-   close.before(text,el('p','Выжимка заменит прежнюю переписку. Поздние реплики после точки сохранятся, но не войдут в контекст.'),apply);
+   const fork=button('Создать ветку',async()=>{
+    fork.disabled=apply.disabled=true;
+    let target;
+    try{
+     if(q.project)await flushDraft();
+     target=await api.point025(q,point.id,text.value,'branch');
+     if(q.project)await legacy('chat',{projectId:q.project,dialogId:target});
+     else{await update();enter('chat',target)}
+     modal.close();
+    }catch{status.textContent=target?'Ветка создана. Откройте её в истории.':'Не создано. Проверьте подключение, точку и размер выжимки.';fork.disabled=apply.disabled=!!target}
+   });
+   close.before(text,el('p','Выжимка заменит прежнюю переписку. Поздние реплики после точки сохранятся, но не войдут в контекст.'),apply,el('p','В отдельную ветку попадёт только эта выжимка. Подключение останется тем же. Ничего не отправится автоматически.'),fork);
   }catch{status.textContent='Точка недоступна или чат изменился. Откройте ответ заново.'}
  },'pointOpen025');open.setAttribute('aria-label','Контрольная точка');open.title='Контрольная точка';host.append(open);
 };
@@ -137,7 +155,9 @@ function projectChrome(){
   task.classList.toggle('duplicate021',!!run&&!task.dataset.checkpointId&&
    state.dialogRuns?.some(r=>r.id===run&&!r.waitingApproval)&&[...$('runs').children].some(a=>!a.hidden&&a.dataset.runId===run));
   title.textContent=(state.projectName||state.folder?.split('/').pop()||'Проект')+'  /  '+($('dialogSelect').selectedOptions[0]?.textContent?.split(' · ')[0]||'Чат');
-  active.hidden=!state.context025;
+  if(state.context025?.origin?.title)title.textContent=(state.projectName||'Проект')+' / '+state.context025.origin.title;
+  active.hidden=!state.context025?.active;
+  head.querySelector('.origin025')?.remove();if(state.context025?.origin)active.before(source025(state.context025.origin));
   title.title=title.textContent;modelButton.replaceChildren(...(state.dialogState?.connections||[]).map(c=>Object.assign(new Option((c.connectionId===dialogRoute()?.connectionId?shortModel(c.model):c.model)+' · '+(c.origin==='codex:subscription'?'Codex':'LM Studio'),c.connectionId),{title:c.model+' · '+c.origin})),new Option('Подключить…',''));
   modelButton.value=dialogRoute()?.connectionId||'';modelButton.title=modelButton.selectedOptions[0]?.title||'Подключить модель';projectFiles.paint();
   source.textContent=$('file').value?'Источник: '+$('file').value:'';
@@ -223,6 +243,7 @@ input.oninput=()=>{edits++;drafts.set(nav.current.key,input.value);if(!nav.curre
 input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();if(!data.busy)send().catch(failure)}};
 function chat(){
  const dialog=current();bar.append(el('strong','Личный чат · '+(dialog?.title||'Новый чат')));
+ if(!panel&&dialog?.origin025)bar.append(source025(dialog.origin025));
  if(!panel&&dialog?.compressed025)bar.append(button('Выжимка',()=>active025('',dialog.id)));
  if(data.connections.length){
   model=dialog?.connectionId??model??data.defaultId??data.connections[0].id;

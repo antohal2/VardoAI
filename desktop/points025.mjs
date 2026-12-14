@@ -26,6 +26,8 @@ export function points(store){
  db.exec(`CREATE TABLE IF NOT EXISTS plain025(run TEXT PRIMARY KEY REFERENCES runs(id));
  CREATE TABLE IF NOT EXISTS points025(id TEXT PRIMARY KEY,project TEXT NOT NULL,dialog TEXT NOT NULL,answer TEXT NOT NULL,
  route TEXT NOT NULL,digest TEXT NOT NULL,summary TEXT NOT NULL, UNIQUE(project,dialog,answer,digest));
+ CREATE TABLE IF NOT EXISTS branch_labels025(dialog TEXT PRIMARY KEY,source TEXT NOT NULL,ordinal INTEGER NOT NULL,title TEXT NOT NULL,detached INTEGER NOT NULL DEFAULT 0,UNIQUE(source,ordinal));
+ CREATE TABLE IF NOT EXISTS branches025(project TEXT NOT NULL,dialog TEXT NOT NULL,source TEXT NOT NULL,answer TEXT NOT NULL,PRIMARY KEY(project,dialog));
  CREATE TABLE IF NOT EXISTS context025(project TEXT NOT NULL,dialog TEXT NOT NULL,point TEXT NOT NULL,summary TEXT NOT NULL,
  after_row INTEGER NOT NULL,route TEXT NOT NULL,PRIMARY KEY(project,dialog));`);
  function route(project,dialog){
@@ -57,11 +59,24 @@ export function points(store){
   const point=db.prepare('SELECT id,summary FROM points025 WHERE project=? AND dialog=? AND answer=? AND digest=?').get(q.project,q.dialog,answer,digest);
   return {id:point.id,text:point.summary,count:rows.length,model:binding.model,cut};
  }
- function commit(q,id,text){
+ function commit(q,id,text,branch=false){
   if(typeof text!=='string'||!text.trim()||text.includes('\0')||Buffer.byteLength(text)>16000||Buffer.from(text).toString()!==text)throw Error('Проверьте выжимку: до 16 000 байт UTF-8.');
   return store.transaction(()=>{
-   const {binding,digest}=source(q);
+   const {binding,digest,rows}=source(q);
    if(typeof id!=='string'||!db.prepare('SELECT 1 FROM points025 WHERE id=? AND digest=?').get(id,digest))stale();
+   if(branch){
+    const target=randomUUID();
+    const {n}=db.prepare('SELECT coalesce(max(ordinal),0)+1 n FROM branch_labels025 WHERE source=?').get(q.dialog);
+    // Use only eligible pre-cut text, never folder names or a later title.
+    const name=rows[0].question.replace(/\S*[\\/]\S*|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/giu,' ').replace(/\s+/gu,' ').trim();
+    const title=`Ветка ${n} · ${Array.from(name).slice(0,36).join('')||(q.project?'Чат проекта':'Личный чат')}`;
+    db.prepare('INSERT INTO branch_labels025(dialog,source,ordinal,title) VALUES(?,?,?,?)').run(target,q.dialog,n,title);
+    if(q.project)db.prepare('INSERT INTO dialogs(id,project,connection,legacy,created) VALUES(?,?,?,0,?)').run(target,q.project,binding.connectionId,Date.now());
+    else db.prepare('INSERT INTO personal_dialogs VALUES(?,?,?)').run(target,title,binding.connectionId);
+    db.prepare('INSERT INTO branches025 VALUES(?,?,?,?)').run(q.project,target,q.dialog,String(q.answer));
+    db.prepare('INSERT INTO context025 VALUES(?,?,?,?,?,?)').run(q.project,target,id,text,0,JSON.stringify(binding));
+    return target;
+   }
    const after=q.project?db.prepare('SELECT max(r.rowid) n FROM runs r JOIN run_dialog_bindings b ON b.run=r.id WHERE b.dialog=? AND r.folder=?').get(q.dialog,q.project).n:
     db.prepare('SELECT max(seq) n FROM personal_messages WHERE dialog_id=?').get(q.dialog).n;
    db.prepare('UPDATE points025 SET summary=? WHERE id=?').run(text,id);
@@ -87,5 +102,6 @@ export function points(store){
    db.prepare('DELETE FROM context025 WHERE project=? AND dialog=?').run(project,dialog);
   });
  }
- return {preview,commit,context,info,disable,projectInput,mark:id=>db.prepare('INSERT INTO plain025 VALUES(?)').run(id)};
+ function origin(project,dialog){return db.prepare('SELECT b.source,b.answer,l.title,l.detached FROM branches025 b LEFT JOIN branch_labels025 l ON l.dialog=b.dialog WHERE b.project=? AND b.dialog=?').get(project,dialog)}
+ return {preview,commit,context,info,disable,origin,projectInput,mark:id=>db.prepare('INSERT INTO plain025 VALUES(?)').run(id)};
 }
