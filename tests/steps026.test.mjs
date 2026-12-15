@@ -191,6 +191,60 @@ test('auto does not repeat interrupted steps or cross a consent boundary',async 
  options.execute=async ticket=>{service.finish(ticket,false);return false};
  assert.equal((await advance(options)).state,'interrupted');
 });
+test('revocation after execution leaves the verified answer pending and blocks replay',async t=>{
+ const {options,calls,view}=autoFixture(t);
+ options.current=()=>{if(calls.length)throw Error('revoked')};
+ await assert.rejects(advance(options),/revoked/);
+ const p=view();
+ assert.equal(p.state,'review');assert.equal(p.pos,0);assert.equal(p.reviews[0].pass,true);
+ await assert.rejects(advance({...options,rev:p.rev,current(){}}),/утверждённый/);
+ assert.equal(calls.length,1);
+});
+test('auto stops before the first non-text step without starting an attempt',async t=>{
+ const {options,calls,store,id,view}=autoFixture(t);
+ const body=view().body;
+ for(const kind of ['tool','read','search','unknown',null]){
+  body.steps[0].kind=kind;
+  store.db.prepare('UPDATE plans026 SET body=? WHERE id=?').run(JSON.stringify(body),id);
+  assert.equal((await advance(options)).rev,options.rev);
+  assert.equal(calls.length,0);
+ }
+});
+test('legacy steps without kind run at most eight times even for an oversized stored plan',async t=>{
+ const {options,calls,store,id,view,cmd}=autoFixture(t);
+ const body=view().body;
+ body.steps=Array.from({length:9},(_,i)=>({id:String(i),action:'step '+i,expected:'ok'}));
+ assert.throws(()=>cmd('save',body),/1 до 8/);
+ store.db.prepare('UPDATE plans026 SET body=? WHERE id=?').run(JSON.stringify(body),id);
+ const p=await advance(options);
+ assert.equal(p.state,'ready');assert.equal(p.pos,8);assert.equal(calls.length,8);
+ assert.deepEqual(calls.map(x=>x.step),body.steps.slice(0,8).map(x=>x.id));
+});
+test('a replaced review cannot be accepted by an old auto launch or stale commands',async t=>{
+ const {options,cmd,view,calls}=autoFixture(t);
+ const execute=options.execute;
+ options.execute=async ticket=>{
+  await execute(ticket);
+  cmd('reject');
+  const replacement=cmd('start');replacement.verify=true;
+  await execute(replacement);
+  return true;
+ };
+ const p=await advance(options);
+ assert.equal(p.state,'review');assert.deepEqual(p.outputs,['result 2']);
+ assert.equal(p.reviews[0].pass,true);
+ for(const op of ['accept','reject','save','start'])assert.throws(()=>cmd(op,p.body,calls[0].rev+1),/изменился/);
+ assert.deepEqual(view(),p);
+});
+test('a failed plan update rolls back acceptance of the attempt',t=>{
+ const {ready,answer,cmd,store,view}=fixture(t);
+ ready();const {r}=answer('pending'),before=view();
+ store.db.exec(`CREATE TEMP TRIGGER fail_change BEFORE UPDATE ON plans026
+  BEGIN SELECT RAISE(ABORT,'write failed'); END;`);
+ assert.throws(()=>cmd('accept'),/write failed/);
+ assert.equal(store.db.prepare('SELECT accepted FROM attempts026 WHERE run=?').get(r).accepted,0);
+ assert.deepEqual(view(),before);
+});
 import review026 from '../desktop/review026.cjs';
 test('unverified answer stays in review, no next model action',async t=>{
  const {options,calls}=autoFixture(t);
