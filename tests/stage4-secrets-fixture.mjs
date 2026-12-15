@@ -1,3 +1,4 @@
+import {fixtureRoot} from './fixture-root.mjs';
 // Synthetic dependencies only; actual SecretService + MCPCredentials + importer.
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -10,7 +11,7 @@ export const config=()=>({transport:'http',url:'http://127.0.0.1:41234/mcp',prot
 export const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve}};
 export const tick=()=>new Promise(r=>setImmediate(r));
 export async function fixture(){
- const evidence='/Users/apetrenko/VardoAI-QA-evidence/ui09-stage4';await fs.mkdir(evidence,{recursive:true});
+ const evidence=fixtureRoot;await fs.mkdir(evidence,{recursive:true});
  const root=await fs.mkdtemp(path.join(evidence,'secrets-fixture-')),file=path.join(root,'private-bearer');
  const token=randomBytes(32).toString('base64url'),key=randomBytes(32);await fs.writeFile(file,token,{mode:0o600});
  const state={folder:'/synthetic/secrets-A',contextEpoch:1,capabilityEpoch:1,clock:100,available:true,encryptError:false,file,approvalHook:null,pickerHook:null,encryptHook:null,decryptHook:null};

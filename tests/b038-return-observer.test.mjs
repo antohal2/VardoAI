@@ -1,3 +1,4 @@
+import {fixtureRoot} from './fixture-root.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -7,7 +8,7 @@ import {EventEmitter} from 'node:events';
 import {installReturnObserver} from './b038-return-observer.mjs';
 
 function fixture(){
- const root=fs.mkdtempSync(path.join(process.env.TMPDIR||'/Users/apetrenko/.hermes/cache/scratch','return-unit-'));
+ const root=fs.mkdtempSync(path.join(fixtureRoot,'return-unit-'));
  const app=new EventEmitter();app.isHidden=()=>false;app.getName=()=> 'Synthetic';
  const win={id:7,isDestroyed:()=>false,isVisible:()=>true,isFocused:()=>true,isModal:()=>false,getTitle:()=> 'Synthetic',getBounds:()=>({x:0,y:0,width:1,height:1}),webContents:{id:8,getURL:()=> 'synthetic://main'}};
  let resolve,calls=0,nativeArgs;const dialog={showMessageBox(...args){calls++;nativeArgs=args;return new Promise(r=>resolve=r)}};

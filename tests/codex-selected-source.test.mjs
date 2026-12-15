@@ -1,3 +1,4 @@
+import {fixtureRoot} from './fixture-root.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,7 +10,7 @@ import {createToolBroker} from '../core/broker.mjs';
 import {selectedCodexSource} from '../core/codex-selected-source.mjs';
 const digest=x=>createHash('sha256').update(x).digest('hex');
 for(const mode of ['allow','deny','revoke','cancel','replace','late-reply'])test('selected Codex source: '+mode,async t=>{
- const folder=fs.mkdtempSync('/Users/apetrenko/.hermes/cache/scratch/vardo-selected-');t.after(()=>fs.rmSync(folder,{recursive:true}));
+ const folder=fs.mkdtempSync(path.join(fixtureRoot,'vardo-selected-'));t.after(()=>fs.rmSync(folder,{recursive:true}));
  const file='выбор.md',target=path.join(folder,file);fs.writeFileSync(target,'selected only');fs.writeFileSync(path.join(folder,'unselected.txt'),'unselected');
  const project={roots:[{folder,project:folder,enabled:1,...bindings.rootIdentity(folder)}],sources:[{id:randomUUID(),file,root:folder,project:folder,enabled:1}]};
  const snapshot=makeRun({projectId:folder,model:'fixture',connectionId:'files'}),ac=new AbortController(),events=[],sent=[];

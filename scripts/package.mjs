@@ -7,7 +7,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 const args=process.argv.slice(2);if(args.length&&!(args.length===2&&args[0]==='--out'&&path.isAbsolute(args[1])))throw Error('Usage: package.mjs [--out /absolute/private/output]');
 const output=args[1]??path.resolve('dist');
-const stage=await fs.mkdtemp(path.join(os.homedir(),'.hermes/cache/scratch','vardo-package-'));
+const stage=await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()),'vardo-package-'));
 try {
  const manifest=JSON.parse(await fs.readFile('package.json'));
  await stageMCPDependencies(process.cwd(),stage);
