@@ -18,13 +18,19 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
   let chosen=folder;const preview=()=>{target.textContent=chosen||base+'/'+title.value.trim().normalize('NFC')};title.oninput=preview;preview();box.append(target);
   if(!folder)box.append(button('Выбрать папку…',async()=>{chosen=await api.project023({action:'pick'})||chosen;preview()}),button('Стандартная папка',()=>{chosen='';preview()}));
   const model=field('Модель новых чатов','','select'),note=el('small'),add=el('details'),choices=el('div');
+  const budget=field('Лимит генерации LM Studio','','select');
+  box.append(el('small','На один ответ в чате проекта, в том числе при создании плана и выполнении текстового шага. Размер истории не меняется.'));
   const label=c=>(c.provider==='codex'||c.origin==='codex:subscription'?'Codex':'LM Studio')+' · '+c.model;
   let currentId='';
   const openChat=button('Новый чат с выбранной моделью',()=>submit(true));
   const syncOpen=()=>{openChat.disabled=!(model.value||currentId)||model.selectedOptions[0]?.disabled};
   model.onchange=syncOpen;
   async function populate(preferred){
-   const {connections,current,inherited,defaultId}=await api.project023({action:'options',folder});
+   const {connections,current,inherited,defaultId,limits,generationTokens}=await api.project023({action:'options',folder});
+   if(!budget.options.length){
+    for(const n of limits)budget.add(new Option(n+' токенов',String(n)));
+    budget.value=String(generationTokens);
+   }
    const common=connections.find(c=>c.id===defaultId);
    const actual=current&&connections.find(c=>c.model===current.model&&current.origin===(c.provider==='codex'?'codex:subscription':'http://127.0.0.1:1234'));
    model.replaceChildren();
@@ -62,7 +68,7 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
   const error=el('p');error.role='alert';async function submit(open){
    if(save.disabled)return;
    save.disabled=true;
-   try{await flushDraft();const id=await api.project023({action:open?'editOpen':folder?'edit':'create',name:title.value,description:description.value,instructions:instructions.value,folder:chosen,connection:open?model.value||currentId:model.value});
+   try{await flushDraft();const id=await api.project023({action:open?'editOpen':folder?'edit':'create',name:title.value,description:description.value,instructions:instructions.value,generationTokens:Number(budget.value),folder:chosen,connection:open?model.value||currentId:model.value});
     if(id){if(open)await legacy('chat',{projectId:id.folder,dialogId:id.dialogId});else enter('project',id);box.close()}
    }catch(e){error.textContent=e.message.split('Error: ').pop()}finally{save.disabled=false}
   }

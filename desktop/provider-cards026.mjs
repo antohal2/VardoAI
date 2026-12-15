@@ -9,31 +9,34 @@ function toggle(name,on,change,disabled=false){
 export function providerCards(stream,request){
  const root=el('div'),note=el('div'),cards=el('div');
  note.role='status';root.append(note,cards);stream.append(root);
- let disposed=false,pending,login=false,state;
+ let disposed=false,signingIn=false,state;
+ const operations=new Map();
  const call=q=>request('providers026',q);
  const expanded=new Set();
  async function run(q,quiet=false){
-  if(disposed||pending||login)return;
-  pending=q;note.textContent='';
+  if(disposed||operations.has(q.id)||q.id==='codex'&&signingIn)return;
+  operations.set(q.id,q);if(!quiet)note.textContent='';
   try{
    if(state&&!quiet)render();
    state=await call(q);
   }catch{note.textContent='Не удалось выполнить действие. Проверьте разрешения и повторите.'}
-  finally{pending=null;if(state&&!disposed)render()}
+  finally{operations.delete(q.id);if(state&&!disposed)render()}
  }
  async function signIn(){
-  if(login||pending)return;
-  login=true;render();note.textContent='Завершите вход в браузере.';
+  if(signingIn||operations.has('codex'))return;
+  signingIn=true;render();note.textContent='Завершите вход в браузере.';
   try{note.textContent=await request('signIn')}
   catch{note.textContent='Не удалось войти. Проверьте доступ к Связке ключей.'}
-  finally{login=false;if(!disposed)render()}
+  finally{signingIn=false;if(!disposed)await run({op:'state'},true)}
  }
  function render(){
+  for(const node of cards.children)node.querySelector('details').open?expanded.add(node.dataset.provider):expanded.delete(node.dataset.provider);
   const focus=[...cards.querySelectorAll('button,summary')].indexOf(document.activeElement);
   const fragment=document.createDocumentFragment();
   for(const p of state.providers){
    const {id,enabled,models}=p;
-   const phase=pending?.id===id&&['list','check','test'].includes(pending.op)?'checking':p.phase;
+   const pending=operations.get(id),login=signingIn&&id==='codex';
+   const phase=pending?.id===id&&['list','check','test','toggle'].includes(pending.op)?'checking':p.phase;
    const card=el('section',null,'provider026'),head=el('div'),actions=el('div'),details=el('details');
    card.dataset.provider=id;
    const status=el('span',phases[phase]);status.dataset.phase=phase;status.role='status';
@@ -72,7 +75,7 @@ export function providerCards(stream,request){
   if(focus>=0)cards.querySelectorAll('button,summary')[focus]?.focus({preventScroll:true});
  }
  const poll=()=>{if(!document.hidden&&state?.providers.some(p=>p.id==='lm'&&p.enabled))return run({op:'list',id:'lm'},true)};
- run({op:'state'}).then(poll);
+ run({op:'state'}).then(()=>{if(state?.providers.some(p=>p.id==='lm'&&p.enabled))return run({op:'list',id:'lm'})});
  const timer=setInterval(poll,20000);
- return ()=>{disposed=true;clearInterval(timer);if(login)request('cancelLogin').catch(()=>{})};
+ return ()=>{disposed=true;clearInterval(timer);if(signingIn)request('cancelLogin').catch(()=>{})};
 }

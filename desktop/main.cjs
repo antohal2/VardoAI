@@ -61,7 +61,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   bind('stage3Theme',(_, ...args)=>appearanceHealth.setTheme(...args));
   bind('stage3Appearance',(_, ...args)=>{if(args.length)throw Error('INVALID_THEME');return appearanceHealth.appearance()});
   const {personalCodex,subscriptionLogin}=await import('./personal-codex.mjs');
-  const {recovery,safeCode}=await import('./chat-recovery.mjs');
+  const {recovery,failureCodeFor}=await import('./chat-recovery.mjs');
   const {projectWindow}=await import('./chat-window.mjs');
   store.db.exec('CREATE TABLE IF NOT EXISTS project_limited025(run TEXT PRIMARY KEY REFERENCES runs(id))');
   store.db.exec('CREATE TABLE IF NOT EXISTS chat_failure025(run TEXT PRIMARY KEY REFERENCES runs(id),code TEXT NOT NULL)');
@@ -541,9 +541,9 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      const {messages,limited}=projectWindow({summary,provider:codex?'codex':'lm',model,system:projects023.metadata(folder)?.instructions,
       text:ticket?ticket.text+extra+(study?.suffix??''):planOnly?planPrompt(prompt):studying?researchPrompt(prompt,study?.suffix??req.attachmentText):prompt+(req.attachmentText||'')},runs);
      if(limited)store.db.prepare('INSERT INTO project_limited025 VALUES(?)').run(id);
-     const signal=ac.signal;
+     const signal=ac.signal,maxTokens=projects023.budget(folder);
      const complete=async messages=>codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal,fresh}):
-      (await localLM.complete(localLM.connection(model),messages,[],signal,undefined,{authorizeSend:send=>{fresh();return send()}})).content;
+      (await localLM.complete(localLM.connection(model),messages,[],signal,undefined,{maxTokens,authorizeSend:send=>{fresh();return send()}})).content;
      const answer=await complete(messages);
      fresh();if(typeof answer!=='string'||!answer.trim())throw Error('EMPTY_RESPONSE');
      if(ticket?.verify){
@@ -620,8 +620,8 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    }catch(err){
     if(chatResponse){
      const stopped=ac.signal.aborted||err?.code==='CANCELLED';
-     const info=recovery(stopped?'CANCELLED':err?.code);
-     store.db.prepare('INSERT INTO chat_failure025 VALUES(?,?)').run(id,stopped?'CANCELLED':safeCode(err?.code));
+     const code=stopped?'CANCELLED':failureCodeFor(err),info=recovery(code);
+     store.db.prepare('INSERT INTO chat_failure025 VALUES(?,?)').run(id,code);
      liveStatus.failed(Object.assign(Error(info.message),{code:stopped?'CANCELLED':'CHAT_FAILED'}));
      if(stopped)return {stopped:true};
      throw Error(info.message);

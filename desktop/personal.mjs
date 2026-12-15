@@ -1,5 +1,5 @@
 import {points} from './points025.mjs';
-import {safeCode,recovery} from './chat-recovery.mjs';
+import {failureCodeFor,recovery} from './chat-recovery.mjs';
 import {personalInstruction,personalWindow,sizeError} from './chat-window.mjs';
 import {randomUUID} from 'node:crypto';
 import path from 'node:path';
@@ -104,7 +104,7 @@ export function createPersonal({db,userData,guard=()=>{}},providers={}){
    transaction(()=>{check(ac.signal);db.prepare('INSERT INTO personal_messages(dialog_id,role,content) VALUES(?,?,?)').run(id,'assistant',answer);db.prepare("UPDATE personal_attempts SET status='completed' WHERE id=?").run(attempt)});
    return id;
   }catch(error){
-   const code=ac.signal.aborted?'CANCELLED':safeCode(error?.code);
+   const code=ac.signal.aborted?'CANCELLED':failureCodeFor(error);
    db.prepare('UPDATE personal_attempts SET status=?,error_code=? WHERE id=?').run(code==='CANCELLED'?'cancelled':'failed',code,attempt);throw code==='CHAT_INPUT_TOO_LARGE'?sizeError():fail(code);
   }finally{if(runtime.active?.ac===ac)runtime.active=null}
  }

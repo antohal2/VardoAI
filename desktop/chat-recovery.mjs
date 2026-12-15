@@ -39,7 +39,32 @@ const known=new Map([
  ['CANCELLED',['stopped','Запрос остановлен']]
 ]);
 export const safeCode=code=>known.has(code)?code:'PERSONAL_PROVIDER_ERROR';
+// Compact, bounded diagnostic stored in existing attempt and run code columns.
+const incomplete=/^STREAM_INCOMPLETE:(length|content_filter|cancelled|error|missing|unknown):([0-9]{1,4}):([0-9]{1,8}|-)$/;
+export function failureCodeFor(error){
+ const code=safeCode(error?.code);
+ if(code!=='STREAM_INCOMPLETE')return code;
+ const {finishReason,maxTokens,completionTokens}=error;
+ if(typeof finishReason!=='string'||!Number.isInteger(maxTokens)||maxTokens<1||maxTokens>8192)return code;
+ const value=[code,finishReason,maxTokens,Number.isSafeInteger(completionTokens)?completionTokens:'-'].join(':');
+ return incomplete.test(value)?value:code;
+}
 export function recovery(code){
+ const match=typeof code==='string'&&incomplete.exec(code);
+ if(match){
+  const [,reason,max,count]=match;
+  const message={
+   length:count!=='-'&&Number(count)>=Number(max)
+    ?'Достигнут лимит генерации LM Studio ('+max+' токенов). Попросите более короткий ответ.'
+    :'LM Studio остановил ответ по ограничению длины. Сократите запрос или историю.',
+   content_filter:'LM Studio остановил ответ из-за фильтра содержимого.',
+   cancelled:'LM Studio сообщил об отмене генерации.',
+   error:'LM Studio сообщил об ошибке генерации.',
+   missing:'LM Studio не указал причину завершения ответа.',
+   unknown:'LM Studio вернул неизвестную причину завершения ответа.'
+  }[reason];
+  return {category:'incomplete',message,action:'retry',finishReason:reason,maxTokens:Number(max),completionTokens:count==='-'?null:Number(count)};
+ }
  const [category,message,action='retry']=known.get(code)??['unknown','Ответ не получен. Причина неизвестна.'];
  return {category,message,action};
 }

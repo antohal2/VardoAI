@@ -172,11 +172,19 @@ function renderRun(r){
   const info=document.createElement('details'),label=document.createElement('summary');label.textContent='Почему нет точки?';info.append(label,'В ответах с вложениями и старых проектных ответах 0.2.4 без отметки об отсутствии вложений контрольная точка недоступна.');a.append(info);
  }
  if(r.recovery&&!compact&&r.id===state.dialogRuns?.[0]?.id&&$('dialogHistory').value==='dialog'){
+  if(r.recovery.finishReason==='length'){
+   const tip=document.createElement('small');
+   tip.textContent='Лимит можно изменить в настройках проекта. Повтор отправит тот же запрос выбранной модели с текущим лимитом.';
+   a.append(tip);
+  }
   if(r.recovery.action==='settings')a.append(action('Открыть настройки',()=>v.open020()));
-  else if(r.recovery.action==='retry'&&retryChat?.dialog===r.dialogId&&retryChat.text===r.prompt)a.append(action('Повторить',()=>{
-   if(!a.isConnected||!retryChat.matches())throw Error('Черновик или вложения изменились. Проверьте их перед отправкой.');
-   $('send').click();
-  }));
+  else if(r.recovery.action==='retry'&&retryChat?.dialog===r.dialogId&&retryChat.text===r.prompt){
+   const attempt=retryChat;
+   a.append(action('Повторить',async()=>{
+    if(!a.isConnected||state.dialogRuns?.[0]?.id!==r.id)throw Error('Откройте последнюю попытку.');
+    await sendProject(attempt);
+   },submitting||!!state.draft?.sending));
+  }
  }
  if(r.historyLimited){const hint=document.createElement('small');hint.className='history025';hint.textContent='Часть истории не вошла в запрос';a.append(hint)}
  if(r.validatedMCPResults?.length){const note=document.createElement('p');note.className='run-status';note.textContent='Данные инструмента · не проверены независимо';a.append(note)}
@@ -491,21 +499,29 @@ function renderWork026(runs){
  }));
  if(p.state==='running'&&run.id!==p.id)bar.append(action('Остановить шаг',()=>v.cancel(run.id)));
 }
-for(const [id,fn] of Object.entries({choose:()=>v.choose(),swap:async()=>{await flushDraft();return compact?v.main():v.panel()},cancel:()=>v.cancel(),reload:models,addRoot:()=>v.addRoot(state.folder),addSource:()=>v.addSource(state.folder,{root:$('sourceRoot').value,file:$('sourceFile').value}),setMode:()=>v.setMode(state.folder,$('autonomy').value),setPolicy:()=>{const scope=$('policyScope').value;return v.setPolicy(state.folder,{project:scope==='global'?null:state.folder,scope,resource:['root','resource'].includes(scope)?$('policyResource').value:'',tool:$('policyTool').value,decision:$('policyDecision').value})},send:async()=>{
+async function sendProject(retry){
+ const ensureRetry=()=>{
+  if(!retry)return;
+  if(submitting||state.draft?.sending)throw Error('Отправка уже выполняется.');
+  if(draftConflict||retry!==retryChat||!retry.matches())throw Error('Черновик, модель или вложения изменились. Проверьте их перед отправкой.');
+ };
+ ensureRetry();
  if(submitting||state.draft?.sending||draftConflict||!dialogRoute())return;
  const profile026=window.projectProfile026?.();
- const before=JSON.stringify(draftContext()),text=$('prompt').value;
+ const connection=dialogRoute().connectionId,before=JSON.stringify(draftContext()),text=$('prompt').value;
  await flushDraft();
+ ensureRetry();
  if(profile026!==window.projectProfile026?.()||before!==JSON.stringify(draftContext())||text!==$('prompt').value||submitting||state.draft?.sending||draftConflict||!dialogRoute())return;
  const focusTicket={context:JSON.stringify(draftContext()),intent:composerIntent};let completion;submitting=true;enable();try{const memory=$('memoryInclude').checked?{ids:[{id:memorySelected?.id,revision:memorySelected?.revision}],candidate:$('memoryGenerate').checked}:undefined;$('memoryInclude').checked=false;$('memoryGenerate').checked=false;const skillResource=$('skillsInclude').checked?{id:$('skillsChoice').value,path:$('skillsPath').value}:undefined;$('skillsInclude').checked=false;const modelFamily=$('modelFamily').value;const skillSelection=modelFamily==='skill'?{id:$('skillsChoice').value,path:$('skillsPath').value}:undefined;const mcpSelection=modelFamily==='mcp'?{connectionId:$('mcpConnection').value,tool:$('mcpModelTool').value,catalogueRevision:$('mcpModelTool').dataset.catalogueRevision}:undefined;const moduleSelection=modelFamily==='installed'?{id:$('moduleModelChoice').value}:undefined;$('modelFamily').value='builtin';
  const batch=window.projectAttachments023?.();
  retryChat=$('file').value?null:{dialog:state.dialogState.activeDialogId,text,matches:()=>
-  profile026===window.projectProfile026?.()&&before===JSON.stringify(draftContext())&&text===$('prompt').value&&batch?.suffix===window.projectAttachments023?.().suffix&&
+  connection===dialogRoute()?.connectionId&&profile026===window.projectProfile026?.()&&before===JSON.stringify(draftContext())&&text===$('prompt').value&&batch?.suffix===window.projectAttachments023?.().suffix&&
   !$('file').value&&$('runMode').value==='result'&&$('modelFamily').value==='builtin'&&!$('memoryInclude').checked&&!$('skillsInclude').checked};
  if(!compact&&$('dialogHistory').value==='dialog'&&!state.backgroundOpen)$('conversation').scrollTop=$('conversation').scrollHeight;
  completion=await v.send({...(profile026?{profile026}:{}),...selectedDraftSource(),...(batch?.suffix?{attachmentText:batch.suffix}:{}),modelFamily,...(moduleSelection?{moduleSelection}:{}),...(skillSelection?{skillSelection}:{}),...(mcpSelection?{mcpSelection}:{}),folder:state.folder,dialogId:state.dialogState.activeDialogId,prompt:$('prompt').value,file:$('file').value,model:dialogRoute().model,mode:$('runMode').value,...(memory?{memory}:{}),...(skillResource?{skillResource}:{}),...($('runMode').value==='proposal'&&$('proposalDestination').value?{destination:$('proposalDestination').value}:{})})
  if(!completion?.stopped)batch?.clear();
- }finally{submitting=false;await draw();await returnComposer(completion,focusTicket)}}}))$(id).onclick=guard(fn);
+ }finally{submitting=false;await draw();await returnComposer(completion,focusTicket)}}
+for(const [id,fn] of Object.entries({choose:()=>v.choose(),swap:async()=>{await flushDraft();return compact?v.main():v.panel()},cancel:()=>v.cancel(),reload:models,addRoot:()=>v.addRoot(state.folder),addSource:()=>v.addSource(state.folder,{root:$('sourceRoot').value,file:$('sourceFile').value}),setMode:()=>v.setMode(state.folder,$('autonomy').value),setPolicy:()=>{const scope=$('policyScope').value;return v.setPolicy(state.folder,{project:scope==='global'?null:state.folder,scope,resource:['root','resource'].includes(scope)?$('policyResource').value:'',tool:$('policyTool').value,decision:$('policyDecision').value})},send:()=>sendProject()}))$(id).onclick=guard(fn);
 $('installLocal').onclick=guard(async()=>{$('moduleInstallResult').textContent='Проверка staging…';const result=await v.installLocal();$('moduleInstallResult').textContent=JSON.stringify(result,null,2);await draw()});
 $('installGitHub').onclick=guard(async()=>{$('moduleInstallResult').textContent='Получение неизменяемой ревизии…';const result=await v.installGitHub({owner:$('moduleOwner').value,repo:$('moduleRepo').value,commit:$('moduleCommit').value});$('moduleInstallResult').textContent=JSON.stringify(result,null,2);await draw()});
 $('queueApply').onclick=guard(()=>v.queueLimit(Number($('queueLimit').value)));$('projects').onchange=guard(async()=>{const target=$('projects').value;if(target!==state.folder){dropResultReturn();clearArtifact();drawOtherTasks()}await flushDraft();await v.select(target);await draw()});$('model').onchange=guard(()=>v.connection(state.folder,$('model').value));

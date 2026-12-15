@@ -94,6 +94,15 @@ export async function complete(config,messages,tools,signal,onIncomplete,{maxTok
   if (route && data.model !== route.model) throw fail('LOCAL_LM_MODEL_MISMATCH','Completion model does not match the pinned local LM connection');
   if (!Array.isArray(data.choices) || data.choices.length !== 1 || data.choices[0].message?.role !== 'assistant') throw fail('PROTOCOL_ERROR','Expected exactly one assistant completion');
   const choice = data.choices[0];
-  if (!['stop','tool_calls'].includes(choice.finish_reason)) {if(typeof choice.message?.content==='string')onIncomplete?.(choice.message.content);throw fail('STREAM_INCOMPLETE',`Provider completion not finished (${choice.finish_reason})`);}
+  if (!['stop','tool_calls'].includes(choice.finish_reason)) {
+    if(typeof choice.message?.content==='string')onIncomplete?.(choice.message.content);
+    // The provider field is untrusted. Never interpolate arbitrary values in errors.
+    const reason=['length','content_filter','cancelled','error'].includes(choice.finish_reason)
+      ?choice.finish_reason:choice.finish_reason==null?'missing':'unknown';
+    const count=data.usage?.completion_tokens;
+    const tokens=Number.isSafeInteger(count)&&count>=0&&count<=10000000?count:null;
+    throw Object.assign(fail('STREAM_INCOMPLETE',`Provider completion not finished (${reason})`),
+      {finishReason:reason,completionTokens:tokens,maxTokens});
+  }
   return choice.message;
 }
