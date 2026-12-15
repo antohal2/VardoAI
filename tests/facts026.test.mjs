@@ -1,0 +1,38 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const window={};
+runInNewContext(readFileSync(new URL('../desktop/facts026.js',import.meta.url),'utf8'),{window});
+const {compare,append}=window.vardoFacts026;
+const run={id:'now',userPrompt026:true,created:7,file:'',status:'Завершено',dialogId:'d',folder:'a',historyLimited:true,prompt:'Напомни бриф',result:'Листок, **1 января 2024**, бюджет 12 300 ₽.'};
+const wrong={...run,id:'old',created:4,prompt:'Уточни дату',result:'1 января 2024'};
+const brief={...run,id:'first',created:2,prompt:'Бриф Листок. Начало 25 января. Бюджет 12300 рублей.'};
+test('old hallucination is not evidence, earlier user date and exact amount link to the brief',()=>{
+ const [date,sum]=compare(run,[run,wrong,brief]);
+ assert.equal(date.match,undefined);assert.equal(date.others[0].value,'25 января');
+ assert.equal(sum.match.id,'first');assert.match(sum.match.quote,/Бюджет 12300/);
+ assert.equal(compare(run,[run,wrong])[0].others.length,0);
+});
+test('ignore other scopes, later messages, generated step prompts, files and failures',()=>{
+ for(const patch of [{folder:'b'},{dialogId:'other'},{created:8},{userPrompt026:false},{file:'report'},{status:'Ошибка'},{plan026:{}}]){
+  const [date,sum]=compare(run,[run,{...brief,...patch}]);
+  assert.equal(sum.match,undefined);assert.equal(date.others.length,0);
+ }
+ assert.equal(compare({...run,historyLimited:false},[run]).length,0);
+});
+test('normalization preserves currency, year and decimals',()=>{
+ const current={...run,prompt:'25.01.2026 и 12 300,50 руб.',result:'2026-01-25, 25 января, 12300.50 ₽, 12300 ₽, 12300.50 EUR'};
+ const facts=compare(current,[current]);
+ assert.equal(JSON.stringify(facts.map(f=>!!f.match)),'[true,false,true,false,false]');
+});
+test('visible warning and jump point to a text-only quote, without injecting markup',()=>{
+ const doc={createElement(tag){return {tag,ownerDocument:doc,children:[],append(...items){this.children.push(...items)}}}};
+ const root=doc.createElement('article');let jumped=false;
+ root.parentElement={children:[{dataset:{runId:'first'},querySelector:()=>({focus(){},scrollIntoView(){jumped=true}})}]};
+ assert(append(root,run,[run,wrong,{...brief,prompt:'<img> '+brief.prompt}]));
+ const [label,quote,button]=root.children[0].children;
+ assert.match(label.textContent,/1 января 2024 — не подтверждено.*25 января/);
+ assert.match(quote.textContent,/<img>/);assert.equal(quote.children.length,0);
+ button.onclick();assert(jumped);
+});

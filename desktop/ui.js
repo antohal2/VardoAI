@@ -186,8 +186,10 @@ function renderRun(r){
    },submitting||!!state.draft?.sending));
   }
  }
+ const facts=!compact&&$('dialogHistory').value==='dialog'&&r.dialogId===state.dialogState?.activeDialogId
+  &&window.vardoFacts026?.append(a,r,state.dialogRuns);
  if(r.historyLimited){const hint=document.createElement('small');hint.className='history025';hint.textContent='Часть истории не вошла в запрос. ';
-  if(r.status==='Завершено'&&/\d/.test(r.result))hint.textContent+='Даты и суммы не проверены по первоисточнику. ';
+  if(!facts&&r.status==='Завершено'&&/\d/.test(r.result))hint.textContent+='Даты и суммы не проверены по первоисточнику. ';
   hint.textContent+='Чтобы уточнить ответ, повторите важные детали или приложите исходный файл.';a.append(hint)}
  if(r.validatedMCPResults?.length){const note=document.createElement('p');note.className='run-status';note.textContent='Данные инструмента · не проверены независимо';a.append(note)}
  const reason=waitingReason(r);if(reason){const pending=document.createElement('p');pending.className='pending-reason';pending.textContent=reason;a.append(pending)}

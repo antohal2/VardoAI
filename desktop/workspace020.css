@@ -271,3 +271,7 @@ body.stage3-shell #project021 button:last-child{min-width:3rem}
 .model026{border-top:1px solid var(--line);padding:9px 0 3px}
 .model026>div:first-child{flex:1 1 190px;min-width:0}
 .model026>div:last-child{margin-left:auto}
+#runs details.history025{font-size:.92em;overflow-wrap:anywhere}
+#runs details.history025 summary{cursor:pointer;color:var(--text,inherit);padding-block:.25rem}
+#runs details.history025[open]{border-inline-start:2px solid var(--line);padding-inline-start:.85rem}
+#runs details.history025 button{display:block;margin-block:.4rem}
