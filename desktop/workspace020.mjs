@@ -110,8 +110,17 @@ function attachments(host,getKey,extra=[]){
  }
  host.ondragover=e=>e.preventDefault();host.ondrop=e=>{e.preventDefault();ingest([...e.dataTransfer.files],getKey())};
  const plus=button('＋',()=>{
+  const pack=state?.components026,key026=getKey();
+  const templates=host!==composer&&pack?.templates?.length?[['Шаблоны',()=>{
+   choice('Шаблоны',pack.guide,pack.templates.map(t=>[t.title,()=>choice(t.title,t.text,[['Добавить в черновик',()=>{
+    const field=$('prompt');
+    if(key026!==getKey()||field.disabled||field.readOnly||pack!==state.components026&&JSON.stringify(pack)!==JSON.stringify(state.components026))return;
+    field.value+=(field.value?'\n':'')+t.text;
+    field.dispatchEvent(new Event('input',{bubbles:true}));field.focus();
+   }]])]));
+  }]]:[];
   if(host!==composer&&window.projectProfile026?.()==='plan'){
-   return choice('Файл для шага плана','Выберите файл и нажмите «В чат». Затем откройте план и укажите, на каком шаге читать файл.',[['Из файлов проекта…',()=>legacy('docs',{projectId:state.folder})]]);
+   return choice('Файл для шага плана','Выберите файл и нажмите «В чат». Затем откройте план и укажите, на каком шаге читать файл.',[...templates,['Из файлов проекта…',()=>legacy('docs',{projectId:state.folder})]]);
   }
   const research=host!==composer&&window.projectProfile026?.()==='research';
   const options=research?[['Из файлов проекта…',()=>legacy('docs',{projectId:state.folder})]]:extra;
@@ -129,7 +138,7 @@ function attachments(host,getKey,extra=[]){
     if(key===getKey())choice('Результат',result,[['Добавить в черновик',()=>{if(key===getKey()){field.value+='\n'+result;field.dispatchEvent(new Event('input'))}}]]);
    }catch(error){choice('Вызов не выполнен',error.message,[])}
   }]));
- }]]),...options]);});plus.title='Добавить файлы';paint();return {plus,row,paint};
+ }]]),...options,...templates]);});plus.title='Добавить файлы';paint();return {plus,row,paint};
 }
 function projectChrome(){
  const main=$('mainCard');if(!main||!$('shellConversation'))return;
@@ -161,7 +170,7 @@ function projectChrome(){
   plan.value=window.projectProfile026();
   plan.dataset.active=String(!!plan.value);
   const help=plan.value==='research'?'LM Studio · TXT, MD, CSV через «+» или «Файлы» → «В чат». Без записи файла.':
-   plan.value==='plan'?'Сначала только план. Выберите шаги и утвердите их перед запуском.':'';
+   plan.value==='plan'?(state.components026?.planHint||'Сначала только план. Выберите шаги и утвердите их перед запуском.') :'';
   if(hint.textContent!==help)hint.textContent=help;
   hint.hidden=!help;
  };

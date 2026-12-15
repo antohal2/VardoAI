@@ -1,3 +1,4 @@
+import {components} from './components026.mjs';
 import {publisherKey,verifyPublisher} from './release-proof026.mjs';
 import {createHash} from 'node:crypto';
 import {createReadStream} from 'node:fs';
@@ -52,7 +53,7 @@ export async function download(asset,dir,signal,request){
   if(bytes!==asset.size||'sha256:'+hash.digest('hex')!==asset.digest)throw Error('Файл повреждён');return path;
  }catch(e){await rm(path,{force:true});throw e}
 }
-// Download only on explicit request. Keep the image quarantined, never mount it.
+// Download on explicit request or opt-in signed prefetch. Keep the image quarantined, never mount it.
 async function saveManualImage(asset,downloads,signal,request){
  const root=await realpath(downloads);
  const dir=await mkdtemp(join(root,'.vardo-download-'));
@@ -117,13 +118,14 @@ export async function stage(updater,zip,version){
   try{updater.setFeedURL({url:`http://127.0.0.1:${server.address().port}/feed`});updater.checkForUpdates()}catch(e){finish(e)}
  })}finally{server.close()}
 }
-export function updates({app,updater,db,idle,openExternal,reveal,transport=fetch,preflight=verifyApp,prepareAsset=prepare,releaseKey=publisherKey}){
+export function updates({app,updater,db,idle,openExternal,reveal,transport=fetch,preflight=verifyApp,prepareAsset=prepare,changed,releaseKey=publisherKey}){
  const version=app.getVersion(),current=join(process.execPath,'../../..');
+ const packs=components({db,key:releaseKey,version,changed});
  const get=(k,d)=>db.prepare('SELECT value FROM preferences WHERE key=?').get('update.'+k)?.value??d;
  const put=(k,v)=>db.prepare('INSERT OR REPLACE INTO preferences VALUES(?,?)').run('update.'+k,v);
  let asset,ready=false,busy=false,message='',controller,dir,zip,restriction='',probe;
  const manualId=()=>asset&&[asset.version,asset.size,asset.digest].join(':');
- const state=()=>({version,manualId:manualId(),restriction,last:get('last',0),auto:!!get('auto',1),download:!restriction&&!!get('download',0),preview:!!get('preview',0),available:asset?.version,notes:asset?.notes,ready,busy,message});
+ const state=()=>({version,components:packs.snapshot(),signed:!!releaseKey,imageAuto:!!releaseKey&&!!get("imageAuto",0),manualId:manualId(),restriction,last:get('last',0),auto:!!get('auto',1),download:!restriction&&!!get('download',0),preview:!!get('preview',0),available:asset?.version,notes:asset?.notes,ready,busy,message});
  async function discard(){
   ready=false;zip=null;if(!dir)return;
   // Never recurse into a mount point, including when detach failed.
@@ -151,10 +153,18 @@ export function updates({app,updater,db,idle,openExternal,reveal,transport=fetch
    if(action==='auto'||action==='preview'||action==='download'&&!restriction)put(action,+!state()[action]);
    if(action==='preview'){asset=null;message='Канал изменён. Проверьте обновления.'}
    if(action==='later')message='Установка отложена';
-   if(action==='check'){
-    message='Проверяю…';asset=null;put('last',Date.now());
+   if(action==='imageAuto'&&restriction&&releaseKey)put('imageAuto',+!state().imageAuto);
+   if(['componentAuto','componentClear','componentRollback'].includes(action))packs.manage(action,expectedId);
+   if(action==='check'||action==='componentCheck'){
+    const only=action==='componentCheck';
+    if(!only){message='Проверяю…';asset=null;put('last',Date.now())}
     const response=await anonymous(feed,AbortSignal.any([signal,AbortSignal.timeout(20000)]),transport);
     const rows=await response.json();signal.throwIfAborted();
+    if(!Array.isArray(rows))throw Error('Некорректная версия');
+    const deadlineComponents=AbortSignal.any([signal,AbortSignal.timeout(20000)]);
+    await packs.check(rows,url=>anonymous(url,deadlineComponents,transport),signal,only);
+    signal.throwIfAborted();
+    if(only)return {...state(),busy:false};
     const candidate=choose(rows,version,state().preview);
     if(candidate&&releaseKey!==null){
      const deadline=AbortSignal.any([signal,AbortSignal.timeout(20000)]);
@@ -163,6 +173,11 @@ export function updates({app,updater,db,idle,openExternal,reveal,transport=fetch
     }
     asset=candidate;message=asset?'Доступна новая версия':'Нет совместимых обновлений';
     if(asset&&state().download)action='fetch';
+    if(asset&&restriction&&state().imageAuto&&get('lastImage','')!==manualId()){
+     await saveManualImage(asset,app.getPath('downloads'),signal,transport);
+     put('lastImage',manualId());
+     message='Подписанный образ сохранён в Загрузках. Установка вручную.';
+    }
    }
    if(action==='manual'&&restriction&&asset&&manualId()===expectedId){
     message='Загрузка DMG и проверка SHA-256…';
@@ -188,5 +203,5 @@ export function updates({app,updater,db,idle,openExternal,reveal,transport=fetch
  }
  const tick=()=>{if(state().auto&&Date.now()-state().last>=86400000&&!busy&&!ready)void request('check')};
  if(app.isPackaged){setTimeout(tick,12000).unref();setInterval(tick,3600000).unref()}
- return {request};
+ return {request,content:packs.content};
 }

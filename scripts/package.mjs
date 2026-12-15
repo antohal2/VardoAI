@@ -13,6 +13,10 @@ try {
  await stageMCPDependencies(process.cwd(),stage);
  await fs.writeFile(path.join(stage,'package.json'),JSON.stringify({name:manifest.name,version:manifest.version,main:manifest.main,productName:manifest.productName}));
  await fs.cp('desktop',path.join(stage,'desktop'),{recursive:true,filter:file=>!file.endsWith('.md')});
+ if(process.env.VARDO_PUBLISHER_PUBLIC_KEY){
+  const {pinPublisher}=await import('./pin-publisher026.mjs');
+  await pinPublisher(stage,process.env.VARDO_PUBLISHER_PUBLIC_KEY);
+ }
  await fs.mkdir(path.join(stage,'sdk'));await fs.mkdir(path.join(stage,'modules/text'),{recursive:true});await fs.mkdir(path.join(stage,'modules/terminal'),{recursive:true});
  // Build-owned runtime allowlist, not a local/external module discovery mechanism.
  for(const name of ['install.mjs','settings.mjs','ui.mjs','protocol.mjs','host.mjs','bootstrap.mjs','broker.mjs','electron-transport.mjs'])await fs.copyFile(path.join('sdk',name),path.join(stage,'sdk',name));

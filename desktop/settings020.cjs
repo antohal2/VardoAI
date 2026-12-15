@@ -106,12 +106,22 @@ exports.install=({store,globalCatalog,updates,installCatalog,main,panel,bind,sto
    if(!s.restriction||!s.available||s.busy)return s;
    const answer=await require('electron').dialog.showMessageBox(win,{
     message:'Скачать VardoAI '+s.available+' в «Загрузки»?',
-    detail:'После проверки SHA-256 файл появится в Finder. Подпись издателя не подтверждена. Автоматическая установка отключена.',
+    detail:s.signed?'Подпись выпуска проверена. После проверки SHA-256 откроется Finder. Установка вручную.':'После проверки SHA-256 файл появится в Finder. Подпись издателя не подтверждена. Автоматическая установка отключена.',
     buttons:['Отмена','Скачать DMG'],defaultId:0,cancelId:0});
    if(answer.response!==1||!accepts(e))return updates.request('state');
    return updates.request('manual',s.manualId);
   }
-  if(action==='updates'&&['releases','state','check','fetch','install','cancel','later','auto','preview','download'].includes(value)){
+  if(action==='updates'&&['componentRollback','componentClear','imageAuto'].includes(value)){
+   const s=await updates.request('state');
+   if(s.busy||!s.signed)return s;
+   if(value==='imageAuto'&&s.imageAuto)return updates.request(value);
+   if(value!=='imageAuto'&&s.components.previous===null)return s;
+   const message={componentRollback:'Восстановить компоненты и приостановить их автообновление?',componentClear:'Удалить резервную копию компонентов?',imageAuto:'Автоматически сохранять проверенные DMG в «Загрузки»? Установка останется ручной.'}[value];
+   const answer=await require('electron').dialog.showMessageBox(win,{message,buttons:['Отмена','Продолжить'],defaultId:0,cancelId:0});
+   if(answer.response!==1||!accepts(e))return updates.request('state');
+   return updates.request(value,s.components.current);
+  }
+  if(action==='updates'&&['componentAuto','componentCheck','releases','state','check','fetch','install','cancel','later','auto','preview','download'].includes(value)){
    if(value==='install'){
     const answer=await require('electron').dialog.showMessageBox(win,{message:'Установить обновление и перезапустить VardoAI?',buttons:['Отмена','Установить'],defaultId:0,cancelId:0});
     if(answer.response!==1||!accepts(e))return updates.request('state');

@@ -2,6 +2,7 @@ const el=require('electron'), Module=require('node:module'),path=require('node:p
 const dir=process.env.QA_DIR,root=process.env.QA_ROOT;
 if(!dir||dir!==process.env.HOME||!dir.includes('/workspace020-')||!process.execPath.includes('/Quiet.app/'))throw Error('test profile required');
 el.app.setActivationPolicy('prohibited');el.app.focus=()=>{};el.app.setPath('userData',dir);el.app.setAppPath(root);if(require('node:fs').existsSync(path.join(dir,'Documents')))el.app.setPath('documents',path.join(dir,'Documents'));
+if(process.env.QA_COMPONENTS==='1')el.app.getVersion=()=>require(path.join(root,'package.json')).version;
 if(root.endsWith('.asar')){Object.defineProperty(process,'resourcesPath',{value:path.dirname(root)});Object.defineProperty(el.app,'isPackaged',{value:true})}
 class Hidden extends el.BrowserWindow {
  constructor(o){super({...o,show:false,focusable:false,alwaysOnTop:false,webPreferences:{...o.webPreferences,backgroundThrottling:false}})}
@@ -12,6 +13,7 @@ const facade=new Proxy(el,{get:(t,k)=>overrides[k]??t[k]}),load=Module._load;
 Module._load=function(id,...args){return id==='electron'?facade:load.call(this,id,...args)};
 // Closed synthetic LM transport. Never fall through to a local service.
 global.fetch=async(url,{body,signal,credentials})=>{
+ if(global.qaComponents)return global.qaComponents(url,{body,signal,credentials});
  if(global.qaManual&&credentials==='omit'){
   const name='VardoAI-99.0.0-arm64.dmg';
   if(url==='https://api.github.com/repos/antohal2/VardoAI/releases?per_page=100')return Response.json([{tag_name:'v99.0.0',draft:false,prerelease:false,assets:[{name,size:3,digest:'sha256:'+require('node:crypto').createHash('sha256').update('abc').digest('hex')}]}]);
