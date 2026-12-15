@@ -1,0 +1,77 @@
+const {createHash}=require('node:crypto');
+const path=require('node:path');
+const {effectivePermission}=require('../core/policy.cjs');
+
+function filename(value){
+ if(typeof value!=='string'||value!==value.trim()||!value.endsWith('.md')||
+   !value.slice(0,-3).trim()||value.startsWith('.')||Buffer.byteLength(value)>220||
+   /[\/\\:\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/u.test(value)||!value.isWellFormed()){
+  throw Error('Введите имя с расширением .md без пути и служебных символов.');
+ }
+ return value;
+}
+function report(p){
+ if(p.state!=='done'||!p.version||p.pos!==p.body.steps.length||p.outputs.length!==p.pos||!p.pos)
+  throw Error('Сначала примите результаты всех шагов.');
+ const heading=value=>value.replace(/\s+/gu,' ').trim();
+ const text=['# '+heading(p.body.goal),'Версия плана · '+p.version,
+  ...p.body.steps.flatMap((step,i)=>['## '+(i+1)+'. '+heading(step.action),p.outputs[i]])].join('\n\n')+'\n';
+ if(Buffer.byteLength(text)>1048576||text.includes('\0')||!text.isWellFormed())throw Error('Для сохранения нужен текст UTF-8 до 1 МиБ.');
+ return {text,digest:createHash('sha256').update(text).digest('hex'),name:'Итог-'+p.id.slice(0,8)+'-v'+p.version+'.md'};
+}
+function createReports(store,steps){
+ const db=store.db;
+ db.exec(`CREATE TABLE IF NOT EXISTS plan_exports026(
+  run TEXT PRIMARY KEY, plan TEXT NOT NULL REFERENCES plans026(id) ON DELETE CASCADE,
+  version INTEGER NOT NULL, name TEXT NOT NULL, digest TEXT NOT NULL, state TEXT NOT NULL)`);
+ const active=new Set();
+ const history=(p)=>db.prepare("SELECT name,state FROM plan_exports026 WHERE plan=? AND version=? AND state IN ('unknown','saved') ORDER BY rowid DESC LIMIT 1").get(p.id,p.version);
+ function view(folder,q){
+  const p=steps.command(folder,{id:q.id,op:'view'});
+  if(p.rev!==q.rev)throw Error('Версия плана изменилась. Откройте предпросмотр заново.');
+  return p;
+ }
+ function preview(folder,q){return report(view(folder,q))}
+ async function save(folder,q,write){
+  const p=view(folder,q),doc=report(p),name=filename(q.name);
+  if(active.has(p.id))throw Error('Сохранение уже выполняется.');
+  const fresh=()=>{
+   if(q.digest!==report(view(folder,q)).digest)throw Error('Содержимое изменилось. Откройте предпросмотр заново.');
+  };
+  fresh();
+  const resource=path.join(folder,name);
+  const policy=()=>{
+   const base=store.policy(folder);
+   const denied=effectivePermission({projectId:folder,resource,policy:base,tool:'files_create_markdown'})==='deny';
+   return {...base,rules:[...base.rules,{scope:'resource',project:folder,resource,tool:'files_write_text',decision:denied?'deny':'ask'}]};
+  };
+  let run;
+  const before=id=>{
+   fresh();
+   db.prepare("INSERT INTO plan_exports026 VALUES(?,?,?,?,?,'unknown')").run(id,p.id,p.version,name,doc.digest);
+   run=id;
+  };
+  active.add(p.id);
+  try{
+   const result=await write({operation:'write_text',rootId:folder,path:name,text:doc.text,expectedRevision:null},{fresh,policy,before});
+   if(result.ok&&run&&result.sha256===doc.digest){
+    db.prepare("UPDATE plan_exports026 SET state='saved' WHERE run=?").run(run);
+    return {name};
+   }
+   const code=result.ok?'WRITE_UNKNOWN':result.code;
+   if(run&&['DESTINATION_EXISTS','FILE_ACCESS_DENIED','POLICY_DENIED','CANCELLED'].includes(code))
+    db.prepare("UPDATE plan_exports026 SET state='failed' WHERE run=?").run(run);
+   const messages={
+    APPROVAL_DENIED:'Сохранение отклонено. Файл не создан.',
+    POLICY_DENIED:'Правила проекта запрещают запись документа.',
+    DESTINATION_EXISTS:'Файл уже существует. Выберите другое имя.',
+    SCOPE_DENIED:'Проверьте доступ к папке проекта и имя файла.',
+    FILE_ACCESS_DENIED:'Нет доступа к папке проекта.',
+    CANCELLED:'Сохранение остановлено.'
+   };
+   throw Error(messages[code]??(run?'Запись не подтверждена. Проверьте файл в папке проекта перед повтором.':'Документ не сохранён. Проверьте доступ и версию плана.'));
+  }finally{active.delete(p.id)}
+ }
+ return {preview,save,history};
+}
+module.exports={createReports,filename};

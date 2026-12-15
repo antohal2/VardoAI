@@ -50,7 +50,7 @@ export function createProjectBriefing({store,scheduler,selected,scopeVersion,pri
     if(message.tool_calls?.length||message.refusal)fail('BRIEFING_INVALID_ANSWER');answer=message.content;
    }else{
     let delivered=false;const lease=briefingCodexLease({projection,fresh:()=>{fresh();if(!delivered&&now()>=expires)fail('BRIEFING_EXPIRED')},delivered:detail=>{delivered=true;journal(id,'ProjectionDelivered',{...detail,projectId:p,physicalReads:0})}});
-    answer=await dispatch(()=>getCodexService(p).run({signal:ac.signal,prompt:BRIEFING_PROMPT,lease,observe:(type,detail)=>journal(id,'ProviderFrame',{type,...detail})}));
+    answer=await dispatch(()=>getCodexService(p).run({model:recipient.model,signal:ac.signal,prompt:BRIEFING_PROMPT,lease,observe:(type,detail)=>journal(id,'ProviderFrame',{type,...detail})}));
    }
    fresh();const validated=validateBriefingAnswer(answer,projection),generatedAt=now(),receiptId=randomUUID();
    const success={...input,...validated,runId:id,receiptId,generatedAt};

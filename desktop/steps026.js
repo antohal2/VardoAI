@@ -1,0 +1,185 @@
+window.openSteps026=async(api,folder,id,draw)=>{
+ const el=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
+ const box=el('dialog'),error=el('p');
+ box.id='steps026';box.setAttribute('aria-label','План работы');
+ error.role='alert';
+ const call=(op,body)=>api.steps026({folder,id,op,body,rev:plan?.rev});
+ let plan,working=false;
+ plan=await call('view');
+ document.body.append(box);box.onclose=()=>{if(!box.open)box.remove()};
+ function button(name,fn){
+  const b=el('button',name);b.type='button';
+  b.onclick=async()=>{
+   if(working)return;
+   error.textContent='';
+   try{await fn()}catch(e){error.textContent=e.message.replace(/^Error invoking remote method .*?Error: /,'')}
+  };
+  return b;
+ }
+ async function update(op,body){
+  working=true;
+  const start=op==='start'||op==='auto';
+  if(start)box.close();
+  try{
+   plan=await call(op,body);
+   if(!start)render(false);
+  }catch(e){
+   if(start){
+    try{plan=await call('view');document.body.append(box);box.showModal();render(false)}catch{return}
+   }
+   throw e;
+  }finally{working=false;await draw()}
+ }
+ async function preview(){
+  const rev=plan.rev;
+  const doc=await api.steps026({folder,id,rev,op:'preview'});
+  if(!box.open)return;
+  const name=el('input'),label=el('label','Имя нового файла'),text=el('pre',doc.text);
+  name.value=doc.name;name.setAttribute('aria-label','Имя нового файла');label.append(name);
+  text.className='report026';text.tabIndex=0;
+  const location=el('details'),formatted=el('div',doc.text);
+  location.append(el('summary','Папка · '+folder.split('/').pop()),el('small',folder));
+  formatted.className='report026';formatted.tabIndex=0;
+  if(doc.text.length<=65000)window.vardoAnswers025?.format(formatted,doc.text);
+  text.hidden=formatted.classList.contains('formatted025');
+  formatted.hidden=!text.hidden;
+  const toggle=button('Показать Markdown',()=>{
+   text.hidden=!text.hidden;formatted.hidden=!text.hidden;
+   toggle.textContent=text.hidden?'Показать Markdown':'Показать документ';
+  });
+  toggle.hidden=!text.hidden;
+  const save=button('Сохранить в проект',async()=>{
+   working=true;name.disabled=save.disabled=true;
+   try{
+    const result=await api.steps026({folder,id,rev,op:'export',digest:doc.digest,name:name.value});
+    plan.exported={state:'saved',name:result.name};
+    render(false);
+   }finally{working=false;name.disabled=save.disabled=false;await draw()}
+  });
+  save.className='saveReport026';
+  box.replaceChildren(el('h2','Итоговый документ'),el('p','Markdown · Только принятые ответы версии '+plan.version+'.'),
+   label,location,formatted,text,toggle,save,button('Назад к плану',()=>render(false)),error);
+  box.scrollTop=0;name.focus();
+ }
+ function render(edit){
+  box.replaceChildren();error.textContent='';
+  const {body,route,state,pos,version,outputs,candidate,tools=[]}=plan;
+  const local=route.origin.startsWith('http://127.0.0.1:');
+  const label=src=>src.rootId.split('/').pop()+'/'+src.path;
+  const sourceDetails=src=>{
+   const details=el('details');
+   details.append(el('summary',label(src)),el('small',src.rootId+' · '+src.revision));
+   return details;
+  };
+  box.append(el('h2','План работы'+(version?' · v'+version:'')),
+   el('p',(local?'LM Studio':'Codex · облако')+' · '+route.model));
+  if(!local)box.append(el('small','Цель и принятые ответы передаются в Codex. Для передачи файла или результата расширения нужен отдельный допуск.'));
+  if(edit){
+   if(version)box.append(el('p','Сохранение создаст новую версию. Её нужно утвердить заново. Предыдущие ответы останутся в чате.'));
+   if(body.original){
+    const details=el('details');details.append(el('summary','Исходный ответ модели'),el('pre',body.original));box.append(details);
+    box.append(el('small','Сверьте с исходным ответом. Переносим до 8 нумерованных строк. Длинные поля сокращаются.'));
+   }
+   const field=(label,value,max)=>{
+    const t=el('textarea');t.rows=2;t.maxLength=max;t.value=value;t.placeholder=label;t.setAttribute('aria-label',label);
+    return t;
+   };
+   const goal=field('Цель',body.goal,1000),list=el('div');
+   if(local||route.origin==='codex:subscription'){
+    if(candidate)box.append(el('small','Для шагов доступен файл проекта'),sourceDetails(candidate));
+    else box.append(el('small','Для чтения или поиска выберите TXT, MD или CSV через «+» → «Из файлов проекта…» → «В чат», затем откройте план снова.'));
+   }
+   const add=button('Добавить шаг',()=>row({}));
+   function row(s){
+    const card=el('fieldset'),a=field('Действие',s.action||'',800),b=field('Ожидаемый результат',s.expected||'',400);
+    const kind=el('select'),query=el('input');
+    kind.setAttribute('aria-label','Тип шага');
+    kind.append(new Option('Только текст','text'));
+    if(candidate)kind.append(new Option('Прочитать файл','read'),new Option('Найти строки','search'));
+    for(const t of tools)kind.append(new Option(t.name+' · '+({module:'Модуль',skill:'Навык',sdk:'SDK',mcp:'MCP'})[t.kind],'tool:'+t.id));
+    if(s.tool){
+     if(tools.some(t=>t.id===s.tool.id&&t.digest===s.tool.digest))kind.value='tool:'+s.tool.id;
+     else{kind.append(new Option('Расширение недоступно','stale'));kind.value='stale'}
+    }else if(s.source&&(!candidate||['rootId','path','revision','identity','sourceId'].some(k=>candidate[k]!==s.source[k]))){
+     kind.append(new Option('Источник изменился · выберите действие','stale'));
+     kind.value='stale';
+     card.append(el('small','Ранее выбран '+label(s.source)));
+    }else kind.value=s.kind||'text';
+    query.maxLength=160;query.placeholder='Точный текст с учётом регистра';
+    query.setAttribute('aria-label','Строка поиска');query.value=s.query||'';
+    const argument=field('Текст для инструмента',s.argument||'',4000);
+    const chosen=()=>tools.find(t=>kind.value==='tool:'+t.id);
+    kind.onchange=()=>{query.hidden=kind.value!=='search';argument.hidden=!chosen()||chosen().kind==='skill'};
+    kind.onchange();
+    card.values=()=>{
+     if(kind.value==='stale')throw Error('Выберите тип шага для нового источника.');
+     if(chosen())return {action:a.value,expected:b.value,kind:'tool',tool:chosen(),argument:argument.value};
+     return {action:a.value,expected:b.value,kind:kind.value,
+      ...(kind.value!=='text'?{source:candidate}:{}),...(kind.value==='search'?{query:query.value}:{})};
+    };
+    if(candidate||s.source||tools.length||s.tool)card.append(kind,query,argument);
+    card.append(a,b,button('Удалить шаг',()=>{card.remove();add.disabled=false}));
+    list.append(card);add.disabled=list.children.length>=8;
+   }
+   body.steps.forEach(row);
+   box.append(el('strong','Цель'),goal,list,add,button('Сохранить план',()=>update('save',{
+    goal:goal.value,steps:[...list.children].map(c=>c.values())
+   })));
+  }else{
+   box.append(el('strong',body.goal),el('p','Принято шагов · '+pos+' из '+body.steps.length));
+   body.steps.forEach((s,i)=>{
+    const card=el('section');
+    card.append(el('strong',(i<pos?'✓ ':'')+(i+1)+'. '+s.action),el('p','Ожидаемый результат — '+s.expected));
+    if(s.tool)card.append(el('strong',s.tool.name),el('p',s.argument||'Применить навык к текущему шагу'));
+    if(s.source)card.append(el('p',s.kind==='search'?'Найти «'+s.query+'» · модели передаются только совпавшие строки':'Передать текст файла модели'),sourceDetails(s.source));
+    if(i===pos)card.className='current';
+    if(outputs[i]){
+     const details=el('details');details.open=i===pos;
+     details.append(el('summary',i<pos?'Принятый ответ':'Сверьте ответ с ожидаемым результатом'),el('pre',outputs[i]));
+     card.append(details);
+     const review=plan.reviews?.[i];
+     if(review){
+      card.append(el('strong',review.pass?'Модель подтвердила результат':'Нужна проверка'),el('p',review.reason));
+      if(review.suggestion){
+       card.append(el('p','Предложение · '+review.suggestion));
+       if(i===pos&&state==='review')card.append(button('Исправить в черновике',()=>{
+        render(true);
+        const field=box.querySelectorAll('textarea[aria-label="Действие"]')[i];
+        field.value=review.suggestion;field.focus();
+       }));
+      }
+     }
+    }
+    box.append(card);
+   });
+   if(state==='draft')box.append(button('Утвердить план',()=>update('approve')));
+   if(state==='interrupted')box.append(el('p','Шаг прерван. Перед повтором проверьте последний ответ в чате.'));
+   if(['ready','interrupted'].includes(state)){
+    if(body.steps[pos].tool)box.append(el('p','Вызов и передача результата модели подтверждаются отдельно. Перед повтором проверьте, не выполнено ли действие.'));
+    if(body.steps[pos].source)box.append(el('p','Перед чтением потребуется отдельное разрешение.'));
+    const verify=el('input'),label=el('label');verify.type='checkbox';
+    label.append(verify,' Проверить ответ вторым запросом к той же модели');
+    box.append(label);
+    box.append(el('p','Модель получит цель, текущий шаг, инструкции проекта и принятые ответы этого плана.'),
+     button('Выполнить шаг '+(pos+1),()=>update('start',{verify:verify.checked})));
+    if(state==='ready'&&(!body.steps[pos].kind||body.steps[pos].kind==='text')){
+     box.append(button('Автовыполнение…',()=>{
+      box.replaceChildren(el('h2','Автовыполнение'),el('p','На каждый текстовый шаг уйдут два запроса к той же модели. Шаг принимается только после положительной проверки. При сомнении нужно ваше решение. Перед файлом, инструментом или навыком план остановится. Запись итогового документа останется ручной.'),
+       button('Запустить автоматически',()=>update('auto')),button('Назад',()=>render(false)),error);
+     }));
+    }
+   }
+   if(state==='review')box.append(button('Принять результат',()=>update('accept')),button('Отклонить результат',()=>update('reject')));
+   if(state==='done'){
+    box.append(el('p','Все результаты приняты.'));
+    if(plan.exported)box.append(el('p',plan.exported.state==='saved'?'Сохранено в проекте · '+plan.exported.name:
+      'Запись не подтверждена. Перед повтором проверьте файл '+plan.exported.name));
+    box.append(button('Предпросмотр итога',preview));
+   }
+   if(state==='running')box.append(el('p','Шаг выполняется. Остановить его можно в чате.'));
+   else box.append(button('Изменить план',()=>render(true)));
+  }
+  box.append(button('Закрыть',()=>box.close()),error);
+ }
+ render(!plan.version);box.showModal();
+};

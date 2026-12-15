@@ -62,7 +62,7 @@ for(const kind of ['file','receipt','unknown-event','unknown-status'])test(`rest
  const before=state(f.store);await assert.rejects(moveDialog({...f,confirm:async()=>assert.fail('must not prompt')}),code('MOVE_RESTRICTED'));assert.equal(state(f.store),before);
 });
 test('local-only source cannot be moved to a cloud default',async t=>{
- const f=fixture(t);history(f);f.store.addCodexConnection('/B');f.store.db.prepare('insert into privacy_policy values(?,?,?,?)').run('/A',1,0,1);
+ const f=fixture(t);history(f);f.store.addCodexConnection('/B','gpt-6.2-sol');f.store.db.prepare('insert into privacy_policy values(?,?,?,?)').run('/A',1,0,1);
  await assert.rejects(moveDialog({...f,confirm:async()=>assert.fail('must not prompt')}),code('MOVE_RESTRICTED'));
 });
 test('failed write rolls back dialog, history, epochs, selection and immutable guards',async t=>{

@@ -59,3 +59,17 @@ test('Codex lease contains only the bounded projection and oversized input never
  await assert.rejects(adapter.complete({model,signal,messages:[{role:'user',content:'界'.repeat(20000)}]}),{code:'CHAT_INPUT_TOO_LARGE'});
  assert.equal(calls,1);
 });
+
+for(const provider of ['lm','codex'])test(provider+': missing facts hint never expands the history window or displaces a full request',()=>{
+ const opts={provider,model,text,system,warnOnMissingFacts:true};
+ const rows=Array.from({length:8},(_,i)=>run('q'+i,'a'+i));
+ const full=projectWindow(opts,rows);
+ assert.equal(full.messages[0].content,system);
+ const limited=projectWindow(opts,[...rows,run('secret','25 января')]);
+ assert.match(limited.messages[0].content,/Не угадывай/);
+ assert.deepEqual(limited.messages.slice(1),full.messages.slice(1));
+ const size=m=>bytes(provider==='codex'?m:{model,messages:m,stream:false,temperature:0,max_tokens:2048,tools:[],tool_choice:'none'});
+ const boundary=text+'x'.repeat((provider==='codex'?58000:131072)-size(projectWindow(opts,[]).messages));
+ const tight=projectWindow({...opts,text:boundary},rows);
+ assert(tight.limited);assert.deepEqual(tight.messages.map(m=>m.content),[system,boundary]);
+});

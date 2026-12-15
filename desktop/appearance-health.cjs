@@ -40,7 +40,9 @@ function createAppearanceHealth({store,nativeTheme,broadcast=()=>{},version,now=
   const result=(state,code,reason)=>({state,code,reason,checkedAt:now(),projectId:selected.projectId,...(route?{connectionId:route.connectionId,model:route.model,origin:route.origin}:{})});
   if(!route)return result('not_configured','AI_ROUTE_MISSING','Для текущего контекста не выбран AI-маршрут.');
   if(typeof route.model!=='string'||!route.model.trim())return result('no_model','AI_MODEL_MISSING','В выбранном маршруте не указана модель.');
+  try{store.checkCatalogModel?.(selected.projectId,route)}catch{return result('unverified','AI_DISABLED','Проверьте доступ к модели в настройках.')}
   if(isCodex(route)){
+   if(store.providerStatus)return store.providerStatus('codex',route.model)?result('ready','AI_CATALOGUE','Модель найдена в каталоге подписки.'):result('unverified','AI_UNVERIFIED','Обновите список в настройках моделей.');
    const status=getCodexStatus();
    if(!status.available)return result('no_adapter','AI_ADAPTER_UNAVAILABLE','Подписочный адаптер Codex отсутствует в этой сборке.');
    if(!status.authenticated)return result('auth_required','AI_AUTH_REQUIRED','Нет подтверждённого активного сеанса Codex. Проверка не запускает вход и не читает учётные данные.');

@@ -141,9 +141,9 @@ test('failed retry reuses one user turn; a completed repeat is a new turn',async
 test('B103 Codex sees the question only on transcript delivery, with no silent retry or duplicate user turn',async t=>{
  const {personalCodex}=await import('../desktop/personal-codex.mjs');
  const {verifiedAnswer}=await import('../desktop/codex-host.mjs');
- const {default:{model}}=await import('../desktop/codex-route.cjs');
+ const model='test-subscription-model';
  const transcript=[],prompts=[];
- const host={available:()=>true,async run({lease,prompt}){
+ const host={available:()=>true,models:async()=>[{id:model}],async run({lease,prompt}){
   prompts.push(prompt);
   assert(!prompt.includes('QA_MARKER_802'));
   assert(!prompt.includes('Уточнение'));

@@ -32,7 +32,7 @@ use tokio_util::{sync::CancellationToken, task::TaskTracker};
 
 const TOOL: &str = "files_read";
 const NAMESPACE: &str = "vardo";
-const SUBSCRIPTION_MODEL: &str = "gpt-6.2-sol";
+
 #[cfg(feature = "bench")]
 const BENCH: &str = "http://127.0.0.1:54234/v1";
 const IS_BENCH: bool = cfg!(feature = "bench");
@@ -41,15 +41,15 @@ const IS_BENCH: bool = cfg!(feature = "bench");
 struct CoreTool { name:String, description:String, parameters:Value }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Begin {kind:String, #[serde(default)] catalogue:Vec<CoreTool>}
-fn episode_catalogue(line:&str)->Result<Vec<CoreTool>>{
+struct Begin {kind:String, #[serde(default)] model:Option<String>, #[serde(default)] catalogue:Vec<CoreTool>}
+fn episode_catalogue(line:&str)->Result<Begin>{
     ensure!(line.len()<=34000,"oversized episode");let begin:Begin=serde_json::from_str(line)?;
     ensure!(begin.kind=="begin"&&begin.catalogue.len()<=8,"invalid episode");
     let mut names=std::collections::BTreeSet::new();
     for spec in &begin.catalogue {let n=spec.name.as_str();
         ensure!(n.len()<=64 && names.insert(n) && (n=="terminal_diagnostic" || n.strip_prefix("installed_").is_some_and(|s|s.len()==32&&s.bytes().all(|c|c.is_ascii_hexdigit()&&!c.is_ascii_uppercase())) || n.strip_prefix("mcp_selected_").is_some_and(|s|!s.is_empty()&&s.bytes().all(|c|c.is_ascii_alphanumeric()||c==b'_'||c==b'-'))),"invalid exact tool name");
         ensure!(spec.parameters["type"]=="object" && spec.description.len()<=8192,"invalid tool contract");
-    } Ok(begin.catalogue)
+    } Ok(begin)
 }
 #[cfg(not(feature = "bench"))]
 fn login_home() -> Result<PathBuf> {
@@ -133,7 +133,7 @@ fn cli() -> Vec<(String, toml::Value)> {
     vec![
         ("cli_auth_credentials_store".into(), "keyring".into()),
         ("forced_login_method".into(), "chatgpt".into()),
-        ("model".into(), if IS_BENCH { "gpt-5.5" } else { SUBSCRIPTION_MODEL }.into()),
+
 
     ]
 }
@@ -507,6 +507,7 @@ async fn main() -> Result<()> {
         codex_core::resolve_installation_id(&cfg.codex_home).await?,
         Arc::new(ModelCatalogSettings::disk(cfg.codex_home.to_path_buf())),
     );
+    let models = startup.models_manager();
     let environments = Arc::new(codex_exec_server::EnvironmentManager::without_environments(
         codex_http_client::HttpClientFactory::new(
             codex_http_client::OutboundProxyPolicy::ReqwestDefault,
@@ -532,12 +533,45 @@ async fn main() -> Result<()> {
     // Same verified AuthManager, fresh isolated thread and policy for every task.
     let interactive = matches!(start.mode.as_str(),"subscription-ui"|"bench-ui");
     for _ in 0..64 {
-    let catalogue=if interactive {
+    let (catalogue, requested)=if interactive {
         emit(json!({"kind":"ready"}))?;
         let Some(line)=tokio::time::timeout(Duration::from_secs(600),lines.next_line()).await?? else {return Ok(())};
-        episode_catalogue(&line)?
-    }else{Vec::new()};
-    let mut options = StartThreadOptions::new(cfg.clone());
+        let list = line == r#"{"kind":"models"}"#;
+        let begin = if list {None} else {Some(episode_catalogue(&line)?)};
+        let selected = begin.as_ref().and_then(|b|b.model.clone());
+        if bench {
+            ensure!(!list, "no bench catalogue");
+            (begin.context("begin")?.catalogue, "gpt-5.5".to_string())
+        } else {
+            // Require a successful update from the current authenticated backend. The
+            // manager's ordinary picker also contains bundled fallback presets.
+            let updates=models.model_catalog_updates().context("missing model discovery")?;
+            let _=models.list_models(codex_models_manager::manager::RefreshStrategy::Online,
+                codex_http_client::HttpClientFactory::new(codex_http_client::OutboundProxyPolicy::ReqwestDefault)).await;
+            if !updates.has_changed().unwrap_or(false) || models.refreshed_model_catalog().is_none() {
+                emit(json!({"kind":"catalog_error"}))?;
+                continue;
+            }
+            let raw=models.refreshed_model_catalog().context("catalogue expired")?;
+            let available=models.build_available_models(raw.to_vec()).into_iter()
+                .filter(|m|m.show_in_picker && !m.model.is_empty() && m.model.len()<=200)
+                .collect::<Vec<_>>();
+            if list {
+                let items=available.iter().map(|m|json!({"id":m.model,"name":m.display_name,"capabilities":m.input_modalities})).collect::<Vec<_>>();
+                emit(json!({"kind":"models","items":items}))?;
+                continue;
+            }
+            let id=selected.context("model required")?;
+            if !available.iter().any(|m|m.model==id) {
+                emit(json!({"kind":"model_unavailable"}))?;
+                continue;
+            }
+            (begin.context("begin")?.catalogue,id)
+        }
+    }else{ensure!(bench,"explicit model required");(Vec::new(),"gpt-5.5".to_string())};
+    let mut thread_config=cfg.clone();
+    thread_config.model=Some(requested.clone());
+    let mut options = StartThreadOptions::new(thread_config);
     options.environments = Some(vec![]);
     options.prevent_daybreak_program_propagation_enrollment = true;
     options
@@ -564,7 +598,7 @@ async fn main() -> Result<()> {
         .start_thread_until(options, owner.clone().cancelled_owned(), &tasks)
         .await?;
     let selected = agent.thread.selected_model_info().await;
-    ensure!(selected.slug == agent.session_configured.model && selected.slug == if bench { "gpt-5.5" } else { SUBSCRIPTION_MODEL }, "unexpected selected model");
+    ensure!(selected.slug == agent.session_configured.model && selected.slug == requested, "unexpected selected model");
     emit(json!({"kind":"session_started","history":"new_only","isolation":"isolated","model":selected.slug,"model_tool_mode":selected.tool_mode,"direct_only_namespace":NAMESPACE}))?;
     let outcome:Result<()>=async {
   let prompt=if interactive {
@@ -597,6 +631,7 @@ async fn main() -> Result<()> {
     EventMsg::AgentMessage(message)=>emit(json!({"kind":"answer","text":message.message}))?,
     EventMsg::TurnComplete(_)=>{emit(json!({"kind":"turn_complete","bench":bench}))?;break;},
     EventMsg::TurnAborted(_)=>{emit(json!({"kind":"turn_aborted"}))?;break;},
+    EventMsg::ModelReroute(_)=>{emit(json!({"kind":"model_mismatch"}))?;bail!("model reroute rejected")},
     EventMsg::Error(_)=>bail!("engine error; no provider payload logged"),
     _=>{}
    }

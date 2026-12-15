@@ -1,3 +1,4 @@
+import {fixtureRoot} from './fixture-root.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,7 +10,7 @@ import {Store} from '../desktop/store.cjs';
 import sql from '../desktop/stage4-privacy-schema.cjs';
 import {createStage4Privacy,registerStage4Privacy} from '../desktop/stage4-privacy-host.mjs';
 import {makeRun,channel} from '../core/contracts.mjs';
-const base=process.env.STAGE4_EVIDENCE??'/Users/apetrenko/VardoAI-QA-evidence/ui09-stage4';
+const base=process.env.STAGE4_EVIDENCE??fixtureRoot;
 const canary='SYNTHETIC-PRIVATE-DO-NOT-EXPORT',A='/synthetic/a',B='/synthetic/b';
 const time=Date.UTC(2026,1,1);
 function fixture(t){fs.mkdirSync(base,{recursive:true});const profileDir=fs.mkdtempSync(path.join(base,'privacy-fixture-')),file=path.join(profileDir,'store.sqlite'),store=new Store(file),db=store.db;

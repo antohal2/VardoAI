@@ -42,10 +42,10 @@ const operations={
  }
 };
 exports.managed=key=>Object.values(operations).some(group=>Object.hasOwn(group,key));
-exports.install=({store,globalCatalog,updates,installCatalog,main,panel,bind,stop,personal,handlers,generation,extra,quick,recoveryOptions,appearance,refresh,quitting})=>{
+exports.install=({store,globalCatalog,registry,updates,installCatalog,main,panel,bind,stop,personal,handlers,generation,extra,quick,recoveryOptions,appearance,refresh,quitting})=>{
  let win,owner,session,recovery,login;
  async function signIn(e){
-  const gate=()=>{require('./stage4-admission.cjs').requireAdmission(store);if(personal.state().busy||!accepts(e))throw Error('Вход недоступен')};
+  const gate=()=>{registry.guard('codex');require('./stage4-admission.cjs').requireAdmission(store);if(personal.state().busy||!accepts(e))throw Error('Вход недоступен')};
   gate();if(login)throw Error('Вход уже начат');
   const attempt=login={};
   try{
@@ -59,7 +59,7 @@ exports.install=({store,globalCatalog,updates,installCatalog,main,panel,bind,sto
    });
    if(code===3||attempt.cancelled)return 'Ожидание остановлено. Проверьте состояние подключения.';
    if(code!==0)throw Error('Не удалось войти. Проверьте доступ к Связке ключей и повторите.');
-   return 'Вход подтверждён. Нажмите «Проверить» для выбора модели.';
+   registry.invalidate('codex');return 'Вход подтверждён. Нажмите «Проверить» для выбора модели.';
   }finally{login=null}
  }
  function cancelLogin(){if(login){login.cancelled=true;login.pipe?.end()}}
@@ -94,7 +94,12 @@ exports.install=({store,globalCatalog,updates,installCatalog,main,panel,bind,sto
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());
   win.once('ready-to-show',()=>win?.show());win.webContents.on('did-start-loading',invalidate);win.on('closed',()=>{cancelLogin();invalidate();win=null;if(!quitting()&&!owner.isDestroyed()){owner.focus();owner.webContents.send('v:restore020')}});win.loadURL(page);
  }
- bind('open020',(e,...args)=>{if(args.length)throw Error('INVALID_INPUT');open(BrowserWindow.fromWebContents(e.sender))});
+ bind('open020',(e,...args)=>{if(args.length&&(args.length!==1||args[0]!=='models'))throw Error('INVALID_INPUT');
+  open(BrowserWindow.fromWebContents(e.sender));
+  if(args.length&&win){
+   const target=win.webContents,show=()=>target.send('prefs020:models');
+   if(target.isLoading())target.once('did-finish-load',show);else show();
+  }});
  bind('start020',(_, ...args)=>{if(args.length)throw Error('INVALID_INPUT');return start()});
  function navigate(route){main.show();main.focus();main.webContents.send('v:navigate020',route)}
  ipcMain.handle('prefs020',async(e,...args)=>{
@@ -106,12 +111,22 @@ exports.install=({store,globalCatalog,updates,installCatalog,main,panel,bind,sto
    if(!s.restriction||!s.available||s.busy)return s;
    const answer=await require('electron').dialog.showMessageBox(win,{
     message:'Скачать VardoAI '+s.available+' в «Загрузки»?',
-    detail:'После проверки SHA-256 файл появится в Finder. Подпись издателя не подтверждена. Автоматическая установка отключена.',
+    detail:s.signed?'Подпись выпуска проверена. После проверки SHA-256 откроется Finder. Установка вручную.':'После проверки SHA-256 файл появится в Finder. Подпись издателя не подтверждена. Автоматическая установка отключена.',
     buttons:['Отмена','Скачать DMG'],defaultId:0,cancelId:0});
    if(answer.response!==1||!accepts(e))return updates.request('state');
    return updates.request('manual',s.manualId);
   }
-  if(action==='updates'&&['releases','state','check','fetch','install','cancel','later','auto','preview','download'].includes(value)){
+  if(action==='updates'&&['componentRollback','componentClear','imageAuto'].includes(value)){
+   const s=await updates.request('state');
+   if(s.busy||!s.signed)return s;
+   if(value==='imageAuto'&&s.imageAuto)return updates.request(value);
+   if(value!=='imageAuto'&&s.components.previous===null)return s;
+   const message={componentRollback:'Восстановить компоненты и приостановить их автообновление?',componentClear:'Удалить резервную копию компонентов?',imageAuto:'Автоматически сохранять проверенные DMG в «Загрузки»? Установка останется ручной.'}[value];
+   const answer=await require('electron').dialog.showMessageBox(win,{message,buttons:['Отмена','Продолжить'],defaultId:0,cancelId:0});
+   if(answer.response!==1||!accepts(e))return updates.request('state');
+   return updates.request(value,s.components.current);
+  }
+  if(action==='updates'&&['componentAuto','componentCheck','releases','state','check','fetch','install','cancel','later','auto','preview','download'].includes(value)){
    if(value==='install'){
     const answer=await require('electron').dialog.showMessageBox(win,{message:'Установить обновление и перезапустить VardoAI?',buttons:['Отмена','Установить'],defaultId:0,cancelId:0});
     if(answer.response!==1||!accepts(e))return updates.request('state');
@@ -139,10 +154,11 @@ exports.install=({store,globalCatalog,updates,installCatalog,main,panel,bind,sto
   if(action==='chooseMcp'&&value&&Object.keys(value).sort().join()==='name,token'){
    globalCatalog.chooseMcp(value.token,value.name);refresh();return;
   }
+  if(action==='providers026')return registry.request(value);
   if(action==='catalog'){
    if(value===null)return globalCatalog.list('');
    const keys=Object.keys(value).sort().join(),{id,enabled,scope,kind,name,content}=value;
-   if(keys==='enabled,id,scope'&&(scope===null||scope===''))globalCatalog.set(scope,id,enabled);
+   if(keys==='enabled,id,scope'&&(scope===''||scope===null&&!personal.connections().some(c=>c.id===id)))globalCatalog.set(scope,id,enabled);
    else if(keys==='content,kind,name'&&kind==='skill')globalCatalog.install(kind,name,content);
    else if(keys==='id')globalCatalog.remove(id);
    else throw Error('Неверная операция каталога');

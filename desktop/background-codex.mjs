@@ -10,11 +10,12 @@ const fail=code=>Object.assign(Error(code),{code});
 // start the host here: only the already authenticated, app-owned instance runs.
 export function codexScheduleRoute(store,schedule,getService){
  const d=schedule.definition;
- if(d.connection!==route.origin||d.model!==route.model)throw fail('SCHEDULE_CONNECTION_REQUIRED');
- const connection=store.dialogState(schedule.projectId).connections.find(route.isCodex);
+ if(d.connection!==route.origin||!route.valid(d.model))throw fail('SCHEDULE_CONNECTION_REQUIRED');
+ const connection=store.dialogState(schedule.projectId).connections.find(c=>route.isCodex(c)&&c.model===d.model);
  if(!connection)throw fail('SCHEDULE_CONNECTION_REQUIRED');
+ store.checkCatalogModel?.(schedule.projectId,connection);
  const host=getService?.();if(host?.isAuthenticated?.()!==true)throw fail('CODEX_AUTH_REQUIRED');
- return {connectionId:connection.connectionId,origin:route.origin,model:route.model};
+ return {connectionId:connection.connectionId,origin:route.origin,model:d.model};
 }
 export function createScheduledCodex({store,background,validate,getService}){
  return async context=>{
@@ -36,7 +37,7 @@ export function createScheduledCodex({store,background,validate,getService}){
   try{
    const source=selectedCodexSource({snapshot,file,signal,broker,journal,projectContext:()=>store.project(project)});
    const lease={fresh:source.fresh,reply:(frame,deliver)=>source.reply(frame,r=>{fresh();revision=r.result.sha256;deliver(r)})};
-   const host=getService(project);fresh();const answer=await host.run({signal,lease,prompt:schedule.definition.prompt,observe:(name,value)=>store.record(id,'background-codex:'+name,JSON.stringify(value))});
+   const host=getService(project);fresh();const answer=await host.run({model:schedule.definition.model,signal,lease,prompt:schedule.definition.prompt,observe:(name,value)=>store.record(id,'background-codex:'+name,JSON.stringify(value))});
    fresh();journal(broker.event('provider_completed'));const out=await source.save(answer);registerScheduledArtifact(store,occurrence,out,out.document.lineage);return {outcome:'succeeded',result:out.path};
   }catch(error){broker.cancelPending(error);if(error.code==='BACKGROUND_CHECKPOINT_PARKED'&&checkpoint)return {outcome:'waiting_approval',checkpointId:checkpoint.id};if(error.code==='POLICY_DENIED')return {outcome:'failed',result:error.code};throw error}
  };
