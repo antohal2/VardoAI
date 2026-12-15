@@ -165,6 +165,8 @@ function autoFixture(t){
   execute:async ticket=>{
    calls.push(ticket);
    const id=f.run(ticket.prompt);f.service.link(ticket,id);
+   assert(ticket.verify);
+   f.service.recordReview(ticket,id,{pass:options.pass!==false,reason:'test',suggestion:''});
    f.store.update(id,'Завершено','result '+calls.length);
    f.service.finish(ticket,true);
    return true;
@@ -188,4 +190,18 @@ test('auto does not repeat interrupted steps or cross a consent boundary',async 
  const {options,service}=autoFixture(t);
  options.execute=async ticket=>{service.finish(ticket,false);return false};
  assert.equal((await advance(options)).state,'interrupted');
+});
+import review026 from '../desktop/review026.cjs';
+test('unverified answer stays in review, no next model action',async t=>{
+ const {options,calls}=autoFixture(t);
+ options.pass=false;
+ const p=await advance(options);
+ assert.equal(p.state,'review');assert.equal(p.pos,0);assert.equal(calls.length,1);
+ assert.equal(p.reviews[0].pass,false);
+});
+test('review accepts only a complete explicit verdict, never malformed or conflicting advice',async()=>{
+ const good={pass:true,reason:'Верно',suggestion:''};
+ assert.deepEqual(review026.parse(JSON.stringify(good)),good);
+ for(const r of [{...good,pass:'yes'},{...good,extra:true},{...good,suggestion:'change'},{pass:true},null])assert(!review026.parse(JSON.stringify(r)).pass);
+ assert(!(await review026.assess({},'text',async()=>{throw Error()})).pass);
 });

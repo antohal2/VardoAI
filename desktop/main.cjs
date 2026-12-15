@@ -527,9 +527,17 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
       text:ticket?ticket.text+extra+(study?.suffix??''):planOnly?planPrompt(prompt):studying?researchPrompt(prompt,study?.suffix??req.attachmentText):prompt+(req.attachmentText||'')},runs);
      if(limited)store.db.prepare('INSERT INTO project_limited025 VALUES(?)').run(id);
      const signal=ac.signal;
-     const answer=codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal}):
+     const complete=async messages=>codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal}):
       (await localLM.complete(localLM.connection(model),messages,[],signal,undefined,{authorizeSend:send=>{fresh();return send()}})).content;
+     const answer=await complete(messages);
      fresh();if(typeof answer!=='string'||!answer.trim())throw Error('EMPTY_RESPONSE');
+     if(ticket?.verify){
+      const verdict=await require('./review026.cjs').assess(ticket.criteria,answer,text=>{
+       fresh();
+       return complete(projectWindow({provider:codex?'codex':'lm',model,text},[]).messages);
+      });
+      fresh();steps.recordReview(ticket,id,verdict);
+     }
      if(!ticket?.input.tool&&!studying&&!req.attachmentText)pointService.mark(id);
      if(planOnly)steps.tag(id,folder);
      store.update(id,'Завершено',answer);
@@ -644,6 +652,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    const p=steps.command(folder,q);
    if(p.state==='done')p.exported=reports.history(p);
    if(q.op!=='start'){if(q.op!=='view')refresh();return p}
+   p.verify=q.body?.verify===true;
    await execute(p);
    return steps.command(folder,{id:q.id,op:'view'});
   });

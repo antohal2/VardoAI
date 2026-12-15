@@ -8,10 +8,11 @@ async function advance({folder,id,rev,steps,execute,current,refresh}){
   const step=plan.body.steps[plan.pos];
   if(step.kind&&step.kind!=='text')break;
   const ticket=command('start',plan.rev);
+  ticket.verify=true;
   const completed=await execute(ticket);
   current();
   plan=command('view');
-  if(plan.rev!==ticket.rev+1||plan.state!=='review'||!completed)break;
+  if(plan.rev!==ticket.rev+1||plan.state!=='review'||!completed||plan.reviews[plan.pos]?.pass!==true)break;
   plan=command('accept',plan.rev);refresh();
  }
  return plan;

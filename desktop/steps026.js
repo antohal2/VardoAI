@@ -136,6 +136,18 @@ window.openSteps026=async(api,folder,id,draw)=>{
      const details=el('details');details.open=i===pos;
      details.append(el('summary',i<pos?'Принятый ответ':'Сверьте ответ с ожидаемым результатом'),el('pre',outputs[i]));
      card.append(details);
+     const review=plan.reviews?.[i];
+     if(review){
+      card.append(el('strong',review.pass?'Модель подтвердила результат':'Нужна проверка'),el('p',review.reason));
+      if(review.suggestion){
+       card.append(el('p','Предложение · '+review.suggestion));
+       if(i===pos&&state==='review')card.append(button('Исправить в черновике',()=>{
+        render(true);
+        const field=box.querySelectorAll('textarea[aria-label="Действие"]')[i];
+        field.value=review.suggestion;field.focus();
+       }));
+      }
+     }
     }
     box.append(card);
    });
@@ -144,11 +156,14 @@ window.openSteps026=async(api,folder,id,draw)=>{
    if(['ready','interrupted'].includes(state)){
     if(body.steps[pos].tool)box.append(el('p','Вызов и передача результата модели подтверждаются отдельно. Перед повтором проверьте, не выполнено ли действие.'));
     if(body.steps[pos].source)box.append(el('p','Перед чтением потребуется отдельное разрешение.'));
+    const verify=el('input'),label=el('label');verify.type='checkbox';
+    label.append(verify,' Проверить ответ вторым запросом к той же модели');
+    box.append(label);
     box.append(el('p','Модель получит цель, текущий шаг, инструкции проекта и принятые ответы этого плана.'),
-     button('Выполнить шаг '+(pos+1),()=>update('start')));
+     button('Выполнить шаг '+(pos+1),()=>update('start',{verify:verify.checked})));
     if(state==='ready'&&(!body.steps[pos].kind||body.steps[pos].kind==='text')){
      box.append(button('Автовыполнение…',()=>{
-      box.replaceChildren(el('h2','Автовыполнение'),el('p','Текстовые шаги будут выполнены и приняты по порядку. Перед файлом, инструментом или навыком план остановится. Запись итогового документа останется ручной.'),
+      box.replaceChildren(el('h2','Автовыполнение'),el('p','На каждый текстовый шаг уйдут два запроса к той же модели. Шаг принимается только после положительной проверки. При сомнении нужно ваше решение. Перед файлом, инструментом или навыком план остановится. Запись итогового документа останется ручной.'),
        button('Запустить автоматически',()=>update('auto')),button('Назад',()=>render(false)),error);
      }));
     }
