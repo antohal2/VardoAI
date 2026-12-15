@@ -36,3 +36,42 @@ test('visible warning and jump point to a text-only quote, without injecting mar
  assert.match(quote.textContent,/<img>/);assert.equal(quote.children.length,0);
  button.onclick();assert(jumped);
 });
+
+test('budget without currency shows numeric correspondence and original unit only',()=>{
+ for(const result of ['Бюджет: 12300','**Бюджет:** 12 300','Сумма — 12 300,00.', '| Стоимость | 12300 |','Цена 12300','Бюджет: `12300`']){
+  const current={...run,result};
+  const items=compare(current,[current,wrong,brief]);
+  assert.equal(items.length,1,result);
+  assert(items[0].numberOnly);assert.equal(items[0].match.id,brief.id);
+  assert.equal(items[0].mentions.join(),'12300 рублей');
+ }
+});
+test('bare values never confirm a currency or use a model answer as a source',()=>{
+ const bare={...run,result:'Бюджет: 12300'};
+ assert.equal(compare(bare,[bare,wrong])[0].match,undefined);
+ const explicit={...run,result:'Бюджет: 12300 ₽'};
+ const noCurrency={...brief,prompt:'Бюджет: 12300'};
+ assert.equal(compare(explicit,[explicit,noCurrency])[0].match,undefined);
+ const ambiguous=compare(bare,[bare,{...wrong,prompt:'Цена 12300 EUR'},brief])[0];
+ assert.equal(ambiguous.mentions.join(),'12300 EUR,12300 рублей');
+ assert.equal(compare(bare,[bare,{...brief,dialogId:'foreign'}])[0].match,undefined);
+});
+test('reject unrelated numbers, fractions, ranges, percentages and partial dates',()=>{
+ for(const result of ['Код 12300','12300','Бюджет: 10%','Бюджет: 25.01.2026','Сумма 12 тыс.','Цена: 10–20','Цена: 20.999','Бюджет: 2026-01-25','Сумма: 12 30','Бюджет: 12300 ₽']){
+  const current={...run,result};
+  assert(!compare(current,[current,brief]).some(x=>x.numberOnly),result);
+ }
+});
+
+test('number-only label discloses missing currency and links each distinct source',()=>{
+ const doc={createElement(tag){return {tag,ownerDocument:doc,children:[],append(...items){this.children.push(...items)}}}};
+ const current={...run,result:'Бюджет: 12300'};
+ const root=doc.createElement('article');
+ assert(append(root,current,[current,{...wrong,prompt:'Цена 12300 EUR'},brief]));
+ const line=root.children[0];
+ assert.match(line.children[0].textContent,/совпадает число.*12300 EUR.*12300 рублей.*Валюта в ответе не указана/);
+ assert.equal(line.children.filter(x=>x.tag==='button').length,2);
+ const empty=doc.createElement('article');
+ assert(append(empty,current,[current,wrong]));
+ assert.match(empty.children[0].children[0].textContent,/12300 — не подтверждено/);
+});

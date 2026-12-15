@@ -3,16 +3,21 @@
  // Compare literal mentions only. Neither model answers nor hidden attachment
  // text are evidence. Do not fetch history or change the submitted prompt.
  const months='января февраля марта апреля мая июня июля августа сентября октября ноября декабря'.split(' ');
- const pattern=/(?<![\p{L}\d.,+−-])(?:(\d{1,2})\s+(января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)(?:\s+(\d{4}))?|(\d{1,2})\.(\d{2})\.(\d{4})|(\d{4})-(\d{2})-(\d{2})|((?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,]\d{1,2})?)\s*(₽|рублей|рубля|рубль|руб|RUB|USD|EUR|€|\$))(?![\p{L}\d])/giu;
+ const explicit=/(?<![\p{L}\d.,+−-])(?:(\d{1,2})\s+(января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)(?:\s+(\d{4}))?|(\d{1,2})\.(\d{2})\.(\d{4})|(\d{4})-(\d{2})-(\d{2})|((?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,]\d{1,2})?)\s*(₽|рублей|рубля|рубль|руб|RUB|USD|EUR|€|\$))(?![\p{L}\d])/giu;
+ // A bare amount must be the value of a monetary field. Require a field
+ // boundary so a date, percentage, range or scaled amount cannot match in part.
+ const field=/(?<![\p{L}\p{N}_])(?:бюджет|сумма|стоимость|цена)(?:[ \t*_`"]{0,16}(?:[:=—–|]|-(?=[ \t]))[ \t*_`]{0,16}|[ \t*_`]{1,16})(?<amount>(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,]\d{1,2})?)(?=[ \t*_`]*(?:$|[\r\n;|!?)]|[.,](?!\d)))/iu;
+ const pattern=new RegExp(explicit.source+'|'+field.source,'giu');
  function mentions(text){
   const found=[];
   if(typeof text!=='string')return found;
   for(const m of text.matchAll(pattern)){
    let kind,key;
-   if(m[10]){
-    const unit=m[11].toLowerCase();
+   const bare=m.groups.amount;
+   if(m[10]||bare){
+    const unit=m[11]?.toLowerCase()??'number';
     kind=/^(₽|руб|rub)/.test(unit)?'RUB':unit==='€'||unit==='eur'?'EUR':unit;
-    const [whole,fraction='']=m[10].replace(/\s/g,'').split(/[.,]/);
+    const [whole,fraction='']=(bare??m[10]).replace(/\s/g,'').split(/[.,]/);
     key=whole+'.'+fraction.padEnd(2,'0');
    }else{
     kind='date';
@@ -23,7 +28,7 @@
     key=[day,month,year].join('/');
    }
    const quote=text.slice(Math.max(0,m.index-42),m.index+m[0].length+42).replace(/\s+/g,' ').trim();
-   found.push({kind,key,value:m[0],quote});
+   found.push({kind,key,value:bare??m[0],quote});
    if(found.length===32)break;
   }
   return found;
@@ -44,29 +49,39 @@
    sources.push(...cached.get(r));
   }
   return claims.filter((c,i)=>claims.findIndex(x=>x.kind===c.kind&&x.key===c.key)===i).slice(0,8).map(c=>{
-   const same=sources.filter(x=>x.kind===c.kind);
+   const numberOnly=c.kind==='number';
+   const same=sources.filter(x=>numberOnly?x.kind!=='date':x.kind===c.kind);
    const match=same.find(x=>x.key===c.key);
    const others=[];
    for(const x of same){
     if(x.key!==c.key&&!others.some(y=>y.key===x.key))others.push(x);
     if(others.length===2)break;
    }
-   return {value:c.value,match,others};
+   const matches=[];
+   if(numberOnly)for(const x of same){
+    if(x.key===c.key&&!matches.some(y=>y.kind===x.kind))matches.push(x);
+   }
+   const mentions=matches.map(x=>x.value);
+   return {value:c.value,match,others,matches,mentions,numberOnly};
   });
  }
  function append(root,run,rows){
   const claims=compare(run,rows);
   if(!claims.length)return false;
   const doc=root.ownerDocument;
-  for(const {value,match,others} of claims){
+  for(const {value,match,others,matches,mentions,numberOnly} of claims){
    const line=doc.createElement('details'),label=doc.createElement('summary');
    line.className='history025';
    label.textContent=value+(match?' — есть в вашем сообщении':' — не подтверждено');
+   if(numberOnly){
+    label.textContent=value+(match?' — совпадает число · В переписке встречается '+mentions.join(', '):' — не подтверждено');
+    label.textContent+=' · Валюта в ответе не указана';
+   }
    if(!match&&others.length)label.textContent+=' · В переписке встречается '+others.map(x=>x.value).join(', ');
    line.append(label);
-   for(const source of [match,...others].filter(Boolean)){
+   for(const source of (matches.length?matches:[match,...others].filter(Boolean))){
     const quote=doc.createElement('p');
-    quote.textContent=(source===match?'Ваше сообщение':'Другое значение')+' · «'+source.quote+'»';
+    quote.textContent=(source===match||matches.includes(source)?'Ваше сообщение':'Другое значение')+' · «'+source.quote+'»';
     line.append(quote);
     const link=doc.createElement('button');
     link.type='button';link.textContent='К сообщению';
