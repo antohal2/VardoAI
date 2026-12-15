@@ -6,8 +6,10 @@
  const explicit=/(?<![\p{L}\d.,+−-])(?:(\d{1,2})\s+(января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)(?:\s+(\d{4}))?|(\d{1,2})\.(\d{2})\.(\d{4})|(\d{4})-(\d{2})-(\d{2})|((?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,]\d{1,2})?)\s*(₽|рублей|рубля|рубль|руб|RUB|USD|EUR|€|\$))(?![\p{L}\d])/giu;
  // A bare amount must be the value of a monetary field. Require a field
  // boundary so a date, percentage, range or scaled amount cannot match in part.
- const field=/(?<![\p{L}\p{N}_])(?:бюджет|сумма|стоимость|цена)(?:[ \t*_`"]{0,16}(?:[:=—–|]|-(?=[ \t]))[ \t*_`]{0,16}|[ \t*_`]{1,16})(?<amount>(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,]\d{1,2})?)(?=[ \t*_`]*(?:$|[\r\n;|!?)]|[.,](?!\d)))/iu;
- const pattern=new RegExp(explicit.source+'|'+field.source,'giu');
+ const fieldPrefix=/(?<![\p{L}\p{N}_])(?<label>бюджет|сумма|стоимость|цена)(?:[ \t*_`"]{0,16}(?:[:=—–|]|-(?=[ \t]))[ \t*_`]{0,16}|[ \t*_`]{1,16})/iu;
+ const beforeAmount=new RegExp(fieldPrefix.source+'$','iu');
+ const bareAmount=/(?<amount>(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,]\d{1,2})?)(?=[ \t*_`]*(?:$|[\r\n;|!?)]|[.,](?!\d)))/iu;
+ const pattern=new RegExp(explicit.source+'|'+fieldPrefix.source+bareAmount.source,'giu');
  function mentions(text){
   const found=[];
   if(typeof text!=='string')return found;
@@ -28,7 +30,9 @@
     key=[day,month,year].join('/');
    }
    const quote=text.slice(Math.max(0,m.index-42),m.index+m[0].length+42).replace(/\s+/g,' ').trim();
-   found.push({kind,key,value:bare??m[0],quote});
+   const label=kind==='date'?undefined:(m.groups.label??
+    beforeAmount.exec(text.slice(Math.max(0,m.index-64),m.index))?.groups.label)?.toLowerCase();
+   found.push({kind,key,label,value:bare??m[0],quote});
    if(found.length===32)break;
   }
   return found;
@@ -48,12 +52,14 @@
    if(!cached.has(r))cached.set(r,mentions(r.prompt).map(hit=>({...hit,id:r.id})));
    sources.push(...cached.get(r));
   }
-  return claims.filter((c,i)=>claims.findIndex(x=>x.kind===c.kind&&x.key===c.key)===i).slice(0,8).map(c=>{
+  return claims.filter((c,i)=>claims.findIndex(x=>x.label===c.label&&x.kind===c.kind&&x.key===c.key)===i).slice(0,8).map(c=>{
    const numberOnly=c.kind==='number';
-   const same=sources.filter(x=>numberOnly?x.kind!=='date':x.kind===c.kind);
+   const same=sources.filter(x=>(!c.label||x.label===c.label)&&
+    (numberOnly?x.kind!=='date':x.kind===c.kind));
    const match=same.find(x=>x.key===c.key);
    const others=[];
-   for(const x of same){
+   // Unlabelled amounts allow literal matches only, never suggested values.
+   if(c.kind==='date'||c.label)for(const x of same){
     if(x.key!==c.key&&!others.some(y=>y.key===x.key))others.push(x);
     if(others.length===2)break;
    }
@@ -62,7 +68,7 @@
     if(x.key===c.key&&!matches.some(y=>y.kind===x.kind))matches.push(x);
    }
    const mentions=matches.map(x=>x.value);
-   return {value:c.value,match,others,matches,mentions,numberOnly};
+   return {value:c.label?c.label[0].toUpperCase()+c.label.slice(1)+' · '+c.value:c.value,match,others,matches,mentions,numberOnly};
   });
  }
  function append(root,run,rows){
