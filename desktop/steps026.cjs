@@ -54,7 +54,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[]){
  }
  function badge(run){
   const row=get.get(run)??linked.get(run);
-  return row?{id:row.id,state:row.state,pos:row.pos,version:row.version}:null;
+  return row?{id:row.id,state:row.state,pos:row.pos,version:row.version,total:row.body?JSON.parse(row.body).steps.length:0}:null;
  }
  function load(folder,id){
   const p=get.get(id);

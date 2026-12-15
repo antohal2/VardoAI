@@ -155,13 +155,13 @@ function projectChrome(){
  projectFiles=attachments($('composer'),projectKey,[['Источник проекта',()=>add.click()]]);
  const profiles=new Map(),plan=el('select'),hint=el('small',null,'modeHint026');
  plan.id='plan026';plan.setAttribute('aria-label','Режим проектного чата');
- plan.append(new Option('Обычный',''),new Option('Только план','plan'),new Option('Исследование','research'));
+ plan.append(new Option('Обычный',''),new Option('Работа · план','plan'),new Option('Исследование','research'));
  window.projectProfile026=()=>profiles.get(projectKey())||'';
  const paintPlan=()=>{
   plan.value=window.projectProfile026();
   plan.dataset.active=String(!!plan.value);
   const help=plan.value==='research'?'LM Studio · TXT, MD, CSV через «+» или «Файлы» → «В чат». Без записи файла.':
-   plan.value==='plan'?'Только план без файлов и выполнения действий.':'';
+   plan.value==='plan'?'Сначала только план. Выберите шаги и утвердите их перед запуском.':'';
   if(hint.textContent!==help)hint.textContent=help;
   hint.hidden=!help;
  };

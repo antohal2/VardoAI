@@ -30,6 +30,13 @@ store.selectDialog(a,id);store.select(a);
 const personal=createPersonal({db:store.db,userData:dir},{lm:{models:async()=>['Qwen'],complete:async()=> 'я'.repeat(67000)}});
 const connectionId=await personal.request({action:'connect',provider:'lm',model:'Qwen'});
 await personal.request({action:'send',connectionId,dialogId:null,text:'Личный 025',mode:'chat'});
+let skill114;
+if(process.env.PLAN026){
+ const {catalog}=await import('../desktop/catalog023.mjs');
+ const c=catalog({store,personal});
+ skill114=c.install('skill','Тестовый навык','SKILL114');
+ c.set(null,skill114,true);c.set(a,skill114,true);
+}
 store.close();
 const shot=async(p,name)=>{if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,name+'.png')})};
 const base=process.env.SHOTS,qa=base+'/Quiet.app/Contents';
@@ -230,6 +237,36 @@ app=await _electron.launch({executablePath:qa+'/MacOS/Electron',args:[path.resol
   assert.equal(await app.evaluate(()=>global.posts),11);
   await press('Закрыть');
   console.log('PASS report preview, deny, no overwrite, exact content without model call');
+  await openPlan('План выполнен');
+  await press('Изменить план');
+  await modal.getByLabel('Тип шага').first().selectOption('text');
+  await modal.getByLabel('Тип шага').last().selectOption('tool:'+skill114);
+  await press('Сохранить план');
+  await press('Утвердить план');
+  await app.evaluate(()=>{
+   const fetch=global.fetch;
+   global.fetch=async(url,opt)=>{
+    const response=await fetch(url,opt);
+    if(!opt?.body||!JSON.parse(opt.body).messages?.at(-1)?.content.startsWith('Проверь, выполняет'))return response;
+    const data=await response.json();
+    data.choices[0].message.content=JSON.stringify({pass:true,reason:'Проверено',suggestion:''});
+    return Response.json(data);
+   };
+  });
+  await press('Автовыполнение…');
+  await press('Запустить автоматически');
+  const work=win.locator('#work026');
+  await work.getByText('Работа · 2 из 2').waitFor();
+  assert.equal(await app.evaluate(()=>global.posts),13);
+  await shot(win,'work114');
+  await work.getByText('Перейти к шагу').click();
+  await press('Выполнить шаг 2');
+  await openPlan('Проверить шаг 2');
+  assert(await app.evaluate(()=>global.posts===14&&global.qaMessages.at(-1).content.includes('SKILL114')));
+  await press('Принять результат');
+  await press('Закрыть');
+  await work.waitFor({state:'hidden'});
+  console.log('PASS work strip, automatic review, manual skill boundary');
   await win.locator('#source021').click();
   await win.getByText('Из файлов проекта…',{exact:true}).click();
   await win.waitForFunction(()=>document.querySelector('#mainCard').dataset.shellView!=='chat');
