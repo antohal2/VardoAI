@@ -124,3 +124,38 @@ test('export links exact visible quotes, omits invented references and refuses s
  fs.writeFileSync(path.join(folder,refs[1].path),'changed');
  await assert.rejects(reports.save(folder,{...q,digest:doc.digest,name:'output.md'},assert.fail));
 });
+import {withLocalLMRoute} from '../core/lmstudio.mjs';
+import {createServer} from 'node:http';
+test('LM planning uses only the exact loaded instance at the bound origin; legacy and cloud stay separate',async t=>{
+ const {planWindow,fitPlan}=await import('../core/plan-context.mjs');
+ const paths=[];let mode='normal';
+ const server=createServer((req,res)=>{
+  paths.push(req.url);
+  if(mode==='legacy'){res.writeHead(404);res.end();return}
+  res.end(JSON.stringify({models:[{key:'Q',loaded_instances:[{id:'Q:2',config:{context_length:131072}},
+   {id:'Q',config:{context_length:mode==='small'?2048:8192}}]}]}));
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>server.close());
+ const origin='http://127.0.0.1:'+server.address().port;
+ await withLocalLMRoute({model:'Q',connectionId:'test',origin},async()=>{
+  assert.equal(await planWindow({cloud:true,model:'Q'}),null);assert.deepEqual(paths,[]);
+  const contextLength=await planWindow({model:'Q'});assert.equal(contextLength,8192);
+  const options={model:'Q',contextLength,maxTokens:4096,text:'request'};
+  const fitted=fitPlan({...options,items:[{name:'a.txt',text:'1 '.repeat(30000)}]});
+  assert.ok(fitted.limited);assert.ok(fitted.usage.input+4096+fitted.usage.template<=8192);
+  for(const change of [{maxTokens:8192},{text:'1 '.repeat(30000)},{system:'а'.repeat(3000)}])
+   assert.throws(()=>fitPlan({...options,...change}),{code:'PLAN_CONTEXT_LIMIT'});
+  mode='small';assert.equal(await planWindow({model:'Q'}),2048);
+  mode='legacy';assert.equal(await planWindow({model:'Q'}),null);
+  assert.deepEqual(paths,Array(3).fill('/api/v1/models'));
+ });
+});
+test('review does not send an oversized answer back or silently reduce output',async()=>{
+ const {fitPlan}=await import('../core/plan-context.mjs');
+ const {default:review}=await import('../desktop/review026.cjs');
+ let posts=0;
+ const verdict=await review.assess({},'1 '.repeat(30000),text=>{
+  fitPlan({text,model:'fixture',contextLength:8192,maxTokens:4096});posts++;
+ });
+ assert.equal(posts,0);assert.equal(verdict.pass,false);assert.match(verdict.reason,/окна модели/);
+});

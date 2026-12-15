@@ -515,6 +515,11 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
       if(store.dialogState(folder).activeDialogId!==req.dialogId)throw Error('STALE_DIALOG');
       if(codex)privacy.guard(folder,{kind:'codex-subscription'});
      };
+     const signal=ac.signal,maxTokens=projects023.budget(folder);
+     const {fitPlan,ground,planWindow,checkWindow}=ticket?await import('../core/plan-context.mjs'):{};
+     const windowFor=async()=>{check();const size=await planWindow({model,cloud:codex,signal});check();return size};
+     const contextLength=ticket?await windowFor():null;
+     if(ticket)fitPlan({model,system:guidance,text:ticket.text,maxTokens,cloud:codex,contextLength});
      let extra='';
      if(ticket?.input.tool){
       catalogCalls++;
@@ -537,10 +542,8 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
         [preview.resource,preview.purpose,'Модель · '+model].join('\n'),ac.signal)});
      }
      const fresh=study?.fresh??check;
-     const signal=ac.signal,maxTokens=projects023.budget(folder);
-     const {fitPlan,ground}=ticket?await import('../core/plan-context.mjs'):{};
      const planContext=ticket?fitPlan({
-      items:study?.items,model,system:guidance,text:ticket.text+extra+(study?.suffix??''),maxTokens,cloud:codex
+      items:study?.items,model,contextLength,system:guidance,text:ticket.text+extra+(study?.suffix??''),maxTokens,cloud:codex
      }):null;
      if(codex&&study){
       const {confirmPlanSource}=await import('./personal-codex.mjs');
@@ -552,16 +555,23 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      const {messages,limited}=planContext??projectWindow({summary,warnOnMissingFacts:!ticket&&!planOnly&&!studying,provider:codex?'codex':'lm',model,system:projects023.metadata(folder)?.instructions,
       text:planOnly?planPrompt(prompt):studying?researchPrompt(prompt,study?.suffix??req.attachmentText):prompt+(req.attachmentText||'')},runs);
      if(limited)store.db.prepare('INSERT INTO project_limited025 VALUES(?)').run(id);
-     const complete=async messages=>codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal,fresh}):
-      (await localLM.complete(localLM.connection(model),messages,[],signal,undefined,{maxTokens,authorizeSend:send=>{fresh();return send()}})).content;
+     const complete=async(messages,usage)=>codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal,fresh}):
+      (await localLM.complete(localLM.connection(model),messages,[],signal,undefined,{maxTokens,authorizeSend:async send=>{
+       if(ticket){
+        const current=await windowFor();
+        checkWindow(usage.input,maxTokens,current??contextLength);
+       }
+       fresh();return send();
+      }})).content;
      prepared=true;
-     const answer=await complete(messages);
+     const answer=await complete(messages,planContext?.usage);
      fresh();if(typeof answer!=='string'||!answer.trim())throw Error('EMPTY_RESPONSE');
      if(planContext)steps.recordUsage(ticket,id,ground(planContext,answer));
      if(ticket?.verify){
-      const verdict=await require('./review026.cjs').assess(ticket.criteria,answer,text=>{
+      const verdict=await require('./review026.cjs').assess(ticket.criteria,answer,async text=>{
        fresh();
-       return complete(fitPlan({model,text,maxTokens,cloud:codex}).messages);
+       const review=fitPlan({model,text,maxTokens,cloud:codex,contextLength:await windowFor()??contextLength});
+       return complete(review.messages,review.usage);
       });
       fresh();steps.recordReview(ticket,id,verdict);
      }
