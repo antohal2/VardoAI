@@ -1,3 +1,6 @@
+import {tmpdir} from 'node:os';
+// Keep revision-sensitive native fixtures outside synced worktrees.
+const temporaryRoot=fs.realpathSync(tmpdir());
 import test,{before,after} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -18,12 +21,12 @@ const require=createRequire(import.meta.url),{createDraftSession}=require('../de
 const lane=fileURLToPath(new URL('../',import.meta.url)),sha=x=>createHash('sha256').update(x).digest('hex');
 let nativeTemp,binary;
 before(()=>{
- nativeTemp=fs.mkdtempSync(path.join(lane,'stage4-native-'));binary=path.join(nativeTemp,'stage4-files-helper');
+ nativeTemp=fs.mkdtempSync(path.join(temporaryRoot,'stage4-native-'));binary=path.join(nativeTemp,'stage4-files-helper');
  execFileSync('/usr/bin/clang',['-x','objective-c','-framework','Foundation',path.join(lane,'native/files-helper.m'),'-o',binary],{cwd:lane,stdio:'pipe'});
 });
 after(()=>fs.rmSync(nativeTemp,{recursive:true,force:true}));
 function fixture(t){
- const temp=fs.mkdtempSync(path.join(lane,'stage4-files-case-')),a=path.join(temp,'stage4-A'),b=path.join(temp,'stage4-B');fs.mkdirSync(a);fs.mkdirSync(b);
+ const temp=fs.mkdtempSync(path.join(temporaryRoot,'stage4-files-case-')),a=path.join(temp,'stage4-A'),b=path.join(temp,'stage4-B');fs.mkdirSync(a);fs.mkdirSync(b);
  fs.writeFileSync(path.join(a,'stage4-common.txt'),'ALPHA 🌍\n<script>never()</script>\n');fs.writeFileSync(path.join(b,'stage4-common.txt'),'BETA 🌍\n<img src=x onerror=never()>\n');
  const project={projectId:a,connection:{id:'fixture-model'},roots:[a,b].map(folder=>({project:a,folder,enabled:1,...bindings.rootIdentity(folder)})),sources:[a,b].map((root,i)=>({project:a,root,id:'stage4-source-'+i,file:'stage4-common.txt',enabled:1}))};
  let epochs={contextEpoch:1,capabilityEpoch:1},policy={mode:'autonomous',rules:[]},hook=()=>{},approve=async()=>true;const cursors=new Map(),all=[];

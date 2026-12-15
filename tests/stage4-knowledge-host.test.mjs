@@ -1,3 +1,6 @@
+import {tmpdir} from 'node:os';
+// Keep revision-sensitive native fixtures outside synced worktrees.
+const temporaryRoot=fs.realpathSync(tmpdir());
 import test,{before,after} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -13,7 +16,7 @@ import {makeRun} from '../core/contracts.mjs';
 import {createFilesService} from '../core/files.mjs';
 import {createStage4Knowledge,createStage4KnowledgeHost,registerStage4Knowledge,validateKnowledgeRequest} from '../desktop/stage4-knowledge-host.mjs';
 const lane=fileURLToPath(new URL('../',import.meta.url));let scratch,native,helper;
-before(()=>{scratch=fs.mkdtempSync(path.join(lane,'tests/stage4-knowledge-tmp-'));helper=path.join(scratch,'files-helper');execFileSync(process.execPath,[path.join(lane,'scripts/build-files.mjs'),helper],{cwd:lane,timeout:60000});native={files:helper,documents:path.join(scratch,'documents-helper')};});
+before(()=>{scratch=fs.mkdtempSync(path.join(temporaryRoot,'stage4-knowledge-tmp-'));helper=path.join(scratch,'files-helper');execFileSync(process.execPath,[path.join(lane,'scripts/build-files.mjs'),helper],{cwd:lane,timeout:60000});native={files:helper,documents:path.join(scratch,'documents-helper')};});
 after(()=>{if(scratch)fs.rmSync(scratch,{recursive:true,force:true})});
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve}};
 function fixture(t,options={}){
