@@ -259,3 +259,18 @@ test('review accepts only a complete explicit verdict, never malformed or confli
  for(const r of [{...good,pass:'yes'},{...good,extra:true},{...good,suggestion:'change'},{pass:true},null])assert(!review026.parse(JSON.stringify(r)).pass);
  assert(!(await review026.assess({},'text',async()=>{throw Error()})).pass);
 });
+test('versioned proposals preserve dependencies; invalid authority stays editable, never approved',t=>{
+ const {store,id,cmd,view}=fixture(t);
+ const step={id:'a',dependsOn:[],action:'read',expected:'ok',tool:null,arguments:{},sources:[]};
+ const proposal={schema:1,goal:'structured',steps:[step,{...step,id:'b',dependsOn:['a']}]};
+ const answer=x=>store.update(id,'Завершено',JSON.stringify(x));
+ for(const extra of [{approved:true},{arguments:{path:'/tmp/x'}},{tool:'shell'},{sources:['secret']}]){
+  answer({...proposal,steps:[{...step,...extra}]});
+  const p=view();assert.equal(p.state,'draft');assert.ok(p.body.invalid);assert.equal(p.body.steps[0].action,'');
+  assert.throws(()=>cmd('approve'));
+ }
+ answer(proposal);const draft=view().body;assert.equal(draft.goal,'structured');
+ const saved=cmd('save',draft).body;assert.equal(saved.schema,1);
+ assert.notEqual(saved.steps[0].id,'a');assert.deepEqual(saved.steps[1].dependsOn,[saved.steps[0].id]);
+ createSteps(store);assert.deepEqual(view().body,saved);assert.equal(view().state,'draft');
+});

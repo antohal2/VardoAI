@@ -1,10 +1,7 @@
-const {randomUUID}=require('node:crypto');
+const {field,definition,proposal}=require('../core/plan-schema.cjs');
 const {isDeepStrictEqual:same}=require('node:util');
 const {MAX_STEPS,stale,finishState,transition}=require('../core/plan-execution.cjs');
-function field(x,max){
- if(typeof x!=='string'||!x.trim()||x.length>max||x.includes('\0'))throw Error('Заполните цель, действия и ожидаемые результаты в пределах лимита.');
- return x.trim();
-}
+
 const {validateSourceSelection}=require('../core/source-selection.cjs');
 const {selectedTool}=require('./plan-tool026.cjs');
 function bindInput(s,source,tools){
@@ -18,11 +15,10 @@ function bindInput(s,source,tools){
  if(query&&/[\r\n]/.test(query))throw Error('Введите одну строку для поиска.');
  return {kind,source:validateSourceSelection(source),query};
 }
-function definition(data,source,tools){
- if(!Array.isArray(data?.steps)||!data.steps.length||data.steps.length>MAX_STEPS)throw Error(`Добавьте от 1 до ${MAX_STEPS} шагов.`);
- return {goal:field(data.goal,1000),steps:data.steps.map(s=>({id:randomUUID(),...bindInput(s,source,tools),action:field(s?.action,800),expected:field(s?.expected,400)}))};
-}
 function draft(goal,text){
+ if(/^(?:\s*[{\[]|\s*```)/.test(text)){
+  try{return proposal(text)}catch{return {goal:goal.slice(0,1000),steps:[{action:'',expected:''}],original:text,invalid:true}}
+ }
  const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(x=>/^\d+[.)]\s+/.test(x));
  const steps=lines.slice(0,MAX_STEPS).map(x=>{
   const [action,...rest]=x.replace(/^\d+[.)]\s+/,'').split('|');
@@ -93,7 +89,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[]){
    const p=load(folder,id);
    if(op==='view')return describe(p);
    const decision=transition(p,{op,rev,body},{
-    define:data=>definition(data,candidate(p),tools(p)),
+    define:data=>definition(data,s=>bindInput(s,candidate(p),tools(p))),
     bind:step=>bindInput(step,candidate(p),tools(p))
    });
    if(decision.accept){

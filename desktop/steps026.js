@@ -78,7 +78,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
    if(version)box.append(el('p','Сохранение создаст новую версию. Её нужно утвердить заново. Предыдущие ответы останутся в чате.'));
    if(body.original){
     const details=el('details');details.append(el('summary','Исходный ответ модели'),el('pre',body.original));box.append(details);
-    box.append(el('small','Сверьте с исходным ответом. Переносим до 8 нумерованных строк. Длинные поля сокращаются.'));
+    box.append(el('small',body.invalid?'Структура ответа неверна. Заполните план вручную.':'Сверьте шаги с исходным ответом.'));
    }
    const field=(label,value,max)=>{
     const t=el('textarea');t.rows=2;t.maxLength=max;t.value=value;t.placeholder=label;t.setAttribute('aria-label',label);
@@ -111,6 +111,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
     const chosen=()=>tools.find(t=>kind.value==='tool:'+t.id);
     kind.onchange=()=>{query.hidden=kind.value!=='search';argument.hidden=!chosen()||chosen().kind==='skill'};
     kind.onchange();
+    if(s.dependsOn?.length)card.append(el('small','После шагов: '+s.dependsOn.map(id=>body.steps.findIndex(x=>x.id===id)+1).join(', ')));
     card.values=()=>{
      if(kind.value==='stale')throw Error('Выберите тип шага для нового источника.');
      if(chosen())return {action:a.value,expected:b.value,kind:'tool',tool:chosen(),argument:argument.value};
@@ -119,11 +120,12 @@ window.openSteps026=async(api,folder,id,draw)=>{
     };
     if(candidate||s.source||tools.length||s.tool)card.append(kind,query,argument);
     card.append(a,b,button('Удалить шаг',()=>{card.remove();add.disabled=false}));
+    card.graph=s.id?{id:s.id,dependsOn:s.dependsOn||[]}:{};
     list.append(card);add.disabled=list.children.length>=8;
    }
    body.steps.forEach(row);
    box.append(el('strong','Цель'),goal,list,add,button('Сохранить план',()=>update('save',{
-    goal:goal.value,steps:[...list.children].map(c=>c.values())
+    goal:goal.value,steps:[...list.children].map(c=>({...c.values(),...c.graph}))
    })));
   }else{
    box.append(el('strong',body.goal),el('p','Принято шагов · '+pos+' из '+body.steps.length));
