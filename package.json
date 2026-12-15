@@ -9,6 +9,7 @@
     "prestart": "npm run build:files",
     "start": "electron .",
     "package": "node scripts/package.mjs",
+    "package:check": "node scripts/check-package026.mjs",
     "test": "node --test --test-concurrency=2 tests/*.test.mjs core/*.test.mjs",
     "smoke": "node tests/desktop-smoke.mjs"
   },

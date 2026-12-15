@@ -4,6 +4,8 @@ import {createPersonal} from '../desktop/personal.mjs';
 import {_electron} from 'playwright-core';import assert from 'node:assert/strict';
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
 const dir=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'workspace020-')));
+let app;
+try{
 const file=path.join(dir,'vardo.sqlite'),store=new Store(file);
 const [a,b]=['Дизайн приложения','Исследования'].map(x=>{const p=path.join(dir,x);fs.mkdirSync(p);store.createProject(p);store.setConnection(p,'Qwen');return p});
 const id=store.dialogState(a).activeDialogId;
@@ -22,8 +24,7 @@ store.close();
 const shot=async(p,name)=>{if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,name+'.png')})};
 const base=process.env.SHOTS,qa=base+'/Quiet.app/Contents';
 assert.equal((await import('node:child_process')).execFileSync('/usr/bin/plutil',['-extract','LSBackgroundOnly','raw',qa+'/Info.plist']).toString().trim(),'true');
-const app=await _electron.launch({executablePath:qa+'/MacOS/Electron',args:[path.resolve('tests/quiet021.cjs'),'--user-data-dir='+dir],env:{HOME:dir,PATH:'/usr/bin:/bin',TMPDIR:dir,QA_DIR:dir,QA_ROOT:process.env.ASAR||process.cwd()},timeout:12000});
-try{
+app=await _electron.launch({executablePath:qa+'/MacOS/Electron',args:[path.resolve('tests/quiet021.cjs'),'--user-data-dir='+dir],env:{HOME:dir,PATH:'/usr/bin:/bin',TMPDIR:dir,QA_DIR:dir,QA_ROOT:process.env.ASAR||process.cwd()},timeout:12000});
  await app.firstWindow();await new Promise(r=>setTimeout(r,700));
  const win=app.windows().find(p=>p.url().endsWith('index.html'));
  win.setDefaultTimeout(5000);
@@ -88,16 +89,31 @@ try{
  assert.equal(await app.evaluate(()=>global.posts),4);
  if(process.env.PLAN026){
   const plan=win.locator('#plan026');
-  await plan.click();
-  assert.equal(await plan.getAttribute('aria-pressed'),'true');
+  await plan.selectOption('plan');
   await box.fill('Проект за три дня');await box.press('Enter');
   await win.waitForFunction(()=>document.querySelector('#runs').textContent.includes('Составь только план'));
   assert(await app.evaluate(()=>global.posts===5&&global.qaMessages.at(-1).content.endsWith('Проект за три дня')));
   await shot(win,'planning');
   await assert.rejects(win.evaluate(({folder,dialogId})=>window.vardo.send({folder,dialogId,model:'Qwen',file:'danger.txt',prompt:'test',profile026:'plan',modelFamily:'builtin',mode:'result'}),{folder:a,dialogId:id}),/планирования/);
   assert.equal(await app.evaluate(()=>global.posts),5);
-  await plan.click();assert.equal(await plan.getAttribute('aria-pressed'),'false');
+  await plan.selectOption('research');
+  await assert.rejects(win.evaluate(({folder,dialogId})=>window.vardo.send({folder,dialogId,model:'Qwen',file:'',prompt:'test',profile026:'research',modelFamily:'builtin',mode:'result'}),{folder:a,dialogId:id}),/Прикрепите/);
+  await win.locator('#composer').evaluate(host=>{
+   const dataTransfer=new DataTransfer();
+   dataTransfer.items.add(new File(['budget=12300'],'input.csv'));
+   host.dispatchEvent(new DragEvent('drop',{dataTransfer}));
+  });
+  await win.locator('#composer .files023 button').waitFor();
+  await box.fill('Какой бюджет?');await box.press('Enter');
+  await win.waitForFunction(()=>document.querySelector('#runs').textContent.includes('Исследуй только'));
+  assert(await app.evaluate(()=>global.posts===6&&global.qaMessages.at(-1).content.includes('budget=12300')));
+  await shot(win,'research');
+  await plan.selectOption('');
+  console.log('PASS research drop and missing attachment');
   console.log('PASS project plan and rejected file');
  }
  else console.log('PASS both chats, pair cap, isolation, oversized blocked, Markdown, retained scroll and jump; four explicit POSTs');
-}finally{await app.close()}
+}finally{
+ await app?.close();
+ fs.rmSync(dir,{recursive:true,force:true});
+}

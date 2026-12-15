@@ -147,18 +147,24 @@ function projectChrome(){
  const add=button('＋',()=>{main.classList.add('expanded021');toggle.setAttribute('aria-expanded','true');$('file').focus()});
  $('setupNext').addEventListener('click',()=>{if($('setupNext').textContent==='Выбрать источник'){main.classList.add('expanded021');toggle.setAttribute('aria-expanded','true')}},true);
  projectFiles=attachments($('composer'),projectKey,[['Источник проекта',()=>add.click()]]);
- const plans=new Set();
- const plan=button('Только план',()=>{
-  const key=projectKey();
-  if(plans.has(key))plans.delete(key);else plans.add(key);
+ const profiles=new Map(),plan=el('select'),hint=el('small',null,'modeHint026');
+ plan.id='plan026';plan.setAttribute('aria-label','Режим проектного чата');
+ plan.append(new Option('Обычный',''),new Option('Только план','plan'),new Option('Исследование','research'));
+ window.projectProfile026=()=>profiles.get(projectKey())||'';
+ const paintPlan=()=>{
+  plan.value=window.projectProfile026();
+  plan.dataset.active=String(!!plan.value);
+  const help=plan.value==='research'?'LM Studio · Через «+» добавьте TXT, MD или CSV. Ответ только в чате.':
+   plan.value==='plan'?'Только план без файлов и выполнения действий.':'';
+  if(hint.textContent!==help)hint.textContent=help;
+  hint.hidden=!help;
+ };
+ plan.onchange=()=>{
+  if(plan.value)profiles.set(projectKey(),plan.value);else profiles.delete(projectKey());
   paintPlan();
- });
- plan.id='plan026';plan.type='button';
- plan.title='Попросить модель составить план без чтения файлов и выполнения действий';
- const paintPlan=()=>plan.setAttribute('aria-pressed',String(plans.has(projectKey())));
- window.projectPlan026=()=>plans.has(projectKey());
+ };
  projectFiles.plus.id='source021';$('composer').prepend(projectFiles.row,projectFiles.plus,modelButton,plan);
- const source=el('small');source.id='attachment021';$('composer').append(source);
+ const source=el('small');source.id='attachment021';$('composer').append(source,hint);
  const sync=()=>{
   const id=state.dialogState?.activeDialogId;
   paintPlan();
