@@ -186,7 +186,7 @@ function renderRun(r){
    },submitting||!!state.draft?.sending));
   }
  }
- if(r.historyLimited){const hint=document.createElement('small');hint.className='history025';hint.textContent='Часть истории не вошла в запрос';a.append(hint)}
+ if(r.historyLimited){const hint=document.createElement('small');hint.className='history025';hint.textContent='Часть истории не вошла в запрос. Для точного ответа повторите важные детали или приложите исходный файл.';a.append(hint)}
  if(r.validatedMCPResults?.length){const note=document.createElement('p');note.className='run-status';note.textContent='Данные инструмента · не проверены независимо';a.append(note)}
  const reason=waitingReason(r);if(reason){const pending=document.createElement('p');pending.className='pending-reason';pending.textContent=reason;a.append(pending)}
  const navigate=action('Открыть это поручение',async()=>{await flushDraft();await v.focusRun(r.id)});navigate.dataset.focusRun=r.id;a.append(navigate);

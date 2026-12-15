@@ -543,7 +543,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      }
      fresh();
      const {summary,runs}=ticket?{runs:[]}:pointService.projectInput(folder,req.dialogId);
-     const {messages,limited}=projectWindow({summary,provider:codex?'codex':'lm',model,system:projects023.metadata(folder)?.instructions,
+     const {messages,limited}=projectWindow({summary,warnOnMissingFacts:!ticket&&!planOnly&&!studying,provider:codex?'codex':'lm',model,system:projects023.metadata(folder)?.instructions,
       text:ticket?ticket.text+extra+(study?.suffix??''):planOnly?planPrompt(prompt):studying?researchPrompt(prompt,study?.suffix??req.attachmentText):prompt+(req.attachmentText||'')},runs);
      if(limited)store.db.prepare('INSERT INTO project_limited025 VALUES(?)').run(id);
      const signal=ac.signal,maxTokens=projects023.budget(folder);
