@@ -1,8 +1,9 @@
 'use strict';
-const {randomUUID}=require('node:crypto');
+const {isDeepStrictEqual:same}=require('node:util');
+const {createHash,randomUUID}=require('node:crypto');
 const {MAX_STEPS}=require('./plan-execution.cjs');
 const invalid=()=>Error('Проверьте поля и зависимости плана. Шаги должны идти в порядке выполнения.');
-const exact=(x,keys)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).sort().join()===keys;
+const exact=(x,keys)=>x&&typeof x==='object'&&!Array.isArray(x)&&same(Object.keys(x).sort(),keys?keys.split(','):[]);
 function field(x,max){
  if(typeof x!=='string'||!x.trim()||x.length>max||x.includes('\0'))throw Error('Заполните цель, действия и ожидаемые результаты в пределах лимита.');
  return x.trim();
@@ -25,12 +26,32 @@ function proposal(text){
  graph(steps);
  return {schema:1,goal:field(p.goal,1000),steps,original:text};
 }
+function shape(s){
+ const extra=new Map([['text',[]],['read',['source','query']],['search',['source','query']],['tool',['tool','argument']]]).get(s.kind===undefined?'text':s.kind);
+ if(!extra||Object.keys(s).some(k=>!['action','expected','id','dependsOn','kind',...extra].includes(k))||
+    s.kind==='read'&&s.query!=null||s.kind==='tool'&&s.tool?.kind==='skill'&&s.argument!=='')throw invalid();
+}
 function definition(data,bind){
+ if(!data||Object.keys(data).some(k=>!['schema','goal','steps','original','invalid'].includes(k))||data.schema!==undefined&&data.schema!==1)throw invalid();
  if(!Array.isArray(data?.steps)||!data.steps.length||data.steps.length>MAX_STEPS)throw Error(`Добавьте от 1 до ${MAX_STEPS} шагов.`);
  const source=data.steps.map(s=>({...s,id:s.id===undefined?randomUUID():s.id,dependsOn:s.dependsOn===undefined?[]:s.dependsOn}));
- graph(source);
+ source.forEach(shape);graph(source);
  const ids=new Map(source.map(s=>[s.id,randomUUID()]));
  return {schema:1,goal:field(data.goal,1000),steps:source.map(s=>({id:ids.get(s.id),dependsOn:s.dependsOn.map(d=>ids.get(d)),
   ...bind(s),action:field(s.action,800),expected:field(s.expected,400)}))};
 }
-module.exports={field,proposal,definition};
+function seal(p){
+ return createHash('sha256').update(JSON.stringify([p.id,p.folder,p.route,p.version,p.body])).digest('hex');
+}
+function validate(p,digest){
+ if(digest!==undefined&&digest!==seal(p))throw invalid();
+ if(p.body.schema===undefined)return; // 0.2.6: still rebind every selected input.
+ if(!digest||p.body.schema!==1||!exact(p.body,'goal,schema,steps')||p.body.steps.length>MAX_STEPS)throw invalid();
+ graph(p.body.steps);p.body.steps.forEach(shape);
+}
+function checkTicket(p,ticket,bind){
+ const step=p.body.steps[p.pos];
+ if(p.state!=='running'||p.rev!==ticket.rev||p.version!==ticket.version||step.id!==ticket.step||
+    !same(p.route,ticket.route)||!same(bind(step),ticket.input))throw invalid();
+}
+module.exports={field,proposal,definition,seal,validate,checkTicket};

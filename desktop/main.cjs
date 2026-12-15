@@ -675,6 +675,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      require('./stage4-admission.cjs').requireAdmission(store);
     }});
    }
+   if(q.op==='start'&&q.body!==undefined&&(!q.body||Object.keys(q.body).length!==1||typeof q.body.verify!=='boolean'))throw Error('Проверьте параметры запуска.');
    const p=steps.command(folder,q);
    if(p.state==='done')p.exported=reports.history(p);
    if(q.op!=='start'){if(q.op!=='view')refresh();return p}

@@ -1,4 +1,4 @@
-const {field,definition,proposal}=require('../core/plan-schema.cjs');
+const {field,definition,proposal,seal,validate,checkTicket}=require('../core/plan-schema.cjs');
 const {isDeepStrictEqual:same}=require('node:util');
 const {MAX_STEPS,stale,finishState,transition}=require('../core/plan-execution.cjs');
 
@@ -31,6 +31,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[]){
  db.exec(`CREATE TABLE IF NOT EXISTS plans026(
   id TEXT PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE, folder TEXT NOT NULL, route TEXT NOT NULL,
   rev INTEGER NOT NULL, version INTEGER NOT NULL, state TEXT NOT NULL, pos INTEGER NOT NULL, body TEXT);
+ CREATE TABLE IF NOT EXISTS plan_seals027(id TEXT PRIMARY KEY REFERENCES plans026(id) ON DELETE CASCADE,digest TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS attempts026(
   run TEXT PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE, plan TEXT REFERENCES plans026(id) ON DELETE CASCADE,
   version INTEGER NOT NULL, step TEXT NOT NULL, launch INTEGER NOT NULL, accepted INTEGER NOT NULL DEFAULT 0, UNIQUE(plan,launch));
@@ -84,10 +85,13 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[]){
  }
  const tools=p=>supported(p)?toolsFor(p.folder):[];
  const describe=p=>({...p,candidate:candidate(p),tools:tools(p)});
+ const validatePlan=p=>validate(p,db.prepare('SELECT digest FROM plan_seals027 WHERE id=?').get(p.id)?.digest);
  function command(folder,{id,rev,op,body}){
   return store.transaction(()=>{
    const p=load(folder,id);
    if(op==='view')return describe(p);
+   if(op!=='save')validatePlan(p);
+
    const decision=transition(p,{op,rev,body},{
     define:data=>definition(data,s=>bindInput(s,candidate(p),tools(p))),
     bind:step=>bindInput(step,candidate(p),tools(p))
@@ -97,14 +101,15 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[]){
    }
    change(p,decision.state,decision);
    if(decision.ticket)return decision.ticket;
-   const next=load(folder,id);return describe(next);
+   const next=load(folder,id);
+   if(op==='save')db.prepare('INSERT OR REPLACE INTO plan_seals027 VALUES(?,?)').run(id,seal(next));
+   return describe(next);
   });
  }
  function check(ticket){
   const p=load(ticket.folder,ticket.id);
-  if(ticket.input.tool)selectedTool(ticket.input,tools(p));
-  if(ticket.input.source&&!same(ticket.input.source,candidate(p)))throw stale();
-  if(p.rev!==ticket.rev||p.state!=='running'||p.body.steps[p.pos].id!==ticket.step)throw stale();
+  validatePlan(p);
+  checkTicket(p,ticket,step=>bindInput(step,candidate(p),tools(p)));
  }
  function link(ticket,run){
   check(ticket);

@@ -180,11 +180,16 @@ test('auto is explicit, sequential, revision-bound and stops at completion',asyn
  assert.equal(calls.length,2);assert.match(calls[1].text,/result 1/);
  await assert.rejects(advance(options));assert.equal(calls.length,2);
 });
+function legacyPlan(store,id,body){
+ delete body.schema;
+ for(const step of body.steps)delete step.dependsOn;
+ store.db.prepare('DELETE FROM plan_seals027 WHERE id=?').run(id);
+ store.db.prepare('UPDATE plans026 SET body=? WHERE id=?').run(JSON.stringify(body),id);
+}
 test('auto does not repeat interrupted steps or cross a consent boundary',async t=>{
  for(const kind of ['read','search','tool']){
   const {options,calls,store,id,view}=autoFixture(t);
-  const body=view().body;body.steps[1].kind=kind;
-  store.db.prepare('UPDATE plans026 SET body=? WHERE id=?').run(JSON.stringify(body),id);
+  const body=view().body;body.steps[1].kind=kind;legacyPlan(store,id,body);
   const p=await advance(options);assert.equal(p.pos,1);assert.equal(p.state,'ready');assert.equal(calls.length,1);
  }
  const {options,service}=autoFixture(t);
@@ -215,7 +220,7 @@ test('legacy steps without kind run at most eight times even for an oversized st
  const body=view().body;
  body.steps=Array.from({length:9},(_,i)=>({id:String(i),action:'step '+i,expected:'ok'}));
  assert.throws(()=>cmd('save',body),/1 до 8/);
- store.db.prepare('UPDATE plans026 SET body=? WHERE id=?').run(JSON.stringify(body),id);
+ legacyPlan(store,id,body);
  const p=await advance(options);
  assert.equal(p.state,'ready');assert.equal(p.pos,8);assert.equal(calls.length,8);
  assert.deepEqual(calls.map(x=>x.step),body.steps.slice(0,8).map(x=>x.id));
@@ -273,4 +278,24 @@ test('versioned proposals preserve dependencies; invalid authority stays editabl
  const saved=cmd('save',draft).body;assert.equal(saved.schema,1);
  assert.notEqual(saved.steps[0].id,'a');assert.deepEqual(saved.steps[1].dependsOn,[saved.steps[0].id]);
  createSteps(store);assert.deepEqual(view().body,saved);assert.equal(view().state,'draft');
+});
+test('closed plan rejects graph and field smuggling and binds the approved body',t=>{
+ const {cmd,store,view,id}=fixture(t);
+ const a={id:'a',action:'a',expected:'ok',dependsOn:[]},b={...a,id:'b',dependsOn:['a']};
+ for(const bad of [{dependsOn:['b']},{dependsOn:['missing']},{id:'a'},{argument:'forged'},{approved:true},{kind:'tool',tool:{id:'unknown'},argument:'x'}])
+  assert.throws(()=>cmd('save',{goal:'g',steps:[a,{...b,...bad}]}));
+ cmd('save',{goal:'g',steps:[a,b]});cmd('approve');
+ const body=view().body;body.steps[0].action='changed';
+ store.db.prepare('UPDATE plans026 SET body=? WHERE id=?').run(JSON.stringify(body),id);
+ assert.throws(()=>cmd('start'));assert.equal(view().state,'ready');
+});
+test('changing a live tool argument or withdrawing the binding prevents dispatch',t=>{
+ const {store,id,dir}=fixture(t);
+ const tool={kind:'module',id:'text',name:'test',digest:'v1'};let available=[tool];
+ const s=createSteps(store,()=>null,()=>available);
+ const command=(op,rev,body)=>s.command(dir,{op,id,rev,body});
+ command('save',0,{goal:'g',steps:[{action:'x',expected:'y',kind:'tool',tool,argument:'approved'}]});
+ command('approve',1);const ticket=command('start',2);s.check(ticket);
+ ticket.input.argument='other';assert.throws(()=>s.check(ticket));
+ ticket.input.argument='approved';available=[];assert.throws(()=>s.check(ticket));
 });
