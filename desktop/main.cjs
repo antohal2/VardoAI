@@ -647,6 +647,16 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    const folder=scheduler.project();
    if(!folder||q?.folder!==folder||typeof q.id!=='string')throw Error('Выберите текущий проект.');
    selected(folder);
+   if(q.op==='findSources'){
+    const project=()=>{
+     const p=selected(folder);
+     require('./stage4-admission.cjs').requireAdmission(store);
+     if(steps.command(folder,{id:q.id,op:'view'}).rev!==q.rev)throw Error('План изменился.');
+     return p;
+    };
+    return require('../core/plan-sources.cjs').findSources(q.body,{folder,project,
+     currentEpochs:()=>store.epochs(folder),files:req=>performFiles(e,req,folder)});
+   }
    if(q.op==='preview')return reports.preview(folder,q);
    if(q.op==='export'){
     try{return await reports.save(folder,q,(request,report)=>performFiles(e,request,folder,report))}

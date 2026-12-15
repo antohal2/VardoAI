@@ -89,6 +89,15 @@ window.openSteps026=async(api,folder,id,draw)=>{
     if(candidate)box.append(el('small','Для шагов доступен файл проекта'),sourceDetails(candidate));
     else box.append(el('small','Для чтения или поиска выберите TXT, MD или CSV через «+» → «Из файлов проекта…» → «В чат», затем откройте план снова.'));
    }
+   const search=el('input'),hits=el('div');search.placeholder='Часть пути, например .md';search.maxLength=160;
+   box.append(search,button('Найти в разрешённых папках',async()=>{
+    hits.replaceChildren();working=true;
+    try{
+     const result=await call('findSources',search.value);
+     hits.append(el('p',(result.partial?'Поиск неполный · часть путей пропущена':'Поиск завершён')+' · найдено: '+result.items.length));
+     for(const item of result.items)hits.append(el('p',label(item)+(item.sourceId?'':' · сначала добавьте источник в проект')));
+    }finally{working=false}
+   }),hits);
    const add=button('Добавить шаг',()=>row({}));
    function row(s){
     const card=el('fieldset'),a=field('Действие',s.action||'',800),b=field('Ожидаемый результат',s.expected||'',400);
