@@ -451,7 +451,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     if(refs.length)throw Error('Уберите вложения из базы знаний перед запуском шага.');
    }
    const {planning,planPrompt,research,researchPrompt}=require('./plan026.cjs');
-   const studying=req?.profile026==='research'&&research(req,refs,codexRoute.isCodex(store.dialogRoute(folder,req.dialogId)));
+   const studying=req?.profile026==='research'&&research(req,refs,!ticket?.input.source&&codexRoute.isCodex(store.dialogRoute(folder,req.dialogId)));
    const planOnly=req&&!studying&&planning(req,refs);
    if(planOnly||studying){const {profile026,...ordinary}=req;req=ordinary}
    if(!folder||!req||req.folder!==folder||Object.keys(req).some(k=>!['attachmentText','source','dialogId','file','folder','model','prompt','mode','destination','skillResource','memory','modelFamily','mcpSelection','skillSelection','moduleSelection'].includes(k))||(req.mode!==undefined&&!['result','proposal'].includes(req.mode))||(req.skillResource!==undefined&&req.mode==='proposal')||(req.destination!==undefined&&(typeof req.destination!=='string'||req.destination.length>240))||typeof req.prompt!=='string'||!req.prompt.trim()||typeof req.file!=='string'||req.file.length>1024)throw Error('Проверьте проект, файл и модель');
@@ -503,7 +503,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      if(ticket?.input.tool){
       catalogCalls++;
       try{
-       extra=await planTools.runTool({folder,input:ticket.input,catalog:globalCatalog,check,model,gate:gateIPC,
+       extra=await planTools.runTool({folder,input:ticket.input,catalog:globalCatalog,check,model:codex?'Codex (облако) · '+model:model,gate:gateIPC,
         confirm:(title,detail)=>stageReview(BrowserWindow.fromWebContents(e.sender),title,detail,ac.signal)});
       }catch(error){
        if(!ac.signal.aborted&&error.code!=='STEP_DECLINED')throw Object.assign(Error('Расширение недоступно'),{code:'STEP_TOOL'});
@@ -513,7 +513,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      let study;
      if(studyFile){
       const {researchSource}=await import('./research026.mjs');
-      study=await researchSource({folder,model,id,step:ticket?.input,source:sourceSelection,signal:ac.signal,check,
+      study=await researchSource({folder,model,id,step:ticket?.input,cloud:codex,source:sourceSelection,signal:ac.signal,check,
        epochs:measuredEpochs,currentEpochs:()=>store.epochs(folder),policy:()=>store.policy(folder),
        projectContext:()=>dialogProjectContext(store,folder,id),
        journal:m=>store.record(id,'v1:'+m.kind,JSON.stringify(m)),
@@ -521,13 +521,18 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
         [preview.resource,preview.purpose,'Модель · '+model].join('\n'),ac.signal)});
      }
      const fresh=study?.fresh??check;
+     if(codex&&study){
+      const {confirmPlanSource}=await import('./personal-codex.mjs');
+      await confirmPlanSource({suffix:study.suffix,fresh,confirm:(title,detail)=>
+       stageReview(BrowserWindow.fromWebContents(e.sender),title,detail,ac.signal)});
+     }
      fresh();
      const {summary,runs}=ticket?{runs:[]}:pointService.projectInput(folder,req.dialogId);
      const {messages,limited}=projectWindow({summary,provider:codex?'codex':'lm',model,system:projects023.metadata(folder)?.instructions,
       text:ticket?ticket.text+extra+(study?.suffix??''):planOnly?planPrompt(prompt):studying?researchPrompt(prompt,study?.suffix??req.attachmentText):prompt+(req.attachmentText||'')},runs);
      if(limited)store.db.prepare('INSERT INTO project_limited025 VALUES(?)').run(id);
      const signal=ac.signal;
-     const complete=async messages=>codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal}):
+     const complete=async messages=>codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal,fresh}):
       (await localLM.complete(localLM.connection(model),messages,[],signal,undefined,{authorizeSend:send=>{fresh();return send()}})).content;
      const answer=await complete(messages);
      fresh();if(typeof answer!=='string'||!answer.trim())throw Error('EMPTY_RESPONSE');
@@ -633,7 +638,11 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    const execute=async p=>{
     let ok=false;
     try{
-     const req={folder,dialogId:p.route.dialogId,model:p.route.model,prompt:p.prompt,mode:'result',modelFamily:'builtin',
+     if(codexRoute.isCodex(p.route)){
+     privacy.guard(folder,{kind:'codex-subscription'});
+     if(!codexHost.available())throw Error('Для Codex нужна сборка с подписочным адаптером.');
+    }
+    const req={folder,dialogId:p.route.dialogId,model:p.route.model,prompt:p.prompt,mode:'result',modelFamily:'builtin',
       ...(p.input.source?{profile026:'research',file:p.input.source.path,source:p.input.source}:{file:''})};
      tickets.set(req,p);
      refresh();

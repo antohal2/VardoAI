@@ -72,7 +72,8 @@ window.openSteps026=async(api,folder,id,draw)=>{
    return details;
   };
   box.append(el('h2','План работы'+(version?' · v'+version:'')),
-   el('p',route.model+' · Ответы остаются в чате. Файлы не изменяются.'));
+   el('p',(local?'LM Studio':'Codex · облако')+' · '+route.model));
+  if(!local)box.append(el('small','Цель и принятые ответы передаются в Codex. Для передачи файла или результата расширения нужен отдельный допуск.'));
   if(edit){
    if(version)box.append(el('p','Сохранение создаст новую версию. Её нужно утвердить заново. Предыдущие ответы останутся в чате.'));
    if(body.original){
@@ -84,7 +85,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
     return t;
    };
    const goal=field('Цель',body.goal,1000),list=el('div');
-   if(local){
+   if(local||route.origin==='codex:subscription'){
     if(candidate)box.append(el('small','Для шагов доступен файл проекта'),sourceDetails(candidate));
     else box.append(el('small','Для чтения или поиска выберите TXT, MD или CSV через «+» → «Из файлов проекта…» → «В чат», затем откройте план снова.'));
    }

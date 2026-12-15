@@ -6,7 +6,7 @@ import {fail} from '../core/files.mjs';
 
 // Only a revision already bound to this draft is accepted by the host.
 // Keep the read grant private. The model receives neither a path nor a tool.
-export async function researchSource({folder,model,id,step,source,projectContext,signal,epochs,currentEpochs,policy,journal,approve,check}){
+export async function researchSource({folder,model,id,step,cloud=false,source,projectContext,signal,epochs,currentEpochs,policy,journal,approve,check}){
  check();
  const snapshot=makeRun({runId:id,projectId:folder,model,...epochs});
  journal(snapshot);
@@ -27,7 +27,7 @@ export async function researchSource({folder,model,id,step,source,projectContext
   if(step&&effectivePermission({projectId:folder,tool:'files_read',resource,policy:stepPolicy()})==='deny')throw fail('POLICY_DENIED','Permission revoked');
  };
  const data=await gate.execute('files_read',{path:source.path},resource,
-  ()=>{fresh();return lease.read()},{purpose:search?'Найти «'+step.query+'» и передать в LM Studio только совпавшие строки с номерами.':'Передать текст выбранного файла в LM Studio для ответа в чате.'});
+  ()=>{fresh();return lease.read()},{purpose:cloud?(search?'Найти «'+step.query+'» локально. Передача совпадений в Codex подтверждается отдельно.':'Прочитать текст локально. Передача в Codex подтверждается отдельно.'):search?'Найти «'+step.query+'» и передать в LM Studio только совпавшие строки с номерами.':'Передать текст выбранного файла в LM Studio для ответа в чате.'});
  fresh();
  if(!data.text.trim()||data.text.includes('\0'))throw fail('RESEARCH_TEXT','Empty or invalid text');
  const name=path.basename(source.path);

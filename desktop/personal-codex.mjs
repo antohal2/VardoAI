@@ -18,10 +18,10 @@ export function personalCodex(host,login){
  return {
   async models(){check();if(!await login.authenticated())throw Error('Войдите в Codex через выделенный профиль подписки');return [route.model]},
   async login(){throw Error('Вход доступен только в настройках')},
-  async complete({model,messages,mode,signal}){
+  async complete({model,messages,mode,signal,fresh=()=>{}}){
    if(Buffer.byteLength(JSON.stringify(messages))>codexBytes)throw sizeError();
    check();if(model!==route.model)throw Error('Проверьте модель Codex');
-   const lease=briefingCodexLease({projection:messages,fresh:()=>signal.throwIfAborted(),delivered:()=>{}});
+   const lease=briefingCodexLease({projection:messages,fresh:()=>{signal.throwIfAborted();fresh()},delivered:()=>{}});
    // The task itself is available only through the verified virtual read.
    // Duplicating the last message here lets a model answer before that read.
    const prompt='First call vardo.files_read exactly once with path source.txt. It is the only source of the conversation, including the question. '+
@@ -31,4 +31,12 @@ export function personalCodex(host,login){
    return host().run({prompt,signal,lease});
   }
  };
+}
+
+// A plan may disclose only its already filtered in-memory file projection.
+export async function confirmPlanSource({suffix,confirm,fresh}){
+ fresh();
+ if(!await confirm('Передать эти данные в облачный Codex?',suffix))
+  throw Object.assign(Error('Передача отклонена'),{code:'STEP_DECLINED'});
+ fresh();
 }

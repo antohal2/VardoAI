@@ -80,12 +80,13 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[]){
    .run(JSON.stringify(body),version,pos,state,p.id,p.rev);
   if(updated.changes!==1)throw stale();
  }
+ const supported=p=>require('./codex-route.cjs').isCodex(p.route)||/^http:\/\/127\.0\.0\.1:\d+$/.test(p.route.origin);
  function candidate(p){
-  if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(p.route.origin))return null;
+  if(!supported(p))return null;
   const d=readDraft(p.folder,p.route.dialogId);
   return d?.source&&!d.sourceIssue&&d.source.projectId===p.folder&&d.source.path===d.file&&/\.(md|txt|csv)$/i.test(d.file)?d.source:null;
  }
- const tools=p=>p.route.origin.startsWith('http://127.0.0.1:')?toolsFor(p.folder):[];
+ const tools=p=>supported(p)?toolsFor(p.folder):[];
  const describe=p=>({...p,candidate:candidate(p),tools:tools(p)});
  function command(folder,{id,rev,op,body}){
   return store.transaction(()=>{
