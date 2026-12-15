@@ -23,6 +23,7 @@ try {
  for(const name of ['index.mjs','worker.mjs'])await fs.copyFile(path.join('modules/text',name),path.join(stage,'modules/text',name));
  for(const name of ['index.mjs','worker.mjs','contract.mjs'])await fs.copyFile(path.join('modules/terminal',name),path.join(stage,'modules/terminal',name));
  await fs.mkdir(path.join(stage,'core'));
+ await fs.copyFile('core/plan-catalog.cjs',path.join(stage,'core','plan-catalog.cjs'));
  await fs.copyFile('core/plan-execution.cjs',path.join(stage,'core','plan-execution.cjs'));
  await fs.copyFile('core/ai-observation.mjs',path.join(stage,'core','ai-observation.mjs'));
  await fs.copyFile('core/project-briefing.mjs',path.join(stage,'core','project-briefing.mjs'));

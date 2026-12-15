@@ -1,12 +1,12 @@
-const {createHash}=require('node:crypto');
+const {capabilities}=require('../core/plan-catalog.cjs');
 const {isDeepStrictEqual:same}=require('node:util');
 
 function choices(store,catalog,folder){
- const row=store.db.prepare('select kind,name,value from catalog023 where id=?');
- return catalog.list(folder).filter(x=>x.global&&x.enabled&&['module','skill','sdk','mcp'].includes(x.kind)).map(({id,kind,name})=>{
-  const digest=createHash('sha256').update(JSON.stringify(row.get(id))).digest('hex');
-  return {id,kind,name,digest};
- });
+ const row=store.db.prepare(`SELECT kind,name,value,
+  (SELECT rev FROM plan_access027 WHERE scope='*' AND id=c.id) AS globalRev,
+  (SELECT rev FROM plan_access027 WHERE scope=? AND id=c.id) AS localRev
+  FROM catalog023 c WHERE id=?`);
+ return capabilities(folder,{list:p=>catalog.list(p),policy:p=>store.policy(p),binding:(p,id)=>row.get(p,id)});
 }
 function selectedTool(input,list){
  const tool=list.find(x=>same(x,input.tool));

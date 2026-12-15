@@ -63,6 +63,10 @@ export function catalog({store,personal,textModule,installer,transport,revoke=()
  CREATE TABLE IF NOT EXISTS managed023(name TEXT PRIMARY KEY);
  INSERT OR IGNORE INTO managed023 SELECT name FROM catalog023 WHERE kind='sdk';
  CREATE TABLE IF NOT EXISTS access023(scope TEXT,id TEXT,enabled INTEGER,PRIMARY KEY(scope,id));
+ CREATE TABLE IF NOT EXISTS plan_access027(scope TEXT,id TEXT,rev INTEGER NOT NULL,PRIMARY KEY(scope,id));
+ CREATE TRIGGER IF NOT EXISTS plan_access_set027 AFTER INSERT ON access023 BEGIN
+  INSERT INTO plan_access027 VALUES(NEW.scope,NEW.id,1) ON CONFLICT(scope,id) DO UPDATE SET rev=rev+1;
+ END;
  CREATE TABLE IF NOT EXISTS calls023(id TEXT PRIMARY KEY,item TEXT,scope TEXT,outcome TEXT);
  INSERT OR IGNORE INTO catalog023 VALUES('text','module','Статистика текста','')`);
  const connections=()=>personal.connections?.()??personal.state().connections;
