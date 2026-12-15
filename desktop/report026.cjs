@@ -10,12 +10,27 @@ function filename(value){
  }
  return value;
 }
+function section(step,answer,usage){
+ if(step.kind!=='documents')return answer;
+ if(usage?.citations&&usage.answerHash!==createHash('sha256').update(answer).digest('hex'))throw Error('Ответ изменился. Откройте план заново.');
+ const lines=answer.split(/\r?\n/),out=['Проверено совпадение цитат, не истинность выводов. Строки без подтверждённых цитат исключены.'];
+ for(const {index,links} of usage?.citations??[]){
+  out.push('> '+lines[index]+' — '+links.map(x=>`${x.id}, строка ${x.line}`).join('; '));
+ }
+ if(!usage?.citations?.length)out.push('Нет подтверждённых цитат.');
+ for(const [i,s] of step.sources.entries()){
+  const part=usage?.sources?.[i];
+  out.push(`S${i+1} · ${JSON.stringify(s.path)} · SHA-256 ${s.revision} · `+
+   (part?`передано ${part.included} Б, пропущено ${part.omitted} Б`:'объём не подтверждён'));
+ }
+ return out.join('\n\n');
+}
 function report(p){
  if(p.state!=='done'||!p.version||p.pos!==p.body.steps.length||p.outputs.length!==p.pos||!p.pos)
   throw Error('Сначала примите результаты всех шагов.');
  const heading=value=>value.replace(/\s+/gu,' ').trim();
  const text=['# '+heading(p.body.goal),'Версия плана · '+p.version,
-  ...p.body.steps.flatMap((step,i)=>['## '+(i+1)+'. '+heading(step.action),p.outputs[i]])].join('\n\n')+'\n';
+  ...p.body.steps.flatMap((step,i)=>['## '+(i+1)+'. '+heading(step.action),section(step,p.outputs[i],p.usage[i])])].join('\n\n')+'\n';
  if(Buffer.byteLength(text)>1048576||text.includes('\0')||!text.isWellFormed())throw Error('Для сохранения нужен текст UTF-8 до 1 МиБ.');
  return {text,digest:createHash('sha256').update(text).digest('hex'),name:'Итог-'+p.id.slice(0,8)+'-v'+p.version+'.md'};
 }
@@ -29,7 +44,7 @@ function createReports(store,steps){
  function view(folder,q){
   const p=steps.command(folder,{id:q.id,op:'view'});
   if(p.rev!==q.rev)throw Error('Версия плана изменилась. Откройте предпросмотр заново.');
-  return p;
+  steps.checkExport(p);return p;
  }
  function preview(folder,q){return report(view(folder,q))}
  async function save(folder,q,write){
@@ -54,7 +69,11 @@ function createReports(store,steps){
   active.add(p.id);
   try{
    const result=await write({operation:'write_text',rootId:folder,path:name,text:doc.text,expectedRevision:null},{fresh,policy,before});
-   if(result.ok&&run&&result.sha256===doc.digest){
+   const events=run?db.prepare("SELECT detail FROM events WHERE run=? AND type IN ('v1:ToolInvocation','v1:Receipt') ORDER BY seq").all(run).map(row=>JSON.parse(row.detail)):[];
+   const invocation=events.find(m=>m.kind==='ToolInvocation'&&m.runId===run&&m.projectId===folder&&m.tool==='files_write_text'&&
+    m.args.rootId===folder&&m.args.path===name&&m.args.expectedRevision===null&&m.args.sha256===doc.digest);
+   const receipt=invocation&&events.findLast(m=>m.kind==='Receipt'&&m.runId===run&&m.projectId===folder&&m.invocationId===invocation.invocationId);
+   if(result.ok&&run&&result.runId===run&&result.sha256===doc.digest&&receipt?.outcome==='succeeded'&&receipt.detail.path===resource&&receipt.detail.sha256===doc.digest){
     db.prepare("UPDATE plan_exports026 SET state='saved' WHERE run=?").run(run);
     return {name};
    }

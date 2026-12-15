@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {completionBody} from './lmstudio.mjs';
 const bytes=s=>Buffer.byteLength(s);
 // Byte envelope, not a provider tokenizer. Never trim instructions or accepted answers.
@@ -26,4 +27,20 @@ export function fitPlan({items=[],model,system,text,maxTokens,cloud=false,limit}
  }
  if(!best||best.fragments.some(f=>!f.text.trim()))throw Error('Недостаточно места для ответа и источников. Сократите план.');
  return best;
+}
+// Persist offsets, not a second copy of the input documents.
+export function ground({usage,fragments},answer){
+ if(!fragments.length)return usage;
+ const citations=[];
+ for(const [index,line] of answer.split(/\r?\n/).entries()){
+  const matches=[...line.matchAll(/\[(S\d+)\]\s*«([^«»\r\n]{3,512})»/gu)];
+  if(!matches.length||matches.length!==line.split('[').length-1||citations.length>=128)continue;
+  const links=matches.map(([,id,quote])=>{
+   const src=fragments.find(f=>f.id===id),start=src?.text.indexOf(quote)??-1;
+   if(start<0||!quote.trim())return null;
+   return {id,line:src.text.slice(0,start).split('\n').length};
+  });
+  if(links.every(Boolean))citations.push({index,links});
+ }
+ return {...usage,citations,answerHash:createHash('sha256').update(answer).digest('hex')};
 }

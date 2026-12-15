@@ -135,8 +135,18 @@ test('report content and project are chosen by host, writes require permission a
   await assert.rejects(reports.save(dir,q,assert.fail),/уже выполняется/);
   store.setMode(dir,'autonomous');
   assert.equal(effectivePermission({projectId:dir,resource:join(dir,q.name),tool:'files_write_text',policy:ops.policy()}),'ask');
-  ops.before('first');
-  return {ok:true,sha256:doc.digest};
+  const {createFilesService}=await import('../core/files.mjs');
+  const {createToolBroker}=await import('../core/broker.mjs');
+  const {makeRun}=await import('../core/contracts.mjs');
+  const runId=store.begin('export','Files v1',req.path,dir),signal=new AbortController().signal;
+  const currentEpochs=()=>store.epochs(dir);
+  const snapshot=makeRun({runId,projectId:dir,model:'Files v1',connectionId:'files',...currentEpochs()});
+  const broker=createToolBroker({snapshot,signal,currentEpochs,policy:ops.policy,approve:async()=>true,
+   journal:m=>store.record(runId,'v1:'+m.kind,JSON.stringify(m))});
+  const files=createFilesService({broker,signal,currentEpochs,projectId:dir,projectContext:()=>store.project(dir)});
+  const saved=await files.execute(req,false,()=>ops.before(runId));
+  await assert.rejects(files.execute(req),{code:'DESTINATION_EXISTS'});
+  return {ok:true,runId,...saved};
  });
  assert.equal(result.name,q.name);
  assert.equal(createReports(store,service).history(view()).state,'saved');
@@ -298,4 +308,11 @@ test('changing a live tool argument or withdrawing the binding prevents dispatch
  command('approve',1);const ticket=command('start',2);s.check(ticket);
  ticket.input.argument='other';assert.throws(()=>s.check(ticket));
  ticket.input.argument='approved';available=[];assert.throws(()=>s.check(ticket));
+});
+test('a matching hash without a durable Files receipt is not a successful export',async t=>{
+ const {q,reports,dir,view}=finished(t);
+ await assert.rejects(reports.save(dir,q,async(_,ops)=>{
+  ops.before('missing');return {ok:true,runId:'missing',sha256:q.digest};
+ }),/не подтверждена/);
+ assert.equal(reports.history(view()).state,'unknown');
 });

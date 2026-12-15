@@ -106,3 +106,21 @@ test('context reserves output and fits escaped UTF-8 fragments including instruc
  assert.ok(!result.suffix.includes('UNSEEN'));assert.ok(result.messages.at(-1).content.endsWith(result.suffix));
  assert.throws(()=>fitPlan({...request,system:'x'.repeat(24000)}));
 });
+import {createReports} from '../desktop/report026.cjs';
+import {createHash} from 'node:crypto';
+test('export links exact visible quotes, omits invented references and refuses source replacement',async t=>{
+ const {fitPlan,ground}=await import('../core/plan-context.mjs');
+ const {options,refs,store,attempt,service,ticket,cmd,folder}=await documentStep(t);
+ const study=await researchSource({...options,approve:async()=>true});
+ const context=fitPlan({items:study.items,text:ticket.text,maxTokens:1024,model:'fixture'});
+ const answer=`Match [S1] «${study.items[0].text}»\nInvented [S9] «not present»\nUnseen [S1] «not visible»`;
+ service.recordUsage(ticket,attempt,ground(context,answer));
+ store.update(attempt,'Завершено',answer);service.finish(ticket,true);
+ const p=cmd('accept',ticket.rev+1),q={id:p.id,rev:p.rev};
+ const reports=createReports(store,service),doc=reports.preview(folder,q);
+ assert.ok(doc.text.includes('Match'));assert.ok(doc.text.includes(refs[0].revision));
+ assert.doesNotMatch(doc.text,/Invented|Unseen/);
+ assert.equal(doc.digest,createHash('sha256').update(doc.text).digest('hex'));
+ fs.writeFileSync(path.join(folder,refs[1].path),'changed');
+ await assert.rejects(reports.save(folder,{...q,digest:doc.digest,name:'output.md'},assert.fail));
+});

@@ -538,7 +538,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      }
      const fresh=study?.fresh??check;
      const signal=ac.signal,maxTokens=projects023.budget(folder);
-     const fitPlan=ticket?(await import('../core/plan-context.mjs')).fitPlan:null;
+     const {fitPlan,ground}=ticket?await import('../core/plan-context.mjs'):{};
      const planContext=ticket?fitPlan({
       items:study?.items,model,system:guidance,text:ticket.text+extra+(study?.suffix??''),maxTokens,cloud:codex
      }):null;
@@ -557,7 +557,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      prepared=true;
      const answer=await complete(messages);
      fresh();if(typeof answer!=='string'||!answer.trim())throw Error('EMPTY_RESPONSE');
-     if(planContext)steps.recordUsage(ticket,id,planContext.usage);
+     if(planContext)steps.recordUsage(ticket,id,ground(planContext,answer));
      if(ticket?.verify){
       const verdict=await require('./review026.cjs').assess(ticket.criteria,answer,text=>{
        fresh();
