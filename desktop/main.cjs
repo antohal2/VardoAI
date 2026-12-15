@@ -537,26 +537,31 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
         [preview.resource,preview.purpose,'Модель · '+model].join('\n'),ac.signal)});
      }
      const fresh=study?.fresh??check;
+     const signal=ac.signal,maxTokens=projects023.budget(folder);
+     const fitPlan=ticket?(await import('../core/plan-context.mjs')).fitPlan:null;
+     const planContext=ticket?fitPlan({
+      items:study?.items,model,system:guidance,text:ticket.text+extra+(study?.suffix??''),maxTokens,cloud:codex
+     }):null;
      if(codex&&study){
       const {confirmPlanSource}=await import('./personal-codex.mjs');
-      await confirmPlanSource({suffix:study.suffix,fresh,confirm:(title,detail)=>
+      await confirmPlanSource({suffix:study.suffix??planContext.suffix,fresh,confirm:(title,detail)=>
        stageReview(BrowserWindow.fromWebContents(e.sender),title,detail,ac.signal)});
      }
      fresh();
      const {summary,runs}=ticket?{runs:[]}:pointService.projectInput(folder,req.dialogId);
-     const {messages,limited}=projectWindow({summary,warnOnMissingFacts:!ticket&&!planOnly&&!studying,provider:codex?'codex':'lm',model,system:projects023.metadata(folder)?.instructions,
-      text:ticket?ticket.text+extra+(study?.suffix??''):planOnly?planPrompt(prompt):studying?researchPrompt(prompt,study?.suffix??req.attachmentText):prompt+(req.attachmentText||'')},runs);
+     const {messages,limited}=planContext??projectWindow({summary,warnOnMissingFacts:!ticket&&!planOnly&&!studying,provider:codex?'codex':'lm',model,system:projects023.metadata(folder)?.instructions,
+      text:planOnly?planPrompt(prompt):studying?researchPrompt(prompt,study?.suffix??req.attachmentText):prompt+(req.attachmentText||'')},runs);
      if(limited)store.db.prepare('INSERT INTO project_limited025 VALUES(?)').run(id);
-     const signal=ac.signal,maxTokens=projects023.budget(folder);
      const complete=async messages=>codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal,fresh}):
       (await localLM.complete(localLM.connection(model),messages,[],signal,undefined,{maxTokens,authorizeSend:send=>{fresh();return send()}})).content;
      prepared=true;
      const answer=await complete(messages);
      fresh();if(typeof answer!=='string'||!answer.trim())throw Error('EMPTY_RESPONSE');
+     if(planContext)steps.recordUsage(ticket,id,planContext.usage);
      if(ticket?.verify){
       const verdict=await require('./review026.cjs').assess(ticket.criteria,answer,text=>{
        fresh();
-       return complete(projectWindow({provider:codex?'codex':'lm',model,text},[]).messages);
+       return complete(fitPlan({model,text,maxTokens,cloud:codex}).messages);
       });
       fresh();steps.recordReview(ticket,id,verdict);
      }

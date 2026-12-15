@@ -162,6 +162,11 @@ window.openSteps026=async(api,folder,id,draw)=>{
     if(s.sources)card.append(el('p','Чтение с отдельным подтверждением'),...s.sources.map(sourceDetails));
     if(s.source)card.append(el('p',s.kind==='search'?'Найти «'+s.query+'» · модели передаются только совпавшие строки':'Передать текст файла модели'),sourceDetails(s.source));
     if(i===pos)card.className='current';
+    const usage=plan.usage?.[i];
+    if(usage){
+     card.append(el('small',`Вход ${usage.input} Б · резерв ответа ${usage.reserve} Б · бюджет ${usage.limit} Б`));
+     for(const src of usage.sources)card.append(el('p',`${src.id} · ${src.name}: передано ${src.included} Б · пропущено ${src.omitted} Б`));
+    }
     if(outputs[i]){
      const details=el('details');details.open=i===pos;
      details.append(el('summary',i<pos?'Принятый ответ':'Сверьте ответ с ожидаемым результатом'),el('pre',outputs[i]));

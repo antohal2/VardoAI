@@ -90,6 +90,19 @@ async function documentStep(t){
 test('manual multi-file step demands each grant; later edits invalidate previously read bytes',async t=>{
  const {options,refs,folder}=await documentStep(t);let approvals=0;
  const study=await researchSource({...options,approve:async()=>{approvals++;return true}});
- assert.equal(approvals,3);for(const ref of refs)assert.ok(study.suffix.includes(ref.path+' synthetic'));
+ assert.equal(approvals,3);for(const ref of refs)assert.ok(study.items.some(item=>item.text===ref.path+' synthetic'));
  fs.writeFileSync(path.join(folder,refs[0].path),'replacement');assert.throws(study.fresh);
+});
+test('context reserves output and fits escaped UTF-8 fragments including instructions and accepted answers',async()=>{
+ const {fitPlan}=await import('../core/plan-context.mjs');
+ const {completionBody}=await import('../core/lmstudio.mjs');
+ const items=[{name:'a.md',text:'🌏"'.repeat(20000)+'UNSEEN'},{name:'b.csv',text:'short'}];
+ const request={items,model:'fixture',system:'project',text:'accepted'.repeat(400),maxTokens:4096,limit:25000};
+ const result=fitPlan(request);
+ const bytes=Buffer.byteLength(JSON.stringify(completionBody(request.model,result.messages,[],4096)));
+ assert.equal(result.usage.input,bytes);assert.ok(bytes+result.usage.reserve<=request.limit);
+ assert.ok(result.usage.reserve>=4096);assert.ok(result.usage.sources[0].omitted>0);
+ assert.equal(result.usage.sources[1].omitted,0);assert.ok(result.suffix.isWellFormed());
+ assert.ok(!result.suffix.includes('UNSEEN'));assert.ok(result.messages.at(-1).content.endsWith(result.suffix));
+ assert.throws(()=>fitPlan({...request,system:'x'.repeat(24000)}));
 });

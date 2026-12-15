@@ -35,6 +35,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[]){
  CREATE TABLE IF NOT EXISTS attempts026(
   run TEXT PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE, plan TEXT REFERENCES plans026(id) ON DELETE CASCADE,
   version INTEGER NOT NULL, step TEXT NOT NULL, launch INTEGER NOT NULL, accepted INTEGER NOT NULL DEFAULT 0, UNIQUE(plan,launch));
+ CREATE TABLE IF NOT EXISTS plan_usage027(run TEXT PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE, data TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS reviews026(run TEXT PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE, verdict TEXT NOT NULL);
  CREATE INDEX IF NOT EXISTS plan_attempt026 ON attempts026(plan,version,step);`);
  db.prepare(`UPDATE plans026 SET state=CASE WHEN EXISTS(
@@ -44,6 +45,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[]){
  ) THEN ? ELSE ? END,rev=rev+1 WHERE state='running'`).run(finishState(true),finishState(false));
  const get=db.prepare('SELECT * FROM plans026 WHERE id=?');
  const linked=db.prepare('SELECT p.* FROM plans026 p JOIN attempts026 a ON a.plan=p.id AND p.version=a.version WHERE a.run=?');
+ const usageFor=db.prepare('SELECT data FROM plan_usage027 WHERE run=?');
  const verdict=db.prepare('SELECT verdict FROM reviews026 WHERE run=?');
  const result=db.prepare("SELECT prompt,result FROM runs WHERE id=? AND folder=? AND status='Завершено' AND file=''");
  function tag(id,folder){
@@ -62,15 +64,16 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[]){
   if(!answer)throw stale();
   const body=p.body?JSON.parse(p.body):draft(answer.prompt,answer.result);
   const attempts=db.prepare('SELECT * FROM attempts026 WHERE plan=? AND version=? ORDER BY rowid').all(id,p.version);
-  const outputs=[],reviews=[];
+  const outputs=[],reviews=[],usage=[];
   for(const a of attempts){
    if(!a.accepted&&!(p.state==='review'&&a.run===attempts.at(-1).run))continue;
    const out=result.get(a.run,folder);
    if(!out||!same(route,store.runRoute(a.run))||a.step!==body.steps[outputs.length]?.id)throw stale();
+   usage.push(JSON.parse(usageFor.get(a.run)?.data??'null'));
    outputs.push(out.result);reviews.push(JSON.parse(verdict.get(a.run)?.verdict??'null'));
   }
   if(outputs.length!==p.pos+Number(p.state==='review'))throw stale();
-  return {...p,body,route,outputs,reviews};
+  return {...p,body,route,outputs,reviews,usage};
  }
  function change(p,state,{body=p.body,version=p.version,pos=p.pos}={}){
   const updated=db.prepare('UPDATE plans026 SET body=?,version=?,pos=?,state=?,rev=rev+1 WHERE id=? AND rev=?')
@@ -133,11 +136,16 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[]){
   const r=db.prepare("UPDATE plans026 SET state=?,rev=rev+1 WHERE id=? AND rev=? AND state='running'").run(finishState(ok),ticket.id,ticket.rev);
   if(!r.changes)throw stale();
  }
+ function recordUsage(ticket,run,usage){
+  check(ticket);
+  if(!db.prepare('SELECT 1 FROM attempts026 WHERE run=? AND plan=? AND launch=?').get(run,ticket.id,ticket.rev))throw stale();
+  db.prepare('INSERT INTO plan_usage027 VALUES(?,?)').run(run,JSON.stringify(usage));
+ }
  function recordReview(ticket,run,review){
   check(ticket);
   if(!db.prepare('SELECT 1 FROM attempts026 WHERE run=? AND plan=? AND launch=?').get(run,ticket.id,ticket.rev))throw stale();
   db.prepare('INSERT INTO reviews026 VALUES(?,?)').run(run,JSON.stringify(review));
  }
- return {tag,badge,command,check,link,finish,recordReview};
+ return {tag,badge,command,check,link,finish,recordReview,recordUsage};
 }
 module.exports={createSteps};
