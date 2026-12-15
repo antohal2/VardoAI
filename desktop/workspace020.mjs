@@ -110,6 +110,9 @@ function attachments(host,getKey,extra=[]){
  }
  host.ondragover=e=>e.preventDefault();host.ondrop=e=>{e.preventDefault();ingest([...e.dataTransfer.files],getKey())};
  const plus=button('＋',()=>{
+  if(host!==composer&&window.projectProfile026?.()==='plan'){
+   return choice('Файл для шага плана','Выберите файл и нажмите «В чат». Затем откройте план и укажите, на каком шаге читать файл.',[['Из файлов проекта…',()=>legacy('docs',{projectId:state.folder})]]);
+  }
   const research=host!==composer&&window.projectProfile026?.()==='research';
   const options=research?[['Из файлов проекта…',()=>legacy('docs',{projectId:state.folder})]]:extra;
   return choice('Добавить файлы','До 4 текстовых файлов (TXT, MD, CSV, UTF-8). Передаётся только выбранный текст, не папка.',[['Выбрать файлы…',()=>{

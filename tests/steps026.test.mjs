@@ -76,3 +76,22 @@ test('editing after a completed attempt resets approvals and hides the old contr
  assert.equal(view().state,'draft');assert.throws(()=>cmd('start'));
  cmd('approve');assert(!cmd('start').text.includes('OLD'));
 });
+
+test('file plan binds the draft revision, rejects forged inputs and checks again during execution',t=>{
+ const {store,id,dir}=fixture(t);
+ const source={version:1,projectId:dir,rootId:dir,path:'notes.md',revision:'a'.repeat(64),sourceId:'a'.repeat(36),identity:null};
+ let attached=source;
+ const svc=createSteps(store,()=>({source:attached,file:'notes.md'}));
+ const cmd=(op,rev,step)=>svc.command(dir,{op,id,rev,body:{goal:'goal',steps:[{action:'read',expected:'answer',source,...step}]}});
+ assert.throws(()=>cmd('save',0,{kind:'terminal'}));
+ assert.throws(()=>cmd('save',0,{kind:'search',query:' '}));
+ assert.throws(()=>cmd('save',0,{kind:'read',source:{...source,path:'other.md'}}));
+ cmd('save',0,{kind:'search',query:'term'});cmd('approve',1);
+ attached={...source,revision:'b'.repeat(64)};
+ assert.throws(()=>cmd('start',2));
+ attached=source;
+ const ticket=cmd('start',2);
+ assert.equal(ticket.input.query,'term');assert.equal(ticket.input.source.path,'notes.md');
+ attached=null;
+ assert.throws(()=>svc.check(ticket));
+});

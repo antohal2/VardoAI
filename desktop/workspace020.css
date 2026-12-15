@@ -224,3 +224,5 @@ body.stage3-shell #project021 button:last-child{min-width:3rem}
 #steps026 button{margin:.25rem .4rem .25rem 0}
 #steps026 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;max-height:16rem;overflow:auto}
 #steps026 [role=alert]{color:#cc412d}
+#steps026 fieldset :is(select,input){width:100%;margin:.25rem 0;padding:.45rem;border:1px solid var(--line);border-radius:.5rem;background:var(--bg);color:inherit}
+#steps026 summary{cursor:pointer}

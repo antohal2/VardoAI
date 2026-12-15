@@ -55,3 +55,42 @@ for(const scenario of ['deny','cancel','replace','revoke','badHash','policy'])te
  }}),{code:({deny:'APPROVAL_DENIED',cancel:'CANCELLED',policy:'POLICY_DENIED'})[scenario]??'STALE_SOURCE_SELECTION'});
  assert.equal(count,scenario==='policy'?0:1);
 });
+
+test('file step asks once even with allow, sends only matching numbered lines',async t=>{
+ const {args,b}=studyFixture(t);
+ const file=path.join(b,'notes.md');
+ const text='private\nMatch 123\nmatch lower\r\nMatch 789';
+ fs.writeFileSync(file,text);
+ args.source.revision=sha(text);args.source.identity=selection.identity(fs.statSync(file,{bigint:true}));
+ let asks=0;
+ const options={...args,step:{kind:'search',query:'Match'},policy:()=>({mode:'autonomous',rules:[]}),approve:async()=>{asks++;return true}};
+ const study=await researchSource(options);
+ assert.equal(asks,1);
+ assert.deepEqual(JSON.parse(study.suffix.split('\n').at(-1))[0].matches,[{line:2,text:'Match 123'},{line:4,text:'Match 789'}]);
+ assert(!study.suffix.includes('private'));
+ await assert.rejects(researchSource({...options,step:{kind:'search',query:'absent'}}),{code:'STEP_NO_MATCH'});
+ await assert.rejects(researchSource({...options,step:{kind:'read'},approve:async()=>false}),{code:'APPROVAL_DENIED'});
+});
+for(const tool of ['files_read','files_read_text','files_search_text'])test('step respects denial for '+tool,async t=>{
+ const {args}=studyFixture(t);
+ const rules=[{scope:'global',resource:'',tool,decision:'deny',project:null}];
+ await assert.rejects(researchSource({...args,step:{kind:'search',query:'S'},policy:()=>({mode:'rules',rules}),approve:async()=>assert.fail()}),{code:'POLICY_DENIED'});
+});
+test('file step honours policy changes during consent and after reading',async t=>{
+ const {args}=studyFixture(t);
+ const rules=[];
+ const deny={scope:'global',resource:'',tool:'files_search_text',decision:'deny',project:null};
+ const options={...args,step:{kind:'search',query:'SELECTED'},policy:()=>({mode:'rules',rules})};
+ await assert.rejects(researchSource({...options,approve:async()=>{rules.push(deny);return true}}),{code:'POLICY_DENIED'});
+ rules.pop();
+ const approved=await researchSource({...options,approve:async()=>true});
+ rules.push(deny);
+ assert.throws(approved.fresh,{code:'POLICY_DENIED'});
+});
+for(const [name,text] of [['rows','MATCH\n'.repeat(101)],['size','MATCH'+'я'.repeat(6200)]])test('no partial search output on excessive '+name,async t=>{
+ const {args,b}=studyFixture(t);
+ const file=path.join(b,'notes.md');
+ fs.writeFileSync(file,text);
+ args.source.revision=sha(text);args.source.identity=selection.identity(fs.statSync(file,{bigint:true}));
+ await assert.rejects(researchSource({...args,step:{kind:'search',query:'MATCH'},approve:async()=>true}),{code:'STEP_MATCH_LIMIT'});
+});

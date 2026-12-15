@@ -32,9 +32,16 @@ window.openSteps026=async(api,folder,id,draw)=>{
  }
  function render(edit){
   box.replaceChildren();
-  const {body,route,state,pos,version,outputs}=plan;
+  const {body,route,state,pos,version,outputs,candidate}=plan;
+  const local=route.origin.startsWith('http://127.0.0.1:');
+  const label=src=>src.rootId.split('/').pop()+'/'+src.path;
+  const sourceDetails=src=>{
+   const details=el('details');
+   details.append(el('summary',label(src)),el('small',src.rootId+' · '+src.revision));
+   return details;
+  };
   box.append(el('h2','План работы'+(version?' · v'+version:'')),
-   el('p',route.model+' · Только ответы в этом чате. Без инструментов и изменений файлов.'));
+   el('p',route.model+' · Ответы остаются в чате. Файлы не изменяются.'));
   if(edit){
    if(version)box.append(el('p','Сохранение создаст новую версию. Её нужно утвердить заново. Предыдущие ответы останутся в чате.'));
    if(body.original){
@@ -46,21 +53,45 @@ window.openSteps026=async(api,folder,id,draw)=>{
     return t;
    };
    const goal=field('Цель',body.goal,1000),list=el('div');
+   if(local){
+    if(candidate)box.append(el('small','Для шагов доступен файл проекта'),sourceDetails(candidate));
+    else box.append(el('small','Для чтения или поиска выберите TXT, MD или CSV через «+» → «Из файлов проекта…» → «В чат», затем откройте план снова.'));
+   }
    const add=button('Добавить шаг',()=>row({}));
    function row(s){
     const card=el('fieldset'),a=field('Действие',s.action||'',800),b=field('Ожидаемый результат',s.expected||'',400);
+    const kind=el('select'),query=el('input');
+    kind.setAttribute('aria-label','Тип шага');
+    kind.append(new Option('Только текст','text'));
+    if(candidate)kind.append(new Option('Прочитать файл','read'),new Option('Найти строки','search'));
+    if(s.source&&(!candidate||['rootId','path','revision','identity','sourceId'].some(k=>candidate[k]!==s.source[k]))){
+     kind.append(new Option('Источник изменился · выберите действие','stale'));
+     kind.value='stale';
+     card.append(el('small','Ранее выбран '+label(s.source)));
+    }else kind.value=s.kind||'text';
+    query.maxLength=160;query.placeholder='Точный текст с учётом регистра';
+    query.setAttribute('aria-label','Строка поиска');query.value=s.query||'';
+    kind.onchange=()=>{query.hidden=kind.value!=='search'};
+    kind.onchange();
+    card.values=()=>{
+     if(kind.value==='stale')throw Error('Выберите тип шага для нового источника.');
+     return {action:a.value,expected:b.value,kind:kind.value,
+      ...(kind.value!=='text'?{source:candidate}:{}),...(kind.value==='search'?{query:query.value}:{})};
+    };
+    if(candidate||s.source)card.append(kind,query);
     card.append(a,b,button('Удалить шаг',()=>{card.remove();add.disabled=false}));
     list.append(card);add.disabled=list.children.length>=8;
    }
    body.steps.forEach(row);
    box.append(el('strong','Цель'),goal,list,add,button('Сохранить план',()=>update('save',{
-    goal:goal.value,steps:[...list.children].map(c=>({action:c.children[0].value,expected:c.children[1].value}))
+    goal:goal.value,steps:[...list.children].map(c=>c.values())
    })));
   }else{
    box.append(el('strong',body.goal),el('p','Принято шагов · '+pos+' из '+body.steps.length));
    body.steps.forEach((s,i)=>{
     const card=el('section');
     card.append(el('strong',(i<pos?'✓ ':'')+(i+1)+'. '+s.action),el('p','Ожидаемый результат — '+s.expected));
+    if(s.source)card.append(el('p',s.kind==='search'?'Найти «'+s.query+'» · модели передаются только совпавшие строки':'Передать текст файла модели'),sourceDetails(s.source));
     if(i===pos)card.className='current';
     if(outputs[i]){
      const details=el('details');details.open=i===pos;
@@ -72,6 +103,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
    if(state==='draft')box.append(button('Утвердить план',()=>update('approve')));
    if(state==='interrupted')box.append(el('p','Шаг прерван. Перед повтором проверьте последний ответ в чате.'));
    if(['ready','interrupted'].includes(state)){
+    if(body.steps[pos].source)box.append(el('p','Перед чтением потребуется отдельное разрешение.'));
     box.append(el('p','Модель получит цель, текущий шаг, инструкции проекта и принятые ответы этого плана.'),
      button('Выполнить шаг '+(pos+1),()=>update('start')));
    }

@@ -65,7 +65,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   const {projectWindow}=await import('./chat-window.mjs');
   store.db.exec('CREATE TABLE IF NOT EXISTS project_limited025(run TEXT PRIMARY KEY REFERENCES runs(id))');
   store.db.exec('CREATE TABLE IF NOT EXISTS chat_failure025(run TEXT PRIMARY KEY REFERENCES runs(id),code TEXT NOT NULL)');
-  const steps=require('./steps026.cjs').createSteps(store);
+  const steps=require('./steps026.cjs').createSteps(store,(folder,dialog)=>drafts.read(folder,dialog));
   const tickets=new WeakMap();
   const failureCode=store.db.prepare('SELECT code FROM chat_failure025 WHERE run=?');
   const limitedRun=store.db.prepare('SELECT 1 FROM project_limited025 WHERE run=?');
@@ -445,8 +445,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    const refs=folder&&typeof req?.dialogId==='string'?hubs.knowledge.draft(folder,req.dialogId).attachments:[];
    if(ticket){
     steps.check(ticket);
-    const d=drafts.read(folder,req.dialogId);
-    if(refs.length||d.source||d.file)throw Error('Уберите источники перед запуском текстового шага.');
+    if(refs.length)throw Error('Уберите вложения из базы знаний перед запуском шага.');
    }
    const {planning,planPrompt,research,researchPrompt}=require('./plan026.cjs');
    const studying=req?.profile026==='research'&&research(req,refs,codexRoute.isCodex(store.dialogRoute(folder,req.dialogId)));
@@ -456,7 +455,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    require('./stage4-admission.cjs').requireAdmission(store);const project=selected(folder);
    if(refs.length&&(codexRoute.isCodex(store.dialogRoute(folder,req.dialogId))||req.mode==='proposal'||req.modelFamily&&req.modelFamily!=='builtin'||req.memory||req.skillResource||req.destination))throw Error('Знания: выберите локальный LM Studio и режим нового Markdown без дополнительных инструментов');
    const sourceSelection=req.source===undefined?undefined:require('../core/source-selection.cjs').validateSourceSelection(req.source);
-   const attached=drafts.read(folder,req.dialogId).source;if(attached&&!require('node:util').isDeepStrictEqual(attached,sourceSelection))throw Error('Привязка черновика изменилась. Уберите вложение или выберите источник заново.');
+   const attached=drafts.read(folder,req.dialogId).source;if(attached&&ticket?.input.kind!=='text'&&!require('node:util').isDeepStrictEqual(attached,sourceSelection))throw Error('Привязка черновика изменилась. Уберите вложение или выберите источник заново.');
    const studyFile=studying&&!!sourceSelection;
    if(studyFile&&!attached)throw Error('Выберите источник через «Файлы» → «В чат».');
    const chatOnly=!refs.length&&!req.file;
@@ -500,7 +499,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      let study;
      if(studyFile){
       const {researchSource}=await import('./research026.mjs');
-      study=await researchSource({folder,model,id,source:sourceSelection,signal:ac.signal,check,
+      study=await researchSource({folder,model,id,step:ticket?.input,source:sourceSelection,signal:ac.signal,check,
        epochs:measuredEpochs,currentEpochs:()=>store.epochs(folder),policy:()=>store.policy(folder),
        projectContext:()=>dialogProjectContext(store,folder,id),
        journal:m=>store.record(id,'v1:'+m.kind,JSON.stringify(m)),
@@ -511,7 +510,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      fresh();
      const {summary,runs}=ticket?{runs:[]}:pointService.projectInput(folder,req.dialogId);
      const {messages,limited}=projectWindow({summary,provider:codex?'codex':'lm',model,system:projects023.metadata(folder)?.instructions,
-      text:ticket?ticket.text:planOnly?planPrompt(prompt):studying?researchPrompt(prompt,study?.suffix??req.attachmentText):prompt+(req.attachmentText||'')},runs);
+      text:ticket?ticket.text+(study?.suffix??''):planOnly?planPrompt(prompt):studying?researchPrompt(prompt,study?.suffix??req.attachmentText):prompt+(req.attachmentText||'')},runs);
      if(limited)store.db.prepare('INSERT INTO project_limited025 VALUES(?)').run(id);
      const signal=ac.signal;
      const answer=codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal}):
@@ -608,7 +607,8 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    if(q.op!=='start'){if(q.op!=='view')refresh();return p}
    let ok=false;
    try{
-    const req={folder,dialogId:p.route.dialogId,model:p.route.model,prompt:p.prompt,file:'',mode:'result',modelFamily:'builtin'};
+    const req={folder,dialogId:p.route.dialogId,model:p.route.model,prompt:p.prompt,mode:'result',modelFamily:'builtin',
+     ...(p.input.source?{profile026:'research',file:p.input.source.path,source:p.input.source}:{file:''})};
     tickets.set(req,p);
     refresh();
     const response=await dispatchDialog(e,req);
