@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {Store} from '../desktop/store.cjs';
+import {createSteps} from '../desktop/steps026.cjs';
+function fixture(t){
+ const dir=mkdtempSync(join(tmpdir(),'steps026-')),store=new Store(join(dir,'db'));
+ t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true})});
+ store.createProject(dir);store.setConnection(dir,'Qwen');
+ const dialogId=store.dialogState(dir).activeDialogId;
+ const run=prompt=>store.beginDialogRun(dir,{dialogId,model:'Qwen',file:'',prompt});
+ const id=run('Цель'),service=createSteps(store);
+ store.update(id,'Завершено','1. Начать | А\n2. Закончить | Б');service.tag(id,dir);
+ const view=()=>service.command(dir,{id,op:'view'});
+ const cmd=(op,body,rev=view().rev)=>service.command(dir,{op,id,body,rev});
+ const ready=()=>{cmd('save',view().body);cmd('approve')};
+ const answer=(text)=>{
+  const ticket=cmd('start'),r=run(ticket.prompt);
+  service.link(ticket,r);store.update(r,'Завершено',text);service.finish(ticket,true);
+  return {r,ticket};
+ };
+ return {view,cmd,ready,answer,run,service,store,dir,id};
+}
+test('approval is pinned to a saved version, invalid edits never dispatch',t=>{
+ const {cmd,view,ready,store,dir}=fixture(t);
+ assert.throws(()=>cmd('approve'));
+ assert.throws(()=>cmd('start'));
+ assert.throws(()=>cmd('save',{goal:'test',steps:[]}));
+ ready();const p=view();
+ assert.equal(p.version,1);assert.equal(p.body.steps.length,2);
+ cmd('save',p.body);
+ assert.equal(view().version,2);
+ assert.throws(()=>cmd('start'));
+ assert.throws(()=>cmd('approve',null,p.rev));
+ assert.equal(store.state().runs.length,1);
+ store.createDialog(dir);assert.throws(view);
+});
+test('only accepted results pass to next step, duplicate launch blocked',t=>{
+ const {cmd,view,ready,answer,service}=fixture(t);
+ ready();answer('REJECTED');assert.throws(()=>cmd('start'));cmd('reject');
+ const {ticket,r}=answer('ACCEPTED');
+ assert(!ticket.text.includes('REJECTED'));assert.equal(service.badge(r).state,'review');
+ cmd('accept');const second=cmd('start');
+ assert(second.text.includes('ACCEPTED'));assert(!second.text.includes('REJECTED'));
+ assert.throws(()=>cmd('start'));assert.throws(()=>cmd('save',view().body));
+ service.finish(second,false);assert.equal(view().state,'interrupted');
+ answer('FINISHED');cmd('accept');assert.equal(view().state,'done');
+ assert.throws(()=>cmd('start'));
+});
+test('restart records interrupted intent without replaying it',t=>{
+ const {cmd,view,ready,store,service}=fixture(t);
+ ready();const old=cmd('start');
+ createSteps(store);
+ assert.equal(view().state,'interrupted');
+ assert.throws(()=>service.check(old));
+ assert.equal(store.state().runs.length,1);
+});
+test('restart returns the saved answer to review without accepting or sending again',t=>{
+ const {cmd,view,ready,store,service,run}=fixture(t);
+ ready();const ticket=cmd('start'),r=run(ticket.prompt);
+ service.link(ticket,r);store.update(r,'Завершено','saved answer');
+ createSteps(store);
+ assert.equal(view().state,'review');assert.equal(view().pos,0);
+ assert.deepEqual(view().outputs,['saved answer']);assert.equal(store.state().runs.length,2);
+ cmd('reject');cmd('start');
+ createSteps(store);
+ assert.equal(view().state,'interrupted');assert.deepEqual(view().outputs,[]);
+});
+test('editing after a completed attempt resets approvals and hides the old controls',t=>{
+ const {cmd,ready,answer,view,service}=fixture(t);
+ ready();const {r}=answer('OLD');cmd('accept');
+ cmd('save',view().body);
+ assert.equal(service.badge(r),null);assert.equal(view().pos,0);
+ assert.equal(view().state,'draft');assert.throws(()=>cmd('start'));
+ cmd('approve');assert(!cmd('start').text.includes('OLD'));
+});

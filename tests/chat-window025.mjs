@@ -106,6 +106,31 @@ app=await _electron.launch({executablePath:qa+'/MacOS/Electron',args:[path.resol
   await shot(win,'planning');
   await assert.rejects(win.evaluate(({folder,dialogId})=>window.vardo.send({folder,dialogId,model:'Qwen',file:'danger.txt',prompt:'test',profile026:'plan',modelFamily:'builtin',mode:'result'}),{folder:a,dialogId:id}),/планирования/);
   assert.equal(await app.evaluate(()=>global.posts),5);
+  const modal=win.locator('#steps026');
+  const press=label=>modal.getByRole('button',{name:label,exact:true}).click();
+  const openPlan=label=>win.locator('#runs').getByRole('button',{name:label,exact:true}).last().click();
+  await openPlan('Разобрать план');
+  await modal.getByLabel('Действие').first().fill('Определить цель проекта');
+  await modal.getByLabel('Ожидаемый результат').first().fill('Одна измеримая цель');
+  await press('Добавить шаг');
+  await modal.getByLabel('Действие').last().fill('Составить график');
+  await modal.getByLabel('Ожидаемый результат').last().fill('Таблица по дням');
+  await press('Сохранить план');
+  await press('Утвердить план');
+  await modal.getByText('Выполнить шаг 1',{exact:true}).waitFor();
+  await shot(win,'approved107');
+  assert.equal(await app.evaluate(()=>global.posts),5);
+  for(const n of [1,2]){
+   await press('Выполнить шаг '+n);
+   await openPlan('Проверить шаг '+n);
+   assert.equal(await app.evaluate(()=>global.posts),5+n);
+   if(n===2)assert(await app.evaluate(()=>global.qaMessages.at(-1).content.includes('Одна измеримая цель')));
+   await press('Принять результат');
+  }
+  await modal.getByText('Все результаты приняты.').waitFor();
+  await shot(win,'done107');
+  await press('Закрыть');
+  console.log('PASS two explicit steps with review and no automatic send');
   await plan.selectOption('research');
   await assert.rejects(win.evaluate(({folder,dialogId})=>window.vardo.send({folder,dialogId,model:'Qwen',file:'',prompt:'test',profile026:'research',modelFamily:'builtin',mode:'result'}),{folder:a,dialogId:id}),/Прикрепите/);
   await win.locator('#composer').evaluate(host=>{
@@ -116,7 +141,7 @@ app=await _electron.launch({executablePath:qa+'/MacOS/Electron',args:[path.resol
   await win.locator('#composer .files023 button').waitFor();
   await box.fill('Какой бюджет?');await box.press('Enter');
   await win.waitForFunction(()=>document.querySelector('#runs').textContent.includes('Исследуй только'));
-  assert(await app.evaluate(()=>global.posts===6&&global.qaMessages.at(-1).content.includes('budget=12300')));
+  assert(await app.evaluate(()=>global.posts===8&&global.qaMessages.at(-1).content.includes('budget=12300')));
   await shot(win,'research');
   const request={folder:a,dialogId:id,model:'Qwen',file:selected026.path,source:selected026,prompt:'Проверить отчёт',profile026:'research',modelFamily:'builtin',mode:'result'};
   await assert.rejects(win.evaluate(req=>window.vardo.send(req),request),/Выберите источник/);
@@ -126,7 +151,7 @@ app=await _electron.launch({executablePath:qa+'/MacOS/Electron',args:[path.resol
   },request));
   await app.evaluate(()=>{global.qaConsent=false});
   await assert.rejects(win.evaluate(req=>window.vardo.send(req),request),/отклонено/);
-  assert.equal(await app.evaluate(()=>global.posts),6);
+  assert.equal(await app.evaluate(()=>global.posts),8);
   assert.equal(await win.evaluate(async()=> (await window.vardo.state()).draft.prompt),request.prompt);
   await app.evaluate(()=>{global.qaConsent=true});
   await win.locator('#draftSourceBinding summary').waitFor();
@@ -134,7 +159,7 @@ app=await _electron.launch({executablePath:qa+'/MacOS/Electron',args:[path.resol
   await win.locator('#send').click();
 
   await win.waitForFunction(()=>document.querySelector('#runs').textContent.includes('RESEARCH_026_SELECTED'));
-  assert(await app.evaluate(()=>global.posts===7&&global.qaMessages.at(-1).content.includes('RESEARCH_026_SELECTED')));
+  assert(await app.evaluate(()=>global.posts===9&&global.qaMessages.at(-1).content.includes('RESEARCH_026_SELECTED')));
   assert.deepEqual(fs.readdirSync(a),['monthly.md']);
   assert(await win.locator('#composer .model023').evaluate(s=>s.clientWidth>110));
   await shot(win,'research-project');

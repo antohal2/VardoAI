@@ -23,7 +23,7 @@ function win(compact){const w=new BrowserWindow({title:compact?'VardoAI · Бы�
 function show(w,composer=false){w.show();w.focus();if(composer)w.webContents.send('v:composer-focus')}
 function refresh(){if(quitting)return;appearanceHealth?.reconcile();privacy?.reconcileContext();stage4Secrets?.reconcileContext();hubs?.reconcile();notifyPreferences?.reconcile?.();installedModels?.reconcileProject(store?.state().folder);moduleUI?.reconcileProject(store?.state().folder);for(const w of [main,panel])if(w&&!w.isDestroyed())w.webContents.send('v:changed')}
 const selectionScope=new (require('node:async_hooks').AsyncLocalStorage)();
-const mainOnly=new Set(['point025','briefingGenerate','quickAccessSet','quickAccessConfirm','quickAccessCancel','privacy','secrets','connectionsHub','checkAI','extensionsInspect','memoryHub','knowledge','improve','stage4Files','stage4Docs','securityPause','recovery','recoveryRoute','automationConfigure']);
+const mainOnly=new Set(['steps026','point025','briefingGenerate','quickAccessSet','quickAccessConfirm','quickAccessCancel','privacy','secrets','connectionsHub','checkAI','extensionsInspect','memoryHub','knowledge','improve','stage4Files','stage4Docs','securityPause','recovery','recoveryRoute','automationConfigure']);
 const preferenceHandlers=new Map();
 function registerPreference(k,f){
  if(!require('./settings020.cjs').managed(k)&&!['state','memoryHub','privacy','secrets','connectionsHub','extensionsInspect','improve','securityPause','quickAccessSet','quickAccessConfirm','quickAccessCancel','queueLimit'].includes(k))return;
@@ -65,6 +65,8 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   const {projectWindow}=await import('./chat-window.mjs');
   store.db.exec('CREATE TABLE IF NOT EXISTS project_limited025(run TEXT PRIMARY KEY REFERENCES runs(id))');
   store.db.exec('CREATE TABLE IF NOT EXISTS chat_failure025(run TEXT PRIMARY KEY REFERENCES runs(id),code TEXT NOT NULL)');
+  const steps=require('./steps026.cjs').createSteps(store);
+  const tickets=new WeakMap();
   const failureCode=store.db.prepare('SELECT code FROM chat_failure025 WHERE run=?');
   const limitedRun=store.db.prepare('SELECT 1 FROM project_limited025 WHERE run=?');
   const personal=(await import('./personal.mjs')).createPersonal({db:store.db,userData:app.getPath('userData')},{codex:personalCodex(()=>codexHost,subscriptionLogin(process.resourcesPath))});
@@ -260,7 +262,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   const artifactsFor=(projectId,prepareMemory)=>createArtifacts({projectId,getRun:id=>store.db.prepare('select * from runs where id=?').get(id),getEvents:runEvents,record:(id,e)=>store.record(id,'artifact:'+e.kind,JSON.stringify(e)),projectContext:()=>store.project(projectId),prepareMemory});
   const {validateMCPSelection,validatedMCPResults}=require('./mcp-model.cjs');
   let visibleApprovals=[];
-  const artifactState=r=>{const events=runEvents(r.id),e=events.find(e=>e.kind==='ExtractionSnapshot');const taskBinding=store.db.prepare('select taskId,snapshot from task_attempts where runId=?').get(r.id);const binding=store.db.prepare('select dialog as dialogId,connection as connectionId,model,origin from run_dialog_bindings where run=?').get(r.id)??(taskBinding?JSON.parse(taskBinding.snapshot).route:null);const waitingApproval=visibleApprovals.find(a=>a.runId===r.id);const failure=r.file===''&&failureCode.get(r.id);return {...r,plain025:r.file===''&&!!store.db.prepare('SELECT 1 FROM plain025 WHERE run=?').get(r.id),...failure?{recovery:recovery(failure.code)}:{},...r.file===''&&limitedRun.get(r.id)?{historyLimited:true}:{},taskId:taskBinding?.taskId??null,waitingApproval:waitingApproval?{...waitingApproval,tool:waitingApproval.preview.tool,resource:waitingApproval.preview.resource}:null,technicalEvidence:events.filter(e=>['Receipt','MCPReceipt','ModelToolResult'].includes(e.kind)),validatedMCPResults:validatedMCPResults(r,events),route:binding?.connectionId?{...binding}:null,artifacts:events.filter(e=>e.kind==='Artifact'),extraction:e?{status:e.result.status,completeness:e.result.completeness,truncated:e.result.truncated,warnings:e.result.warnings,units:e.result.units.length,revision:e.result.revision}:null}};
+  const artifactState=r=>{const events=runEvents(r.id),e=events.find(e=>e.kind==='ExtractionSnapshot');const taskBinding=store.db.prepare('select taskId,snapshot from task_attempts where runId=?').get(r.id);const binding=store.db.prepare('select dialog as dialogId,connection as connectionId,model,origin from run_dialog_bindings where run=?').get(r.id)??(taskBinding?JSON.parse(taskBinding.snapshot).route:null);const waitingApproval=visibleApprovals.find(a=>a.runId===r.id);const failure=r.file===''&&failureCode.get(r.id);return {...r,plan026:steps.badge(r.id),plain025:r.file===''&&!!store.db.prepare('SELECT 1 FROM plain025 WHERE run=?').get(r.id),...failure?{recovery:recovery(failure.code)}:{},...r.file===''&&limitedRun.get(r.id)?{historyLimited:true}:{},taskId:taskBinding?.taskId??null,waitingApproval:waitingApproval?{...waitingApproval,tool:waitingApproval.preview.tool,resource:waitingApproval.preview.resource}:null,technicalEvidence:events.filter(e=>['Receipt','MCPReceipt','ModelToolResult'].includes(e.kind)),validatedMCPResults:validatedMCPResults(r,events),route:binding?.connectionId?{...binding}:null,artifacts:events.filter(e=>e.kind==='Artifact'),extraction:e?{status:e.result.status,completeness:e.result.completeness,truncated:e.result.truncated,warnings:e.result.warnings,units:e.result.units.length,revision:e.result.revision}:null}};
   const {registerBackgroundApproval}=await import('./background-approval.mjs');
   backgroundApproval=registerBackgroundApproval({bind:(key,handler)=>bind(key,(e,...args)=>{if(key==='backgroundReview'&&projectTasks?.ownsCheckpoint(args[1]?.id))return projectTaskHost.review(e,...args);const result=handler(e,...args);return key==='backgroundApprovals'?[...result,...(projectTasks?.approvals(args[0])??[])]:result}),store,queue:scheduler.queue,selected,refresh,dialog,windowFor:e=>BrowserWindow.fromWebContents(e.sender),Notification:require('electron').Notification,showMain:target=>{if(!target)return show(main);const row=store.db.prepare('select folder from runs where id=?').get(target.runId);if(row?.folder!==target.projectId)return;runNavigation.open(target);panel.hide();app.focus({steal:true});show(main,false);refresh()},isQuitting:()=>quitting});
   const {registerStage4Privacy}=await import('./stage4-privacy-host.mjs');
@@ -436,10 +438,16 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   projectBriefing=createProjectBriefing({store,scheduler,selected,scopeVersion:()=>hubs.generation(),privacy,getCodexService:p=>privacy.codexFor(p,codexHost),changed:refresh,isQuitting:()=>quitting,review:(e,v,signal)=>stageReview(BrowserWindow.fromWebContents(e.sender),'AI-брифинг · передача метаданных',JSON.stringify(v,null,2),signal)});
   bind('briefingGenerate',projectBriefing.generate);
   registerDialogHost({store,bind,selected,refresh,guardRoute:privacy.guard,reviewDefault:async(e,p,id)=>{const view=hubs.connections.snapshot(p);if(view.defaultId===id)return {ok:true};await hubs.connections.request(e,{operation:'default',projectId:p,connectionId:id,key:view.key});return {ok:true}},codexAvailable:codexHost.available,confirm:(e,options)=>approval(BrowserWindow.fromWebContents(e.sender),options)});
-  bind('send',submitDraft(routeDialogSend({store,project:()=>scheduler.project(),withRoute:withLocalLMRoute,send:async(e,req)=>{
+  const dispatchDialog=submitDraft(routeDialogSend({store,project:()=>scheduler.project(),withRoute:withLocalLMRoute,send:async(e,req)=>{
+   const ticket=tickets.get(req);
    const folder=scheduler.project();
    if(typeof req?.prompt==='string'&&req.prompt.length>16000)throw Error('Сократите запрос до 16 000 символов.');
    const refs=folder&&typeof req?.dialogId==='string'?hubs.knowledge.draft(folder,req.dialogId).attachments:[];
+   if(ticket){
+    steps.check(ticket);
+    const d=drafts.read(folder,req.dialogId);
+    if(refs.length||d.source||d.file)throw Error('Уберите источники перед запуском текстового шага.');
+   }
    const {planning,planPrompt,research,researchPrompt}=require('./plan026.cjs');
    const studying=req?.profile026==='research'&&research(req,refs,codexRoute.isCodex(store.dialogRoute(folder,req.dialogId)));
    const planOnly=req&&!studying&&planning(req,refs);
@@ -480,11 +488,12 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    const execute=async()=>{
    activeRoutes.set(ac,{folder,route:measuredRoute});
    try{
+    if(ticket)steps.link(ticket,id);
     if(sourceSelection)store.record(id,'source:Selection',JSON.stringify(sourceSelection));
     await scheduler.start([...(refs.length||chatOnly?[]:[fileResource(sourceSelection?.rootId??folder,file)]),...(codex?[{key:'codex:subscription',mode:'exclusive'}]:[]),...(req.memory!==undefined?[{key:'memory:'+folder,mode:'exclusive'}]:[]),...(mode==='proposal'&&destination?[fileResource(folder,destination,'exclusive')]:[])]);
     globalCatalog.model(folder,measuredRoute);
     if(chatResponse){
-     const check=()=>{scheduler.fresh();selected(folder);globalCatalog.model(folder,measuredRoute);require('./stage4-admission.cjs').requireAdmission(store);
+     const check=()=>{scheduler.fresh();if(ticket)steps.check(ticket);selected(folder);globalCatalog.model(folder,measuredRoute);require('./stage4-admission.cjs').requireAdmission(store);
       if(store.dialogState(folder).activeDialogId!==req.dialogId)throw Error('STALE_DIALOG');
       if(codex)privacy.guard(folder,{kind:'codex-subscription'});
      };
@@ -500,16 +509,18 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      }
      const fresh=study?.fresh??check;
      fresh();
-     const {summary,runs}=pointService.projectInput(folder,req.dialogId);
+     const {summary,runs}=ticket?{runs:[]}:pointService.projectInput(folder,req.dialogId);
      const {messages,limited}=projectWindow({summary,provider:codex?'codex':'lm',model,system:projects023.metadata(folder)?.instructions,
-      text:planOnly?planPrompt(prompt):studying?researchPrompt(prompt,study?.suffix??req.attachmentText):prompt+(req.attachmentText||'')},runs);
+      text:ticket?ticket.text:planOnly?planPrompt(prompt):studying?researchPrompt(prompt,study?.suffix??req.attachmentText):prompt+(req.attachmentText||'')},runs);
      if(limited)store.db.prepare('INSERT INTO project_limited025 VALUES(?)').run(id);
      const signal=ac.signal;
      const answer=codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal}):
       (await localLM.complete(localLM.connection(model),messages,[],signal,undefined,{authorizeSend:send=>{fresh();return send()}})).content;
      fresh();if(typeof answer!=='string'||!answer.trim())throw Error('EMPTY_RESPONSE');
      if(!studying&&!req.attachmentText)pointService.mark(id);
-     store.update(id,'Завершено',answer);drafts.consume(folder,req.dialogId,prompt);
+     if(planOnly)steps.tag(id,folder);
+     store.update(id,'Завершено',answer);
+     if(!ticket)drafts.consume(folder,req.dialogId,prompt);
      return {composerReturn:composerReturn.complete(focusTicket)};
     }
     if(refs.length){const {answerFragments}=await import('./stage4-fragment-run.mjs');const out=await answerFragments({knowledge:hubs.knowledge,store,scheduler,project:folder,dialogId:req.dialogId,model,id,prompt:filePrompt,signal:ac.signal,approve:preview=>stageReview(BrowserWindow.fromWebContents(e.sender),'Источники локального ответа',JSON.stringify(preview,null,2),ac.signal),artifacts:artifactsFor(folder),refs});store.update(id,'Завершено',out.path);return {composerReturn:composerReturn.complete(focusTicket)}}
@@ -584,9 +595,26 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    finally{activeRoutes.delete(ac);scheduler.finish();refresh()}
    return {composerReturn:!ac.signal.aborted?composerReturn.complete(focusTicket):null};
    };
-   if(studyFile||!supportsAIObservation(req,refs))return execute();
+   if(ticket||studyFile||!supportsAIObservation(req,refs))return execute();
    const result=await aiObservations.capture({projectId:folder,...measuredRoute,model,kind:codex?'codex-subscription':'lmstudio',runId:id,signal:ac.signal},()=>!quitting&&store.db.prepare('select status from runs where id=?').get(id)?.status==='Завершено'&&require('node:util').isDeepStrictEqual(store.epochs(folder),measuredEpochs)&&require('node:util').isDeepStrictEqual(store.runRoute(id),measuredRoute),execute);
    refresh();return result;
-  }})));
+  }}));
+  bind('send',dispatchDialog);
+  bind('steps026',async(e,q)=>{
+   const folder=scheduler.project();
+   if(!folder||q?.folder!==folder||typeof q.id!=='string')throw Error('Выберите текущий проект.');
+   selected(folder);
+   const p=steps.command(folder,q);
+   if(q.op!=='start'){if(q.op!=='view')refresh();return p}
+   let ok=false;
+   try{
+    const req={folder,dialogId:p.route.dialogId,model:p.route.model,prompt:p.prompt,file:'',mode:'result',modelFamily:'builtin'};
+    tickets.set(req,p);
+    refresh();
+    const response=await dispatchDialog(e,req);
+    ok=!response?.stopped;
+   }finally{steps.finish(p,ok);refresh()}
+   return steps.command(folder,{id:q.id,op:'view'});
+  });
  });
 }
