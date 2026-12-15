@@ -60,3 +60,18 @@ test('B012 successful write with failed durable receipt stays unknown and is not
 test('B012 root revocation and epoch invalidation during approval block create',async t=>{let f;f=setup(t,{approve:()=>{f.project.roots[0].enabled=0;return true}});await assert.rejects(f.service.execute(req(f.root,'write_text',{path:'revoked.txt',text:'no',expectedRevision:null})),{code:'SCOPE_DENIED'});assert.ok(!fs.existsSync(path.join(f.root,'revoked.txt')));const g=setup(t,{approve:()=>{g.revoke();return true}});await assert.rejects(g.service.execute(req(g.root,'write_text',{path:'epoch.txt',text:'no',expectedRevision:null})),{code:'STALE_EPOCH'});assert.ok(!fs.existsSync(path.join(g.root,'epoch.txt')));});
 test('B012 move preserves executable bits and xattrs; rejected replacement leaves metadata intact',async t=>{const f=setup(t),source=path.join(f.root,'a.txt'),destination=path.join(f.root,'sub/meta.txt');fs.chmodSync(source,0o750);execFileSync('/usr/bin/xattr',['-w','com.vardo.b012','synthetic-metadata',source]);const before=fs.readFileSync(source,'utf8');await assert.rejects(f.service.execute(req(f.root,'write_text',{path:'a.txt',text:'replace',expectedRevision:sha(before)})),{code:'UNSUPPORTED_ATOMIC_REPLACE'});assert.equal(fs.statSync(source).mode&0o777,0o750);assert.equal(execFileSync('/usr/bin/xattr',['-p','com.vardo.b012',source],{encoding:'utf8'}).trim(),'synthetic-metadata');await f.service.execute(req(f.root,'move',{path:'a.txt',destinationRootId:f.root,destination:'sub/meta.txt',expectedRevision:sha(before)}));assert.equal(fs.statSync(destination).mode&0o777,0o750);assert.equal(execFileSync('/usr/bin/xattr',['-p','com.vardo.b012',destination],{encoding:'utf8'}).trim(),'synthetic-metadata');});
 test('B012 case aliases cannot bypass exact-resource deny on case-insensitive macOS volumes',async t=>{const f=setup(t);if(!fs.existsSync(path.join(f.root,'A.TXT'))){t.skip('Fixture volume is case-sensitive');return;}f.setPolicy({mode:'rules',rules:[{scope:'resource',project:f.root,resource:path.join(f.root,'a.txt'),tool:'files_read_text',decision:'deny'}]});await assert.rejects(f.service.execute(req(f.root,'read_text',{path:'A.TXT'})),e=>['SCOPE_DENIED','POLICY_DENIED'].includes(e.code));});
+test('B102: directory read refusal is explicit for list and partial for search, then recovers',{skip:process.getuid?.()===0},async t=>{
+ const f=setup(t),sub=path.join(f.root,'sub');
+ fs.writeFileSync(path.join(sub,'result.txt'),'needle');
+ const list=req(f.root,'list',{path:'sub',limit:50,cursor:null});
+ const search=req(f.root,'search_text',{path:'sub',query:'needle',limit:50,cursor:null});
+ fs.chmodSync(sub,0);
+ try{
+  await assert.rejects(f.service.execute(list),{code:'FILE_ACCESS_DENIED'});
+  const partial=await f.service.execute(search);
+  assert.equal(partial.completeness,'partial');
+  assert(partial.warnings.some(w=>w.code==='FILE_ACCESS_DENIED'));
+ }finally{fs.chmodSync(sub,0o700)}
+ assert.equal((await f.service.execute(list)).items[0].name,'result.txt');
+ assert.equal((await f.service.execute(search)).items.length,1);
+});

@@ -69,19 +69,44 @@
    thread.after(jump);
    state = {jump};
    streams.set(thread, state);
+   const answer = () => Array.from(thread.querySelectorAll?.('article[data-run-id]') || [])
+    .find(row => row.dataset.runId === state.latest)?.querySelector('.result-summary');
+   // Re-evaluate the actual position on every scroll, including a late layout
+   // or a reply which arrived before the current dialog was painted.
+   state.paint = () => {
+    if (!state.key || !state.latest || !thread.clientHeight) { jump.hidden = true; return; }
+    const gap = thread.scrollHeight - thread.scrollTop - thread.clientHeight;
+    const body = answer();
+    const below = body && body.getBoundingClientRect && thread.getBoundingClientRect
+     ? body.getBoundingClientRect().top >= thread.getBoundingClientRect().bottom - 2
+     : false;
+    jump.hidden = gap < 24 || !(state.pending || below);
+   };
    thread.addEventListener('scroll', () => {
-    if (!jump.hidden && thread.scrollHeight - thread.scrollTop - thread.clientHeight < 24) jump.hidden = true;
+    if (thread.clientHeight && thread.scrollHeight - thread.scrollTop - thread.clientHeight < 24) state.pending = false;
+    state.paint();
    });
+   if (window.ResizeObserver) {
+    const observer = new window.ResizeObserver(state.paint);
+    observer.observe(thread);
+    const runs = thread.querySelector('#runs');
+    if (runs) observer.observe(runs);
+   }
    jump.onclick = () => {
     jump.hidden = true;
-    thread.scrollTop = thread.scrollHeight;
+    state.pending = false;
+    const body = answer();
+    if (body && body.offsetHeight > thread.clientHeight) body.scrollIntoView({block:'start'});
+    else thread.scrollTop = thread.scrollHeight;
     thread.focus({preventScroll:true});
    };
   }
-  if (!key || key !== state.key || follow || !latest) state.jump.hidden = true;
-  else if (latest !== state.latest && thread.scrollHeight - thread.scrollTop - thread.clientHeight >= 24) state.jump.hidden = false;
+  if (!key || key !== state.key) state.pending = false;
+  else if (latest && latest !== state.latest) state.pending = !follow || !thread.clientHeight;
+  if (latest || key !== state.key) state.latest = latest;
   state.key = key;
-  state.latest = latest;
+  if (latest) state.paint();
+  else state.jump.hidden = true;
  }
  window.vardoAnswers025 = {format, track};
 })();

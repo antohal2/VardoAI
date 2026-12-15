@@ -54,7 +54,10 @@ test('strict validation rejects hidden context, empty input, absent models and u
 });
 
 test('stored failure categories survive reopen, never expose provider details or imply a reply',async t=>{
- for(const [provider,code,category] of [['lm','PROVIDER_TIMEOUT','timeout'],['lm','LOCAL_LM_MODEL_MISMATCH','model'],['codex','CODEX_EXIT','exit'],['codex','SECRET_MARKER','unknown']]){
+ for(const [provider,code,category] of [['lm','PROVIDER_TIMEOUT','timeout'],['lm','LOCAL_LM_MODEL_MISMATCH','model'],['codex','CODEX_EXIT','exit'],
+ ['codex','CODEX_DNS','offline'],['codex','CODEX_CONTEXT_UNCONFIRMED','context'],
+ ['codex','CODEX_EMPTY_ANSWER','empty'],['codex','CODEX_NO_ANSWER','incomplete'],
+ ['codex','CODEX_STATE','invalid'],['codex','CODEX_ABORTED','interrupted'],['codex','SECRET_MARKER','unknown']]){
   let calls=0;
   const {p,db,dir}=fixture(t,{[provider]:{...lm,complete:async()=>{calls++;throw Object.assign(Error('PRIVATE_DETAIL'),{code})}}});
   const connectionId=await p.request({action:'connect',provider,model:'synthetic-model'});
@@ -133,4 +136,30 @@ test('failed retry reuses one user turn; a completed repeat is a new turn',async
  const {id,status}=p.state().dialogs[0];assert.equal(status,'failed');
  await send(p,c,'Again',id);await send(p,c,'Again',id);
  assert.equal(p.state().dialogs[0].messages.length,4);
+});
+
+test('B103 Codex sees the question only on transcript delivery, with no silent retry or duplicate user turn',async t=>{
+ const {personalCodex}=await import('../desktop/personal-codex.mjs');
+ const {verifiedAnswer}=await import('../desktop/codex-host.mjs');
+ const {default:{model}}=await import('../desktop/codex-route.cjs');
+ const transcript=[],prompts=[];
+ const host={available:()=>true,async run({lease,prompt}){
+  prompts.push(prompt);
+  assert(!prompt.includes('QA_MARKER_802'));
+  assert(!prompt.includes('Уточнение'));
+  if(prompts.length===2)return verifiedAnswer(lease.complete(),'unverified');
+  await lease.reply({kind:'callback',callId:'1',tool:'files_read',arguments:{path:'source.txt'}},
+   frame=>transcript.push(JSON.parse(frame.result.text)));
+  return verifiedAnswer(lease.complete(),'OK');
+ }};
+ const {p}=fixture(t,{codex:personalCodex(()=>host,{authenticated:async()=>true})});
+ const connectionId=await p.request({action:'connect',provider:'codex',model});
+ const id=await send(p,connectionId,'QA_MARKER_802');
+ await assert.rejects(send(p,connectionId,'Уточнение',id),{code:'CODEX_CONTEXT_UNCONFIRMED'});
+ assert.equal(prompts.length,2);
+ assert.equal(p.state().dialogs[0].recovery.category,'context');
+ await send(p,connectionId,'Уточнение',id);
+ assert.equal(prompts.length,3);assert.equal(new Set(prompts).size,1);
+ assert.deepEqual(transcript[1].map(m=>m.content),['QA_MARKER_802','OK','Уточнение']);
+ assert.deepEqual(p.state().dialogs[0].messages.map(m=>m.content),['QA_MARKER_802','OK','Уточнение','OK']);
 });

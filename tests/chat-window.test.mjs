@@ -47,7 +47,7 @@ test('LM planning instruction counted once at the real fetch boundary',async t=>
 test('Codex lease contains only the bounded projection and oversized input never reaches host',async()=>{
  let calls=0;
  const adapter=personalCodex(()=>({available:()=>true,async run({lease,prompt}){
-  calls++;assert(prompt.endsWith(text));
+  calls++;assert(!prompt.includes(text));assert(!prompt.includes(system));
   await lease.reply({kind:'callback',callId:'1',tool:'files_read',arguments:{path:'source.txt'}},frame=>{
    assert(Buffer.byteLength(frame.result.text)<=58000);
    assert.deepEqual(JSON.parse(frame.result.text).map(m=>m.content),[system,'recent','answer',text]);
