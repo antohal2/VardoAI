@@ -18,7 +18,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
  }
  async function update(op,body){
   working=true;
-  const start=op==='start';
+  const start=op==='start'||op==='auto';
   if(start)box.close();
   try{
    plan=await call(op,body);
@@ -146,6 +146,12 @@ window.openSteps026=async(api,folder,id,draw)=>{
     if(body.steps[pos].source)box.append(el('p','Перед чтением потребуется отдельное разрешение.'));
     box.append(el('p','Модель получит цель, текущий шаг, инструкции проекта и принятые ответы этого плана.'),
      button('Выполнить шаг '+(pos+1),()=>update('start')));
+    if(state==='ready'&&(!body.steps[pos].kind||body.steps[pos].kind==='text')){
+     box.append(button('Автовыполнение…',()=>{
+      box.replaceChildren(el('h2','Автовыполнение'),el('p','Текстовые шаги будут выполнены и приняты по порядку. Перед файлом, инструментом или навыком план остановится. Запись итогового документа останется ручной.'),
+       button('Запустить автоматически',()=>update('auto')),button('Назад',()=>render(false)),error);
+     }));
+    }
    }
    if(state==='review')box.append(button('Принять результат',()=>update('accept')),button('Отклонить результат',()=>update('reject')));
    if(state==='done'){

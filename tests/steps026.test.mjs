@@ -155,3 +155,37 @@ for(const tool of ['files_create_markdown','files_write_text'])test('report hono
   return {ok:false,code:'POLICY_DENIED'};
  }),/запрещают/);
 });
+
+import {advance} from '../desktop/auto026.cjs';
+function autoFixture(t){
+ const f=fixture(t);
+ f.ready();
+ const calls=[];
+ const options={folder:f.dir,id:f.id,rev:f.view().rev,steps:f.service,current(){},refresh(){},
+  execute:async ticket=>{
+   calls.push(ticket);
+   const id=f.run(ticket.prompt);f.service.link(ticket,id);
+   f.store.update(id,'Завершено','result '+calls.length);
+   f.service.finish(ticket,true);
+   return true;
+  }};
+ return {...f,options,calls};
+}
+test('auto is explicit, sequential, revision-bound and stops at completion',async t=>{
+ const {options,calls}=autoFixture(t);
+ assert.equal(calls.length,0);
+ assert.equal((await advance(options)).state,'done');
+ assert.equal(calls.length,2);assert.match(calls[1].text,/result 1/);
+ await assert.rejects(advance(options));assert.equal(calls.length,2);
+});
+test('auto does not repeat interrupted steps or cross a consent boundary',async t=>{
+ for(const kind of ['read','search','tool']){
+  const {options,calls,store,id,view}=autoFixture(t);
+  const body=view().body;body.steps[1].kind=kind;
+  store.db.prepare('UPDATE plans026 SET body=? WHERE id=?').run(JSON.stringify(body),id);
+  const p=await advance(options);assert.equal(p.pos,1);assert.equal(p.state,'ready');assert.equal(calls.length,1);
+ }
+ const {options,service}=autoFixture(t);
+ options.execute=async ticket=>{service.finish(ticket,false);return false};
+ assert.equal((await advance(options)).state,'interrupted');
+});

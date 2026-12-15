@@ -622,18 +622,29 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     try{return await reports.save(folder,q,(request,report)=>performFiles(e,request,folder,report))}
     finally{refresh()}
    }
+   const execute=async p=>{
+    let ok=false;
+    try{
+     const req={folder,dialogId:p.route.dialogId,model:p.route.model,prompt:p.prompt,mode:'result',modelFamily:'builtin',
+      ...(p.input.source?{profile026:'research',file:p.input.source.path,source:p.input.source}:{file:''})};
+     tickets.set(req,p);
+     refresh();
+     const response=await dispatchDialog(e,req);
+     ok=!response?.stopped;
+    }finally{steps.finish(p,ok);refresh()}
+    return ok;
+   };
+   if(q.op==='auto'){
+    return require('./auto026.cjs').advance({folder,id:q.id,rev:q.rev,steps,execute,refresh,current:()=>{
+     selected(folder);
+     if(quitting||e.sender.isDestroyed()||e.sender!==main?.webContents)throw Error('Окно закрыто');
+     require('./stage4-admission.cjs').requireAdmission(store);
+    }});
+   }
    const p=steps.command(folder,q);
    if(p.state==='done')p.exported=reports.history(p);
    if(q.op!=='start'){if(q.op!=='view')refresh();return p}
-   let ok=false;
-   try{
-    const req={folder,dialogId:p.route.dialogId,model:p.route.model,prompt:p.prompt,mode:'result',modelFamily:'builtin',
-     ...(p.input.source?{profile026:'research',file:p.input.source.path,source:p.input.source}:{file:''})};
-    tickets.set(req,p);
-    refresh();
-    const response=await dispatchDialog(e,req);
-    ok=!response?.stopped;
-   }finally{steps.finish(p,ok);refresh()}
+   await execute(p);
    return steps.command(folder,{id:q.id,op:'view'});
   });
  });
