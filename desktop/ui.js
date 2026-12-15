@@ -460,7 +460,7 @@ options($('mcpConnection'),(state.mcp??[]).map(c=>c.id),$('mcpConnection').value
  const target=state.backgroundOpen,opening=!compact&&target&&openedBackgroundRun!==JSON.stringify(target);if(opening){const article=!$('requestView').hidden?$('requestView'):[...$('runs').children].find(a=>a.dataset.runId===target.runId);if(article){openedBackgroundRun=JSON.stringify(target);article.dataset.backgroundOpened='true';const obsoleteReturn=resultReturn?.phase==='returning'&&resultReturn.origin.runId===target.runId&&resultReturn.intent!==resultIntent;if(!obsoleteReturn){$('settingsDrawer').hidden=true;article.tabIndex=-1;article.scrollIntoView?.({block:'start'});article.focus?.({preventScroll:true})}}}
  if(!opening)productShell?.restore(shellBookmark);
  if(window.vardoAnswers025){
-  const key=inChat&&state.dialogState?.activeDialogId?JSON.stringify([state.folder,state.dialogState.activeDialogId]):null;
+  const key=!compact&&$('dialogHistory').value==='dialog'&&state.dialogState?.activeDialogId?JSON.stringify([state.folder,state.dialogState.activeDialogId]):null;
   const latest=key&&state.dialogRuns?.find(r=>r.status==='Завершено'&&r.result)?.id;
   window.vardoAnswers025.track(thread,key,latest,follow);
  }

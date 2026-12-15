@@ -267,6 +267,21 @@ app=await _electron.launch({executablePath:qa+'/MacOS/Electron',args:[path.resol
   await press('Закрыть');
   await work.waitFor({state:'hidden'});
   console.log('PASS work strip, automatic review, manual skill boundary');
+  // Simulate late layout of a multi-screen reply, without touching saved messages.
+  await win.locator('#runs article .result-summary').last().evaluate(body=>{
+   body.style.minHeight='250vh';
+   body.scrollIntoView({block:'start'});
+   document.querySelector('#conversation').scrollTop+=120;
+  });
+  await jump.waitFor({state:'visible'});
+  assert(await jump.evaluate(b=>{
+   const r=b.getBoundingClientRect();
+   return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===b;
+  }));
+  await jump.click();
+  await win.waitForFunction(()=>{const t=document.querySelector('#conversation');return t.scrollHeight-t.scrollTop-t.clientHeight<24});
+  await jump.waitFor({state:'hidden'});
+  console.log('PASS long reply jump with clipped start and end');
   await win.locator('#source021').click();
   await win.getByText('Из файлов проекта…',{exact:true}).click();
   await win.waitForFunction(()=>document.querySelector('#mainCard').dataset.shellView!=='chat');

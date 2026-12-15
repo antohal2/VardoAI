@@ -199,7 +199,7 @@ body.stage3-shell #project021 button:last-child{min-width:3rem}
 :is(#surface020,#runs) .formatted025 code{font: .92em/1.5 ui-monospace,monospace;background:var(--soft);border-radius:.3em;padding:.1em .25em}
 :is(#surface020,#runs) .formatted025 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);padding:.8em;border-radius:.65em;margin:.45em 0}
 :is(#surface020,#runs) .formatted025 pre code{padding:0}
-#mainCard .jump025{align-self:center;flex:none;border-radius:20px;padding:.42rem .9rem;margin:.25rem auto;background:#075bc5;color:white;border:1px solid var(--line);font-weight:600}
+#mainCard .jump025{position:fixed;transform:translate(-50%,-100%);z-index:3;white-space:nowrap;align-self:center;flex:none;border-radius:20px;padding:.42rem .9rem;margin:.25rem auto;background:#075bc5;color:white;border:1px solid var(--line);font-weight:600}
 #mainCard:not([data-shell-view=chat]) .jump025,#mainCard .jump025[hidden],#mainCard:has(#artifactViewer:not([hidden]),#requestView:not([hidden])) .jump025{display:none}
 .point025{width:min(34rem,85vw);max-height:85vh;border:1px solid var(--border);border-radius:1rem;background:var(--card,Canvas);color:inherit;padding:1.2rem}
 .point025::backdrop{background:#0005}

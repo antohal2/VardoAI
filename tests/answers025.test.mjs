@@ -58,3 +58,10 @@ test('jump reappears when the reader scrolls above an already rendered answer',(
  thread.jump.onclick();assert(thread.jump.hidden);
  track(thread,null,null,false);thread.scrollTop=0;thread.scroll();assert(thread.jump.hidden);
 });
+test('a partially visible long reply can be followed to its end without changing scroll on render',()=>{
+ const t=Object.assign(node('section'),{scrollTop:300,scrollHeight:1000,clientHeight:250,after(x){this.jump=x},addEventListener(k,f){this[k]=f},focus(){},
+  getBoundingClientRect:()=>({top:0,bottom:250}),querySelectorAll:()=>[{dataset:{runId:'long'},querySelector:()=>({offsetHeight:700,getBoundingClientRect:()=>({top:200-t.scrollTop,bottom:900-t.scrollTop})})}]});
+ track(t,'a','long',false);assert(!t.jump.hidden);assert.equal(t.scrollTop,300);
+ t.jump.onclick();assert.equal(t.scrollTop,1000);t.scroll();assert(t.jump.hidden);
+ t.scrollTop=500;t.scroll();assert(!t.jump.hidden);
+});

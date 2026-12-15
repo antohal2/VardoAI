@@ -77,10 +77,14 @@
     if (!state.key || !state.latest || !thread.clientHeight) { jump.hidden = true; return; }
     const gap = thread.scrollHeight - thread.scrollTop - thread.clientHeight;
     const body = answer();
-    const below = body && body.getBoundingClientRect && thread.getBoundingClientRect
-     ? body.getBoundingClientRect().top >= thread.getBoundingClientRect().bottom - 2
-     : false;
-    jump.hidden = gap < 24 || !(state.pending || below);
+    const rect=body?.getBoundingClientRect?.(), frame=thread.getBoundingClientRect?.();
+    const below=rect && frame && (rect.top>=frame.bottom-2 || rect.bottom>frame.bottom+4);
+    jump.hidden=gap<24 || !(state.pending || below);
+    // Keep the control outside the flow. Showing it must not resize the scroll port.
+    if(!jump.hidden && frame && jump.style){
+     jump.style.left=(frame.left+frame.width/2)+'px';
+     jump.style.top=(Math.min(frame.bottom,window.innerHeight)-12)+'px';
+    }
    };
    thread.addEventListener('scroll', () => {
     if (thread.clientHeight && thread.scrollHeight - thread.scrollTop - thread.clientHeight < 24) state.pending = false;
@@ -96,7 +100,10 @@
     jump.hidden = true;
     state.pending = false;
     const body = answer();
-    if (body && body.offsetHeight > thread.clientHeight) body.scrollIntoView({block:'start'});
+    const frame=thread.getBoundingClientRect?.(), rect=body?.getBoundingClientRect?.();
+    if (body && body.offsetHeight > thread.clientHeight && (!frame || !rect || rect.top>frame.top+4)) {
+     body.scrollIntoView({block:'start'});
+    }
     else thread.scrollTop = thread.scrollHeight;
     thread.focus({preventScroll:true});
    };
@@ -105,7 +112,12 @@
   else if (latest && latest !== state.latest) state.pending = !follow || !thread.clientHeight;
   if (latest || key !== state.key) state.latest = latest;
   state.key = key;
-  if (latest) state.paint();
+  if (latest) {
+   state.paint();
+   if(window.requestAnimationFrame && !state.frame)state.frame=window.requestAnimationFrame(()=>{
+    state.frame=null;state.paint();
+   });
+  }
   else state.jump.hidden = true;
  }
  window.vardoAnswers025 = {format, track};
