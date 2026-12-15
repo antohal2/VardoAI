@@ -4,10 +4,10 @@
 
 [Последняя стабильная версия](https://github.com/antohal2/VardoAI/releases/latest) · [Что изменилось](CHANGELOG.md) · [Сообщить о проблеме](https://github.com/antohal2/VardoAI/issues)
 
-## Установка v0.2.5
+## Установка v0.2.6
 
-1. Скачайте [DMG](https://github.com/antohal2/VardoAI/releases/download/v0.2.5/VardoAI-0.2.5-arm64.dmg) и [SHA256SUMS.txt](https://github.com/antohal2/VardoAI/releases/download/v0.2.5/SHA256SUMS.txt).
-2. Выполните `shasum -a 256 VardoAI-0.2.5-arm64.dmg` и сравните результат со строкой DMG. Перед обновлением полностью закройте приложение и сохраните копию профиля.
+1. Скачайте [DMG](https://github.com/antohal2/VardoAI/releases/download/v0.2.6/VardoAI-0.2.6-arm64.dmg) и [SHA256SUMS.txt](https://github.com/antohal2/VardoAI/releases/download/v0.2.6/SHA256SUMS.txt).
+2. Выполните `shasum -a 256 VardoAI-0.2.6-arm64.dmg` и сравните результат со строкой DMG. Перед обновлением полностью закройте приложение и сохраните копию профиля.
 3. Откройте образ и перенесите VardoAI в «Программы». Подпись ad hoc без нотарификации. Gatekeeper может запретить запуск. Не отключайте защиту macOS.
 
 ## Первый запуск

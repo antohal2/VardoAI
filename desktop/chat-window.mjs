@@ -34,7 +34,17 @@ export function projectWindow(options,runs){
  function* pairs(){
   for(const r of runs)if(r.file===''&&r.status==='Завершено'&&r.result)yield [user(r.prompt),assistant(r.result)];
  }
- return fit(options,pairs(),8);
+ const result=fit(options,pairs(),8);
+ if(result.limited&&options.warnOnMissingFacts){
+  const messages=result.messages.slice();
+  const note='Часть переписки недоступна. Если в доступных сообщениях нет запрошенного факта, прямо укажи, что он неизвестен. Не угадывай даты, суммы или имена.';
+  if(messages[0].role==='system')messages[0]={role:'system',content:messages[0].content+'\n\n'+note};
+  else messages.unshift({role:'system',content:note});
+  // Never evict another pair or truncate the current request to fit the hint.
+  if(options.provider==='codex'?bytes(messages)<=codexBytes:bytes(completionBody(options.model,messages))<=lmBytes)
+   return {messages,limited:true};
+ }
+ return result;
 }
 
 export function personalInstruction(mode){

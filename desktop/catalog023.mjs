@@ -72,8 +72,11 @@ export function catalog({store,personal,textModule,installer,transport,revoke=()
   if(scope!=='')store.requireProject(scope);
   return items().map(({id,kind,name,value})=>({id,kind,name:kind==='mcp'?`${name} · MCP :${new URL(value).port}`:name,global:allowed(null,id,true),enabled:allowed(scope,id,kind==='model')}));
  }
- function check(scope,id){const x=list(scope).find(x=>x.id===id);if(!x?.global||!x.enabled)throw Error('Недоступно: проверьте каталог и разрешения');return x}
+ function check(scope,id){
+  const c=connections().find(c=>c.id===id);if(c)store.providerGuard?.(c.provider,c.model);
+  const x=list(scope).find(x=>x.id===id);if(!x?.global||!x.enabled)throw Error('Недоступно: проверьте каталог и разрешения');return x}
  function model(scope,route){
+  store.providerGuard?.(route.origin==='codex:subscription'?'codex':'lm',route.model);
   if(!chatModel(route.model))throw Error('Модель недоступна для чата');
   const c=connections().find(c=>c.model===route.model&&(c.provider==='codex'?route.origin==='codex:subscription':route.origin==='http://127.0.0.1:1234'));
   if(c&&(!allowed(null,c.id,true)||!allowed(scope,c.id,true)))throw Error('Недоступно: проверьте каталог и разрешения');

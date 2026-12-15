@@ -44,7 +44,10 @@ export function createStage4Connections({store,selectedProject,scopeVersion,guar
     const v=fresh(), c=v.profiles.find(row=>row.connectionId===r.connectionId);if(!c)fail('UNKNOWN_CONNECTION');
     if(r.operation==='probe') {
       let result;
-      if(c.kind==='codex-subscription') {
+      store.checkCatalogModel?.(p,c);
+      if(c.kind==='codex-subscription'&&store.providerStatus){
+        result={state:store.providerStatus('codex',c.model)?'ready':'unverified',method:'catalogue'};
+      } else if(c.kind==='codex-subscription') {
         // Metadata only: no start, DNS, authentication or external request. A session is not an inference receipt.
         const status=getCodexStatus(), receipt=completed(p,c);
         result={state:!status.available?'no_adapter':!status.authenticated?'auth_required':!receipt?'unverified':'ready',...(receipt?{completed:receipt}:{}),method:'session'};

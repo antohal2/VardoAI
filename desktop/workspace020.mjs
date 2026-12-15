@@ -109,9 +109,24 @@ function attachments(host,getKey,extra=[]){
   }catch(e){message=e.message}finally{if(key===getKey())paint()}
  }
  host.ondragover=e=>e.preventDefault();host.ondrop=e=>{e.preventDefault();ingest([...e.dataTransfer.files],getKey())};
- const plus=button('＋',()=>choice('Добавить файлы','До 4 текстовых файлов (TXT, MD, CSV, UTF-8). Передаётся только выбранный текст, не папка.',[['Выбрать файлы…',()=>{
+ const plus=button('＋',()=>{
+  const pack=state?.components026,key026=getKey();
+  const templates=host!==composer&&pack?.templates?.length?[['Шаблоны',()=>{
+   choice('Шаблоны',pack.guide,pack.templates.map(t=>[t.title,()=>choice(t.title,t.text,[['Добавить в черновик',()=>{
+    const field=$('prompt');
+    if(key026!==getKey()||field.disabled||field.readOnly||pack!==state.components026&&JSON.stringify(pack)!==JSON.stringify(state.components026))return;
+    field.value+=(field.value?'\n':'')+t.text;
+    field.dispatchEvent(new Event('input',{bubbles:true}));field.focus();
+   }]])]));
+  }]]:[];
+  if(host!==composer&&window.projectProfile026?.()==='plan'){
+   return choice('Файл для шага плана','Выберите файл и нажмите «В чат». Затем откройте план и укажите, на каком шаге читать файл.',[...templates,['Из файлов проекта…',()=>legacy('docs',{projectId:state.folder})]]);
+  }
+  const research=host!==composer&&window.projectProfile026?.()==='research';
+  const options=research?[['Из файлов проекта…',()=>legacy('docs',{projectId:state.folder})]]:extra;
+  return choice('Добавить файлы','До 4 текстовых файлов (TXT, MD, CSV, UTF-8). Передаётся только выбранный текст, не папка.',[['Выбрать файлы…',()=>{
   const key=getKey(),picker=el('input');picker.type='file';picker.multiple=true;picker.accept='.txt,.md,.csv';picker.onchange=()=>ingest([...picker.files],key);picker.click();
-  }],['Инструменты',async()=>{
+  }],...(research?[]:[['Инструменты',async()=>{
   const key=getKey(),scope=host===composer?'':state.folder,field=host===composer?input:$('prompt');
   const list=(await api.catalog023({scope})).filter(x=>x.kind!=='model'&&x.enabled&&x.global);
   if(key!==getKey())return;
@@ -123,7 +138,7 @@ function attachments(host,getKey,extra=[]){
     if(key===getKey())choice('Результат',result,[['Добавить в черновик',()=>{if(key===getKey()){field.value+='\n'+result;field.dispatchEvent(new Event('input'))}}]]);
    }catch(error){choice('Вызов не выполнен',error.message,[])}
   }]));
- }],...extra]));plus.title='Добавить файлы';paint();return {plus,row,paint};
+ }]]),...options,...templates]);});plus.title='Добавить файлы';paint();return {plus,row,paint};
 }
 function projectChrome(){
  const main=$('mainCard');if(!main||!$('shellConversation'))return;
@@ -133,7 +148,7 @@ function projectChrome(){
  modelButton.setAttribute('aria-label','Модель проекта');
  modelButton.onchange=()=>{
   const folder=state.folder,id=state.dialogState.activeDialogId,target=modelButton.value;sync();
-  if(!target)return api.open020();
+  if(!target)return api.open020('models');
   choice('Новый чат с другой моделью?','История, файлы и черновик останутся здесь. Выбранная модель станет основной для новых чатов.',[['Продолжить',async()=>{
    await flushDraft();if(folder!==state.folder||id!==state.dialogState.activeDialogId)return;
    const result=await api.dialogDefault(folder,target);if(result?.cancelled)return;
@@ -147,10 +162,27 @@ function projectChrome(){
  const add=button('＋',()=>{main.classList.add('expanded021');toggle.setAttribute('aria-expanded','true');$('file').focus()});
  $('setupNext').addEventListener('click',()=>{if($('setupNext').textContent==='Выбрать источник'){main.classList.add('expanded021');toggle.setAttribute('aria-expanded','true')}},true);
  projectFiles=attachments($('composer'),projectKey,[['Источник проекта',()=>add.click()]]);
- projectFiles.plus.id='source021';$('composer').prepend(projectFiles.row,projectFiles.plus,modelButton);
- const source=el('small');source.id='attachment021';$('composer').append(source);
+ const profiles=new Map(),plan=el('select'),hint=el('small',null,'modeHint026');
+ plan.id='plan026';plan.setAttribute('aria-label','Режим проектного чата');
+ plan.append(new Option('Обычный',''),new Option('Работа · план','plan'),new Option('Исследование','research'));
+ window.projectProfile026=()=>profiles.get(projectKey())||'';
+ const paintPlan=()=>{
+  plan.value=window.projectProfile026();
+  plan.dataset.active=String(!!plan.value);
+  const help=plan.value==='research'?'LM Studio · TXT, MD, CSV через «+» или «Файлы» → «В чат». Без записи файла.':
+   plan.value==='plan'?(state.components026?.planHint||'Сначала только план. Выберите шаги и утвердите их перед запуском.') :'';
+  if(hint.textContent!==help)hint.textContent=help;
+  hint.hidden=!help;
+ };
+ plan.onchange=()=>{
+  if(plan.value)profiles.set(projectKey(),plan.value);else profiles.delete(projectKey());
+  paintPlan();
+ };
+ projectFiles.plus.id='source021';$('composer').prepend(projectFiles.row,projectFiles.plus,modelButton,plan);
+ const source=el('small');source.id='attachment021';$('composer').append(source,hint);
  const sync=()=>{
   const id=state.dialogState?.activeDialogId;
+  paintPlan();
   const task=$('activeTask'),run=task.dataset.runId;
   task.classList.toggle('duplicate021',!!run&&!task.dataset.checkpointId&&
    state.dialogRuns?.some(r=>r.id===run&&!r.waitingApproval)&&[...$('runs').children].some(a=>!a.hidden&&a.dataset.runId===run));
@@ -158,9 +190,9 @@ function projectChrome(){
   if(state.context025?.origin?.title)title.textContent=(state.projectName||'Проект')+' / '+state.context025.origin.title;
   active.hidden=!state.context025?.active;
   head.querySelector('.origin025')?.remove();if(state.context025?.origin)active.before(source025(state.context025.origin));
-  title.title=title.textContent;modelButton.replaceChildren(...(state.dialogState?.connections||[]).map(c=>Object.assign(new Option((c.connectionId===dialogRoute()?.connectionId?shortModel(c.model):c.model)+' · '+(c.origin==='codex:subscription'?'Codex':'LM Studio'),c.connectionId),{title:c.model+' · '+c.origin})),new Option('Подключить…',''));
+  title.title=title.textContent;modelButton.replaceChildren(...(state.dialogState?.connections||[]).filter(c=>!state.blocked026?.includes(c.connectionId)||c.connectionId===dialogRoute()?.connectionId).map(c=>Object.assign(new Option((c.connectionId===dialogRoute()?.connectionId?shortModel(c.model):c.model)+' · '+(c.origin==='codex:subscription'?'Codex':'LM Studio'),c.connectionId),{disabled:!!state.blocked026?.includes(c.connectionId),title:c.model+' · '+c.origin})),new Option('Подключить…',''));
   modelButton.value=dialogRoute()?.connectionId||'';modelButton.title=modelButton.selectedOptions[0]?.title||'Подключить модель';projectFiles.paint();
-  source.textContent=$('file').value?'Источник: '+$('file').value:'';
+  source.textContent=!state.draft?.source&&$('file').value?'Источник: '+$('file').value:'';
   if(!back.hidden&&main.dataset.shellView==='chat'&&id&&root.dataset.projectDialog!==id){root.dataset.projectDialog=id;render()}
  };
  const warning=button('⚠',()=>api.open020());warning.title='Быстрый доступ недоступен · Настройки';
@@ -186,19 +218,7 @@ async function legacy(route='home',context={}){
 const back=button('‹ Вернуться к чату',()=>{reveal();resume()});
 back.id='return020';back.hidden=true;document.body.append(root);(document.getElementById('shellHeader')||document.body).append(back);document.body.classList.add('modern020');
 function connections(){
- stream.append(el('h1','Модели'),el('p','Личные подключения работают без проекта. Embedding и rerank не подходят для чата и скрыты. Для неизвестных моделей совместимость не подтверждена. У чата нет доступа к файлам, памяти и инструментам проекта.'));
- for(const provider of ['lm','codex']){
-  const row=el('div',null,'line');row.append(el('strong',provider==='lm'?'LM Studio · 127.0.0.1:1234':'Codex · подписка'));
-  if(provider==='codex')row.append(button('Настройки → Модели',()=>api.open020()));
-  row.append(button('Проверить',async()=>{
-   const names=await personal({action:'models',provider});if(!names.length)throw Error('Нет доступных моделей');
-   const choice=select('Модель '+provider,names.map(x=>[x,x]),names[0],()=>{});
-   row.replaceChildren(el('small','Найдена · ответ не проверен'),choice,button('Подключить',async()=>{
-    await personal({action:'connect',provider,model:choice.value});await update();
-   },'primary'));
-  }));stream.append(row);
- }
- for(const c of data.connections)stream.append(button(label(c)+(c.answered?' · Получен ответ в личном чате':' · Настроено · ответ не проверен')+(data.defaultId===c.id?' · По умолчанию':' · Сделать основной'),()=>personal({action:'default',connectionId:c.id}),'line'));
+ stream.append(el('h1','Модели'),button('Настройки → Модели',()=>api.open020('models'),'primary'));
 }
 let submittingPersonal=false,edits=0,draftRecipient;
 function choice(title,description,options){
@@ -229,7 +249,7 @@ async function send(sendMode=mode){
  if(data.busy||submittingPersonal)return;
  const text=input.value,from=nav.current,key=from.key,connectionId=current()?.connectionId??model,revision=edits;
  if(!text.trim())return;
- issue.textContent='';if(!connectionId)return enter('models');
+ issue.textContent='';if(!connectionId)return api.open020('models');
  submittingPersonal=true;
  try{
   const batch=snapshot(personalKey());
@@ -246,7 +266,7 @@ function chat(){
  if(!panel&&dialog?.origin025)bar.append(source025(dialog.origin025));
  if(!panel&&dialog?.compressed025)bar.append(button('Выжимка',()=>active025('',dialog.id)));
  if(data.connections.length){
-  model=dialog?.connectionId??model??data.defaultId??data.connections[0].id;
+  model=dialog?.connectionId??model??data.defaultId??'';
   }
  if(!dialog)stream.append(el('h1','Чем помочь?'),el('p','Личный чат · без доступа к проектам'));
  for(const [index,message] of (dialog?.messages??[]).entries()){
@@ -259,11 +279,12 @@ function chat(){
  }
  const value=drafts.get(nav.current.key)??'';if(input.value!==value)input.value=value;
  const {row,plus}=attachments(composer,personalKey);
- const picker=select('Модель',[...data.connections.map(c=>[c.id,c.id===model?label(c):c.model+' · '+c.provider]),['','Подключить…']],model,id=>id?changeModel(id):enter('models'));
+ const picker=select('Модель',[...!model?[['','Выберите модель']]:[],...data.connections.filter(c=>!c.disabled||c.id===model).map(c=>[c.id,c.disabled?label(c)+' · недоступна':c.id===model?label(c):c.model+' · '+c.provider]),['add','Подключить…']],model,id=>id&&id!=='add'?changeModel(id):api.open020('models'));
+ for(const option of picker.options)if(data.connections.some(c=>c.id===option.value&&c.disabled))option.disabled=true;
  picker.title=data.connections.find(c=>c.id===model)?.model||'Подключить';
  const active=data.active?.dialogId===dialog?.id?data.active:null;
  const action=active?button('Стоп',()=>personal({action:'cancel',...active}),'primary'):button('↑',send,'primary');
- action.disabled=data.busy&&!active;action.title=active?'Отменить этот запрос':'Отправить';
+ action.disabled=!active&&(data.busy||!model||data.connections.some(c=>c.id===model&&c.disabled));action.title=active?'Отменить этот запрос':'Отправить';
  if(dialog?.historyLimited)stream.append(el('small','Часть истории не вошла в запрос','history025'));
  if(data.busy)stream.append(el('p',dialog?.status==='running'?'Отправлено · ожидаю ответ…':'Ответ готовится в другом чате или окне','pending021'));
  if(dialog?.recovery){
@@ -278,7 +299,7 @@ function chat(){
   }));
   stream.append(retry);
  }
- composer.append(row,plus,data.connections.length?picker:button('Подключить модель',()=>enter('models')),select('Режим',[['chat','Чат'],['agent','Агент · проект'],['plan','Планирование']],mode,x=>{if(x==='agent'){render();return pickProject('chat')}mode=x}),input,action);
+ composer.append(row,plus,data.connections.length?picker:button('Подключить модель',()=>api.open020('models')),select('Режим',[['chat','Чат'],['agent','Агент · проект'],['plan','Планирование']],mode,x=>{if(x==='agent'){render();return pickProject('chat')}mode=x}),input,action);
  stream.scrollTop=stream.scrollHeight;
 }
 function render(){
