@@ -57,3 +57,39 @@ test('plan path search uses Files, excludes symlinks, marks omissions and reject
   const page=await f.files(req);f.store.revokeRoot(f.folder,f.folder);return page;
  }}));
 });
+test('multiple revisions are pinned by project ID only and replacement invalidates the batch',async t=>{
+ const {pinSource,bindSources}=await import('../core/plan-sources.cjs');
+ const f=sources(t),p=f.project();
+ const refs=[];
+ for(const row of p.sources.filter(s=>s.file!=='other.js'))refs.push(await pinSource(row.id,f));
+ assert.equal(refs.length,3);assert.ok(refs.every(x=>x.identity&&x.revision&&!x.text));
+ assert.throws(()=>bindSources([refs[0],refs[0]],p));
+ await assert.rejects(pinSource('../outside.md',f));
+ assert.deepEqual(bindSources(refs,p).sources,refs);
+ const file=path.join(f.folder,refs[0].path);
+ fs.renameSync(file,file+'.old');fs.writeFileSync(file,fs.readFileSync(file+'.old'));
+ assert.throws(()=>bindSources(refs,p));
+ f.store.revokeSource(f.folder,refs[1].sourceId);assert.throws(()=>bindSources(refs.slice(1),f.project()));
+});
+import {researchSource} from '../desktop/research026.mjs';
+import {createSteps} from '../desktop/steps026.cjs';
+async function documentStep(t){
+ const f=sources(t),{store,folder}=f;
+ const {pinSource}=await import('../core/plan-sources.cjs');
+ const refs=[];for(const row of f.project().sources)refs.push(await pinSource(row.id,f));
+ store.setConnection(folder,'synthetic');const dialogId=store.dialogState(folder).activeDialogId;
+ const run=prompt=>store.beginDialogRun(folder,{dialogId,model:'synthetic',file:'',prompt});
+ const service=createSteps(store),id=run('goal');store.update(id,'Завершено','1. test | ok');service.tag(id,folder);
+ const cmd=(op,rev,body)=>service.command(folder,{id,rev,op,body});
+ cmd('save',0,{goal:'test',steps:[{action:'read',expected:'compare',kind:'documents',sources:refs}]});cmd('approve',1);
+ const ticket=cmd('start',2),attempt=run(ticket.prompt);service.link(ticket,attempt);
+ const options={folder,id:attempt,model:'synthetic',step:ticket.input,projectContext:f.project,signal:new AbortController().signal,
+  epochs:f.currentEpochs(),currentEpochs:f.currentEpochs,policy:()=>store.policy(folder),journal(){},check:()=>service.check(ticket)};
+ return {...f,refs,options,cmd,attempt,service,ticket};
+}
+test('manual multi-file step demands each grant; later edits invalidate previously read bytes',async t=>{
+ const {options,refs,folder}=await documentStep(t);let approvals=0;
+ const study=await researchSource({...options,approve:async()=>{approvals++;return true}});
+ assert.equal(approvals,3);for(const ref of refs)assert.ok(study.suffix.includes(ref.path+' synthetic'));
+ fs.writeFileSync(path.join(folder,refs[0].path),'replacement');assert.throws(study.fresh);
+});

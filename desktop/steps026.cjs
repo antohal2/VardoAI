@@ -84,6 +84,14 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[]){
   return d?.source&&!d.sourceIssue&&d.source.projectId===p.folder&&d.source.path===d.file&&/\.(md|txt|csv)$/i.test(d.file)?d.source:null;
  }
  const tools=p=>supported(p)?toolsFor(p.folder):[];
+ function bind(p,s){
+  if(s.kind!=='documents')return bindInput(s,candidate(p),tools(p));
+  if(!supported(p))throw stale();
+  return require('../core/plan-sources.cjs').bindSources(s.sources,store.project(p.folder),store.policy(p.folder));
+ }
+ function checkSources(p){
+  for(const s of p.body.steps.slice(0,p.pos))if(s.kind==='documents')bind(p,s);
+ }
  const describe=p=>({...p,candidate:candidate(p),tools:tools(p)});
  const validatePlan=p=>validate(p,db.prepare('SELECT digest FROM plan_seals027 WHERE id=?').get(p.id)?.digest);
  function command(folder,{id,rev,op,body}){
@@ -91,10 +99,11 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[]){
    const p=load(folder,id);
    if(op==='view')return describe(p);
    if(op!=='save')validatePlan(p);
+   if(op==='start')checkSources(p);
 
    const decision=transition(p,{op,rev,body},{
-    define:data=>definition(data,s=>bindInput(s,candidate(p),tools(p))),
-    bind:step=>bindInput(step,candidate(p),tools(p))
+    define:data=>definition(data,s=>bind(p,s)),
+    bind:step=>bind(p,step)
    });
    if(decision.accept){
     db.prepare('UPDATE attempts026 SET accepted=1 WHERE rowid=(SELECT max(rowid) FROM attempts026 WHERE plan=? AND version=?)').run(id,p.version);
@@ -109,7 +118,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[]){
  function check(ticket){
   const p=load(ticket.folder,ticket.id);
   validatePlan(p);
-  checkTicket(p,ticket,step=>bindInput(step,candidate(p),tools(p)));
+  checkSources(p);checkTicket(p,ticket,step=>bind(p,step));
  }
  function link(ticket,run){
   check(ticket);

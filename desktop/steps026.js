@@ -89,21 +89,37 @@ window.openSteps026=async(api,folder,id,draw)=>{
     if(candidate)box.append(el('small','Для шагов доступен файл проекта'),sourceDetails(candidate));
     else box.append(el('small','Для чтения или поиска выберите TXT, MD или CSV через «+» → «Из файлов проекта…» → «В чат», затем откройте план снова.'));
    }
+   const picked=new Map(),selection=el('p');
    const search=el('input'),hits=el('div');search.placeholder='Часть пути, например .md';search.maxLength=160;
    box.append(search,button('Найти в разрешённых папках',async()=>{
     hits.replaceChildren();working=true;
     try{
      const result=await call('findSources',search.value);
      hits.append(el('p',(result.partial?'Поиск неполный · часть путей пропущена':'Поиск завершён')+' · найдено: '+result.items.length));
-     for(const item of result.items)hits.append(el('p',label(item)+(item.sourceId?'':' · сначала добавьте источник в проект')));
+     for(const item of result.items){
+      if(!item.sourceId){hits.append(el('p',label(item)+' · сначала добавьте источник в проект'));continue}
+      hits.append(button('Выбрать / убрать · '+item.rootId+'/'+item.path,async()=>{
+       if(picked.has(item.sourceId))picked.delete(item.sourceId);
+       else{
+        if(picked.size>=4)throw Error('До четырёх источников на шаг.');
+        working=true;
+        try{picked.set(item.sourceId,await call('pinSource',item.sourceId))}finally{working=false}
+       }
+       selection.textContent='Выбраны: '+[...picked.values()].map(label).join(', ');
+      }));
+     }
     }finally{working=false}
-   }),hits);
+   }),hits,selection,el('small','Выбор читает файл локально для сверки версии. В каждом шаге укажите, какие файлы использовать.'));
    const add=button('Добавить шаг',()=>row({}));
    function row(s){
     const card=el('fieldset'),a=field('Действие',s.action||'',800),b=field('Ожидаемый результат',s.expected||'',400);
     const kind=el('select'),query=el('input');
     kind.setAttribute('aria-label','Тип шага');
-    kind.append(new Option('Только текст','text'));
+    kind.append(new Option('Только текст','text'),new Option('Файлы проекта','documents'));
+    let sources=s.sources||[];
+    const group=el('div'),names=el('div');
+    const show=()=>names.replaceChildren(...sources.map(sourceDetails));show();
+    group.append(button('Привязать выбранные файлы',()=>{sources=[...picked.values()];show()}),names);
     if(candidate)kind.append(new Option('Прочитать файл','read'),new Option('Найти строки','search'));
     for(const t of tools)kind.append(new Option(t.name+' · '+({module:'Модуль',skill:'Навык',sdk:'SDK',mcp:'MCP'})[t.kind],'tool:'+t.id));
     if(s.tool){
@@ -118,16 +134,17 @@ window.openSteps026=async(api,folder,id,draw)=>{
     query.setAttribute('aria-label','Строка поиска');query.value=s.query||'';
     const argument=field('Текст для инструмента',s.argument||'',4000);
     const chosen=()=>tools.find(t=>kind.value==='tool:'+t.id);
-    kind.onchange=()=>{query.hidden=kind.value!=='search';argument.hidden=!chosen()||chosen().kind==='skill'};
+    kind.onchange=()=>{group.hidden=kind.value!=='documents';query.hidden=kind.value!=='search';argument.hidden=!chosen()||chosen().kind==='skill'};
     kind.onchange();
     if(s.dependsOn?.length)card.append(el('small','После шагов: '+s.dependsOn.map(id=>body.steps.findIndex(x=>x.id===id)+1).join(', ')));
     card.values=()=>{
      if(kind.value==='stale')throw Error('Выберите тип шага для нового источника.');
+     if(kind.value==='documents')return {action:a.value,expected:b.value,kind:'documents',sources};
      if(chosen())return {action:a.value,expected:b.value,kind:'tool',tool:chosen(),argument:argument.value};
      return {action:a.value,expected:b.value,kind:kind.value,
       ...(kind.value!=='text'?{source:candidate}:{}),...(kind.value==='search'?{query:query.value}:{})};
     };
-    if(candidate||s.source||tools.length||s.tool)card.append(kind,query,argument);
+    card.append(kind,query,argument,group);
     card.append(a,b,button('Удалить шаг',()=>{card.remove();add.disabled=false}));
     card.graph=s.id?{id:s.id,dependsOn:s.dependsOn||[]}:{};
     list.append(card);add.disabled=list.children.length>=8;
@@ -142,6 +159,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
     const card=el('section');
     card.append(el('strong',(i<pos?'✓ ':'')+(i+1)+'. '+s.action),el('p','Ожидаемый результат — '+s.expected));
     if(s.tool)card.append(el('strong',s.tool.name),el('p',s.argument||'Применить навык к текущему шагу'));
+    if(s.sources)card.append(el('p','Чтение с отдельным подтверждением'),...s.sources.map(sourceDetails));
     if(s.source)card.append(el('p',s.kind==='search'?'Найти «'+s.query+'» · модели передаются только совпавшие строки':'Передать текст файла модели'),sourceDetails(s.source));
     if(i===pos)card.className='current';
     if(outputs[i]){

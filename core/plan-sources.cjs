@@ -31,4 +31,34 @@ async function findSources(query,host){
  }
  return {items,partial};
 }
-module.exports={findSources};
+const {resolveSourceSelection,validateSourceSelection}=require('./source-selection.cjs');
+const {effectivePermission}=require('./policy.cjs');
+const path=require('node:path');
+function bindSources(refs,project,policy){
+ if(!Array.isArray(refs)||!refs.length||refs.length>4||new Set(refs.map(s=>s.sourceId)).size!==refs.length)throw stale();
+ const sources=refs.map(ref=>{
+  const s=validateSourceSelection(ref);
+  if(!s.identity||!supported(s.path))throw stale();
+  resolveSourceSelection(project,s.path,s);
+  if(policy&&['files_read','files_read_text'].some(tool=>effectivePermission({projectId:project.projectId,tool,policy,resource:path.join(s.rootId,s.path)})==='deny'))throw stale();
+  return s;
+ });
+ return {kind:'documents',sources};
+}
+async function pinSource(sourceId,host){
+ const fresh=guard(host),p=fresh();
+ const row=p.sources.find(s=>s.project===host.folder&&s.id===sourceId&&s.enabled);
+ if(!row||!supported(row.file)||!p.roots.some(r=>r.folder===row.root&&r.enabled&&r.project===host.folder))throw stale();
+ const request={operation:'read_text',rootId:row.root,path:row.file};
+ const check=()=>{
+  const now=fresh();
+  if(!now.sources.some(s=>same(s,row))||host.policy&&effectivePermission({projectId:host.folder,tool:'files_read',
+   resource:path.join(row.root,row.file),policy:host.policy()})==='deny')throw stale();
+ };
+ check();
+ const result=await host.files(request,check);
+ if(!result.ok)throw stale();
+ return bindSources([{version:1,projectId:host.folder,rootId:row.root,path:row.file,sourceId,
+  identity:result.identity,revision:result.sha256}],fresh(),host.policy?.()).sources[0];
+}
+module.exports={findSources,pinSource,bindSources};

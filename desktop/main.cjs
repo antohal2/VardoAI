@@ -366,8 +366,8 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   const filesCursors=new Map();
   bind('files',(e,request)=>performFiles(e,request));
   bind('stage4Files',(e,...a)=>{if(a.length!==2)throw Error('INVALID_INPUT');selected(a[0]);return performFiles(e,a[1],a[0])});
-  async function performFiles(e,request,expected=null,report=null){
-   const checkExpected=()=>{if(expected!==null)selected(expected);
+  async function performFiles(e,request,expected=null,report=null,guardPlan=null){
+   const checkExpected=()=>{if(expected!==null)selected(expected);guardPlan?.();
     if(report){require('./stage4-admission.cjs').requireAdmission(store);report.fresh()}};checkExpected();
    const folder=scheduler.project();if(!folder)throw Error('Выберите проект');selected(folder);
    const {makeRun,validateFilesRequest}=await import('../core/contracts.mjs');
@@ -503,7 +503,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    try{
     if(ticket)steps.link(ticket,id);
     if(sourceSelection)store.record(id,'source:Selection',JSON.stringify(sourceSelection));
-    await scheduler.start([...(refs.length||chatOnly?[]:[fileResource(sourceSelection?.rootId??folder,file)]),...(codex?[{key:'codex:subscription',mode:'exclusive'}]:[]),...(req.memory!==undefined?[{key:'memory:'+folder,mode:'exclusive'}]:[]),...(mode==='proposal'&&destination?[fileResource(folder,destination,'exclusive')]:[])]);
+    await scheduler.start([...(ticket?.input.sources??[]).map(s=>fileResource(s.rootId,s.path)),...(refs.length||chatOnly?[]:[fileResource(sourceSelection?.rootId??folder,file)]),...(codex?[{key:'codex:subscription',mode:'exclusive'}]:[]),...(req.memory!==undefined?[{key:'memory:'+folder,mode:'exclusive'}]:[]),...(mode==='proposal'&&destination?[fileResource(folder,destination,'exclusive')]:[])]);
     globalCatalog.model(folder,measuredRoute);
     if(chatResponse){
      let prepared=false;
@@ -527,7 +527,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
       }finally{catalogCalls--}
      }
      let study;
-     if(studyFile){
+     if(studyFile||ticket?.input.sources){
       const {researchSource}=await import('./research026.mjs');
       study=await researchSource({folder,model,id,step:ticket?.input,cloud:codex,source:sourceSelection,signal:ac.signal,check,
        epochs:measuredEpochs,currentEpochs:()=>store.epochs(folder),policy:()=>store.policy(folder),
@@ -560,7 +560,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
       });
       fresh();steps.recordReview(ticket,id,verdict);
      }
-     if(!ticket?.input.tool&&!studying&&!req.attachmentText)pointService.mark(id);
+     if(!ticket?.input.tool&&!ticket?.input.sources&&!studying&&!req.attachmentText)pointService.mark(id);
      if(planOnly)steps.tag(id,folder);
      store.update(id,'Завершено',answer);
      if(!ticket)drafts.consume(folder,req.dialogId,prompt);
@@ -647,15 +647,16 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    const folder=scheduler.project();
    if(!folder||q?.folder!==folder||typeof q.id!=='string')throw Error('Выберите текущий проект.');
    selected(folder);
-   if(q.op==='findSources'){
+   if(q.op==='findSources'||q.op==='pinSource'){
     const project=()=>{
      const p=selected(folder);
      require('./stage4-admission.cjs').requireAdmission(store);
      if(steps.command(folder,{id:q.id,op:'view'}).rev!==q.rev)throw Error('План изменился.');
      return p;
     };
-    return require('../core/plan-sources.cjs').findSources(q.body,{folder,project,
-     currentEpochs:()=>store.epochs(folder),files:req=>performFiles(e,req,folder)});
+    const host={folder,project,policy:()=>store.policy(folder),currentEpochs:()=>store.epochs(folder),
+     files:(req,check=project)=>performFiles(e,req,folder,null,check)};
+    return require('../core/plan-sources.cjs')[q.op](q.body,host);
    }
    if(q.op==='preview')return reports.preview(folder,q);
    if(q.op==='export'){
