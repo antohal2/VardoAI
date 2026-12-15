@@ -63,7 +63,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
  }
  function render(edit){
   box.replaceChildren();error.textContent='';
-  const {body,route,state,pos,version,outputs,candidate}=plan;
+  const {body,route,state,pos,version,outputs,candidate,tools=[]}=plan;
   const local=route.origin.startsWith('http://127.0.0.1:');
   const label=src=>src.rootId.split('/').pop()+'/'+src.path;
   const sourceDetails=src=>{
@@ -95,21 +95,28 @@ window.openSteps026=async(api,folder,id,draw)=>{
     kind.setAttribute('aria-label','Тип шага');
     kind.append(new Option('Только текст','text'));
     if(candidate)kind.append(new Option('Прочитать файл','read'),new Option('Найти строки','search'));
-    if(s.source&&(!candidate||['rootId','path','revision','identity','sourceId'].some(k=>candidate[k]!==s.source[k]))){
+    for(const t of tools)kind.append(new Option(t.name+' · '+({module:'Модуль',skill:'Навык',sdk:'SDK',mcp:'MCP'})[t.kind],'tool:'+t.id));
+    if(s.tool){
+     if(tools.some(t=>t.id===s.tool.id&&t.digest===s.tool.digest))kind.value='tool:'+s.tool.id;
+     else{kind.append(new Option('Расширение недоступно','stale'));kind.value='stale'}
+    }else if(s.source&&(!candidate||['rootId','path','revision','identity','sourceId'].some(k=>candidate[k]!==s.source[k]))){
      kind.append(new Option('Источник изменился · выберите действие','stale'));
      kind.value='stale';
      card.append(el('small','Ранее выбран '+label(s.source)));
     }else kind.value=s.kind||'text';
     query.maxLength=160;query.placeholder='Точный текст с учётом регистра';
     query.setAttribute('aria-label','Строка поиска');query.value=s.query||'';
-    kind.onchange=()=>{query.hidden=kind.value!=='search'};
+    const argument=field('Текст для инструмента',s.argument||'',4000);
+    const chosen=()=>tools.find(t=>kind.value==='tool:'+t.id);
+    kind.onchange=()=>{query.hidden=kind.value!=='search';argument.hidden=!chosen()||chosen().kind==='skill'};
     kind.onchange();
     card.values=()=>{
      if(kind.value==='stale')throw Error('Выберите тип шага для нового источника.');
+     if(chosen())return {action:a.value,expected:b.value,kind:'tool',tool:chosen(),argument:argument.value};
      return {action:a.value,expected:b.value,kind:kind.value,
       ...(kind.value!=='text'?{source:candidate}:{}),...(kind.value==='search'?{query:query.value}:{})};
     };
-    if(candidate||s.source)card.append(kind,query);
+    if(candidate||s.source||tools.length||s.tool)card.append(kind,query,argument);
     card.append(a,b,button('Удалить шаг',()=>{card.remove();add.disabled=false}));
     list.append(card);add.disabled=list.children.length>=8;
    }
@@ -122,6 +129,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
    body.steps.forEach((s,i)=>{
     const card=el('section');
     card.append(el('strong',(i<pos?'✓ ':'')+(i+1)+'. '+s.action),el('p','Ожидаемый результат — '+s.expected));
+    if(s.tool)card.append(el('strong',s.tool.name),el('p',s.argument||'Применить навык к текущему шагу'));
     if(s.source)card.append(el('p',s.kind==='search'?'Найти «'+s.query+'» · модели передаются только совпавшие строки':'Передать текст файла модели'),sourceDetails(s.source));
     if(i===pos)card.className='current';
     if(outputs[i]){
@@ -134,6 +142,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
    if(state==='draft')box.append(button('Утвердить план',()=>update('approve')));
    if(state==='interrupted')box.append(el('p','Шаг прерван. Перед повтором проверьте последний ответ в чате.'));
    if(['ready','interrupted'].includes(state)){
+    if(body.steps[pos].tool)box.append(el('p','Вызов и передача результата модели подтверждаются отдельно. Перед повтором проверьте, не выполнено ли действие.'));
     if(body.steps[pos].source)box.append(el('p','Перед чтением потребуется отдельное разрешение.'));
     box.append(el('p','Модель получит цель, текущий шаг, инструкции проекта и принятые ответы этого плана.'),
      button('Выполнить шаг '+(pos+1),()=>update('start')));
