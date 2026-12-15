@@ -59,6 +59,32 @@ app=await _electron.launch({executablePath:qa+'/MacOS/Electron',args:[path.resol
  await win.locator('#runs .result-summary').getByText('Ответ: Тест повтора',{exact:true}).waitFor();
  assert.deepEqual(await app.evaluate(()=>global.retryPosts),Array(2).fill(['Qwen','Тест повтора',8192]));
  console.log('PASS retry once, edited draft blocked, budget in payload and card');
+ // Hold a real renderer request until another project is selected.
+ await app.evaluate(()=>{
+  const send=global.fetch;
+  global.fetch=async(url,o)=>{
+   if(o.body)await new Promise(resolve=>{global.releaseReply=resolve});
+   return send(url,o);
+  };
+ });
+ const probe='Проверка смены проекта';
+ await box.fill(probe);await box.press('Enter');
+ for(let n=0;n<100&&!await app.evaluate(()=>!!global.releaseReply);n++)await win.waitForTimeout(50);
+ assert(await app.evaluate(()=>!!global.releaseReply));
+ await side.getByText('Исследования',{exact:true}).first().click();
+ const db=new (await import('node:sqlite')).DatabaseSync(file,{readOnly:true});
+ try{
+  const current=()=>db.prepare('SELECT folder FROM selection WHERE id=1').get().folder;
+  for(let n=0;n<100&&current()!==b;n++)await win.waitForTimeout(50);
+  assert.equal(current(),b);
+  await app.evaluate(()=>global.releaseReply());
+  const read=()=>db.prepare('SELECT folder,dialog,status,result FROM runs JOIN run_dialog_bindings ON runs.id=run WHERE prompt=?').all(probe);
+  for(let n=0;n<100&&read()[0]?.status!=='Завершено';n++)await win.waitForTimeout(50);
+  assert.deepEqual(read().map(r=>({...r})),[{folder:a,dialog:id,status:'Завершено',result:'Ответ: '+probe}]);
+  assert.equal(current(),b);
+  assert(!(await win.locator('body').innerText()).includes(probe));
+ }finally{db.close()}
+ console.log('PASS delayed answer saved only in original project and dialog');
  const opening=app.waitForEvent('window',{timeout:8000});await win.keyboard.press('Meta+Comma');
  const prefs=await opening;prefs.setDefaultTimeout(6000);
  await app.evaluate(()=>{

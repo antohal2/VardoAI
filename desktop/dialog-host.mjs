@@ -38,3 +38,16 @@ export function routeDialogSend({store,project,withRoute,send}){
   return withRoute(route,()=>send(e,req));
  };
 }
+
+// Called only after the foreground check and construction of the in-memory
+// message window. No file, tool, attachment or step can opt into this via IPC.
+export function checkChatScope({store,selected,folder,id,route,req,ticket,studying,planOnly,chatOnly,prepared}){
+ if(!prepared||!chatOnly||ticket||studying||planOnly||Object.hasOwn(req,'attachmentText')){
+  selected(folder);
+  return;
+ }
+ const current=store.dialogRoute(folder,req.dialogId);
+ if(store.db.prepare('select folder from runs where id=?').get(id)?.folder!==folder||
+    route.dialogId!==req.dialogId||current.connectionId!==route.connectionId||
+    current.model!==route.model||current.origin!==route.origin)throw Error('STALE_DIALOG');
+}

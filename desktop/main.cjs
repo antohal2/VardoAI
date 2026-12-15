@@ -430,7 +430,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   registerLocalProjectModel({bind,selected,store,listModels:()=>localLM.withoutLocalLMRoute(()=>localLM.listModels({baseURL:localLM.DEFAULT_BASE_URL})),refresh});
   bind('cancel',(_,...args)=>{if(args.length>1)throw Error('INVALID_INPUT');const id=args[0]??null;if(id!==null&&typeof id!=='string')throw Error('INVALID_INPUT');const project=scheduler.project();if(id&&projectTasks?.ownsRun(project,id)){projectTasks.cancelRun(project,id);refresh();return}if(id&&(backgroundApproval?.cancelWaiting(project,id)||backgroundLifecycle?.cancelRun(project,id)))return;scheduler.abort(project,id)});
   bind('queueLimit',(_,...args)=>{if(args.length!==1)throw Error('INVALID_INPUT');const [n]=args;store.setPreference('parallelLimit',n);scheduler.queue.setLimit(n);refresh();return scheduler.queue.state()});
-  const {registerDialogHost,routeDialogSend,dialogProjectContext}=await import('./dialog-host.mjs');
+  const {registerDialogHost,routeDialogSend,dialogProjectContext,checkChatScope}=await import('./dialog-host.mjs');
   const {withLocalLMRoute}=await import('../core/lmstudio.mjs');
   const {createAIObservations,supportsAIObservation}=await import('../core/ai-observation.mjs'),aiObservations=createAIObservations();
   app.once('will-quit',()=>aiObservations.close());
@@ -505,7 +505,12 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     await scheduler.start([...(refs.length||chatOnly?[]:[fileResource(sourceSelection?.rootId??folder,file)]),...(codex?[{key:'codex:subscription',mode:'exclusive'}]:[]),...(req.memory!==undefined?[{key:'memory:'+folder,mode:'exclusive'}]:[]),...(mode==='proposal'&&destination?[fileResource(folder,destination,'exclusive')]:[])]);
     globalCatalog.model(folder,measuredRoute);
     if(chatResponse){
-     const check=()=>{scheduler.fresh();if(ticket)steps.check(ticket);selected(folder);globalCatalog.model(folder,measuredRoute);require('./stage4-admission.cjs').requireAdmission(store);
+     let prepared=false;
+     const check=()=>{
+      scheduler.fresh();
+      if(ticket)steps.check(ticket);
+      checkChatScope({store,selected,folder,id,route:measuredRoute,req,ticket,studying,planOnly,chatOnly,prepared});
+      globalCatalog.model(folder,measuredRoute);require('./stage4-admission.cjs').requireAdmission(store);
       if(store.dialogState(folder).activeDialogId!==req.dialogId)throw Error('STALE_DIALOG');
       if(codex)privacy.guard(folder,{kind:'codex-subscription'});
      };
@@ -544,6 +549,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      const signal=ac.signal,maxTokens=projects023.budget(folder);
      const complete=async messages=>codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal,fresh}):
       (await localLM.complete(localLM.connection(model),messages,[],signal,undefined,{maxTokens,authorizeSend:send=>{fresh();return send()}})).content;
+     prepared=true;
      const answer=await complete(messages);
      fresh();if(typeof answer!=='string'||!answer.trim())throw Error('EMPTY_RESPONSE');
      if(ticket?.verify){
