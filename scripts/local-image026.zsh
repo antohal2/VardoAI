@@ -6,7 +6,7 @@ input=${1:A}
 out=${2:A}
 cd "${0:A:h}/.."
 version=$(node -p "require('./package.json').version")
-[[ $version == 0.2.6-rc.<-> && -d "$input/VardoAI.app" && ! -L "$input/VardoAI.app" ]]
+[[ ($version == 0.2.6 || $version == 0.2.6-rc.<->) && -d "$input/VardoAI.app" && ! -L "$input/VardoAI.app" ]]
 mkdir -p "$out"
 [[ -z "$(ls -A "$out")" ]]
 work=$(mktemp -d /private/tmp/vardo-image.XXXXXXXX)
