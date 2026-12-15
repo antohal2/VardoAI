@@ -39,8 +39,11 @@ export function connection(model) {
   if (url.protocol !== 'http:' || !['127.0.0.1','[::1]','localhost'].includes(url.hostname) || url.username || url.password || url.search || url.hash || url.pathname.replace(/\/$/,'') !== '/v1') throw fail('LOCAL_ENDPOINT_REQUIRED','Only a loopback HTTP LM Studio /v1 endpoint is allowed');
   return {id:config.id, baseURL:url.href.replace(/\/$/,'')};
 }
+let providerGuard=()=>{};
+export function installProviderGuard(check){providerGuard=check}
 export async function requestJSON(url, {body,signal,timeout=120000,observeFinal=false} = {}) {
   checkCancelled(signal);
+  providerGuard(body?.model);
   const effective = signal ? AbortSignal.any([signal, AbortSignal.timeout(timeout)]) : AbortSignal.timeout(timeout);
   try {
     const options={method:body ? 'POST':'GET', headers:{'content-type':'application/json'}, ...(body ? {body:JSON.stringify(body)} : {}), signal:effective, redirect:'error'};

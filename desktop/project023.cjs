@@ -67,7 +67,7 @@ exports.projects=({store,personal,documents,dialog,parent,refresh,guard=()=>{}})
   if(model){
    const origin=model.provider==='codex'?'codex:subscription':'http://127.0.0.1:1234';
    const route=store.dialogState(folder).connections.find(c=>c.origin===origin&&c.model===model.model);
-   if(route)store.setDialogDefault(folder,route.connectionId);else if(model.provider==='codex')store.addCodexConnection(folder);else store.addLocalConnection(folder,{model:model.model,origin});
+   if(route)store.setDialogDefault(folder,route.connectionId);else if(model.provider==='codex')store.addCodexConnection(folder,model.model);else store.addLocalConnection(folder,{model:model.model,origin});
    if(q.connection==='default')db.prepare('INSERT OR REPLACE INTO inherited024 VALUES(?,?)').run(folder,store.dialogState(folder).defaultConnectionId);
    if(open||!store.dialogState(folder).activeDialogId)store.createDialog(folder);
   }

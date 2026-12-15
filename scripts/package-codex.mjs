@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';import path from 'node:path';import {execFileSync} from 'node:child_process';import {createHash} from 'node:crypto';import {gunzipSync} from 'node:zlib';
 // Build-time input only. Fixed approved production host; no executable path from runtime settings.
-const pinned='78cbf3f1198c302e0d1b7ac88884c518b6fb2e35cb470724d7bce838e56ababd';
+const pinned='540a34c9414ad8f2b0c3b20f49eaa6f4dccff5b6f44ff2d525b2902b05459135';
 export async function stageCodex(stage,receipt){const dir=path.join(stage,'vardo-codex'),spike='spikes/codex-prod';const b=JSON.parse(await fs.readFile(receipt));if(b.compiled_kind!=='subscription'||b.executable_sha256!==pinned||b.loopback_literal_present!==false||b.closed_proxy_literal_present!==true)throw Error('Unexpected subscription host');const payload=gunzipSync(await fs.readFile(b.compressed_executable),{maxOutputLength:256*1024*1024});if(createHash('sha256').update(payload).digest('hex')!==pinned)throw Error('Codex binary digest');await fs.mkdir(dir);await fs.writeFile(path.join(dir,'vardo-codex-subscription'),payload,{flag:'wx',mode:0o755});execFileSync('codesign',['--verify','--strict',path.join(dir,'vardo-codex-subscription')]);execFileSync('/usr/bin/clang',[path.join(spike,'peer-check.c'),'-lproc','-o',path.join(dir,'peer-check')]);execFileSync('codesign',['--force','--sign','-',path.join(dir,'peer-check')]);await stageLogin(dir);return dir;}
 
 export async function stageLogin(dir){

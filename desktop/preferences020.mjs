@@ -1,3 +1,4 @@
+import {providerCards} from './provider-cards026.mjs';
 import {el,select,button,failure} from './surface020.mjs';
 import {icon} from './rail020.mjs';
 import {manage} from './manage022.mjs';
@@ -109,6 +110,7 @@ async function draw(tab){
    const row=el('div',null,'line');row.append(el('strong',item.name));
    const apply=async payload=>{await request('catalog',payload);await draw(tab)};
    for(const [scope,label,active] of [[null,'Каталог',item.global],['','Личный',item.enabled]]){
+    if(item.kind==='model'&&scope===null)continue;
     const b=button(label+(active?' ✓':' —'),()=>apply({scope,id:item.id,enabled:!active}));b.disabled=scope!==null&&!item.global;b.setAttribute('aria-pressed',String(active));row.append(b);
    }
    if(['skill','mcp','sdk'].includes(item.kind))row.append(button('Удалить',()=>apply({id:item.id})));
@@ -139,34 +141,13 @@ async function draw(tab){
   });
   form.append(el('summary','Добавить · MCP'),el('p',limits.mcp+' Поиск запрашивает только список инструментов.'),address,find,results);stream.append(skill,form);
  }
- if(tab==='Модели'){
-  const {connections,defaultId}=await request('connections');if(rev!==revision)return;
-  stream.append(el('p','Личные подключения доступны без проекта. Embedding и rerank не подходят для чата и скрыты. Для неизвестных моделей совместимость не подтверждена.'));
-  for(const provider of ['lm','codex']){
-   const row=el('div',null,'line');row.append(el('strong',provider==='lm'?'LM Studio':'Codex · подписка'));
-   if(provider==='codex'){
-    const note=el('p','Вход через ChatGPT в системном браузере. Пароли и коды в VardoAI не нужны.');note.role='status';
-    const cancel=button('Отменить',()=>request('cancelLogin'));cancel.hidden=true;
-    const start=button('Войти через ChatGPT',async()=>{
-     start.disabled=true;cancel.hidden=false;note.textContent='Подтвердите вход и завершите его в браузере…';
-     try{note.textContent=await request('signIn')}catch{note.textContent='Не удалось войти. Проверьте доступ к Связке ключей и повторите.'}
-     finally{start.disabled=false;cancel.hidden=true}
-    });row.append(note,start,cancel);
-   }
-   row.append(button('Проверить',async()=>{
-    const models=await request('personal',{action:'models',provider});if(!models.length)throw Error('Нет доступных моделей');
-    const model=select('Модель '+provider,models.map(x=>[x,x]),models[0],()=>{});
-    row.replaceChildren(el('small','Найдена · ответ не проверен'),model,button('Подключить',async()=>{await request('personal',{action:'connect',provider,model:model.value});await draw(tab)},'primary'));
-   }));stream.append(row);
-  }
-  for(const c of connections)stream.append(el('p',c.model+' · '+(c.provider==='lm'?'LM Studio':'Codex')+' · Настроено · '+(c.answered?'получен ответ в личном чате':'ответ в личном чате не проверен')));
-  if(connections.length){const row=el('label','По умолчанию','line');row.append(select('По умолчанию',connections.map(x=>[x.id,x.model]),defaultId,connectionId=>request('personal',{action:'default',connectionId})));stream.append(row)}
- }
+ if(tab==='Модели')dispose=providerCards(stream,request);
  for(const id of [...routes[tab],...tab==='Расширения'?['terminal']:tab==='Ещё'?['recovery']:[]])stream.append(button(labels[id]+' ›',()=>detail(tab,id),'line'));
 }
 window.addEventListener('keydown',e=>{
  if(e.key!=='Escape'||e.defaultPrevented||document.querySelector('dialog[open]'))return;
  const back=document.getElementById('returnPrefs');if(back)back.click();else window.close();
 });
+window.preferences.onModels(()=>draw('Модели').catch(failure));
 window.preferences.onUpdates?.(()=>draw('Основные').catch(failure));
 draw('Основные').catch(failure);

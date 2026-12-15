@@ -12,7 +12,14 @@ const overrides={BrowserWindow:Hidden,Tray:class{setToolTip(){}on(){}destroy(){}
 const facade=new Proxy(el,{get:(t,k)=>overrides[k]??t[k]}),load=Module._load;
 Module._load=function(id,...args){return id==='electron'?facade:load.call(this,id,...args)};
 // Closed synthetic LM transport. Never fall through to a local service.
-global.fetch=async(url,{body,signal,credentials})=>{
+const liveFetch=global.fetch;
+global.fetch=async(url,options)=>{
+ const {body,signal,credentials}=options;
+ if(process.env.QA_PROVIDER_LIVE==='1'){
+  if(!['/api/v1/models','/v1/models','/v1/chat/completions'].some(p=>url==='http://127.0.0.1:1234'+p))throw Error('Network blocked in provider test');
+  if(body&&JSON.parse(body).messages.at(-1)?.content!=='Ответь только OK')throw Error('Unexpected test content');
+  return liveFetch(url,{...options,redirect:'error'});
+ }
  if(global.qaComponents)return global.qaComponents(url,{body,signal,credentials});
  if(global.qaManual&&credentials==='omit'){
   const name='VardoAI-99.0.0-arm64.dmg';

@@ -10,7 +10,7 @@ import {createStage4Privacy} from '../desktop/stage4-privacy-host.mjs';
 function fixture(t,origin='http://127.0.0.1:1234'){
  const dir=mkdtempSync(path.join(os.tmpdir(),'stage4-connections-')),file=path.join(dir,'test.sqlite');let store=new Store(file);
  const a='/synthetic/connections-A',b='/synthetic/connections-B';store.select(b);store.select(a);
- const remote=store.addCodexConnection(a),local=store.addLocalConnection(a,{origin,model:'fixture-local'}),dialog=store.createDialog(a);
+ const remote=store.addCodexConnection(a,'gpt-6.2-sol'),local=store.addLocalConnection(a,{origin,model:'fixture-local'}),dialog=store.createDialog(a);
  let selected=()=>store.db.prepare('select folder from selection where id=1').get().folder;
  const f={remote,local,dialog,a,b,reviews:[],codexReads:0,generation:0,allow:true,status:{available:true,authenticated:false}};
  const make=()=>{const privacy=createStage4Privacy({store,profileDir:dir,selectedProject:selected,approve:async()=>false});return createStage4Connections({store,selectedProject:selected,scopeVersion:()=>f.generation,guard:(p,r)=>privacy.guard(p,r),getCodexStatus:()=>{f.codexReads++;return f.status;},review:async(_,q)=>{f.reviews.push(q);return f.review?f.review(q):f.allow;},changed(){}});};

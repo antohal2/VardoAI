@@ -26,7 +26,7 @@ const defaults={
 // Optional second parameter is trusted host dependency injection, never IPC.
 // A compatible subscription adapter supplies {models,complete,login}; the
 // complete input is only {model,messages,mode,signal}, with no tool authority.
-export function createPersonal({db,userData},providers={}){
+export function createPersonal({db,userData,guard=()=>{}},providers={}){
  if(!db?.prepare||!db?.exec||typeof userData!=='string'||!path.isAbsolute(userData))throw fail('PERSONAL_HOST_REQUIRED');
  const adapters={...defaults,...providers};
  db.exec(`CREATE TABLE IF NOT EXISTS personal_connections(id TEXT PRIMARY KEY,provider TEXT NOT NULL CHECK(provider IN ('lm','codex')),model TEXT NOT NULL,UNIQUE(provider,model));
@@ -57,7 +57,7 @@ export function createPersonal({db,userData},providers={}){
    defaultId:db.prepare('SELECT default_id FROM personal_settings WHERE id=1').get()?.default_id??null,busy:!!active,
    ...active&&active.owner===owner?{active:{attemptId:active.attemptId,dialogId:active.dialogId}}:{}};
  }
- async function models(provider){const result=await adapters[provider].models();if(!Array.isArray(result)||result.length>10000||result.some(m=>!text(m,200)))throw fail('PROTOCOL_ERROR');return [...new Set(result)].filter(chatModel)}
+ async function models(provider){guard(provider);const result=await adapters[provider].models();if(!Array.isArray(result)||result.length>10000||result.some(m=>!text(m,200)))throw fail('PROTOCOL_ERROR');guard(provider);return [...new Set(result)].filter(chatModel)}
  async function request(r,owner){
   if(!r||typeof r!=='object'||Array.isArray(r)||!Object.hasOwn(shapes,r.action)||Object.keys(r).sort().join()!==['action',...shapes[r.action]].sort().join())throw fail('INVALID_INPUT');
   r={...r}; // Pin scalar routing input before any provider await.
@@ -71,13 +71,13 @@ export function createPersonal({db,userData},providers={}){
   if(r.action==='login'){if(runtime.active)throw fail('PERSONAL_BUSY');return adapters.codex.login()}
   if(r.action==='connect'){
    if(!text(r.model,200))throw fail('INVALID_INPUT');if(!(await models(r.provider)).includes(r.model))throw fail('PERSONAL_MODEL_UNAVAILABLE');
-   return transaction(()=>{
+   guard(r.provider,r.model);return transaction(()=>{
     const existing=db.prepare('SELECT id FROM personal_connections WHERE provider=? AND model=?').get(r.provider,r.model);
     const id=existing?.id??randomUUID();if(!existing)db.prepare('INSERT INTO personal_connections VALUES(?,?,?)').run(id,r.provider,r.model);
     db.prepare('INSERT OR IGNORE INTO personal_settings VALUES(1,?)').run(id);return id;
    });
   }
-  const c=getConnection(r.connectionId);if(!chatModel(c.model))throw fail('PERSONAL_MODEL_UNAVAILABLE');
+  const c=getConnection(r.connectionId);guard(c.provider,c.model);if(!chatModel(c.model))throw fail('PERSONAL_MODEL_UNAVAILABLE');
   if(r.action==='default'){db.prepare('INSERT INTO personal_settings VALUES(1,?) ON CONFLICT(id) DO UPDATE SET default_id=excluded.default_id').run(c.id);return}
   if(typeof r.text==='string'&&r.text.length>100000)throw sizeError();
   if(!text(r.text,100000)||!['chat','plan'].includes(r.mode)||(r.dialogId!==null&&!text(r.dialogId,200)))throw fail('INVALID_INPUT');

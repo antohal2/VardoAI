@@ -14,13 +14,13 @@ test('B086: snapshot, explicit subscription, restart, refusal, rollback and old 
  let online=true,approved=true,store,personal,request,access;
  function open(){
   store=new Store(file);
-  personal=createPersonal({db:store.db,userData:dir},{lm:{models:async()=>['Qwen','text-embedding-nomic','reranker-v2','unknown']},codex:{models:async()=>online?[codex.model]:[]}});
+  personal=createPersonal({db:store.db,userData:dir},{lm:{models:async()=>['Qwen','text-embedding-nomic','reranker-v2','unknown']},codex:{models:async()=>online?['gpt-6.2-sol']:[]}});
   access=catalog({store,personal,revoke(){}});
   request=projects({store,personal,documents:dir,dialog:{showMessageBox:async()=>({response:Number(approved)})},parent:()=>null,refresh(){}}).request;
  }
  open();t.after(()=>{store.db.close();rmSync(dir,{recursive:true,force:true})});
  assert.deepEqual(await personal.request({action:'models',provider:'lm'}),['Qwen','unknown']);
- const lm=await personal.request({action:'connect',provider:'lm',model:'Qwen'}),remote=await personal.request({action:'connect',provider:'codex',model:codex.model});
+ const lm=await personal.request({action:'connect',provider:'lm',model:'Qwen'}),remote=await personal.request({action:'connect',provider:'codex',model:'gpt-6.2-sol'});
  const e={sender:{isDestroyed:()=>false}},save=(name,folder='',connection='default')=>request(e,{action:folder?'edit':'create',name,folder,connection,description:'',instructions:''});
  const a=await save('A'),b=await save('B'),old=store.dialogState(a).activeDialogId;
  const route=p=>store.dialogRoute(p,store.createDialog(p).id).model;
@@ -28,7 +28,7 @@ test('B086: snapshot, explicit subscription, restart, refusal, rollback and old 
  approved=false;assert.equal(await save('A',a,remote),null);assert.equal(route(a),'Qwen');approved=true;
  online=false;await assert.rejects(save('A',a,remote),/недоступна/);assert.equal(route(a),'Qwen');online=true;
  await save('A',a,remote);store.db.close();open();
- assert.equal(route(a),codex.model);assert.equal(route(b),'Qwen');assert.equal(personal.state().defaultId,lm);assert.equal(store.dialogRoute(a,old).model,'Qwen');
+ assert.equal(route(a),'gpt-6.2-sol');assert.equal(route(b),'Qwen');assert.equal(personal.state().defaultId,lm);assert.equal(store.dialogRoute(a,old).model,'Qwen');
  access.set(a,remote,false);assert.throws(()=>route(a),/Недоступно/);await assert.rejects(save('A',a,remote),/Недоступно/);
  await save('A',a,lm);assert.equal(route(a),'Qwen');
 });

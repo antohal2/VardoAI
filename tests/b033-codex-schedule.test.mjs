@@ -18,9 +18,9 @@ function fixture(t,{read='ask',write='ask'}={}){
  fs.writeFileSync(path.join(project,'selected.txt'),'synthetic selected');fs.writeFileSync(path.join(project,'other.txt'),'never disclosed');
  let store=new Store(db),time=Date.parse('2026-12-01T10:00Z'),timer,background,service;
  store.createProject(project);const source=store.addSource(project,project,'selected.txt');store.addSource(project,project,'other.txt');
- store.setConnection(project,'unrelated-local');store.addCodexConnection(project);
+ store.setConnection(project,'unrelated-local');store.addCodexConnection(project,'gpt-6.2-sol');
  for(const [tool,decision] of [['files_read',read],['files_create_markdown',write]])store.setPolicy(project,{project,scope:'project',resource:'',tool,decision});
- const definition={recurrence:'daily',date:null,time:'10:01',timezone:'UTC',weekdays:[],enabled:true,prompt:'Synthetic schedule',connection:route.origin,model:route.model,tools:['files_read','files_create_markdown'],missedPolicy:'coalesce_latest',maxLateness:14400000};
+ const definition={recurrence:'daily',date:null,time:'10:01',timezone:'UTC',weekdays:[],enabled:true,prompt:'Synthetic schedule',connection:route.origin,model:'gpt-6.2-sol',tools:['files_read','files_create_markdown'],missedPolicy:'coalesce_latest',maxLateness:14400000};
  const row=store.saveSchedule(project,{id:null,definitionRevision:null,definition},time),request={id:row.id,definitionRevision:1,sourceId:source.id};
  const f={calls:0,deliveries:0,auth:true,project,request,afterDelivery:()=>{}};
  const host={isAuthenticated:()=>f.auth,async run({lease,prompt,signal}){f.calls++;assert.equal(prompt,definition.prompt);if(f.hold)await f.hold(signal);await lease.reply({kind:'callback',callId:'fixture-call',tool:'files_read',arguments:{path:'source.txt'}},r=>{assert.equal(r.result.text,'synthetic selected');f.deliveries++});f.afterDelivery();return 'synthetic answer';}};

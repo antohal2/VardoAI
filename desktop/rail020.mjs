@@ -30,8 +30,8 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
    model.replaceChildren();
    if(folder)model.add(new Option(current?label(current)+(inherited?' · из общих при настройке':' · проект')+(actual?.disabled?' · отключено':''):'Не выбрана',''));
    if(common&&!common.disabled)model.add(new Option('Из общих · '+label(common),'default'));
-   for(const c of connections)model.add(Object.assign(new Option(label(c)+(c.disabled?' · отключено':''),c.id),{disabled:!!c.disabled}));
-   if(!folder)model.add(new Option('Выбрать позже',''));
+   for(const c of connections.filter(c=>!c.disabled))model.add(Object.assign(new Option(label(c)+(c.disabled?' · отключено':''),c.id),{disabled:!!c.disabled}));
+   if(!folder){model.add(new Option('Выбрать позже',''));if(!common||common.disabled)model.value=''}
    if(preferred&&connections.some(x=>x.id===preferred&&!x.disabled))model.value=preferred;
    currentId=actual&&!actual.disabled?actual.id:'';syncOpen();
    note.textContent='Выбор фиксируется только для новых чатов. История и черновики останутся у прежней модели.'+(connections.some(c=>c.disabled)?' Проверьте доступ проекта, приватность и общий каталог в Настройках → Расширения.':'');
@@ -47,7 +47,7 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
     }));
    }catch(e){choices.textContent=e.message}
   }));
-  add.append(choices,button('Настройки → Модели',settings),button('Обновить список',()=>populate(model.value)));box.append(note,add);
+  add.append(choices,button('Настройки → Модели',()=>api.open020('models')),button('Обновить список',()=>populate(model.value)));box.append(note,add);
   const section=el('details'),instructions=field('Инструкции для ИИ',meta?.instructions||'','textarea');section.append(el('summary','Инструкции для ИИ'),instructions.parentElement);box.append(section);
   if(folder){
    const tools=el('details');tools.append(el('summary','Общий каталог · доступ проекта'));box.append(tools);
@@ -90,9 +90,9 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
   await flushDraft();await api.select(folder);
   const state=await api.state();if(state.folder!==folder)throw Error('Выбран другой проект');
   if(!state.dialogState?.defaultConnectionId){
-   const common=data.connections.find(c=>c.id===data.defaultId);
+   const common=data.connections.find(c=>!c.disabled&&c.id===data.defaultId);
    if(!common)return legacy('provider',{projectId:folder});
-   const result=await api.localConnection(folder,common.provider==='codex'?'codex:subscription':{model:common.model,origin:'http://127.0.0.1:1234'});
+   const result=await api.localConnection(folder,common.provider==='codex'?{provider:'codex',connectionId:common.id}:{model:common.model,origin:'http://127.0.0.1:1234'});
    if(result.cancelled)return;
   }
   const d=await api.dialogCreate(folder);await legacy('chat',{projectId:folder,dialogId:d.id});
