@@ -210,3 +210,8 @@ body.stage3-shell #project021 button:last-child{min-width:3rem}
 #composer #plan026[data-active=true]{background:#075bc5;color:white}
 #composer #plan026{max-width:10rem}
 #composer .modeHint026{order:2;flex-basis:100%;padding-inline:.8rem;color:inherit}
+#composer #draftSourceBinding{order:1;flex:1 1 60%;min-width:0;margin:0;padding-inline:.7rem}
+#composer #draftSourceBinding summary{cursor:pointer}
+#composer #clearDraftSource{order:1;margin:0}
+#composer:has(#draftSourceBinding:not([hidden])) .model023{min-width:min(10rem,40%)}
+#composer:has(#draftSourceBinding:not([hidden])) .modeHint026{display:none}

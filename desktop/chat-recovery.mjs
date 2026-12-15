@@ -2,6 +2,14 @@ import {tooLarge} from './chat-window.mjs';
 
 // Closed vocabulary: never interpolate a provider message, code, URL or model.
 const known=new Map([
+ ['APPROVAL_DENIED',['permission','Чтение отклонено. Файл не отправлен модели.']],
+ ['POLICY_DENIED',['permission','Правила проекта запрещают чтение файла.']],
+ ['STALE_SOURCE_SELECTION',['source','Источник изменился. Выберите его заново в разделе «Файлы».']],
+ ['STALE_SOURCE',['source','Файл изменился. Выберите его заново в разделе «Файлы».']],
+ ['UNSUPPORTED_FILE',['source','Выберите текстовый файл в кодировке UTF-8.']],
+ ['FILE_TOO_LARGE',['source','Выберите файл меньшего размера.']],
+ ['RESEARCH_TEXT',['source','Для исследования нужен непустой текст UTF-8.']],
+ ['RESEARCH_SIZE',['source','Файл слишком большой. Выберите фрагмент до 12 КБ с учётом разметки.']],
  ['PROVIDER_UNREACHABLE',['offline','Нет ответа: LM Studio недоступна. Проверьте локальный сервер.','settings']],
  ['PROVIDER_HTTP_ERROR',['http','Нет ответа: сервер LM Studio вернул ошибку HTTP.']],
  ['PROVIDER_TIMEOUT',['timeout','Время ожидания ответа истекло.']],

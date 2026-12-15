@@ -1,4 +1,5 @@
 // Hidden source Electron, synthetic profile and closed fetch fixture only.
+import {createHash} from 'node:crypto';
 import {Store} from '../desktop/store.cjs';
 import {createPersonal} from '../desktop/personal.mjs';
 import {_electron} from 'playwright-core';import assert from 'node:assert/strict';
@@ -9,6 +10,15 @@ try{
 const file=path.join(dir,'vardo.sqlite'),store=new Store(file);
 const [a,b]=['Дизайн приложения','Исследования'].map(x=>{const p=path.join(dir,x);fs.mkdirSync(p);store.createProject(p);store.setConnection(p,'Qwen');return p});
 const id=store.dialogState(a).activeDialogId;
+let selected026;
+if(process.env.PLAN026){
+ const text='RESEARCH_026_SELECTED',name='monthly.md';
+ fs.writeFileSync(path.join(a,name),text);
+ store.addSource(a,a,name);
+ store.setMode(a,'confirm');
+ selected026={version:1,projectId:a,rootId:a,path:name,sourceId:store.project(a).sources.find(s=>s.file===name).id,
+  identity:null,revision:createHash('sha256').update(text).digest('hex')};
+}
 for(let i=0;i<10;i++){
  const run=store.beginDialogRun(a,{dialogId:id,model:'Qwen',file:'',prompt:'Q'+i});
  store.update(run,'Завершено','A'+i);
@@ -108,7 +118,31 @@ app=await _electron.launch({executablePath:qa+'/MacOS/Electron',args:[path.resol
   await win.waitForFunction(()=>document.querySelector('#runs').textContent.includes('Исследуй только'));
   assert(await app.evaluate(()=>global.posts===6&&global.qaMessages.at(-1).content.includes('budget=12300')));
   await shot(win,'research');
-  await plan.selectOption('');
+  const request={folder:a,dialogId:id,model:'Qwen',file:selected026.path,source:selected026,prompt:'Проверить отчёт',profile026:'research',modelFamily:'builtin',mode:'result'};
+  await assert.rejects(win.evaluate(req=>window.vardo.send(req),request),/Выберите источник/);
+  assert(await win.evaluate(async req=>{
+   const api=window.vardo,s=await api.state();
+   return (await api.draftUpdate(req.folder,req.dialogId,{revision:s.draft.revision,patch:{file:req.file,source:req.source,prompt:req.prompt}})).ok;
+  },request));
+  await app.evaluate(()=>{global.qaConsent=false});
+  await assert.rejects(win.evaluate(req=>window.vardo.send(req),request),/отклонено/);
+  assert.equal(await app.evaluate(()=>global.posts),6);
+  assert.equal(await win.evaluate(async()=> (await window.vardo.state()).draft.prompt),request.prompt);
+  await app.evaluate(()=>{global.qaConsent=true});
+  await win.locator('#draftSourceBinding summary').waitFor();
+  assert.equal(await plan.inputValue(),'research');
+  await win.locator('#send').click();
+
+  await win.waitForFunction(()=>document.querySelector('#runs').textContent.includes('RESEARCH_026_SELECTED'));
+  assert(await app.evaluate(()=>global.posts===7&&global.qaMessages.at(-1).content.includes('RESEARCH_026_SELECTED')));
+  assert.deepEqual(fs.readdirSync(a),['monthly.md']);
+  assert(await win.locator('#composer .model023').evaluate(s=>s.clientWidth>110));
+  await shot(win,'research-project');
+  console.log('PASS project source, denied then allowed, no output file');
+  await win.locator('#source021').click();
+  await win.getByText('Из файлов проекта…',{exact:true}).click();
+  await win.waitForFunction(()=>document.querySelector('#mainCard').dataset.shellView!=='chat');
+  console.log('PASS research project picker');
   console.log('PASS research drop and missing attachment');
   console.log('PASS project plan and rejected file');
  }

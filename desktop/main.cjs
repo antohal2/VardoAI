@@ -449,7 +449,10 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    if(refs.length&&(codexRoute.isCodex(store.dialogRoute(folder,req.dialogId))||req.mode==='proposal'||req.modelFamily&&req.modelFamily!=='builtin'||req.memory||req.skillResource||req.destination))throw Error('Знания: выберите локальный LM Studio и режим нового Markdown без дополнительных инструментов');
    const sourceSelection=req.source===undefined?undefined:require('../core/source-selection.cjs').validateSourceSelection(req.source);
    const attached=drafts.read(folder,req.dialogId).source;if(attached&&!require('node:util').isDeepStrictEqual(attached,sourceSelection))throw Error('Привязка черновика изменилась. Уберите вложение или выберите источник заново.');
+   const studyFile=studying&&!!sourceSelection;
+   if(studyFile&&!attached)throw Error('Выберите источник через «Файлы» → «В чат».');
    const chatOnly=!refs.length&&!req.file;
+   const chatResponse=chatOnly||studyFile;
    if(Object.hasOwn(req,'attachmentText')&&(!chatOnly||typeof req.attachmentText!=='string'||req.attachmentText.length>12200))throw Error('Для текстовых вложений уберите источник поручения');
    if(chatOnly&&(req.mode&&req.mode!=='result'||req.modelFamily&&req.modelFamily!=='builtin'||['source','destination','memory','skillResource','skillSelection','moduleSelection','mcpSelection'].some(k=>Object.hasOwn(req,k))))throw Error('Для этого режима выберите разрешённый источник');
    if(!refs.length&&!chatOnly)resolveSourceSelection(project,req.file,sourceSelection);
@@ -470,7 +473,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    const mcpSelection=req.modelFamily==='mcp'?validateMCPSelection(req.mcpSelection):null;
    if(mcpSelection){const c=mcp.list(folder).find(c=>c.id===mcpSelection.connectionId);if(c?.state!=='ready'||c.catalogueRevision!==mcpSelection.catalogueRevision||!c.tools.some(t=>t.name===mcpSelection.tool&&t.modelEligible===true))throw Error('UNSUPPORTED_MODEL_TOOL')}
    const focusTicket=composerReturn.begin(BrowserWindow.fromWebContents(e.sender),folder,req.dialogId);
-   const id=store.beginDialogRun(folder,{dialogId:req.dialogId,prompt,model,file}),ac=new AbortController(),liveStatus=require('./live-run-status.cjs').createLiveRunStatus({store,id,signal:ac.signal,refresh});if(!chatOnly)drafts.consume(folder,req.dialogId,prompt);scheduler.activate({id,ac});refresh();
+   const id=store.beginDialogRun(folder,{dialogId:req.dialogId,prompt,model,file:studyFile?'':file}),ac=new AbortController(),liveStatus=require('./live-run-status.cjs').createLiveRunStatus({store,id,signal:ac.signal,refresh});if(!chatResponse)drafts.consume(folder,req.dialogId,prompt);scheduler.activate({id,ac});refresh();
    const guidance=projects023.metadata(folder)?.instructions;
    const filePrompt=guidance?`${guidance}\n\n${prompt}`:prompt;
    const measuredRoute=store.runRoute(id),measuredEpochs=store.epochs(folder);
@@ -480,21 +483,32 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     if(sourceSelection)store.record(id,'source:Selection',JSON.stringify(sourceSelection));
     await scheduler.start([...(refs.length||chatOnly?[]:[fileResource(sourceSelection?.rootId??folder,file)]),...(codex?[{key:'codex:subscription',mode:'exclusive'}]:[]),...(req.memory!==undefined?[{key:'memory:'+folder,mode:'exclusive'}]:[]),...(mode==='proposal'&&destination?[fileResource(folder,destination,'exclusive')]:[])]);
     globalCatalog.model(folder,measuredRoute);
-    if(chatOnly){
-     const fresh=()=>{scheduler.fresh();selected(folder);globalCatalog.model(folder,measuredRoute);require('./stage4-admission.cjs').requireAdmission(store);
+    if(chatResponse){
+     const check=()=>{scheduler.fresh();selected(folder);globalCatalog.model(folder,measuredRoute);require('./stage4-admission.cjs').requireAdmission(store);
       if(store.dialogState(folder).activeDialogId!==req.dialogId)throw Error('STALE_DIALOG');
       if(codex)privacy.guard(folder,{kind:'codex-subscription'});
      };
+     let study;
+     if(studyFile){
+      const {researchSource}=await import('./research026.mjs');
+      study=await researchSource({folder,model,id,source:sourceSelection,signal:ac.signal,check,
+       epochs:measuredEpochs,currentEpochs:()=>store.epochs(folder),policy:()=>store.policy(folder),
+       projectContext:()=>dialogProjectContext(store,folder,id),
+       journal:m=>store.record(id,'v1:'+m.kind,JSON.stringify(m)),
+       approve:preview=>stageReview(BrowserWindow.fromWebContents(e.sender),'Прочитать файл для исследования?',
+        [preview.resource,preview.purpose,'Модель · '+model].join('\n'),ac.signal)});
+     }
+     const fresh=study?.fresh??check;
      fresh();
      const {summary,runs}=pointService.projectInput(folder,req.dialogId);
      const {messages,limited}=projectWindow({summary,provider:codex?'codex':'lm',model,system:projects023.metadata(folder)?.instructions,
-      text:planOnly?planPrompt(prompt):studying?researchPrompt(prompt,req.attachmentText):prompt+(req.attachmentText||'')},runs);
+      text:planOnly?planPrompt(prompt):studying?researchPrompt(prompt,study?.suffix??req.attachmentText):prompt+(req.attachmentText||'')},runs);
      if(limited)store.db.prepare('INSERT INTO project_limited025 VALUES(?)').run(id);
      const signal=ac.signal;
      const answer=codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal}):
       (await localLM.complete(localLM.connection(model),messages,[],signal,undefined,{authorizeSend:send=>{fresh();return send()}})).content;
      fresh();if(typeof answer!=='string'||!answer.trim())throw Error('EMPTY_RESPONSE');
-     if(!req.attachmentText)pointService.mark(id);
+     if(!studying&&!req.attachmentText)pointService.mark(id);
      store.update(id,'Завершено',answer);drafts.consume(folder,req.dialogId,prompt);
      return {composerReturn:composerReturn.complete(focusTicket)};
     }
@@ -557,7 +571,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      approve:async({name,markdown,text,summary,tool,resource,purpose,actionDigest})=>{if(ac.signal.aborted)return false;store.update(id,'Ожидает подтверждения',name??resource);refresh();const a=await approval(BrowserWindow.fromWebContents(e.sender),{type:'question',title:'Разрешение VardoAI',message:['files_read','files_extract_document'].includes(tool)?'Прочитать файл для AI?':mode==='proposal'?'Создать предложенную редакцию в новом файле?':'Создать файл '+(name??path.basename(resource))+'?',detail:resource+'\n'+(purpose??summary??'')+'\nAction digest: '+actionDigest+'\n\n'+(markdown??text??'Содержимое будет извлечено и передано выбранной модели. Предпросмотр содержимого до разрешения не выполняется.'),buttons:['files_read','files_extract_document'].includes(tool)?['Отклонить','Разрешить один раз','Отмена']:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:['files_read','files_extract_document'].includes(tool)?2:0,signal:ac.signal});const ok=a.response===1&&!ac.signal.aborted;if(!ok&&!ac.signal.aborted&&['files_read','files_extract_document'].includes(tool)&&[0,2].includes(a.response))composerReturn.denied(focusTicket,nativeAnswers.get(a));store.record(id,ok?'approved_once':'denied',JSON.stringify({name,resource,tool,actionDigest}));return ok}
     });const lineageEvent=runEvents(id).find(e=>['context_assembled','proposal_snapshot_read'].includes(e.eventType));const lineage=(lineageEvent?.lineage??[]).map(s=>({sourceId:s.sourceId,rootId:s.root,path:s.path,revision:s.sha256,document:false,readTool:'files_read',completeness:'complete',scope:'bounded UTF-8 snapshot; not a claim of model comprehension'}));artifactsFor(folder).register(id,out,out.document??{lineage,basis:out.proposal?'model proposed edition of immutable snapshots':'model result from verified source snapshots',completeness:'complete'});store.update(id,out.proposal?'Создана предложенная редакция':'Завершено',out.path)
    }catch(err){
-    if(chatOnly){
+    if(chatResponse){
      const stopped=ac.signal.aborted||err?.code==='CANCELLED';
      const info=recovery(stopped?'CANCELLED':err?.code);
      store.db.prepare('INSERT INTO chat_failure025 VALUES(?,?)').run(id,stopped?'CANCELLED':safeCode(err?.code));
@@ -570,7 +584,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    finally{activeRoutes.delete(ac);scheduler.finish();refresh()}
    return {composerReturn:!ac.signal.aborted?composerReturn.complete(focusTicket):null};
    };
-   if(!supportsAIObservation(req,refs))return execute();
+   if(studyFile||!supportsAIObservation(req,refs))return execute();
    const result=await aiObservations.capture({projectId:folder,...measuredRoute,model,kind:codex?'codex-subscription':'lmstudio',runId:id,signal:ac.signal},()=>!quitting&&store.db.prepare('select status from runs where id=?').get(id)?.status==='Завершено'&&require('node:util').isDeepStrictEqual(store.epochs(folder),measuredEpochs)&&require('node:util').isDeepStrictEqual(store.runRoute(id),measuredRoute),execute);
    refresh();return result;
   }})));

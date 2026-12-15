@@ -39,3 +39,13 @@ test('research requires explicit bounded text, with no tool or file route',()=>{
  const text=plan.researchPrompt(study.prompt,study.attachmentText);
  assert(text.endsWith(study.prompt+study.attachmentText));
 });
+
+test('research project source excludes loose files, attachments and tools',()=>{
+ const req={...request,profile026:'research',file:'one.md',source:{path:'one.md'}};
+ assert.equal(plan.research(req,[],false),true);
+ assert.throws(()=>plan.research(req,[],true));
+ assert.throws(()=>plan.research(req,[{}],false));
+ for(const patch of [{source:null},{file:'b.md'},{attachmentText:study.attachmentText},{memory:{}},{modelFamily:'terminal'},{mode:'proposal'},{file:'a.pdf',source:{path:'a.pdf'}}]){
+  assert.throws(()=>plan.research({...req,...patch},[],false));
+ }
+});

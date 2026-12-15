@@ -18,3 +18,40 @@ for(const provider of ['lm','codex'])for(const mode of ['allow','deny','cancel',
  }
  if(mode==='allow'){const wire=JSON.stringify(provider==='lm'?requests:delivered);assert.match(wire,/SELECTED/);assert.doesNotMatch(wire,/NEIGHBOR/);assert.equal(path.dirname(result.path),f.a);const markdown=fs.readFileSync(result.path,'utf8');assert.match(markdown,/SELECTED/);assert.ok(markdown.includes('[notes.md](<../second/notes.md>)'));assert.ok(markdown.includes(s.sourceId));assert.ok(events.some(e=>e.kind==='ToolInvocation'&&e.tool==='files_read'&&e.args.path==='notes.md'));assert.ok(events.some(e=>e.kind==='Receipt'&&e.outcome==='succeeded'&&e.detail?.sha256===s.revision&&e.detail.path===path.join(f.b,'notes.md')))}else{assert.equal(requests.length,0);assert.equal(delivered.length,0)}assert.equal(fs.readFileSync(path.join(f.a,'notes.md'),'utf8'),'NEIGHBOR');
 });
+
+import {researchSource} from '../desktop/research026.mjs';
+function studyFixture(t){
+ const {a,b,p,ref}=fixture(t),events=[],ac=new AbortController();
+ const epochs={contextEpoch:1,capabilityEpoch:1};
+ const args={folder:a,model:'fixture',id:randomUUID(),source:ref(),projectContext:()=>p,signal:ac.signal,
+  epochs,currentEpochs:()=>epochs,policy:()=>({mode:'confirm',rules:[]}),journal:m=>events.push(m),check:()=>{}};
+ return {a,b,p,ac,events,args};
+}
+test('research reads only selected revision in second root and never writes',async t=>{
+ const {a,b,events,args}=studyFixture(t);
+ let count=0;
+ const study=await researchSource({...args,approve:async preview=>{
+  count++;assert.equal(preview.resource,path.join(b,'notes.md'));assert.equal(preview.tool,'files_read');return true;
+ }});
+ assert.equal(count,1);
+ assert.match(study.suffix,/SELECTED/);assert(!study.suffix.includes('NEIGHBOR'));
+ assert(!study.suffix.includes(b));assert(!JSON.stringify(events).includes('SELECTED'));
+ for(const root of [a,b])assert.deepEqual(fs.readdirSync(root),['notes.md']);
+ study.fresh();
+ fs.writeFileSync(path.join(b,'notes.md'),'new version');
+ assert.throws(study.fresh);
+});
+for(const scenario of ['deny','cancel','replace','revoke','badHash','policy'])test('research stops on '+scenario,async t=>{
+ const {args,b,ac,p}=studyFixture(t);
+ if(scenario==='badHash')args.source.revision='0'.repeat(64);
+ if(scenario==='policy')args.policy=()=>({mode:'rules',rules:[{scope:'global',resource:'',tool:'files_read',decision:'deny',project:null}]});
+ let count=0;
+ await assert.rejects(researchSource({...args,approve:async()=>{
+  count++;
+  if(scenario==='cancel')ac.abort();
+  if(scenario==='replace')fs.writeFileSync(path.join(b,'notes.md'),'new version');
+  if(scenario==='revoke')p.sources[1].enabled=0;
+  return scenario!=='deny';
+ }}),{code:({deny:'APPROVAL_DENIED',cancel:'CANCELLED',policy:'POLICY_DENIED'})[scenario]??'STALE_SOURCE_SELECTION'});
+ assert.equal(count,scenario==='policy'?0:1);
+});

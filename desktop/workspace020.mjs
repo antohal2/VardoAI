@@ -109,9 +109,12 @@ function attachments(host,getKey,extra=[]){
   }catch(e){message=e.message}finally{if(key===getKey())paint()}
  }
  host.ondragover=e=>e.preventDefault();host.ondrop=e=>{e.preventDefault();ingest([...e.dataTransfer.files],getKey())};
- const plus=button('＋',()=>choice('Добавить файлы','До 4 текстовых файлов (TXT, MD, CSV, UTF-8). Передаётся только выбранный текст, не папка.',[['Выбрать файлы…',()=>{
+ const plus=button('＋',()=>{
+  const research=host!==composer&&window.projectProfile026?.()==='research';
+  const options=research?[['Из файлов проекта…',()=>legacy('docs',{projectId:state.folder})]]:extra;
+  return choice('Добавить файлы','До 4 текстовых файлов (TXT, MD, CSV, UTF-8). Передаётся только выбранный текст, не папка.',[['Выбрать файлы…',()=>{
   const key=getKey(),picker=el('input');picker.type='file';picker.multiple=true;picker.accept='.txt,.md,.csv';picker.onchange=()=>ingest([...picker.files],key);picker.click();
-  }],['Инструменты',async()=>{
+  }],...(research?[]:[['Инструменты',async()=>{
   const key=getKey(),scope=host===composer?'':state.folder,field=host===composer?input:$('prompt');
   const list=(await api.catalog023({scope})).filter(x=>x.kind!=='model'&&x.enabled&&x.global);
   if(key!==getKey())return;
@@ -123,7 +126,7 @@ function attachments(host,getKey,extra=[]){
     if(key===getKey())choice('Результат',result,[['Добавить в черновик',()=>{if(key===getKey()){field.value+='\n'+result;field.dispatchEvent(new Event('input'))}}]]);
    }catch(error){choice('Вызов не выполнен',error.message,[])}
   }]));
- }],...extra]));plus.title='Добавить файлы';paint();return {plus,row,paint};
+ }]]),...options]);});plus.title='Добавить файлы';paint();return {plus,row,paint};
 }
 function projectChrome(){
  const main=$('mainCard');if(!main||!$('shellConversation'))return;
@@ -154,7 +157,7 @@ function projectChrome(){
  const paintPlan=()=>{
   plan.value=window.projectProfile026();
   plan.dataset.active=String(!!plan.value);
-  const help=plan.value==='research'?'LM Studio · Через «+» добавьте TXT, MD или CSV. Ответ только в чате.':
+  const help=plan.value==='research'?'LM Studio · TXT, MD, CSV через «+» или «Файлы» → «В чат». Без записи файла.':
    plan.value==='plan'?'Только план без файлов и выполнения действий.':'';
   if(hint.textContent!==help)hint.textContent=help;
   hint.hidden=!help;
@@ -177,7 +180,7 @@ function projectChrome(){
   head.querySelector('.origin025')?.remove();if(state.context025?.origin)active.before(source025(state.context025.origin));
   title.title=title.textContent;modelButton.replaceChildren(...(state.dialogState?.connections||[]).map(c=>Object.assign(new Option((c.connectionId===dialogRoute()?.connectionId?shortModel(c.model):c.model)+' · '+(c.origin==='codex:subscription'?'Codex':'LM Studio'),c.connectionId),{title:c.model+' · '+c.origin})),new Option('Подключить…',''));
   modelButton.value=dialogRoute()?.connectionId||'';modelButton.title=modelButton.selectedOptions[0]?.title||'Подключить модель';projectFiles.paint();
-  source.textContent=$('file').value?'Источник: '+$('file').value:'';
+  source.textContent=!state.draft?.source&&$('file').value?'Источник: '+$('file').value:'';
   if(!back.hidden&&main.dataset.shellView==='chat'&&id&&root.dataset.projectDialog!==id){root.dataset.projectDialog=id;render()}
  };
  const warning=button('⚠',()=>api.open020());warning.title='Быстрый доступ недоступен · Настройки';

@@ -7,10 +7,24 @@ const draftFields=['prompt','file','runMode','proposalDestination','modelFamily'
 function draftContext(){return {project:state.folder,dialog:state.dialogState?.activeDialogId??null}}
 function selectedDraftSource(){const s=state.draft?.source;if(!s)return {};if(s.projectId!==state.folder||s.path!==$('file').value||state.draft.sourceIssue)throw Error(state.draft.sourceIssue||'Привязка источника изменилась. Выберите файл заново.');return {source:s}}
 function draftSourceAvailable(){const s=state.draft?.source,p=state.project;return s?!state.draft.sourceIssue&&s.projectId===state.folder&&s.path===$('file').value&&p?.sources.some(x=>x.id===s.sourceId&&x.enabled&&x.root===s.rootId&&x.file===s.path)&&p?.roots.some(r=>r.folder===s.rootId&&r.enabled):p?.sources.some(x=>x.enabled&&x.root===state.folder&&x.file===$('file').value)&&p?.roots.some(r=>r.folder===state.folder&&r.enabled)}
-const sourceBinding=document.createElement('p');sourceBinding.id='draftSourceBinding';$('composerHint').after(sourceBinding);
+const sourceBinding=document.createElement('details');sourceBinding.id='draftSourceBinding';$('composerHint').after(sourceBinding);
 const clearSource=document.createElement('button');clearSource.id='clearDraftSource';clearSource.type='button';clearSource.textContent='Убрать вложение';sourceBinding.after(clearSource);
 clearSource.onclick=guard(async()=>{await flushDraft();const d=draftEntry();const r=await v.draftUpdate(d.project,d.dialog,{revision:d.revision,patch:{file:'',source:null}});if(!r.ok)throw Error('Черновик изменился');d.revision=r.draft.revision;await draw()});
-function drawSourceBinding(){const s=state.draft?.source;sourceBinding.hidden=clearSource.hidden=!s;$('file').readOnly=!!s;sourceBinding.textContent=s?[s.path,'Корень: '+s.rootId,'Источник: '+s.sourceId,'Ревизия: '+s.revision,state.draft.sourceIssue||'Выбранный источник; чтение для AI — только после отправки.'].join(' · '):'';clearSource.disabled=!!state.draft?.sending;}
+const bindingTitle=document.createElement('summary'),bindingInfo=document.createElement('div');
+sourceBinding.append(bindingTitle,bindingInfo);
+function drawSourceBinding(){
+ const s=state.draft?.source;
+ sourceBinding.hidden=clearSource.hidden=!s;
+ $('file').readOnly=!!s;
+ clearSource.disabled=!!state.draft?.sending;
+ const title=s?[s.rootId.split('/').pop()+'/'+s.path,state.draft.sourceIssue].filter(Boolean).join(' · '):'';
+ const info=s?['Корень: '+s.rootId,'Источник: '+s.sourceId,'Ревизия: '+s.revision,'Чтение для модели только после отправки.'].join(' · '):'';
+ if(bindingInfo.textContent!==info){
+  sourceBinding.open=false;
+  bindingInfo.textContent=info;
+ }
+ if(bindingTitle.textContent!==title)bindingTitle.textContent=title;
+}
 function draftEntry(){const context=draftContext(),key=JSON.stringify(context);if(!localDrafts.has(key))localDrafts.set(key,{...context,key,revision:state.draft?.revision??0,pending:{},saving:null,conflict:null});return localDrafts.get(key)}
 function applySharedDraft(editing){
  if(!state.draft)return;const d=draftEntry(),changed=currentDraftKey!==d.key;currentDraftKey=d.key;draftConflict=d.conflict;
