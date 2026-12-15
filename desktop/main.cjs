@@ -66,6 +66,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   store.db.exec('CREATE TABLE IF NOT EXISTS project_limited025(run TEXT PRIMARY KEY REFERENCES runs(id))');
   store.db.exec('CREATE TABLE IF NOT EXISTS chat_failure025(run TEXT PRIMARY KEY REFERENCES runs(id),code TEXT NOT NULL)');
   const steps=require('./steps026.cjs').createSteps(store,(folder,dialog)=>drafts.read(folder,dialog));
+  const reports=require('./report026.cjs').createReports(store,steps);
   const tickets=new WeakMap();
   const failureCode=store.db.prepare('SELECT code FROM chat_failure025 WHERE run=?');
   const limitedRun=store.db.prepare('SELECT 1 FROM project_limited025 WHERE run=?');
@@ -353,8 +354,9 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   const filesCursors=new Map();
   bind('files',(e,request)=>performFiles(e,request));
   bind('stage4Files',(e,...a)=>{if(a.length!==2)throw Error('INVALID_INPUT');selected(a[0]);return performFiles(e,a[1],a[0])});
-  async function performFiles(e,request,expected=null){
-   const checkExpected=()=>{if(expected!==null)selected(expected)};checkExpected();
+  async function performFiles(e,request,expected=null,report=null){
+   const checkExpected=()=>{if(expected!==null)selected(expected);
+    if(report){require('./stage4-admission.cjs').requireAdmission(store);report.fresh()}};checkExpected();
    const folder=scheduler.project();if(!folder)throw Error('Выберите проект');selected(folder);
    const {makeRun,validateFilesRequest}=await import('../core/contracts.mjs');
    const compare=expected!==null&&request?.operation==='compare_text';
@@ -364,12 +366,12 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    try{
     await scheduler.start(compare?[request.left,request.right].flatMap(s=>filesResources({operation:'read_text',rootId:s.rootId,path:s.path},store.project(folder))):filesResources(request,store.project(folder)));
     checkExpected();const snapshot=makeRun({runId:id,projectId:folder,model:'Files v1',connectionId:'files',...scheduler.epochs()});store.record(id,'v1:Run',JSON.stringify(snapshot));
-    const broker=createToolBroker({snapshot,singleSearch:expected!==null&&request.operation==='search_text'&&!request.cursor,currentEpochs:()=>store.epochs(folder),policy:()=>store.policy(folder),signal:ac.signal,journal:m=>store.record(id,'v1:'+m.kind,JSON.stringify(m)),approve:async preview=>{
+    const broker=createToolBroker({snapshot,singleSearch:expected!==null&&request.operation==='search_text'&&!request.cursor,currentEpochs:()=>store.epochs(folder),policy:report?.policy??(()=>store.policy(folder)),signal:ac.signal,journal:m=>store.record(id,'v1:'+m.kind,JSON.stringify(m)),approve:async preview=>{
      checkExpected();store.update(id,'Ожидает подтверждения',preview.resource);refresh();
-     const answer=await approval(BrowserWindow.fromWebContents(e.sender),{type:'question',title:'Разрешение Files',message:preview.search?'Один локальный поиск по тексту в папке и подпапках':preview.tool+' · '+preview.resource,detail:(preview.search?'Папка: '+JSON.stringify(preview.resource)+'\nЗапрос: '+preview.summary+'\nСписки и чтение текста: ≤512 элементов, глубина 8, ≤1 МиБ/файл. Без записи и передачи модели.':preview.summary??preview.purpose??'')+'\nAction digest: '+preview.actionDigest+'\n\n'+(preview.text??''),buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal:ac.signal});return answer.response===1&&!ac.signal.aborted;
+     const answer=await approval(BrowserWindow.fromWebContents(e.sender),{type:'question',title:'Разрешение Files',message:report?'Создать итоговый документ «'+request.path+'»?':preview.search?'Один локальный поиск по тексту в папке и подпапках':preview.tool+' · '+preview.resource,detail:report?[preview.resource,'Новый файл Markdown · '+Buffer.byteLength(request.text)+' байт','Существующие файлы не будут заменены.'].join('\n'):(preview.search?'Папка: '+JSON.stringify(preview.resource)+'\nЗапрос: '+preview.summary+'\nСписки и чтение текста: ≤512 элементов, глубина 8, ≤1 МиБ/файл. Без записи и передачи модели.':preview.summary??preview.purpose??'')+'\nAction digest: '+preview.actionDigest+'\n\n'+(preview.text??''),buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal:ac.signal});return answer.response===1&&!ac.signal.aborted;
     }});
     const service=createFilesService({broker,projectId:folder,projectContext:()=>{checkExpected();return store.project(folder)},currentEpochs:()=>{checkExpected();return store.epochs(folder)},signal:ac.signal,cursors:filesCursors});
-    const result=compare?await service.compareText(request):await service.execute(request);if(request.operation==='extract_document')artifactsFor(folder).captureExtraction(id,request,result);if(request.operation==='write_text')artifactsFor(folder).register(id,{...result,rootId:request.rootId,relativePath:request.path});const documentStatus={text:'Завершено',partial:'Частично извлечено',empty:'Пустой документ',no_text_layer:'Нет текстового слоя',limit:'Достигнут лимит',no_supported_content:'Нет поддержанного содержимого'};store.update(id,request.operation==='extract_document'?documentStatus[result.status]:'Завершено',result.path??JSON.stringify({count:result.items?.length,completeness:result.completeness,...(compare?{different:result.different,left:result.left.source,right:result.right.source}:{})}));checkExpected();return {ok:true,...result,runId:id,epochs:store.epochs(folder),receipts:runEvents(id).filter(e=>e.kind==='Receipt'),capabilities:service.capabilities};
+    const result=compare?await service.compareText(request):await service.execute(request,false,()=>{if(report){checkExpected();report.before(id)}});if(request.operation==='extract_document')artifactsFor(folder).captureExtraction(id,request,result);if(request.operation==='write_text')artifactsFor(folder).register(id,{...result,rootId:request.rootId,relativePath:request.path});const documentStatus={text:'Завершено',partial:'Частично извлечено',empty:'Пустой документ',no_text_layer:'Нет текстового слоя',limit:'Достигнут лимит',no_supported_content:'Нет поддержанного содержимого'};store.update(id,request.operation==='extract_document'?documentStatus[result.status]:'Завершено',result.path??JSON.stringify({count:result.items?.length,completeness:result.completeness,...(compare?{different:result.different,left:result.left.source,right:result.right.source}:{})}));checkExpected();return {ok:true,...result,runId:id,epochs:store.epochs(folder),receipts:runEvents(id).filter(e=>e.kind==='Receipt'),capabilities:service.capabilities};
    }catch(error){store.update(id,error.code==='WRITE_UNKNOWN'?'Нужна проверка результата':error.code==='CANCELLED'?'Остановлено':error.code==='APPROVAL_DENIED'?'Отклонено':'Ошибка',[error.code,error.message,error.path].filter(Boolean).join(' · '));return {ok:false,code:error.code??'FILES_FAILED',message:error.message,...(error.path?{path:error.path}:{}),...(error.currentRevision?{currentRevision:error.currentRevision}:{})};}
    finally{scheduler.finish();refresh()}
   }
@@ -603,7 +605,13 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    const folder=scheduler.project();
    if(!folder||q?.folder!==folder||typeof q.id!=='string')throw Error('Выберите текущий проект.');
    selected(folder);
+   if(q.op==='preview')return reports.preview(folder,q);
+   if(q.op==='export'){
+    try{return await reports.save(folder,q,(request,report)=>performFiles(e,request,folder,report))}
+    finally{refresh()}
+   }
    const p=steps.command(folder,q);
+   if(p.state==='done')p.exported=reports.history(p);
    if(q.op!=='start'){if(q.op!=='view')refresh();return p}
    let ok=false;
    try{

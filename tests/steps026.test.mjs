@@ -95,3 +95,63 @@ test('file plan binds the draft revision, rejects forged inputs and checks again
  attached=null;
  assert.throws(()=>svc.check(ticket));
 });
+
+import {createReports,filename} from '../desktop/report026.cjs';
+import {effectivePermission} from '../core/policy.cjs';
+function finished(t){
+ const f=fixture(t),reports=createReports(f.store,f.service);
+ f.ready();f.answer('excluded');f.cmd('reject');
+ f.answer('first **accepted**');f.cmd('accept');
+ f.answer('second accepted');f.cmd('accept');
+ const q={id:f.id,rev:f.view().rev};
+ const doc=reports.preview(f.dir,q);
+ return {...f,reports,doc,q:{...q,name:'Итог.md',digest:doc.digest}};
+}
+test('report preview needs all steps and includes only accepted answers',t=>{
+ const f=fixture(t),reports=createReports(f.store,f.service);
+ f.ready();f.answer('still pending');
+ assert.throws(()=>reports.preview(f.dir,{id:f.id,rev:f.view().rev}),/примите/);
+ const {doc}=finished(t);
+ assert.equal(doc.text,'# Цель\n\nВерсия плана · 1\n\n## 1. Начать\n\nfirst **accepted**\n\n## 2. Закончить\n\nsecond accepted\n');
+});
+test('report excludes paths, hidden files, control characters and unsafe names',()=>{
+ assert.equal(filename('Итоговый отчёт.md'),'Итоговый отчёт.md');
+ for(const name of ['../test.md','test/one.md','/x.md','a\\b.md','.hidden.md','a\n.md','b\0.md','а'.repeat(120)+'.md','x.html','x\u202e.md','..md',null])
+  assert.throws(()=>filename(name));
+});
+test('report requires current preview and checks it again immediately before publication',async t=>{
+ const {q,cmd,view,reports,dir}=finished(t);
+ await assert.rejects(reports.save(dir,{...q,digest:'fake'},assert.fail),/Содержимое/);
+ await assert.rejects(reports.save(dir,q,async(_,ops)=>{
+  cmd('save',view().body);
+  ops.before('stale');
+ }),/Версия/);
+ assert.equal(reports.history(view()),undefined);
+});
+test('report content and project are chosen by host, writes require permission and block concurrent attempts',async t=>{
+ const {q,doc,reports,dir,view,store,service}=finished(t);
+ const result=await reports.save(dir,{...q,text:'forged',rootId:'/'},async(req,ops)=>{
+  assert.deepEqual(req,{operation:'write_text',rootId:dir,path:q.name,expectedRevision:null,text:doc.text});
+  await assert.rejects(reports.save(dir,q,assert.fail),/уже выполняется/);
+  store.setMode(dir,'autonomous');
+  assert.equal(effectivePermission({projectId:dir,resource:join(dir,q.name),tool:'files_write_text',policy:ops.policy()}),'ask');
+  ops.before('first');
+  return {ok:true,sha256:doc.digest};
+ });
+ assert.equal(result.name,q.name);
+ assert.equal(createReports(store,service).history(view()).state,'saved');
+});
+test('report never replays uncertain writes on reopen',async t=>{
+ const {q,reports,dir,view,store,service}=finished(t);
+ await assert.rejects(reports.save(dir,q,async(_,ops)=>{ops.before('unknown');return {ok:false,code:'WRITE_UNKNOWN'}}),/не подтверждена/);
+ assert.equal(createReports(store,service).history(view()).state,'unknown');
+ assert.equal(store.db.prepare('select count(*) n from plan_exports026').get().n,1);
+});
+for(const tool of ['files_create_markdown','files_write_text'])test('report honours deny for '+tool,async t=>{
+ const {q,reports,dir,store}=finished(t);
+ store.policy=()=>({mode:'rules',rules:[{scope:'project',project:dir,tool,resource:'',decision:'deny'}]});
+ await assert.rejects(reports.save(dir,q,async(_,ops)=>{
+  assert.equal(effectivePermission({projectId:dir,resource:join(dir,q.name),tool:'files_write_text',policy:ops.policy()}),'deny');
+  return {ok:false,code:'POLICY_DENIED'};
+ }),/запрещают/);
+});

@@ -30,8 +30,39 @@ window.openSteps026=async(api,folder,id,draw)=>{
    throw e;
   }finally{working=false;await draw()}
  }
+ async function preview(){
+  const rev=plan.rev;
+  const doc=await api.steps026({folder,id,rev,op:'preview'});
+  if(!box.open)return;
+  const name=el('input'),label=el('label','Имя нового файла'),text=el('pre',doc.text);
+  name.value=doc.name;name.setAttribute('aria-label','Имя нового файла');label.append(name);
+  text.className='report026';text.tabIndex=0;
+  const location=el('details'),formatted=el('div',doc.text);
+  location.append(el('summary','Папка · '+folder.split('/').pop()),el('small',folder));
+  formatted.className='report026';formatted.tabIndex=0;
+  if(doc.text.length<=65000)window.vardoAnswers025?.format(formatted,doc.text);
+  text.hidden=formatted.classList.contains('formatted025');
+  formatted.hidden=!text.hidden;
+  const toggle=button('Показать Markdown',()=>{
+   text.hidden=!text.hidden;formatted.hidden=!text.hidden;
+   toggle.textContent=text.hidden?'Показать Markdown':'Показать документ';
+  });
+  toggle.hidden=!text.hidden;
+  const save=button('Сохранить в проект',async()=>{
+   working=true;name.disabled=save.disabled=true;
+   try{
+    const result=await api.steps026({folder,id,rev,op:'export',digest:doc.digest,name:name.value});
+    plan.exported={state:'saved',name:result.name};
+    render(false);
+   }finally{working=false;name.disabled=save.disabled=false;await draw()}
+  });
+  save.className='saveReport026';
+  box.replaceChildren(el('h2','Итоговый документ'),el('p','Markdown · Только принятые ответы версии '+plan.version+'.'),
+   label,location,formatted,text,toggle,save,button('Назад к плану',()=>render(false)),error);
+  box.scrollTop=0;name.focus();
+ }
  function render(edit){
-  box.replaceChildren();
+  box.replaceChildren();error.textContent='';
   const {body,route,state,pos,version,outputs,candidate}=plan;
   const local=route.origin.startsWith('http://127.0.0.1:');
   const label=src=>src.rootId.split('/').pop()+'/'+src.path;
@@ -108,7 +139,12 @@ window.openSteps026=async(api,folder,id,draw)=>{
      button('Выполнить шаг '+(pos+1),()=>update('start')));
    }
    if(state==='review')box.append(button('Принять результат',()=>update('accept')),button('Отклонить результат',()=>update('reject')));
-   if(state==='done')box.append(el('p','Все результаты приняты.'));
+   if(state==='done'){
+    box.append(el('p','Все результаты приняты.'));
+    if(plan.exported)box.append(el('p',plan.exported.state==='saved'?'Сохранено в проекте · '+plan.exported.name:
+      'Запись не подтверждена. Перед повтором проверьте файл '+plan.exported.name));
+    box.append(button('Предпросмотр итога',preview));
+   }
    if(state==='running')box.append(el('p','Шаг выполняется. Остановить его можно в чате.'));
    else box.append(button('Изменить план',()=>render(true)));
   }
