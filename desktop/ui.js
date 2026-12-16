@@ -163,7 +163,7 @@ function renderRun(r){
  const title=document.createElement('h3');title.textContent=r.prompt;const status=document.createElement('p');status.className='run-status';status.textContent=view.label;const body=document.createElement('div');body.className='result-summary';body.textContent=r.file===''&&r.result?r.result:view.summary;if(!compact&&r.file===''&&r.result&&r.status==='Завершено')window.vardoAnswers025?.format(body,r.result);body.hidden=view.outcome==='active'&&view.summary===view.label;a.append(title,status,body);
  if(!compact&&r.plan026&&r.dialogId===state.dialogState?.activeDialogId&&$('dialogHistory').value==='dialog'){
   const {id,pos,state:phase,version}=r.plan026;
-  const label=r.plan026.paused?'План на паузе':{cancelled:'План отменён',draft:version?'Черновик плана':'Разобрать план',ready:'Запустить шаг '+(pos+1),running:'Выполняется шаг '+(pos+1),review:'Проверить шаг '+(pos+1),interrupted:'Шаг прерван',done:'План выполнен'}[phase];
+  const label=r.plan026.paused?'План на паузе':{hidden:'Результаты скрыты',cancelled:'План отменён',draft:version?'Черновик плана':'Разобрать план',ready:'Запустить шаг '+(pos+1),running:'Выполняется шаг '+(pos+1),review:'Проверить шаг '+(pos+1),interrupted:'Шаг прерван',done:'План выполнен'}[phase];
   const folder=state.folder;
   a.append(action(label,async()=>{await flushDraft();await window.openSteps026(v,folder,id,draw)}));
  }
@@ -487,6 +487,8 @@ function renderWork026(runs){
  }
  const folder=state.folder,dialog=state.dialogState?.activeDialogId;
  const plans=(runs||[]).filter(r=>r.dialogId===dialog&&r.plan026);
+ const opened=$('steps026');
+ if(opened&&plans.some(r=>r.plan026.id===opened.dataset.plan&&r.plan026.state==='hidden'))opened.close();
  const run=plans.find(r=>r.plan026.state==='running')||plans[0];
  const p=run?.plan026;
  bar.hidden=!p||p.state==='done';
@@ -497,7 +499,7 @@ function renderWork026(runs){
  const title=document.createElement('strong');
  title.textContent='Работа'+(p.total?' · '+(p.pos+1)+' из '+p.total:'');
  if(p.action)bar.append(document.createTextNode([p.action,p.source,p.provider].filter(Boolean).join(' · ')));
- const label=p.paused?'Пауза · открыть':{cancelled:'План отменён',draft:p.version?'Утвердить или изменить':'Разобрать план',running:'Выполняется',review:'Проверить ответ',ready:'Перейти к шагу',interrupted:'Шаг прерван · открыть'}[p.state];
+ const label=p.paused?'Пауза · открыть':{hidden:'Результаты скрыты',cancelled:'План отменён',draft:p.version?'Утвердить или изменить':'Разобрать план',running:'Выполняется',review:'Проверить ответ',ready:'Перейти к шагу',interrupted:'Шаг прерван · открыть'}[p.state];
  bar.append(title,action(label,async()=>{
   await flushDraft();
   if(bar.dataset.key===key)await window.openSteps026(v,folder,p.id,draw);

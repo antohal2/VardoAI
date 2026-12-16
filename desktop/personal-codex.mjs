@@ -45,3 +45,9 @@ export async function confirmPlanSource({suffix,confirm,fresh}){
   throw Object.assign(Error('Передача отклонена'),{code:'STEP_DECLINED'});
  fresh();
 }
+
+export async function sendPlanProjection({messages,fresh,confirm,send}){
+ const suffix=JSON.stringify(messages);
+ await confirmPlanSource({suffix,confirm,fresh});
+ fresh();return send(JSON.parse(suffix));
+}

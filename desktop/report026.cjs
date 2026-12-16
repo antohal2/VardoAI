@@ -40,10 +40,10 @@ function createReports(store,steps){
   run TEXT PRIMARY KEY, plan TEXT NOT NULL REFERENCES plans026(id) ON DELETE CASCADE,
   version INTEGER NOT NULL, name TEXT NOT NULL, digest TEXT NOT NULL, state TEXT NOT NULL)`);
  const active=new Set();
- const history=(p)=>db.prepare("SELECT name,state FROM plan_exports026 WHERE plan=? AND version=? AND state IN ('unknown','saved') ORDER BY rowid DESC LIMIT 1").get(p.id,p.version);
+ const history=(p)=>db.prepare("SELECT name,state,run,digest FROM plan_exports026 WHERE plan=? AND version=? AND state IN ('unknown','saved') ORDER BY rowid DESC LIMIT 1").get(p.id,p.version);
  function view(folder,q){
   const p=steps.command(folder,{id:q.id,op:'view'});
-  if(p.rev!==q.rev)throw Error('Версия плана изменилась. Откройте предпросмотр заново.');
+  if(p.hidden||p.rev!==q.rev)throw Error('Версия плана изменилась. Откройте предпросмотр заново.');
   steps.checkExport(p);return p;
  }
  function preview(folder,q){return report(view(folder,q))}

@@ -275,7 +275,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   const artifactsFor=(projectId,prepareMemory)=>createArtifacts({projectId,getRun:id=>store.db.prepare('select * from runs where id=?').get(id),getEvents:runEvents,record:(id,e)=>store.record(id,'artifact:'+e.kind,JSON.stringify(e)),projectContext:()=>store.project(projectId),prepareMemory});
   const {validateMCPSelection,validatedMCPResults}=require('./mcp-model.cjs');
   let visibleApprovals=[];
-  const artifactState=r=>{const events=runEvents(r.id),e=events.find(e=>e.kind==='ExtractionSnapshot');const taskBinding=store.db.prepare('select taskId,snapshot from task_attempts where runId=?').get(r.id);const binding=store.db.prepare('select dialog as dialogId,connection as connectionId,model,origin from run_dialog_bindings where run=?').get(r.id)??(taskBinding?JSON.parse(taskBinding.snapshot).route:null);const waitingApproval=visibleApprovals.find(a=>a.runId===r.id);const failure=r.file===''&&failureCode.get(r.id);return {...r,userPrompt026:r.file===''&&!taskBinding&&!stepAttempt.get(r.id),plan026:steps.badge(r.id),plain025:r.file===''&&!!store.db.prepare('SELECT 1 FROM plain025 WHERE run=?').get(r.id),...failure?{recovery:recovery(failure.code)}:{},...r.file===''&&limitedRun.get(r.id)?{historyLimited:true}:{},taskId:taskBinding?.taskId??null,waitingApproval:waitingApproval?{...waitingApproval,tool:waitingApproval.preview.tool,resource:waitingApproval.preview.resource}:null,technicalEvidence:events.filter(e=>['Receipt','MCPReceipt','ModelToolResult'].includes(e.kind)),validatedMCPResults:validatedMCPResults(r,events),route:binding?.connectionId?{...binding}:null,artifacts:events.filter(e=>e.kind==='Artifact'),extraction:e?{status:e.result.status,completeness:e.result.completeness,truncated:e.result.truncated,warnings:e.result.warnings,units:e.result.units.length,revision:e.result.revision}:null}};
+  const artifactState=r=>{if(steps.hidden(r.id))return {id:r.id,folder:r.folder,dialogId:r.dialogId,status:r.status,prompt:'Доступ отозван',result:'',file:'',artifacts:[],technicalEvidence:[],validatedMCPResults:[]};const events=runEvents(r.id),e=events.find(e=>e.kind==='ExtractionSnapshot');const taskBinding=store.db.prepare('select taskId,snapshot from task_attempts where runId=?').get(r.id);const binding=store.db.prepare('select dialog as dialogId,connection as connectionId,model,origin from run_dialog_bindings where run=?').get(r.id)??(taskBinding?JSON.parse(taskBinding.snapshot).route:null);const waitingApproval=visibleApprovals.find(a=>a.runId===r.id);const failure=r.file===''&&failureCode.get(r.id);return {...r,userPrompt026:r.file===''&&!taskBinding&&!stepAttempt.get(r.id),plan026:steps.badge(r.id),plain025:r.file===''&&!!store.db.prepare('SELECT 1 FROM plain025 WHERE run=?').get(r.id),...failure?{recovery:recovery(failure.code)}:{},...r.file===''&&limitedRun.get(r.id)?{historyLimited:true}:{},taskId:taskBinding?.taskId??null,waitingApproval:waitingApproval?{...waitingApproval,tool:waitingApproval.preview.tool,resource:waitingApproval.preview.resource}:null,technicalEvidence:events.filter(e=>['Receipt','MCPReceipt','ModelToolResult'].includes(e.kind)),validatedMCPResults:validatedMCPResults(r,events),route:binding?.connectionId?{...binding}:null,artifacts:events.filter(e=>e.kind==='Artifact'),extraction:e?{status:e.result.status,completeness:e.result.completeness,truncated:e.result.truncated,warnings:e.result.warnings,units:e.result.units.length,revision:e.result.revision}:null}};
   const {registerBackgroundApproval}=await import('./background-approval.mjs');
   backgroundApproval=registerBackgroundApproval({bind:(key,handler)=>bind(key,(e,...args)=>{if(key==='backgroundReview'&&projectTasks?.ownsCheckpoint(args[1]?.id))return projectTaskHost.review(e,...args);const result=handler(e,...args);return key==='backgroundApprovals'?[...result,...(projectTasks?.approvals(args[0])??[])]:result}),store,queue:scheduler.queue,selected,refresh,dialog,windowFor:e=>BrowserWindow.fromWebContents(e.sender),Notification:require('electron').Notification,showMain:target=>{if(!target)return show(main);const row=store.db.prepare('select folder from runs where id=?').get(target.runId);if(row?.folder!==target.projectId)return;runNavigation.open(target);panel.hide();app.focus({steal:true});show(main,false);refresh()},isQuitting:()=>quitting});
   const {registerStage4Privacy}=await import('./stage4-privacy-host.mjs');
@@ -549,7 +549,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      const planContext=ticket?fitPlan({
       items:study?.items,model,contextLength,system:guidance,text:ticket.text+extra+(study?.suffix??''),maxTokens,cloud:codex
      }):null;
-     if(codex&&study){
+     if(codex&&study&&!ticket){
       const {confirmPlanSource}=await import('./personal-codex.mjs');
       await confirmPlanSource({suffix:study.suffix??planContext.suffix,fresh,confirm:(title,detail)=>
        stageReview(BrowserWindow.fromWebContents(e.sender),title,detail,ac.signal)});
@@ -561,8 +561,11 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      if(limited)store.db.prepare('INSERT INTO project_limited025 VALUES(?)').run(id);
      const complete=async(messages,usage,phase='answer')=>{
       const dispatch=()=>{fresh();if(ticket)steps.dispatch(ticket,id,phase)};
-      if(codex)dispatch();
-      const value=codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal,fresh}):
+      const cloud=projection=>{
+       dispatch();return personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages:projection,signal,fresh});
+      };
+      const value=codex?await (ticket||planOnly?(await import('./personal-codex.mjs')).sendPlanProjection({messages,fresh,send:cloud,
+       confirm:(title,detail)=>stageReview(BrowserWindow.fromWebContents(e.sender),title+' · '+model,detail,signal)}):cloud(messages)):
       (await localLM.complete(localLM.connection(model),messages,[],signal,undefined,{maxTokens,authorizeSend:async send=>{
        if(ticket){
         const current=await windowFor();
@@ -585,7 +588,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
       });
       fresh();steps.recordReview(ticket,id,verdict);
      }
-     if(!ticket?.input.tool&&!ticket?.input.sources&&!studying&&!req.attachmentText)pointService.mark(id);
+     if(!ticket&&!studying&&!req.attachmentText)pointService.mark(id);
      if(planOnly)steps.tag(id,folder,offered);
      store.update(id,'Завершено',answer);
      if(!ticket)drafts.consume(folder,req.dialogId,prompt);
@@ -717,7 +720,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    if(q.op==='start'&&q.body!==undefined&&(!q.body||Object.keys(q.body).length!==1||typeof q.body.verify!=='boolean'))throw Error('Проверьте параметры запуска.');
    const p=steps.command(folder,q);
    if(q.op==='cancel'&&p.cancelRun)scheduler.abort(folder,p.cancelRun);
-   if(p.state==='done'){p.exported=reports.history(p);if(p.exported?.state==='unknown')p.goalState='unknown'}
+   if(!p.hidden&&p.state==='done'){p.exported=reports.history(p);if(p.exported?.state==='unknown')p.goalState='unknown'}
    if(q.op!=='start'){if(q.op!=='view')refresh();return p}
    p.verify=q.body?.verify===true;
    await execute(p);

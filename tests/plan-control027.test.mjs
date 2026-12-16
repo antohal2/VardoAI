@@ -122,3 +122,22 @@ test('pause during auto survives restart; resume never dispatches, stale cancel 
  const {ticket,attempt}=f.start();assert.equal(f.cmd('cancel').cancelRun,attempt);assert.throws(()=>f.steps.dispatch(ticket,attempt,'answer'));
  f.steps.finish(ticket,false);f.reopen();assert.equal(f.view().state,'cancelled');assert.throws(()=>f.cmd('start'));assert.deepEqual(f.view().outputs,['one']);
 });
+
+test('history links are read-only and revoked tool results cannot leave via view or export',t=>{
+ const f=fixture(t);f.ready(null,withTool(f));const {attempt}=f.answer('private-output');f.cmd('accept');
+ const p=f.view();assert.equal(p.evidence[0].run,attempt);assert.equal(f.steps.hidden(attempt),false);
+ f.tools.length=0;f.reopen();assert.ok(f.steps.hidden(attempt));assert.ok(f.view().hidden);
+ assert.doesNotMatch(JSON.stringify(f.view()),/private-output|argument/);
+ assert.throws(()=>createReports(f.store,f.steps).preview(f.folder,{id:f.id,rev:p.rev}));
+ assert.equal(f.store.db.prepare('select count(*) n from attempts026').get().n,1);
+});
+test('each cloud projection requires fresh separate approval of exactly the transmitted messages',async()=>{
+ const {sendPlanProjection}=await import('../desktop/personal-codex.mjs');
+ let valid=true;const messages=[{role:'user',content:'synthetic'}],sent=[],shown=[];
+ const send=value=>sent.push(JSON.stringify(value)),fresh=()=>assert.ok(valid);
+ const ask=confirm=>sendPlanProjection({messages,fresh,confirm,send});
+ await assert.rejects(ask(async()=>false),{code:'STEP_DECLINED'});
+ await ask(async(_,text)=>{shown.push(text);messages[0].content='mutated';return true});
+ assert.deepEqual(sent,shown);assert.match(sent[0],/synthetic/);
+ await assert.rejects(ask(async()=>{valid=false;return true}));assert.equal(sent.length,1);
+});

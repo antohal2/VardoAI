@@ -32,6 +32,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
  db.exec(`CREATE TABLE IF NOT EXISTS plans026(
   id TEXT PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE, folder TEXT NOT NULL, route TEXT NOT NULL,
   rev INTEGER NOT NULL, version INTEGER NOT NULL, state TEXT NOT NULL, pos INTEGER NOT NULL, body TEXT);
+ CREATE TABLE IF NOT EXISTS plan_inputs027(run TEXT PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE, inputs TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS plan_pause027(plan TEXT PRIMARY KEY REFERENCES plans026(id) ON DELETE CASCADE);
  CREATE TABLE IF NOT EXISTS plan_send027(plan TEXT REFERENCES plans026(id) ON DELETE CASCADE, launch INTEGER, run TEXT, phase TEXT, received INTEGER DEFAULT 0, PRIMARY KEY(plan,launch,phase));
  CREATE TABLE IF NOT EXISTS plan_stops027(plan TEXT REFERENCES plans026(id) ON DELETE CASCADE, launch INTEGER, reason TEXT, PRIMARY KEY(plan,launch));
@@ -63,6 +64,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
  const paused=id=>!!db.prepare('SELECT 1 FROM plan_pause027 WHERE plan=?').get(id);
  function badge(run){
   const row=get.get(run)??linked.get(run);
+  if(row?.body&&restricted({...row,route:JSON.parse(row.route),body:JSON.parse(row.body)}))return {id:row.id,state:'hidden',rev:row.rev};
   const s=row?.body&&JSON.parse(row.body).steps[row.pos];
   return row?{id:row.id,rev:row.rev,paused:paused(row.id),action:s?.action,source:s?.sources?.map(x=>x.path).join(', ')||s?.source?.path||s?.tool?.name,provider:JSON.parse(row.route).model,state:row.state,pos:row.pos,version:row.version,total:row.body?JSON.parse(row.body).steps.length:0}:null;
  }
@@ -115,10 +117,35 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
   return require('../core/plan-sources.cjs').bindSources(s.sources,store.project(p.folder),store.policy(p.folder));
  }
  function checkSources(p){
-  for(const s of p.body.steps.slice(0,p.pos))if(s.kind==='documents')bind(p,s);
+  checkInputs(p,p.body.steps.slice(0,p.pos));
+ }
+ function checkInputs(p,inputs){
+  for(const s of inputs){
+   if(s.tool||s.sources)bind(p,s);
+   if(s.source){
+    const src=s.source;
+    require('../core/source-selection.cjs').resolveSourceSelection(store.project(p.folder),src.path,src);
+    for(const tool of ['files_read','files_read_text'])if(require('../core/policy.cjs').effectivePermission({tool,projectId:p.folder,
+     resource:require('node:path').join(src.rootId,src.path),policy:store.policy(p.folder)})==='deny')throw stale();
+   }
+  }
+ }
+ function hidden(run){
+  const row=db.prepare('SELECT p.*,a.version AS original,i.inputs FROM attempts026 a JOIN plans026 p ON p.id=a.plan LEFT JOIN plan_inputs027 i ON i.run=a.run WHERE a.run=?').get(run);
+  if(!row)return false;
+  try{
+   if(!row.inputs&&row.version!==row.original)return true;
+   checkInputs({...row,route:JSON.parse(row.route)},row.inputs?JSON.parse(row.inputs):JSON.parse(row.body).steps);
+   return false;
+  }catch{return true}
+ }
+ function restricted(p){
+  try{checkInputs(p,p.body.steps.slice(0,p.pos+Number(['running','review','interrupted','cancelled'].includes(p.state))));return false}
+  catch{return true}
  }
  const epoch=folder=>JSON.stringify(store.epochs(folder));
  function describe(p){
+  if(restricted(p))return {id:p.id,rev:p.rev,state:p.state,hidden:true};
   const plan={...p,candidate:candidate(p),tools:tools(p)};
   plan.localAuto=p.mode!=='controlled'&&p.state==='ready'&&eligible(plan,store.policy(p.folder));
   return plan;
@@ -135,7 +162,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
   return store.transaction(()=>{
    const p=load(folder,id);
    if(op==='view')return describe(p);
-   if(p.rev!==rev)throw stale();
+   if(p.rev!==rev||op!=='cancel'&&restricted(p))throw stale();
    if(op!=='save')validatePlan(p);
    if(op==='start'){
     if(db.prepare('SELECT 1 FROM plan_send027 WHERE plan=? AND received=0').get(id))throw Error('Неизвестный исход отправки. Повтор плана заблокирован.');
@@ -185,7 +212,11 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
  function link(ticket,run){
   check(ticket);
   if(!same(store.runRoute(run),ticket.route))throw stale();
-  db.prepare('INSERT INTO attempts026(run,plan,version,step,launch) VALUES(?,?,?,?,?)').run(run,ticket.id,ticket.version,ticket.step,ticket.rev);
+  const p=load(ticket.folder,ticket.id);
+  store.transaction(()=>{
+   db.prepare('INSERT INTO attempts026(run,plan,version,step,launch) VALUES(?,?,?,?,?)').run(run,ticket.id,ticket.version,ticket.step,ticket.rev);
+   db.prepare('INSERT INTO plan_inputs027 VALUES(?,?)').run(run,JSON.stringify(p.body.steps.slice(0,p.pos+1).filter(s=>s.tool||s.source||s.sources)));
+  });
  }
  function dispatch(ticket,run,phase){
   check(ticket);
@@ -227,6 +258,6 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
   if(!db.prepare('SELECT 1 FROM attempts026 WHERE run=? AND plan=? AND launch=?').get(run,ticket.id,ticket.rev))throw stale();
   db.prepare('INSERT INTO reviews026 VALUES(?,?)').run(run,JSON.stringify(review));
  }
- return {dispatch,received,refuse,effect,completeEffect,clock,epoch,checkAuto,tag,badge,command,check,link,finish,recordReview,recordUsage,checkExport(p){validatePlan(p);checkSources(p)}};
+ return {hidden,dispatch,received,refuse,effect,completeEffect,clock,epoch,checkAuto,tag,badge,command,check,link,finish,recordReview,recordUsage,checkExport(p){validatePlan(p);checkSources(p)}};
 }
 module.exports={createSteps};

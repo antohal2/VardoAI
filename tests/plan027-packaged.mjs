@@ -122,6 +122,16 @@ try{
  const prompts=await app.evaluate(()=>globalThis.prompts);
  assert.equal(prompts.filter(s=>s==='Прочитать файл для исследования?').length,2);
  assert.ok(prompts.some(s=>s.includes('Создать итоговый документ')));
+ await click('Открыть Run шага 1');
+ const audit=await w.evaluate(async folder=>{
+  const v=window.vardo,state=await v.state(),id=state.dialogRuns.find(r=>r.plan026).plan026.id;
+  const view=()=>v.steps026({folder,id,op:'view'});
+  const p=await view(),run=p.evidence[0].run;
+  await v.revokeSource(folder,p.body.steps[0].sources[0].sourceId);
+  const after=await v.state();
+  return {goal:p.goalState,hidden:(await view()).hidden,rows:[after.runs,after.dialogRuns].map(list=>list.find(r=>r.id===run)?.result)};
+ },folder);
+ assert.deepEqual(audit,{goal:'success',hidden:true,rows:['','']});assert.equal(posts.length,2);
  await app.close();app=null;
  const db=new DatabaseSync(file,{readOnly:true}),out=fs.readFileSync(path.join(folder,'result.md'));
  assert.equal(out.toString(),preview);const hash=createHash('sha256').update(out).digest('hex');

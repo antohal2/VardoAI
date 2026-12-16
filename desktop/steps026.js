@@ -1,7 +1,7 @@
 window.openSteps026=async(api,folder,id,draw)=>{
  const el=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
  const box=el('dialog'),error=el('p');
- box.id='steps026';box.setAttribute('aria-label','План работы');
+ box.id='steps026';box.dataset.plan=id;box.setAttribute('aria-label','План работы');
  error.role='alert';
  const call=(op,body)=>api.steps026({folder,id,op,body,rev:plan?.rev});
  let plan,working=false;
@@ -63,6 +63,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
  }
  function render(edit){
   box.replaceChildren();error.textContent='';
+  if(plan.hidden){box.append(el('p','Источник или расширение больше недоступны. Результаты скрыты.'),button('Закрыть',()=>box.close()));return}
   const {body,route,state,pos,version,outputs,candidate,tools=[]}=plan;
   const local=route.origin.startsWith('http://127.0.0.1:');
   const label=src=>src.rootId.split('/').pop()+'/'+src.path;
@@ -168,6 +169,12 @@ window.openSteps026=async(api,folder,id,draw)=>{
    body.steps.forEach((s,i)=>{
     const card=el('section');
     card.append(el('small',status[plan.evidence[i].status]));
+    const run=plan.evidence[i].run;
+    if(run)card.append(button('Открыть Run шага '+(i+1),async()=>{
+     const current=await call('view');
+     if(current.hidden||current.rev!==plan.rev||current.evidence[i].run!==run){plan=current;render(false);return}
+     box.close();await api.focusRun(run);
+    }));
     card.append(el('strong',(i<pos?'✓ ':'')+(i+1)+'. '+s.action),el('p','Ожидаемый результат — '+s.expected));
     if(s.tool)card.append(el('strong',s.tool.name),el('p',s.argument||'Применить навык к текущему шагу'));
     if(s.sources)card.append(el('p','Чтение с отдельным подтверждением'),...s.sources.map(sourceDetails));
