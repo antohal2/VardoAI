@@ -14,6 +14,7 @@ function pair(a,b,comparison=amount,modify=()=>{}){
  const args={fragments,step,events,answer:fragments.map(f=>`[${f.id}] «${f.text.split('\n').at(-1)}»`).join('\n')};
  modify(args);
  const usage=ground({usage:{sources:fragments.map(({id,omitted})=>({id,omitted}))},fragments},args.answer,step);
+ args.after?.(usage);
  return assessStep(step,{attempt:{accepted:1},events,usage,answer:args.answer});
 }
 const a='Оплата: 100 ₽',b='Оплата\n100.00 RUB';
@@ -54,4 +55,38 @@ test('B148 real Files and sealed plan reach both rows then reject revocation',as
  const host={...f,policy:()=>store.policy(folder),plan:()=>cmd('view')};
  for(const id of ['S1','S2'])assert.deepEqual(await comparisonLine({index:0,id},host),{line:1,text:'Оплата: 100 ₽'});
  store.revokeSource(folder,f.refs[0].sourceId);await assert.rejects(comparisonLine({index:0,id:'S2'},host));
+});
+test('B148 review: decorated duplicate fields never prove a match',()=>{
+ for(const field of ['**Оплата**','__Оплата__','`Оплата`','1. Оплата','12) **Оплата**','+ Оплата','- [x] Оплата','> Оплата','## Оплата','**Оплата:**','[Оплата](note)','Опла**та**','Опла__та__','1.Оплата']){
+  const line=field.endsWith(':**')?field+' 900 ₽':field+': 900 ₽';
+  assert.equal(pair(line+'\n'+a,b).dataCheck,'clarify',field);
+ }
+ assert.equal(pair('**Оплата**: 900 ₽; '+a,b).dataCheck,'clarify');
+ assert.notEqual(pair(a,b,amount,o=>o.after=u=>{delete u.comparison.version}).dataCheck,'match');
+});
+test('B148 review: unique marked fields retain exact raw ranges and key identity',()=>{
+ const spec={...amount,key:'Счёт',value:'B'},right='Счёт,Оплата\nB,100 RUB';
+ const row='2) **Счёт**: B; __Оплата__: 100 ₽',left='1. Счёт: A; Оплата: 900 ₽\r\n'+row;
+ const e=pair(left,right,spec);assert.equal(e.dataCheck,'match');
+ const r=e.comparison.rows[0];assert.equal(left.slice(r.start,r.end),row);assert.equal(r.line,2);
+ assert.equal(pair(left,right,spec,o=>o.answer=o.answer.replace('**Счёт**','Счёт')).dataCheck,'clarify');
+ assert.equal(pair(left.replace(': A;',': **B**;'),right,spec).dataCheck,'clarify');
+ assert.equal(pair('**Счёт**: B; **Оплата**: 900 ₽\nСчёт: B; Оплата: 100 ₽',right,spec).dataCheck,'clarify');
+ assert.equal(pair('Предоплата: 900 ₽\n'+a,b).dataCheck,'match');
+});
+function cited(lhs,rhs='100 ₽'){
+ const quote='Оплата '+rhs;
+ return ground({usage:{},fragments:[{id:'S1',text:quote}]},`Оплата ${lhs} [S1] «${quote}»`);
+}
+test('B147 review: equivalent decimals and currency aliases preserve citations',()=>{
+ for(const value of ['100 ₽','100.00 ₽','100,00 RUB','100.0 RUB']){
+  const g=cited(value);assert.ok(!g.contradiction,value);assert.equal(g.citations.length,1);
+ }
+ assert.equal(cited('-0.00 EUR','0 €').citations.length,1);
+ assert.ok(!cited('900 USD').contradiction);
+});
+test('B147 review: contradictions use exact canonical money across aliases',()=>{
+ for(const g of [cited('900 RUB'),cited('100.01 ₽','100 RUB'),cited('9007199254740993 EUR','9007199254740992 €')]){
+  assert.equal(g.contradiction,true);assert.deepEqual(g.citations,[]);
+ }
 });

@@ -38,6 +38,30 @@ function csv(line){
  }
  return cells;
 }
+// Decode only the bounded field grammar. Never alter the quoted line or its offsets.
+function plainPiece(piece,c){
+ let text=piece.trim().replace(/^(?:(?:>\s*|#{1,6}\s+|(?:[-*+•]|\d+[.)])\s+|\[[ xX]\]\s+))+/u,'');
+ const targets=[c.field,c.key].filter(Boolean);
+ for(const marker of ['***','___','**','__','~~','*','_','`']){
+  if(!text.startsWith(marker))continue;
+  const end=text.indexOf(marker,marker.length);
+  if(end<0)continue;
+  text=text.slice(marker.length,end)+text.slice(end+marker.length);
+ }
+ const m=/^([^:=]+?)\s*[:=]\s*(.*)$/.exec(text);
+ if(!m){if(targets.some(t=>text.includes(t)))throw Error('unsupported');return null}
+ const [,label,value]=m;
+ // A complex Markdown label/key must not disappear as an unrelated field.
+ if(!targets.includes(label)&&(/[^\p{L}\p{N} ._-]/u.test(label)||
+    targets.includes(label.replace(/^\d+\./,'').replaceAll('_',''))))throw Error('ambiguous label');
+ if(label===c.key&&!/^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u.test(value.trim()))throw Error('ambiguous key');
+ return [label,value.trim()];
+}
+function citedMoney(text){
+ const matches=[...text.matchAll(/(?<![\p{L}\d.,+\-])(-?\d{1,30}(?:[.,]\d{1,2})?\s*(?:₽|€|RUB|USD|EUR|GBP|CNY|KZT|BYN))(?![\p{L}\d])/gu)];
+ if(matches.length!==1)return null;
+ try{return normalize(matches[0][1],'amount')}catch{return null}
+}
 function candidate(text,ref,c,id){
  const lines=text.split(/\r?\n/);if(lines.some(l=>l.includes('\r')))throw Error('line');
  const header=/\.csv$/i.test(ref.path)?csv(lines[0]):null;
@@ -52,11 +76,10 @@ function candidate(text,ref,c,id){
    fields=new Map(header.map((h,j)=>[h,cells[j]]));
   }else{
    fields=new Map();
-   for(const piece of line.trim().replace(/^[-*] /,'').split(';')){
-    const m=/^([^:=]+?)\s*[:=]\s*(.*)$/.exec(piece.trim());
-    if(!m){if(piece.includes(c.field)||c.key&&piece.includes(c.key))throw Error('unsupported');continue}
-    if(fields.has(m[1]))throw Error('duplicate');
-    fields.set(m[1],m[2].trim());
+   for(const piece of line.split(';')){
+    const entry=plainPiece(piece,c);if(!entry)continue;
+    if(fields.has(entry[0]))throw Error('duplicate');
+    fields.set(...entry);
    }
   }
   if(!fields.has(c.field))continue;
@@ -89,8 +112,8 @@ function compare(step,fragments,answer){
 }
 function verified(step,usage,answer){
  const result=usage?.comparison;
- if(!step.comparison||!result||!answer||usage.answerHash!==hash(answer)||usage.binding!==hash(JSON.stringify([step.sources,step.comparison]))||
+ if(!step.comparison||result?.version!==2||!answer||usage.answerHash!==hash(answer)||usage.binding!==hash(JSON.stringify([step.sources,step.comparison]))||
    usage.sources?.length!==2||usage.sources.some((s,i)=>s.omitted!==0||s.id!=='S'+(i+1)))return null;
  return result;
 }
-module.exports={spec,compare,verified,hash};
+module.exports={citedMoney,spec,compare,verified,hash};

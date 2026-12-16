@@ -67,9 +67,8 @@ export function ground({usage,fragments},answer,step){
    const src=fragments.find(f=>f.id===id),start=src?.text.indexOf(quote)??-1;
    if(start<0||!quote.trim())return null;
    const claim=line.slice(0,line.indexOf('[')).trim();
-   const money=/(-?\d+(?:[.,]\d+)?)\s*(₽|€|RUB|USD|EUR)/u;
-   const lhs=money.exec(claim),rhs=money.exec(quote);
-   const conflict=lhs&&rhs&&lhs[2]===rhs[2]&&lhs[1]!==rhs[1];
+   const lhs=comparison.citedMoney(claim),rhs=comparison.citedMoney(quote);
+   const conflict=lhs&&rhs&&lhs.currency===rhs.currency&&lhs.value!==rhs.value;
    const repeated=src.text.indexOf(quote,start+1)>=0;
    if(repeated)ambiguous=true;
    if(conflict)contradiction=true;
@@ -78,7 +77,7 @@ export function ground({usage,fragments},answer,step){
   });
   if(links.every(Boolean))citations.push({index,links});
  }
- const check=step?.comparison?{comparison:comparison.compare(step,fragments,answer),
+ const check=step?.comparison?{comparison:{version:2,...comparison.compare(step,fragments,answer)},
   binding:comparison.hash(JSON.stringify([step.sources,step.comparison]))}:{};
  return {...usage,...check,...(ambiguous?{ambiguous}:{}),...(contradiction?{contradiction}:{}),citations,answerHash:createHash('sha256').update(answer).digest('hex')};
 }
