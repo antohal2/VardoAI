@@ -6,7 +6,7 @@ input=${1:A}
 out=${2:A}
 cd "${0:A:h}/.."
 version=$(node -p "require('./package.json').version")
-[[ ($version == 0.2.6 || $version == 0.2.6-rc.<-> || $version == 0.2.7 || $version == 0.2.7-rc.<->) && -d "$input/VardoAI.app" && ! -L "$input/VardoAI.app" ]]
+[[ ($version == 0.2.6 || $version == 0.2.6-rc.<-> || $version == 0.2.7 || $version == 0.2.7-rc.<-> || $version == 0.2.8-rc.<->) && -d "$input/VardoAI.app" && ! -L "$input/VardoAI.app" ]]
 mkdir -p "$out"
 [[ -z "$(ls -A "$out")" ]]
 work=$(mktemp -d /private/tmp/vardo-image.XXXXXXXX)
@@ -16,6 +16,7 @@ ditto --noextattr --norsrc "$input" "$work/src"
 app="$work/src/VardoAI.app"
 [[ "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" == "$version" ]]
 codesign --verify --deep --strict "$app"
+if [[ $version == 0.2.8-rc.<-> ]]; then node scripts/rc028.mjs "$app"; fi
 ln -s /Applications "$work/src/Applications"
 hdiutil makehybrid -hfs -hfs-volume-name "VardoAI $version" -o "$work/raw.dmg" "$work/src"
 python3 scripts/verify-hybrid026.py --normalize "$work/raw.dmg" "$work/src"
@@ -29,6 +30,6 @@ codesign --verify --deep --strict "$work/fresh/VardoAI.app"
 (cd "$work"; shasum -a 256 "$name.dmg" "$name.zip" >SHA256SUMS.txt)
 mv -n "$work/$name.dmg" "$work/$name.zip" "$work/SHA256SUMS.txt" "$out/"
 (cd "$out"; shasum -a 256 -c SHA256SUMS.txt)
-if [[ $version == 0.2.7 || $version == 0.2.7-rc.<-> ]]; then
+if [[ $version == 0.2.7 || $version == 0.2.7-rc.<-> || $version == 0.2.8-rc.<-> ]]; then
  zsh scripts/check-mounted027.zsh "$out/$name.dmg"
 fi

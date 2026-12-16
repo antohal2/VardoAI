@@ -18,3 +18,8 @@ app="$work/volume/VardoAI.app"
 codesign --verify --deep --strict --verbose=2 "$app"
 ditto "$app" "$work/VardoAI.app"
 codesign --verify --deep --strict --verbose=2 "$work/VardoAI.app"
+if [[ ${1:t} == VardoAI-0.2.8-rc.<->-arm64.dmg ]]; then
+ node scripts/rc028.mjs "$app" > "$work/mounted.json"
+ node scripts/rc028.mjs "$work/VardoAI.app" > "$work/copied.json"
+ cmp "$work/mounted.json" "$work/copied.json"
+fi
