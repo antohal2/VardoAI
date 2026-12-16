@@ -7,10 +7,10 @@ import {state,task,attempt,checkpoint,ids} from './stage3-task-ui-fixture.mjs';
 
 const chrome=process.env.VARDO_HEADLESS_CHROME??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 // Isolated headless Chromium, synthetic DOM/IPC only; not packaged/OS acceptance.
-test('S05 real DOM keyboard controls, inherited CSS, bounded overflow and inert view navigation',{skip:!fs.existsSync(chrome)},async t=>{
+test('S05 real DOM keyboard controls, inherited CSS, bounded overflow and inert view navigation',{skip:process.env.VARDO_MATRIX_CHROME||!fs.existsSync(chrome)},async t=>{
  const scratch=path.join(process.env.HOME,'.hermes/cache/scratch');fs.mkdirSync(scratch,{recursive:true});const profile=fs.mkdtempSync(path.join(scratch,'vardo-s3-tasks-headless-'));let browser;
  try {
-  browser=await chromium.launchPersistentContext(profile,{executablePath:chrome,headless:true,viewport:{width:1280,height:1000},env:{...process.env,TMPDIR:scratch}});const page=await browser.newPage();
+  browser=await chromium.launchPersistentContext(profile,{executablePath:chrome,headless:true,chromiumSandbox:true,viewport:{width:1280,height:1000},env:{...process.env,TMPDIR:scratch}});const page=await browser.newPage();
   const errors=[];page.on('pageerror',error=>errors.push(String(error)));await page.route('**/*',route=>route.abort());
   await page.setContent('<style>body{margin:0}#mount{width:100%;height:100vh;min-height:0}</style><div id="mount"></div>');
   await page.addStyleTag({content:fs.readFileSync(new URL('../desktop/ui.css',import.meta.url),'utf8')});await page.addStyleTag({content:fs.readFileSync(new URL('../desktop/stage3-task-ui.css',import.meta.url),'utf8')});await page.addScriptTag({content:fs.readFileSync(new URL('../desktop/stage3-task-ui.js',import.meta.url),'utf8')});

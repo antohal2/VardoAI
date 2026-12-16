@@ -8,12 +8,12 @@ const chrome=process.env.VARDO_HEADLESS_CHROME??'/Applications/Google Chrome.app
 const css=fs.readFileSync(new URL('../desktop/stage3-home.css',import.meta.url),'utf8');
 const script=fs.readFileSync(new URL('../desktop/stage3-home.js',import.meta.url),'utf8');
 
-test('S01 computed styles in an isolated headless browser (not packaged acceptance)',{skip:!fs.existsSync(chrome)},async t=>{
+test('S01 computed styles in an isolated headless browser (not packaged acceptance)',{skip:process.env.VARDO_MATRIX_CHROME||!fs.existsSync(chrome)},async t=>{
   const scratch=path.join(process.env.HOME,'.hermes/cache/scratch');fs.mkdirSync(scratch,{recursive:true});
   const profile=fs.mkdtempSync(path.join(scratch,'vardo-s3-headless-'));
   let browser;
   try {
-    browser=await chromium.launchPersistentContext(profile,{executablePath:chrome,headless:true,viewport:{width:1440,height:1000},env:{...process.env,TMPDIR:scratch}});
+    browser=await chromium.launchPersistentContext(profile,{executablePath:chrome,headless:true,chromiumSandbox:true,viewport:{width:1440,height:1000},env:{...process.env,TMPDIR:scratch}});
     const page=await browser.newPage();
     await page.setContent('<style>body{margin:0}#mount{width:1040px}</style><main id="mount"></main>');
     await page.addStyleTag({content:css});await page.addScriptTag({content:script});

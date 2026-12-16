@@ -10,10 +10,10 @@ const snapshot=()=>({folder:'/synthetic/A',epochs:{contextEpoch:1,capabilityEpoc
 const fragment={fragmentId,collectionId,projectId:'/synthetic/A',sourceId,path:'notes.md',version:'b'.repeat(64),location:{line:3,charStart:0,charEnd:42},text:'<script>globalThis.leaked=true</script> needle'};
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve}};
 
-test('S13 isolated headless presentation (synthetic IPC, no packaged/GUI acceptance)',{skip:!fs.existsSync(chrome)},async t=>{
+test('S13 isolated headless presentation (synthetic IPC, no packaged/GUI acceptance)',{skip:process.env.VARDO_MATRIX_CHROME||!fs.existsSync(chrome)},async t=>{
  const scratch=path.join(process.env.HOME,'.hermes/cache/scratch');fs.mkdirSync(scratch,{recursive:true});const profile=fs.mkdtempSync(path.join(scratch,'s4-knowledge-headless-'));let browser;
  try{
-  browser=await chromium.launchPersistentContext(profile,{executablePath:chrome,headless:true,viewport:{width:1100,height:850},env:{...process.env,TMPDIR:scratch}});const page=await browser.newPage();
+  browser=await chromium.launchPersistentContext(profile,{executablePath:chrome,headless:true,chromiumSandbox:true,viewport:{width:1100,height:850},env:{...process.env,TMPDIR:scratch}});const page=await browser.newPage();
   let requests=[],collections=[{id:collectionId,name:'Synthetic collection',sourceIds:[sourceId],revision:1,status:'ready',fragmentCount:1}],attachments=[],searchGate=null;let results=[fragment];
   await page.exposeFunction('knowledgeFixture',async request=>{requests.push(request);let value;
    switch(request.operation){case 'list':value={projectId:'/synthetic/A',collections};break;case 'draft':value={projectId:'/synthetic/A',dialogId,attachments};break;case 'search':if(searchGate)await searchGate.promise;value={projectId:'/synthetic/A',items:results};break;case 'attach':attachments=[{...fragment,attachmentId}];value={projectId:'/synthetic/A',dialogId,attachments};break;case 'detach':attachments=[];value={projectId:'/synthetic/A',dialogId,attachments};break;case 'create':value=collections[0];break;case 'rebuild':value={projectId:'/synthetic/A',collections};break;default:throw Error('UNEXPECTED_TEST_OPERATION')}

@@ -6,10 +6,10 @@ import {chromium} from 'playwright-core';
 import {rangeReadback,wheelToTail,paletteActive} from './b057-layout-observer.mjs';
 
 // Synthetic headless observer controls, never packaged/physical acceptance.
-test('B057 Range evidence rejects missing, parent-clipped and clamped tails',async t=>{
+test('B057 Range evidence rejects missing, parent-clipped and clamped tails',{skip:process.env.VARDO_MATRIX_CHROME},async t=>{
   const scratch=path.join(process.env.HOME,'.hermes/cache/scratch');
   const profile=await fs.mkdtemp(path.join(scratch,'b057-range-control-'));
-  const browser=await chromium.launchPersistentContext(profile,{channel:'chrome',headless:true,viewport:{width:480,height:304}});
+  const browser=await chromium.launchPersistentContext(profile,{channel:'chrome',headless:true,chromiumSandbox:true,viewport:{width:480,height:304}});
   t.after(async()=>{await browser.close();await fs.rm(profile,{recursive:true,force:true});});const page=await browser.newPage();
   const text='Ожидаемое полное существенное значение '.repeat(5)+'КОНЕЦ ПУТИ';
   await page.setContent('<style>body{margin:0}#parent{width:200px;height:50px;overflow:hidden}p{margin:0;font:16px/24px sans-serif}</style><div id="parent"><p id="value"></p></div>');

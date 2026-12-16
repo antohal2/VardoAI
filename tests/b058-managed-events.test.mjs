@@ -1,9 +1,11 @@
+import {settleFixtures} from './fixture-stability028.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import http from 'node:http';import {randomUUID} from 'node:crypto';
 import {fixture} from './b041-managed-fixture.mjs';import {createManagedEvents,registerManagedEvents} from '../desktop/managed-events.mjs';import {createProjectTasks} from '../desktop/project-tasks.mjs';import {RunQueue} from '../core/queue.mjs';
 async function setup(t){
  const f=fixture(t),requests=[];let now=Date.now(),auth=true,codexCalls=0;
  const server=http.createServer(async(req,res)=>{let text='';for await(const b of req)text+=b;if(req.method==='GET')return res.end(JSON.stringify({data:[{id:'fixture'}]}));const b=JSON.parse(text);requests.push(b);const first=b.tools.length>0;res.setHeader('content-type','application/json');res.end(JSON.stringify({model:'fixture',choices:[{finish_reason:first?'tool_calls':'stop',message:{role:'assistant',content:first?null:'# RESULT_SOURCE_ONLY',...(first?{tool_calls:[{id:'read',type:'function',function:{name:'files_read',arguments:'{"path":"original.md"}'}}]}:{})}}]}))});await new Promise(r=>server.listen(0,'127.0.0.1',r));
  t.after(()=>server.close());fs.writeFileSync(f.project+'/original.md','SOURCE_ALLOWED_058');
+ await settleFixtures([f.project+'/original.md']);
  const source=f.store.project(f.project).sources[0],route=f.store.addLocalConnection(f.project,{model:'fixture',origin:'http://127.0.0.1:'+server.address().port});
  f.store.setPolicy(f.project,{project:f.project,scope:'project',resource:'',tool:'files_read',decision:'ask'});f.store.setPolicy(f.project,{project:f.project,scope:'project',resource:'',tool:'files_create_markdown',decision:'ask'});
  const queue=new RunQueue({limit:2}),clock=()=>now,host={isAuthenticated:()=>auth,async run({lease}){codexCalls++;await lease.reply({kind:'callback',callId:'event-test',tool:'files_read',arguments:{path:'source.txt'}},r=>assert.equal(r.result.text,'SOURCE_ALLOWED_058'));return '# CODEX_FIXTURE';}};

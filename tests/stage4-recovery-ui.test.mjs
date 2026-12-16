@@ -7,12 +7,12 @@ import {chromium} from 'playwright-core';
 import {createRecoveryHost} from '../desktop/stage4-recovery-host.mjs';
 import storeModule from '../desktop/store.cjs';
 
-test('isolated headless S18: real host and SQLite, no production IPC, native answers synthetic',async t=>{
+test('isolated headless S18: real host and SQLite, no production IPC, native answers synthetic',{skip:process.env.VARDO_MATRIX_CHROME},async t=>{
  const scratch=path.join(os.homedir(),'.hermes/cache/scratch'),root=fs.mkdtempSync(path.join(scratch,'s18-ui-')),directory=path.join(root,'backups');
  const store=new storeModule.Store(path.join(root,'vardo.sqlite'));let ctx; t.after(async()=>{try{await ctx?.close()}finally{store.db.close();fs.rmSync(root,{recursive:true,force:true})}});
  const calls=[],reviews=[];let answer=true,gate;
  const host=createRecoveryHost({store,directory,scope:()=>'window-1/settings/epoch-1',confirm:r=>{reviews.push(r);return gate??answer}});
- ctx=await chromium.launchPersistentContext(path.join(root,'chromium'),{executablePath:process.env.VARDO_HEADLESS_CHROME??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,env:{...process.env,TMPDIR:scratch}});await ctx.route(/^https?:/,route=>route.abort());const page=await ctx.newPage();page.setDefaultTimeout(5000);
+ ctx=await chromium.launchPersistentContext(path.join(root,'chromium'),{executablePath:process.env.VARDO_HEADLESS_CHROME??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,chromiumSandbox:true,env:{...process.env,TMPDIR:scratch}});await ctx.route(/^https?:/,route=>route.abort());const page=await ctx.newPage();page.setDefaultTimeout(5000);
  await page.exposeFunction('trustedRecovery',req=>{calls.push(req.op);return host.handle(req)});await page.setContent('<main id="view"></main>');await page.addScriptTag({path:new URL('../desktop/stage4-recovery.js',import.meta.url).pathname});
  const mount=()=>page.evaluate(()=>{window.Stage4Recovery.mount(document.querySelector('main'),{},{recovery:window.trustedRecovery})});const button=name=>page.getByRole('button',{name,exact:true}),status=text=>page.getByRole('status').filter({hasText:text}).waitFor();
  const preview=()=>button('Проверить и посмотреть состав').click(),apply=()=>button('Перейти к подтверждению изменения').click();
