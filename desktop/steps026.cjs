@@ -62,11 +62,37 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
   if(offered.length)db.prepare('INSERT INTO plan_offers027 VALUES(?,?)').run(id,JSON.stringify(offered));
  }
  const paused=id=>!!db.prepare('SELECT 1 FROM plan_pause027 WHERE plan=?').get(id);
+ const activePhase=new Map();
+ function phases(run,plan=run,notify=()=>{}){
+  const ms={};let at,phase,closed=false;
+  function elapsed(){
+   const now=performance.now();
+   if(phase)ms[phase]=(ms[phase]??0)+Math.max(0,Math.round(now-at));
+   at=now;
+  }
+  return {
+   enter(next){
+    if(!['prepare','read','approval','model','review','save'].includes(next))throw Error('Invalid phase');
+    if(closed||next===phase)return;
+    elapsed();phase=next;activePhase.set(plan,{run,phase});
+    // Never place a refresh callback between the send marker and transport.
+    queueMicrotask(()=>{if(!closed&&phase===next){try{notify()}catch{/* observer only */}}});
+   },
+   finish(outcome){
+    if(closed)return;
+    closed=true;elapsed();
+    if(activePhase.get(plan)?.run===run)activePhase.delete(plan);
+    if(!['done','cancelled','timeout','failed'].includes(outcome))outcome='failed';
+    // Timing is observational. A failed metric must not change a durable effect.
+    try{store.record(run,'plan:duration028',JSON.stringify({ms,outcome}))}catch{/* no payload fallback */}
+   }
+  };
+ }
  function badge(run){
   const row=get.get(run)??linked.get(run);
   if(row?.body&&restricted({...row,route:JSON.parse(row.route),body:JSON.parse(row.body)}))return {id:row.id,state:'hidden',rev:row.rev};
   const s=row?.body&&JSON.parse(row.body).steps[row.pos];
-  return row?{id:row.id,rev:row.rev,paused:paused(row.id),action:s?.action,source:s?.sources?.map(x=>x.path).join(', ')||s?.source?.path||s?.tool?.name,provider:JSON.parse(row.route).model,state:row.state,pos:row.pos,version:row.version,total:row.body?JSON.parse(row.body).steps.length:0}:null;
+  return row?{id:row.id,rev:row.rev,phase:activePhase.get(row.id)?.phase,paused:paused(row.id),action:s?.action,source:s?.sources?.map(x=>x.path).join(', ')||s?.source?.path||s?.tool?.name,provider:JSON.parse(row.route).model,state:row.state,pos:row.pos,version:row.version,total:row.body?JSON.parse(row.body).steps.length:0}:null;
  }
  function load(folder,id){
   const p=get.get(id);
@@ -97,7 +123,8 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
    const unreceived=!!attempt&&!!db.prepare('SELECT 1 FROM plan_send027 WHERE run=? AND received=0').get(attempt.run);
    const send=attempt&&db.prepare("SELECT received FROM plan_send027 WHERE run=? AND phase='answer'").get(attempt.run);
    const transfer=!send?'unconfirmed':send.received?'received':'unknown';
-   return {transfer,...assessStep(step,{attempt,usage:usage[i],events,effect,reason,answer:outputs[i],
+   const timing=attempt&&db.prepare("SELECT detail FROM events WHERE run=? AND type='plan:duration028' ORDER BY seq DESC LIMIT 1").get(attempt.run);
+   return {transfer,...(timing?{timing:JSON.parse(timing.detail)}:{}),...assessStep(step,{attempt,usage:usage[i],events,effect,reason,answer:outputs[i],
     review:reviews[i],unreceived,cancelled:p.state==='cancelled'&&i===p.pos})};
   });
   // Replanning can remove the original step, not the uncertainty of its effects.
@@ -272,6 +299,6 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
   if(!db.prepare('SELECT 1 FROM attempts026 WHERE run=? AND plan=? AND launch=?').get(run,ticket.id,ticket.rev))throw stale();
   db.prepare('INSERT INTO reviews026 VALUES(?,?)').run(run,JSON.stringify(review));
  }
- return {hidden,dispatch,received,refuse,effect,completeEffect,clock,epoch,checkAuto,tag,badge,command,check,link,finish,recordReview,recordUsage,checkExport(p){validatePlan(p);checkSources(p)}};
+ return {phases,hidden,dispatch,received,refuse,effect,completeEffect,clock,epoch,checkAuto,tag,badge,command,check,link,finish,recordReview,recordUsage,checkExport(p){validatePlan(p);checkSources(p)}};
 }
 module.exports={createSteps};

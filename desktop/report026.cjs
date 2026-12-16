@@ -57,7 +57,12 @@ function createReports(store,steps){
  db.exec(`CREATE TABLE IF NOT EXISTS plan_exports026(
   run TEXT PRIMARY KEY, plan TEXT NOT NULL REFERENCES plans026(id) ON DELETE CASCADE,
   version INTEGER NOT NULL, name TEXT NOT NULL, digest TEXT NOT NULL, state TEXT NOT NULL)`);
- const active=new Set();
+ const active=new Set(),saving=new Map();
+ function cancel(folder,q,abort){
+  const current=saving.get(q.id);
+  if(!current||current.folder!==folder||current.rev!==q.rev)throw Error('Сохранение уже завершено или план изменился.');
+  abort(folder,current.run);
+ }
  function confirmed(run,folder,name,digest){
    const events=run?db.prepare("SELECT detail FROM events WHERE run=? AND type IN ('v1:ToolInvocation','v1:Receipt') ORDER BY seq").all(run).map(row=>JSON.parse(row.detail)):[];
    const invocation=events.find(m=>m.kind==='ToolInvocation'&&m.runId===run&&m.projectId===folder&&m.tool==='files_write_text'&&
@@ -97,9 +102,10 @@ function createReports(store,steps){
    db.prepare("INSERT INTO plan_exports026 VALUES(?,?,?,?,?,'unknown')").run(id,p.id,p.version,name,doc.digest);
    run=id;
   };
+  const started=run=>{saving.set(p.id,{folder,rev:p.rev,run})};
   active.add(p.id);
   try{
-   const result=await write({operation:'write_text',rootId:folder,path:name,text:doc.text,expectedRevision:null},{fresh,policy,before});
+   const result=await write({operation:'write_text',rootId:folder,path:name,text:doc.text,expectedRevision:null},{fresh,policy,before,started,plan:p.id});
    if(result.ok&&run&&result.runId===run&&result.sha256===doc.digest&&confirmed(run,folder,name,doc.digest)){
     db.prepare("UPDATE plan_exports026 SET state='saved' WHERE run=?").run(run);
     return {name};
@@ -116,8 +122,8 @@ function createReports(store,steps){
     CANCELLED:'Сохранение остановлено.'
    };
    throw Error(messages[code]??(run?'Запись не подтверждена. Проверьте файл в папке проекта перед повтором.':'Документ не сохранён. Проверьте доступ и версию плана.'));
-  }finally{active.delete(p.id)}
+  }finally{saving.delete(p.id);active.delete(p.id)}
  }
- return {preview,save,history};
+ return {preview,save,history,cancel};
 }
 module.exports={createReports,filename,comparisonText};

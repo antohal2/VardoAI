@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 const pinned='c67621b8592ed27774cf689042af018e56916902eebe17a35dfcfc54026c6f52';
 const children=JSON.parse(fs.readFileSync(new URL('./browser-children028.json',import.meta.url)));
 const additions = new Map([
+  ['tests/timing028.test.mjs', ["B153 slow local wait exposes phases, timeout and cancel without payloads", "B153 save cancellation is scoped to the current project plan and run", "B153 loopback slow transport separates cancellation and timeout from response", "B153 Chrome shows model wait and allows stopping the exact step and pending save"]],
   ['tests/close028.test.mjs', ["B152 Chrome closes only top modal in plan and settings, restores focus and preserves drafts", "B152 cloud Command-W and Escape refuse projection without sending or closing parent"]],
   ['tests/result028.test.mjs', ["B150 exact standalone report, collision, one file, unchanged sources and restart", "B150 Chrome keyboard navigation in both themes and guarded long line"]],
   ['tests/recovery028.test.mjs', ["B149 restart before and after send never auto-dispatches or bypasses revoked inputs", "B149 restart at write boundary reconciles only durable receipts and prevents duplicates"]],
@@ -50,6 +51,8 @@ export function classify({file,name,failed,skip,todo,code}) {
   } else if(file==='tests/result028.test.mjs' && name.includes('Chrome')) {
     lane='system'; if(skip==='CHROME_UNAVAILABLE')reason=skip;
   } else if(file==='tests/close028.test.mjs' && name.includes('Chrome')) {
+    lane='system'; if(skip==='CHROME_UNAVAILABLE')reason=skip;
+  } else if(file==='tests/timing028.test.mjs' && name.includes('Chrome')) {
     lane='system'; if(skip==='CHROME_UNAVAILABLE')reason=skip;
   } else if(file==='tests/evidence028.test.mjs' && name.startsWith('B147 renderer ')) {
     lane='system'; if(skip==='CHROME_UNAVAILABLE') reason=skip;

@@ -48,18 +48,27 @@ window.openSteps026=async(api,folder,id,draw)=>{
    toggle.textContent=text.hidden?'Показать Markdown':'Показать документ';
   });
   toggle.hidden=!text.hidden;
+  const progress=el('p');progress.role='status';
+  const stop=el('button','Остановить сохранение');stop.type='button';stop.hidden=true;
+  stop.onclick=async()=>{
+   stop.disabled=true;
+   try{await api.steps026({folder,id,rev,op:'cancelExport'});progress.textContent='Остановка запрошена. Дождитесь результата.'}
+   catch{progress.textContent='Проверьте состояние файла в плане.'}
+  };
   const save=button('Сохранить в проект',async()=>{
+   stop.hidden=false;stop.disabled=false;progress.textContent='Сохранение · ожидание разрешения или записи';
+   const started=performance.now();
    working=true;name.disabled=save.disabled=true;
    try{
     const result=await api.steps026({folder,id,rev,op:'export',digest:doc.digest,name:name.value});
-    plan.exported={state:'saved',name:result.name};
+    plan.exported={state:'saved',name:result.name,ms:Math.round(performance.now()-started)};
     render(false);
-   }finally{working=false;name.disabled=save.disabled=false;await draw()}
+   }finally{working=false;stop.hidden=true;progress.textContent='';name.disabled=save.disabled=false;await draw()}
   });
   save.disabled=!!plan.exported;
   save.className='saveReport026';
   box.replaceChildren(el('h2','Итоговый документ'),el('p',plan.comparisonText?'Markdown · Только сверки этой версии':'Markdown · Только принятые ответы версии '+plan.version+'.'),
-   label,location,formatted,text,toggle,save,button('Назад к плану',()=>render(false)),error);
+   label,location,formatted,text,toggle,save,progress,stop,button('Назад к плану',()=>render(false)),error);
   box.scrollTop=0;name.focus();
  }
  function render(edit){
@@ -199,6 +208,11 @@ window.openSteps026=async(api,folder,id,draw)=>{
     if(evidence.actionOutcome==='unconfirmed'&&evidence.run)card.append(el('p','Нет подтверждения действия.'));
     if(evidence.readOutcome==='completed')card.append(el('p','Чтение подтверждено. Значения в ответе не сверены.'));
     if(evidence.readOutcome==='unconfirmed'&&evidence.run)card.append(el('p','Чтение всех источников не подтверждено.'));
+    if(evidence.timing){
+     const captions={prepare:'Подготовка',read:'Чтение',approval:'Согласие',model:'Ответ модели',review:'Оценка',save:'Запись'};
+     const time=Object.entries(evidence.timing.ms).map(([k,v])=>captions[k]+': '+v+' мс').join(' · ');
+     card.append(el('small',time+({timeout:' · Истекло время ожидания',cancelled:' · Остановлено',failed:' · Ошибка'}[evidence.timing.outcome]||'')));
+    }
     const run=evidence.run;
     if(run)card.append(button('Открыть запуск шага '+(i+1),async()=>{
      const current=await call('view');
@@ -289,7 +303,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
    if(state==='review')box.append(button('Принять результат',()=>update('accept')),button('Отклонить результат',()=>update('reject')));
    if(state==='done'){
     box.append(el('p','Все результаты приняты.'));
-    if(plan.exported)box.append(el('p',plan.exported.state==='saved'?'Сохранено в проекте · '+plan.exported.name:
+    if(plan.exported)box.append(el('p',plan.exported.state==='saved'?'Сохранено в проекте · '+plan.exported.name+(plan.exported.ms!=null?' · '+plan.exported.ms+' мс':''):
       'Запись не подтверждена. Перед повтором проверьте файл '+plan.exported.name));
     box.append(button('Предпросмотр итога',preview));
    }
