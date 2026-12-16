@@ -1,4 +1,4 @@
-const {capabilities}=require('../core/plan-catalog.cjs');
+const {capabilities,parameters}=require('../core/plan-catalog.cjs');
 const {isDeepStrictEqual:same}=require('node:util');
 
 function choices(store,catalog,folder){
@@ -6,7 +6,12 @@ function choices(store,catalog,folder){
   (SELECT rev FROM plan_access027 WHERE scope='*' AND id=c.id) AS globalRev,
   (SELECT rev FROM plan_access027 WHERE scope=? AND id=c.id) AS localRev
   FROM catalog023 c WHERE id=?`);
- return capabilities(folder,{list:p=>catalog.list(p),policy:p=>store.policy(p),binding:(p,id)=>row.get(p,id)});
+ const schema=store.db.prepare('SELECT schema FROM plan_mcp027 WHERE id=?');
+ return capabilities(folder,{list:p=>catalog.list(p),policy:p=>store.policy(p),binding:(p,id)=>{
+  const item=row.get(p,id),input=item?.kind==='mcp'&&schema.get(id);
+  if(input)item.schema=JSON.parse(input.schema);
+  return item;
+ }});
 }
 function selectedTool(input,list){
  const tool=list.find(x=>same(x,input.tool));
@@ -14,7 +19,7 @@ function selectedTool(input,list){
  const argument=tool.kind==='skill'?'':input.argument;
  if(typeof argument!=='string'||argument.length>4000||argument.includes('\0')||(tool.kind!=='skill'&&!argument.trim()))
   throw Error('Введите текст инструмента до 4000 символов.');
- return {kind:'tool',tool,argument};
+ return {kind:'tool',tool,argument:tool.schema?JSON.stringify(parameters(tool.schema,argument)):argument};
 }
 async function runTool({folder,input,catalog,check,confirm,gate,model}){
  const {tool,argument}=input;

@@ -39,3 +39,30 @@ test('model proposes only run-bound tool ids, never endpoint, rights or fresh re
  const ticket=fresh('start',2);steps.check(ticket);c.remove(id);assert.throws(()=>steps.check(ticket));
  assert.equal(store.db.prepare('SELECT count(*) n FROM calls023').get().n,0);
 });
+import {fixture as server} from './local024.mjs';
+const schema={type:'object',properties:{text:{type:'string',maxLength:16},count:{type:'integer'},verbose:{type:'boolean'}},required:['text','count'],additionalProperties:false};
+const yes=async()=>true;
+async function mcp(t){
+ const f=fixture(t),peer=await server();t.after(()=>peer.close());
+ peer.pages[0].push({name:'lookup',inputSchema:structuredClone(schema),annotations:{readOnlyHint:true}});
+ const scan=await f.c.discover(peer.url,yes,()=>true);
+ assert.ok(scan.names.includes('lookup'));
+ const id=f.c.chooseMcp(scan.token,'lookup');f.c.set(f.folder,id,true);
+ return {...f,peer,id};
+}
+test('closed MCP schema: validate before consent; compare schema again before the only real call',async t=>{
+ const {folder,c,peer,id,propose,steps}=await mcp(t);
+ const args={text:'item',count:3,verbose:true};
+ for(const bad of [{text:'x'},{...args,extra:1},{...args,count:'3'},{...args,count:1.2},{...args,text:'x'.repeat(17)},{...args,verbose:1}]){
+  assert.equal(propose(id,bad)().body.invalid,true);
+  await assert.rejects(c.call(folder,id,JSON.stringify(bad),assert.fail));
+ }
+ assert.equal(peer.calls(),0);
+ const cmd=propose(id,args);cmd('save',0,cmd().body);cmd('approve',1);const ticket=cmd('start',2);
+ const options={folder,input:ticket.input,catalog:c,check:()=>steps.check(ticket),model:'fixture',gate:(p,k,a,fn)=>fn()};
+ const shown=[];await runTool({...options,confirm:async(title,detail)=>{shown.push(detail);return true}});
+ assert.ok(shown[0].includes(JSON.stringify(args)));assert.equal(shown.length,2);
+ assert.deepEqual(peer.invocations,[{name:'lookup',arguments:args}]);
+ peer.pages[0].at(-1).inputSchema.required=['text'];
+ await assert.rejects(c.call(folder,id,JSON.stringify(args),yes));assert.equal(peer.calls(),1);
+});

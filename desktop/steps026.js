@@ -134,17 +134,20 @@ window.openSteps026=async(api,folder,id,draw)=>{
     query.setAttribute('aria-label','Строка поиска');query.value=s.query||'';
     const argument=field('Текст для инструмента',s.argument||'',4000);
     const chosen=()=>tools.find(t=>kind.value==='tool:'+t.id);
-    kind.onchange=()=>{group.hidden=kind.value!=='documents';query.hidden=kind.value!=='search';argument.hidden=!chosen()||chosen().kind==='skill'};
+    const format=el('small');
+    kind.onchange=()=>{
+     format.textContent=chosen()?.schema?'Аргументы JSON · '+JSON.stringify(chosen().schema):'';
+     group.hidden=kind.value!=='documents';query.hidden=kind.value!=='search';argument.hidden=!chosen()||chosen().kind==='skill'};
     kind.onchange();
     if(s.dependsOn?.length)card.append(el('small','После шагов: '+s.dependsOn.map(id=>body.steps.findIndex(x=>x.id===id)+1).join(', ')));
     card.values=()=>{
      if(kind.value==='stale')throw Error('Выберите тип шага для нового источника.');
      if(kind.value==='documents')return {action:a.value,expected:b.value,kind:'documents',sources};
-     if(chosen())return {action:a.value,expected:b.value,kind:'tool',tool:chosen(),argument:argument.value};
+     if(chosen())return {action:a.value,expected:b.value,kind:'tool',tool:chosen(),argument:chosen().kind==='skill'?'':argument.value};
      return {action:a.value,expected:b.value,kind:kind.value,
       ...(kind.value!=='text'?{source:candidate}:{}),...(kind.value==='search'?{query:query.value}:{})};
     };
-    card.append(kind,query,argument,group);
+    card.append(kind,query,format,argument,group);
     card.append(a,b,button('Удалить шаг',()=>{card.remove();add.disabled=false}));
     card.graph=s.id?{id:s.id,dependsOn:s.dependsOn||[]}:{};
     list.append(card);add.disabled=list.children.length>=8;
