@@ -40,7 +40,8 @@ test('B147 F2 boundary: matching read and quoted text do not prove the adjacent 
   {kind:'Receipt',invocationId:'i',outcome:'succeeded',detail:{path:'/fixture/a.txt',sha256:source.revision}}];
  const inspect=()=>assessStep({kind:'documents',sources:[source]},{...input,events,usage,answer});
  assert.equal(inspect().readOutcome,'completed');assert.equal(inspect().dataCheck,'unchecked');
- assert.equal(inspect().status,'accepted');assert.equal(goalState([inspect()]),'accepted');
+ assert.equal(inspect().status,'partial');assert.equal(goalState([inspect()]),'partial');
+ assert.equal(usage.ambiguous,true);assert.equal(usage.contradiction,true);assert.deepEqual(usage.citations,[]);
  usage.sources[0].omitted=1;assert.equal(inspect().status,'partial');
  usage.sources[0].omitted=0;events[1].detail.path='/other/a.txt';assert.equal(inspect().status,'partial');
  events[1].detail.path='/fixture/a.txt';events[1].detail.sha256='b'.repeat(64);

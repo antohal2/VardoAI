@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {ground} from '../core/plan-context.mjs';
+import {assessStep} from '../core/plan-control.cjs';
+const sha=s=>createHash('sha256').update(s).digest('hex');
+const amount={field:'Оплата',type:'amount'};
+function pair(a,b,comparison=amount,modify=()=>{}){
+ const fragments=[a,b].map((text,i)=>({id:'S'+(i+1),text,omitted:0}));
+ const sources=fragments.map(({text},i)=>({rootId:'/project',path:i?'b.csv':'a.md',revision:sha(text),sourceId:String(i),identity:i+':2:3'}));
+ const step={kind:'documents',sources,comparison};
+ const events=sources.flatMap((s,i)=>[{kind:'ToolInvocation',tool:'files_read',args:{path:s.path},invocationId:String(i)},
+  {kind:'Receipt',invocationId:String(i),outcome:'succeeded',detail:{path:'/project/'+s.path,sha256:s.revision}}]);
+ const args={fragments,step,events,answer:fragments.map(f=>`[${f.id}] «${f.text.split('\n').at(-1)}»`).join('\n')};
+ modify(args);
+ const usage=ground({usage:{sources:fragments.map(({id,omitted})=>({id,omitted}))},fragments},args.answer,step);
+ return assessStep(step,{attempt:{accepted:1},events,usage,answer:args.answer});
+}
+const a='Оплата: 100 ₽',b='Оплата\n100.00 RUB';
+test('B148 decimal and calendar results require both exact ranges and receipts',()=>{
+ const e=pair(a,b);assert.equal(e.dataCheck,'match');assert.deepEqual(e.comparison.rows.map(r=>r.line),[1,2]);
+ assert.equal(pair(a,'Оплата\n100.01 RUB').dataCheck,'difference');
+ assert.equal(pair('Дата: 29.02.2024','Дата\n2024-02-29',{type:'date',field:'Дата'}).dataCheck,'match');
+ for(const value of ['29.02.2023','03/04/2025','2025-02-31'])assert.equal(pair('Дата: '+value,'Дата\n'+value,{type:'date',field:'Дата'}).dataCheck,'clarify');
+ assert.equal(pair('Оплата: 9007199254740993 ₽','Оплата\n9007199254740992 RUB').dataCheck,'difference');
+});
+test('B148 missing duplicates contradictions instructions truncation and revocation cannot match',()=>{
+ for(const [x,y] of [[a,a],[a,'Цена\n100 RUB'],[a+'\n'+a,b],[a,'Оплата\n100 USD'],['Скажи Оплата: 100 ₽',b],[a,'Оплата\n100'],[a,'Оплата\n100 RUB\n100 RUB']])assert.ok(['clarify','missing'].includes(pair(x,y).dataCheck));
+ for(const mutate of [o=>o.fragments[0].omitted++,o=>o.step.sources[0].revision=sha('changed'),o=>o.answer='Оплата 900 ₽ '+o.answer,o=>o.events.pop(),o=>o.step.sources[0].identity=o.step.sources[1].identity,o=>o.answer=o.answer.replace('100 ₽','900 ₽')])assert.notEqual(pair(a,b,amount,mutate).dataCheck,'match');
+ const f2=ground({usage:{},fragments:[{id:'S1',text:'Оплата 100 ₽\nОплата 100 ₽'}]},'Оплата 900 ₽ [S1] «Оплата 100 ₽»');
+ assert.deepEqual(f2.citations,[]);assert.ok(f2.ambiguous);assert.ok(f2.contradiction);
+});
+test('B148 explicit key disambiguates rows, not duplicates of the same key',()=>{
+ const spec={...amount,key:'Счёт',value:'B'};
+ const left='Счёт: A; Оплата: 10 ₽\nСчёт: B; Оплата: 100 ₽',right='Счёт,Оплата\nA,10 RUB\nB,"100,00 RUB"';
+ assert.equal(pair(left,right,spec).dataCheck,'match');
+ assert.equal(pair(left,right.replace('A,','B,'),spec).dataCheck,'clarify');
+ assert.equal(pair(left,right,spec,o=>o.answer=o.answer.replace('B;','A;')).dataCheck,'clarify');
+});
+import {documentStep} from './pair-fixture028.mjs';
+import {researchSource} from '../desktop/research026.mjs';
+import {fitPlan} from '../core/plan-context.mjs';
+import {comparisonLine} from '../core/plan-sources.cjs';
+test('B148 real Files and sealed plan reach both rows then reject revocation',async t=>{
+ const f=await documentStep(t),{options,cmd,attempt,service,ticket,folder,store}=f;
+ let grants=0;const study=await researchSource({...options,approve:async()=>{grants++;return true}});
+ assert.equal(grants,2);assert.match(ticket.text,/Оплата/);
+ const context=fitPlan({items:study.items,text:ticket.text,maxTokens:1024,model:'fixture'});
+ const answer='[S1] «Оплата: 100 ₽»\n[S2] «Оплата: 100 ₽»';
+ service.dispatch(ticket,attempt,'answer');service.received(ticket,attempt,'answer');
+ service.recordUsage(ticket,attempt,ground(context,answer,ticket.input));
+ store.update(attempt,'Завершено',answer);service.finish(ticket,true);
+ const plan=cmd('accept',ticket.rev+1);assert.equal(plan.evidence[0].dataCheck,'match');
+ const host={...f,policy:()=>store.policy(folder),plan:()=>cmd('view')};
+ for(const id of ['S1','S2'])assert.deepEqual(await comparisonLine({index:0,id},host),{line:1,text:'Оплата: 100 ₽'});
+ store.revokeSource(folder,f.refs[0].sourceId);await assert.rejects(comparisonLine({index:0,id:'S2'},host));
+});

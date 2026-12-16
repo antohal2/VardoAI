@@ -584,7 +584,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      prepared=true;
      const answer=await complete(messages,planContext?.usage);
      fresh();if(typeof answer!=='string'||!answer.trim())throw Error('EMPTY_RESPONSE');
-     if(planContext)steps.recordUsage(ticket,id,ground(planContext,answer));
+     if(planContext)steps.recordUsage(ticket,id,ground(planContext,answer,ticket.input));
      if(ticket?.verify){
       const verdict=await require('./review026.cjs').assess(ticket.criteria,answer,async text=>{
        fresh();
@@ -681,14 +681,15 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    const folder=scheduler.project();
    if(!folder||q?.folder!==folder||typeof q.id!=='string')throw Error('Выберите текущий проект.');
    selected(folder);
-   if(q.op==='findSources'||q.op==='pinSource'){
+   if(q.op==='findSources'||q.op==='pinSource'||q.op==='comparisonLine'){
     const project=()=>{
      const p=selected(folder);
      require('./stage4-admission.cjs').requireAdmission(store);
      if(steps.command(folder,{id:q.id,op:'view'}).rev!==q.rev)throw Error('План изменился.');
      return p;
     };
-    const host={folder,project,policy:()=>store.policy(folder),currentEpochs:()=>store.epochs(folder),
+    const host={folder,project,plan:()=>steps.command(folder,{id:q.id,op:'view'}),
+     policy:()=>store.policy(folder),currentEpochs:()=>store.epochs(folder),
      files:(req,check=project)=>performFiles(e,req,folder,null,check)};
     return require('../core/plan-sources.cjs')[q.op](q.body,host);
    }

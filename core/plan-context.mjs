@@ -56,18 +56,29 @@ export function fitPlan({items=[],model,system,text,maxTokens,cloud=false,limit,
  return best;
 }
 // Persist offsets, not a second copy of the input documents.
-export function ground({usage,fragments},answer){
+import comparison from './compare028.cjs';
+export function ground({usage,fragments},answer,step){
  if(!fragments.length)return usage;
- const citations=[];
+ const citations=[];let ambiguous=false,contradiction=false;
  for(const [index,line] of answer.split(/\r?\n/).entries()){
   const matches=[...line.matchAll(/\[(S\d+)\]\s*«([^«»\r\n]{3,512})»/gu)];
   if(!matches.length||matches.length!==line.split('[').length-1||citations.length>=128)continue;
   const links=matches.map(([,id,quote])=>{
    const src=fragments.find(f=>f.id===id),start=src?.text.indexOf(quote)??-1;
    if(start<0||!quote.trim())return null;
+   const claim=line.slice(0,line.indexOf('[')).trim();
+   const money=/(-?\d+(?:[.,]\d+)?)\s*(₽|€|RUB|USD|EUR)/u;
+   const lhs=money.exec(claim),rhs=money.exec(quote);
+   const conflict=lhs&&rhs&&lhs[2]===rhs[2]&&lhs[1]!==rhs[1];
+   const repeated=src.text.indexOf(quote,start+1)>=0;
+   if(repeated)ambiguous=true;
+   if(conflict)contradiction=true;
+   if(repeated||conflict)return null;
    return {id,line:src.text.slice(0,start).split('\n').length};
   });
   if(links.every(Boolean))citations.push({index,links});
  }
- return {...usage,citations,answerHash:createHash('sha256').update(answer).digest('hex')};
+ const check=step?.comparison?{comparison:comparison.compare(step,fragments,answer),
+  binding:comparison.hash(JSON.stringify([step.sources,step.comparison]))}:{};
+ return {...usage,...check,...(ambiguous?{ambiguous}:{}),...(contradiction?{contradiction}:{}),citations,answerHash:createHash('sha256').update(answer).digest('hex')};
 }

@@ -32,15 +32,18 @@ function assessStep(step,{attempt,usage,events=[],effect,reason,answer,review,un
   /^[a-f0-9]{64}$/.test(s.revision)&&events.some(receipt=>
    receipt.kind==='Receipt'&&receipt.invocationId===inv.invocationId&&receipt.outcome==='succeeded'&&
    receipt.detail?.sha256===s.revision&&(!s.rootId||receipt.detail.path===require('node:path').join(s.rootId,s.path)))))?'completed':'unconfirmed';
+ const pair=step.comparison&&readOutcome==='completed'?require('./compare028.cjs').verified(step,usage,answer):null;
  const result=status=>({expected:step.expected,run:attempt?.run??null,reason,call:effect?.call??null,status,
   accepted,modelReview:review?.pass===true?'positive':review?.pass===false?'negative':'none',
-  actionOutcome,readOutcome,dataCheck:'unchecked'});
+  actionOutcome,readOutcome,dataCheck:'unchecked',
+  ...(pair&&['partial','accepted'].includes(status)?{comparison:pair,dataCheck:pair.status}:{})});
  if(unreceived||effect?.outcome==='unknown'||events.some(e=>e.outcome==='unknown'))return result('unknown');
  if(cancelled||reason==='CANCELLED')return result('cancelled');
  if(reason)return result('refused');
  if(events.some(e=>e.outcome==='cancelled_before_dispatch'))return result('cancelled');
  if(!attempt)return result('pending');
  if(!accepted||!answer?.trim()||actionOutcome==='unconfirmed'||readOutcome==='unconfirmed')return result('partial');
+ if(step.comparison)return result(['match','difference'].includes(pair?.status)?'accepted':'partial');
  if(step.sources&&sources.some((s,i)=>usage?.sources?.[i]?.omitted!==0||
   !usage?.citations?.some(c=>c.links?.some(link=>link.id==='S'+(i+1)))))return result('partial');
  return result('accepted');

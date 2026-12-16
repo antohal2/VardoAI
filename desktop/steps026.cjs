@@ -118,7 +118,9 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
  function bind(p,s){
   if(s.kind!=='documents')return bindInput(s,candidate(p),tools(p));
   if(!supported(p))throw stale();
-  return require('../core/plan-sources.cjs').bindSources(s.sources,store.project(p.folder),store.policy(p.folder));
+  const bound=require('../core/plan-sources.cjs').bindSources(s.sources,store.project(p.folder),store.policy(p.folder));
+  if(s.comparison!==undefined)bound.comparison=require('../core/compare028.cjs').spec(s.comparison,bound.sources);
+  return bound;
  }
  function checkSources(p){
   checkInputs(p,p.body.steps.slice(0,p.pos));
@@ -150,6 +152,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
  const epoch=folder=>JSON.stringify(store.epochs(folder));
  function describe(p){
   if(restricted(p))return {id:p.id,rev:p.rev,state:p.state,hidden:true};
+  if(p.version&&p.body.steps.some(s=>s.comparison))validatePlan(p);
   const plan={...p,candidate:candidate(p),tools:tools(p)};
   plan.localAuto=p.mode!=='controlled'&&p.state==='ready'&&eligible(plan,store.policy(p.folder));
   return plan;

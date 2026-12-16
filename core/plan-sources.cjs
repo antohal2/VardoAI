@@ -61,4 +61,24 @@ async function pinSource(sourceId,host){
  return bindSources([{version:1,projectId:host.folder,rootId:row.root,path:row.file,sourceId,
   identity:result.identity,revision:result.sha256}],fresh(),host.policy?.()).sources[0];
 }
-module.exports={findSources,pinSource,bindSources};
+async function comparisonLine({index,id},host){
+ if(!Number.isSafeInteger(index)||index<0||!['S1','S2'].includes(id))throw stale();
+ const fresh=guard(host),side=id==='S1'?0:1;
+ function current(){
+  const project=fresh(),p=host.plan();
+  if(p.hidden||!p.body.steps[index]?.comparison)throw stale();
+  const ref=bindSources(p.body.steps[index].sources,project,host.policy()).sources[side];
+  const row=p.evidence[index].comparison?.rows.find(r=>r.id===id);
+  if(!row||row.revision!==ref.revision)throw stale();
+  return {ref,row};
+ }
+ const {ref,row}=current();
+ const check=()=>{if(!same(current(),{ref,row}))throw stale()};
+ const result=await host.files({operation:'read_text',rootId:ref.rootId,path:ref.path},check);
+ check();
+ if(!result.ok||result.identity!==ref.identity||result.sha256!==ref.revision)throw stale();
+ const text=result.text.slice(row.start,row.end);
+ if(require('./compare028.cjs').hash(text)!==row.lineHash||result.text.split(/\r?\n/)[row.line-1]!==text)throw stale();
+ return {line:row.line,text};
+}
+module.exports={findSources,pinSource,bindSources,comparisonLine};

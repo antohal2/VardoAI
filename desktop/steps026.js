@@ -121,6 +121,12 @@ window.openSteps026=async(api,folder,id,draw)=>{
     const group=el('div'),names=el('div');
     const show=()=>names.replaceChildren(...sources.map(sourceDetails));show();
     group.append(button('Привязать выбранные файлы',()=>{sources=[...picked.values()];show()}),names);
+    const type=el('select'),opts=el('div'),c=s.comparison||{};
+    type.setAttribute('aria-label','Сверка двух файлов');
+    type.append(new Option('Без сверки',''),new Option('Сумма и валюта','amount'),new Option('Дата','date'));
+    const column=field('Поле сверки',c.field||'',80),key=field('Ключ строки',c.key||'',80),value=field('Значение ключа',c.value||'',80);
+    opts.append(el('small','Два файла. TXT/MD: Счёт: B; Оплата: 100 ₽. CSV: заголовок и строки через запятую. Даты: ГГГГ-ММ-ДД или ДД.ММ.ГГГГ.'),column,key,value);
+    type.value=c.type||'';type.onchange=()=>{opts.hidden=!type.value};type.onchange();group.append(type,opts);
     if(candidate)kind.append(new Option('Прочитать файл','read'),new Option('Найти строки','search'));
     for(const t of tools)kind.append(new Option(t.name+' · '+({module:'Модуль',skill:'Навык',sdk:'SDK',mcp:'MCP'})[t.kind],'tool:'+t.id));
     if(s.tool){
@@ -143,7 +149,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
     if(s.dependsOn?.length)card.append(el('small','После шагов: '+s.dependsOn.map(id=>body.steps.findIndex(x=>x.id===id)+1).join(', ')));
     card.values=()=>{
      if(kind.value==='stale')throw Error('Выберите тип шага для нового источника.');
-     if(kind.value==='documents')return {action:a.value,expected:b.value,kind:'documents',sources};
+     if(kind.value==='documents')return {action:a.value,expected:b.value,kind:'documents',sources,...(type.value?{comparison:{type:type.value,field:column.value,...(key.value||value.value?{key:key.value,value:value.value}:{})}}:{})};
      if(chosen())return {action:a.value,expected:b.value,kind:'tool',tool:chosen(),argument:chosen().kind==='skill'?'':argument.value};
      return {action:a.value,expected:b.value,kind:kind.value,
       ...(kind.value!=='text'?{source:candidate}:{}),...(kind.value==='search'?{query:query.value}:{})};
@@ -193,6 +199,24 @@ window.openSteps026=async(api,folder,id,draw)=>{
     if(s.source)card.append(el('p',s.kind==='search'?'Найти «'+s.query+'» · модели передаются только совпавшие строки':'Передать текст файла модели'),sourceDetails(s.source));
     if(i===pos)card.className='current';
     const usage=plan.usage?.[i];
+    if(s.comparison){
+     const c=s.comparison;
+     card.append(el('strong','Сверка · '+c.field+(c.key?' · '+c.key+': '+c.value:'')));
+     const result=evidence.comparison;
+     if(result){
+      card.append(el('p',({match:'Значения совпадают',difference:'Значения различаются',missing:'Нет значения',clarify:'Уточните поле, ключ, формат или цитаты'})[result.status]));
+      const excerpt=el('pre');excerpt.tabIndex=0;excerpt.hidden=true;excerpt.style.overflowWrap='anywhere';excerpt.style.whiteSpace='pre-wrap';
+      for(const row of result.rows)card.append(button(`${row.id} · строка ${row.line} · ${row.value} ${row.currency||''}`,async()=>{
+       excerpt.hidden=true;excerpt.textContent='';
+       const selected=await call('comparisonLine',{index:i,id:row.id});
+       if(!box.open||!excerpt.isConnected)return;
+       excerpt.textContent=selected.line+' · '+selected.text;excerpt.hidden=false;excerpt.focus();
+      }));
+      card.append(excerpt);
+     }
+    }
+    if(usage?.ambiguous)card.append(el('p','Цитата повторяется. Уточните строку.'));
+    if(usage?.contradiction)card.append(el('p','Сумма в ответе отличается от цитаты.'));
     if(usage){
      const stats=el('details');
      stats.append(el('summary','Использование контекста'),el('small',`Вход ${usage.input} Б · резерв ответа ${usage.reserve} Б · бюджет ${usage.limit} Б`));
