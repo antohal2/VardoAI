@@ -286,7 +286,13 @@ function chat(){
  const action=active?button('Стоп',()=>personal({action:'cancel',...active}),'primary'):button('↑',send,'primary');
  action.disabled=!active&&(data.busy||!model||data.connections.some(c=>c.id===model&&c.disabled));action.title=active?'Отменить этот запрос':'Отправить';
  if(dialog?.historyLimited)stream.append(el('small','Часть истории не вошла в запрос','history025'));
- if(data.busy)stream.append(el('p',dialog?.status==='running'?'Отправлено · ожидаю ответ…':'Ответ готовится в другом чате или окне','pending021'));
+ if(data.busy){
+  const activeChat=data.dialogs.find(x=>x.status==='running');
+  const pending=el('p',dialog?.status==='running'?'Отправлено · ожидаю ответ…':
+   'Одновременно выполняется один запрос. '+(activeChat?'Ответ готовится в чате «'+(activeChat.title||'Новый чат')+'».':'Ответ готовится в другом чате или окне.'),'pending021');
+  if(activeChat&&activeChat!==dialog)pending.append(button('Перейти к чату',()=>enter('chat',activeChat.id)));
+  stream.append(pending);
+ }
  if(dialog?.recovery){
   const {message,action}=dialog.recovery,last=dialog.messages.at(-1);
   const retry=el('div',null,'retry021');retry.append(el('span',message));
@@ -296,6 +302,11 @@ function chat(){
    if(input.value||files(personalKey()).length){issue.textContent='Сначала завершите текущий черновик или уберите вложения.';return}
    issue.textContent='';input.value=last.content;input.oninput();input.focus();
    if(action==='retry')await send(dialog.retryMode);
+  }));
+  if(dialog.recovery.category==='stopped'&&last?.role==='user')retry.append(button('Вернуть в поле ввода',()=>{
+   if(current()!==dialog||data.busy||submittingPersonal)return;
+   if(input.value||files(personalKey()).length){issue.textContent='Сначала завершите текущий черновик или уберите вложения.';return}
+   input.value=last.content;input.oninput();input.focus();
   }));
   stream.append(retry);
  }

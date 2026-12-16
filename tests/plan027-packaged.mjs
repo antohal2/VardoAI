@@ -86,7 +86,7 @@ try{
  });
  assert.deepEqual(jumped.slice(0,2),[true,0]);assert.match(jumped[2],/не подтверждено/);
  await w.locator('#plan026').selectOption('plan');await w.locator('#prompt').fill('Compare two synthetic files');await w.locator('#prompt').press('Enter');
- await click('Разобрать план');const box=w.locator('#steps026');
+ await click('Проверить и утвердить план');const box=w.locator('#steps026');
  if(crash){
   await click('Сохранить план');await click('Утвердить план');await click('Выполнить шаг 1');
   await click('Проверить ответ');await click('Принять результат');await click('Выполнить шаг 2');
@@ -156,7 +156,7 @@ try{
  const prompts=await app.evaluate(()=>globalThis.prompts);
  assert.equal(prompts.filter(s=>s==='Прочитать файл для исследования?').length,2);
  assert.ok(prompts.some(s=>s.includes('Создать итоговый документ')));
- await click('Открыть Run шага 1');
+ await click('Открыть запуск шага 1');
  const audit=await w.evaluate(async folder=>{
   const v=window.vardo,state=await v.state(),id=state.dialogRuns.find(r=>r.plan026).plan026.id;
   const view=()=>v.steps026({folder,id,op:'view'});

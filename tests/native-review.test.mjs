@@ -18,3 +18,19 @@ test('no affirmative choice before hidden effect is displayed, and a new request
  const o={message:'Команда',detail:'A'.repeat(500)+'B',buttons:['Нет','Выполнить'],defaultId:0,cancelId:0};
  for(const finish of [true,false]){let inspected=false,calls=0;const a=await api().present(o,async s=>{calls++;assert.equal(s.buttons.includes('Выполнить'),inspected);return {response:1}},async text=>{assert.ok(text.endsWith(o.detail));inspected=finish;return finish});assert.equal(a.response,finish?1:0);assert.equal(calls,finish?2:1)}
 });
+test('folder summary preserves scope and details do not grant permission',async()=>{
+ const opt=api().folderOptions({resource:'/QA/x\ny',actionDigest:'abc',tool:'files_list'});
+ assert.ok(!opt.detail.includes('files_list')&&opt.detail.includes('x\\ny'));
+ const answers=[2,0];let shown;
+ const result=await api().present(opt,async()=>({response:answers.shift()}),async s=>{shown=s;return true});
+ assert.match(shown,/abc/);assert.equal(result.response,0);
+});
+test('cloud review preserves exact projection and requires a distinct native decision',async()=>{
+ const detail=JSON.stringify([{role:'user',content:'x\n</pre> привет'}]);
+ assert.match(api().cloudText(detail),/x\n<\/pre> привет/);
+ for(const [decision,abort,expected] of [[false,false,0],[true,false,0],['approved',true,0],['approved',false,1]]){
+  const ac=new AbortController();
+  const result=await api().present({cloud:{model:'qa'},detail,buttons:['Нет','Да'],cancelId:0,defaultId:0,signal:ac.signal},()=>assert.fail(),async s=>{assert.equal(s,detail);if(abort)ac.abort();return decision});
+  assert.equal(result.response,expected);
+ }
+});

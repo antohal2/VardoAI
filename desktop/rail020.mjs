@@ -186,14 +186,14 @@ export function rail({root,side,bar,stream,nav,data,enter,resume,legacy,api,sett
   const available=items.filter(x=>x.folder===key&&!x.legacy),active=data.projects.find(p=>p.folder===key)?.activeDialogId;
   const target=available.find(x=>x.id===active)||available[0];
   bar.append(el('strong',name(key)),button('Открыть чат проекта',target?target.open:()=>wizard(key)));bar.append(button('Настройки проекта',()=>wizard(key)));const tab=tabs.get(key)||'Обзор',tabsBar=el('div',null,'line');stream.append(tabsBar);
-  for(const t of ['Обзор','Чаты','Файлы']){const b=button(t,()=>{tabs.set(key,t);enter('project',key)});if(tab===t)b.setAttribute('aria-selected','true');tabsBar.append(b)}
+  for(const t of ['Обзор','Чаты','Файлы','Документы','Знания']){const b=button(t,()=>{const route=({'Файлы':'files','Документы':'docs','Знания':'knowledge'})[t];if(route)return legacy(route,{projectId:key});tabs.set(key,t);enter('project',key)});if(tab===t)b.setAttribute('aria-selected','true');tabsBar.append(b)}
   if(tab==='Обзор'){
    const chats=items.filter(x=>x.folder===key),open=data.overview.requests.filter(x=>x.folder===key);
    stream.append(el('h1',name(key)),el('p',`Чаты: ${chats.length} · Ждут решения: ${open.length}`,'muted'));
    if(chats.length)stream.append(el('h2','Последние чаты'),...chats.slice(0,3).map(row));
   }
   if(tab==='Чаты')stream.append(button('Новый чат в проекте',()=>create(key),'line'),...items.filter(x=>x.folder===key).map(row));
-  else for(const [title,route] of tab==='Файлы'?[['Файлы','files'],['Документы','docs'],['Знания','knowledge']]:[['Сводка и AI-брифинг','home'],['Задачи','tasks'],['Подключения','provider'],['Разрешения','security'],['Инструменты · Terminal','terminal']])stream.append(button(title,()=>legacy(route,{projectId:key}),'line'));
+  else for(const [title,route] of [['Сводка и AI-брифинг','home'],['Задачи','tasks'],['Подключения','provider'],['Разрешения','security'],['Инструменты · Terminal','terminal']])stream.append(button(title,()=>legacy(route,{projectId:key}),'line'));
  }
  const {requests,active,history,schedules}=data.overview;
  root.querySelector('.activity')?.remove();

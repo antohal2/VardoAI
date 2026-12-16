@@ -165,12 +165,12 @@ window.openSteps026=async(api,folder,id,draw)=>{
   }else{
    box.append(el('strong',body.goal),el('p','Принято шагов · '+pos+' из '+body.steps.length));
    const status={pending:'Ожидает',partial:'Частично',refused:'Отказ',unknown:'Исход неизвестен',success:'Подтверждено'};
-   box.append(el('strong','Результат по квитанциям и приёмке · '+status[plan.goalState]));
+   box.append(el('strong','Итог проверки · '+status[plan.goalState]));
    body.steps.forEach((s,i)=>{
     const card=el('section');
     card.append(el('small',status[plan.evidence[i].status]));
     const run=plan.evidence[i].run;
-    if(run)card.append(button('Открыть Run шага '+(i+1),async()=>{
+    if(run)card.append(button('Открыть запуск шага '+(i+1),async()=>{
      const current=await call('view');
      if(current.hidden||current.rev!==plan.rev||current.evidence[i].run!==run){plan=current;render(false);return}
      box.close();await api.focusRun(run);
@@ -204,7 +204,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
     }
     box.append(card);
    });
-   const modes={legacy:'Явный запуск 0.2.6',controlled:'Под контролем',rules:'По правилам',autonomous:'Автономно'};
+   const modes={legacy:'Ручной запуск',controlled:'Под контролем',rules:'По правилам',autonomous:'Автономно'};
    box.append(el('small',modes[plan.mode]+' · до 8 шагов, 2 попытки на шаг, 2 пересмотра. До 2 мин на попытку и 5 мин на автозапуск.'));
    if(plan.paused||state==='cancelled'){
     box.append(el('p',state==='cancelled'?'План отменён.':state==='running'?'Пауза после текущего шага.':'Пауза. Продолжение не запускает шаг автоматически.'));

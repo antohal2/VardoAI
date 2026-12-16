@@ -116,7 +116,7 @@ app=await _electron.launch({executablePath:qa+'/MacOS/Electron',args:[path.resol
   const modal=win.locator('#steps026');
   const press=label=>modal.getByRole('button',{name:label,exact:true}).click();
   const openPlan=label=>win.locator('#runs').getByRole('button',{name:label,exact:true}).last().click();
-  await openPlan('Разобрать план');
+  await win.locator('#work026').getByText('Проверить и утвердить план').click();
   await modal.getByLabel('Действие').first().fill('Определить цель проекта');
   await modal.getByLabel('Ожидаемый результат').first().fill('Одна измеримая цель');
   await press('Добавить шаг');
