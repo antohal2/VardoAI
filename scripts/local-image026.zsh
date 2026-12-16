@@ -6,7 +6,7 @@ input=${1:A}
 out=${2:A}
 cd "${0:A:h}/.."
 version=$(node -p "require('./package.json').version")
-[[ ($version == 0.2.6 || $version == 0.2.6-rc.<-> || $version == 0.2.7-rc.<->) && -d "$input/VardoAI.app" && ! -L "$input/VardoAI.app" ]]
+[[ ($version == 0.2.6 || $version == 0.2.6-rc.<-> || $version == 0.2.7 || $version == 0.2.7-rc.<->) && -d "$input/VardoAI.app" && ! -L "$input/VardoAI.app" ]]
 mkdir -p "$out"
 [[ -z "$(ls -A "$out")" ]]
 work=$(mktemp -d /private/tmp/vardo-image.XXXXXXXX)
@@ -29,6 +29,6 @@ codesign --verify --deep --strict "$work/fresh/VardoAI.app"
 (cd "$work"; shasum -a 256 "$name.dmg" "$name.zip" >SHA256SUMS.txt)
 mv -n "$work/$name.dmg" "$work/$name.zip" "$work/SHA256SUMS.txt" "$out/"
 (cd "$out"; shasum -a 256 -c SHA256SUMS.txt)
-if [[ $version == 0.2.7-rc.<-> ]]; then
+if [[ $version == 0.2.7 || $version == 0.2.7-rc.<-> ]]; then
  zsh scripts/check-mounted027.zsh "$out/$name.dmg"
 fi
