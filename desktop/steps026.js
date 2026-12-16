@@ -38,7 +38,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
   name.value=doc.name;name.setAttribute('aria-label','Имя нового файла');label.append(name);
   text.className='report026';text.tabIndex=0;
   const location=el('details'),formatted=el('div',doc.text);
-  location.append(el('summary','Папка · '+folder.split('/').pop()),el('small',folder));
+  if(!plan.comparisonText)location.append(el('summary','Папка · '+folder.split('/').pop()),el('small',folder));else location.hidden=true;
   formatted.className='report026';formatted.tabIndex=0;
   if(doc.text.length<=65000)window.vardoAnswers025?.format(formatted,doc.text);
   text.hidden=formatted.classList.contains('formatted025');
@@ -58,7 +58,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
   });
   save.disabled=!!plan.exported;
   save.className='saveReport026';
-  box.replaceChildren(el('h2','Итоговый документ'),el('p','Markdown · Только принятые ответы версии '+plan.version+'.'),
+  box.replaceChildren(el('h2','Итоговый документ'),el('p',plan.comparisonText?'Markdown · Только сверки этой версии':'Markdown · Только принятые ответы версии '+plan.version+'.'),
    label,location,formatted,text,toggle,save,button('Назад к плану',()=>render(false)),error);
   box.scrollTop=0;name.focus();
  }
@@ -184,6 +184,11 @@ window.openSteps026=async(api,folder,id,draw)=>{
      report:plan.exported?'Сверьте состояние файла.':'Откройте предпросмотр.',wait:'Дождитесь завершения или проверьте черновик.'};
     box.append(el('p',(plan.recovery.accepted?'Последний принятый шаг: '+plan.recovery.accepted:'Принятых шагов нет')+'. '+next[plan.recovery.action]));
    }
+   if(plan.comparisonText){
+    const output=el('pre',plan.comparisonText);output.className='comparison028';output.tabIndex=0;
+    output.setAttribute('aria-label','Markdown сверки');box.append(output);
+    if(!plan.exported)box.append(el('p','Файл ещё не сохранён.'));
+   }
    body.steps.forEach((s,i)=>{
     const card=el('section');
     const evidence=plan.evidence[i];
@@ -202,7 +207,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
     }));
     card.append(el('strong',(i<pos?'✓ ':'')+(i+1)+'. '+s.action),el('p','Ожидаемый результат — '+s.expected));
     if(s.tool)card.append(el('strong',s.tool.name),el('p',s.argument||'Применить навык к текущему шагу'));
-    if(s.sources)card.append(el('p','Чтение с отдельным подтверждением'),...s.sources.map(sourceDetails));
+    if(s.sources&&!s.comparison)card.append(el('p','Чтение с отдельным подтверждением'),...s.sources.map(sourceDetails));
     if(s.source)card.append(el('p',s.kind==='search'?'Найти «'+s.query+'» · модели передаются только совпавшие строки':'Передать текст файла модели'),sourceDetails(s.source));
     if(i===pos)card.className='current';
     const usage=plan.usage?.[i];
@@ -230,7 +235,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
      card.append(stats);
      for(const src of usage.sources)stats.append(el('p',`${src.id} · ${src.name}: передано ${src.included} Б · пропущено ${src.omitted} Б`));
     }
-    if(outputs[i]){
+    if(outputs[i]&&!(plan.comparisonText&&s.comparison)){
      const details=el('details');details.open=i===pos;
      details.append(el('summary',i<pos?'Принятый ответ':'Сверьте ответ с ожидаемым результатом'),el('pre',outputs[i]));
      card.append(details);

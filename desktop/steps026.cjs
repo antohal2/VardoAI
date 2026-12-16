@@ -95,8 +95,10 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
    const events=attempt&&(step.source||step.sources)?db.prepare("SELECT detail FROM events WHERE run=? AND type IN ('v1:Receipt','v1:ToolInvocation')").all(attempt.run)
     .map(row=>JSON.parse(row.detail)).filter(m=>m.runId===attempt.run&&m.projectId===folder):[];
    const unreceived=!!attempt&&!!db.prepare('SELECT 1 FROM plan_send027 WHERE run=? AND received=0').get(attempt.run);
-   return assessStep(step,{attempt,usage:usage[i],events,effect,reason,answer:outputs[i],
-    review:reviews[i],unreceived,cancelled:p.state==='cancelled'&&i===p.pos});
+   const send=attempt&&db.prepare("SELECT received FROM plan_send027 WHERE run=? AND phase='answer'").get(attempt.run);
+   const transfer=!send?'unconfirmed':send.received?'received':'unknown';
+   return {transfer,...assessStep(step,{attempt,usage:usage[i],events,effect,reason,answer:outputs[i],
+    review:reviews[i],unreceived,cancelled:p.state==='cancelled'&&i===p.pos})};
   });
   // Replanning can remove the original step, not the uncertainty of its effects.
   const unresolved=!!db.prepare(`SELECT 1 FROM plan_send027 WHERE plan=? AND received=0
@@ -158,6 +160,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
   if(p.version&&p.body.steps.some(s=>s.comparison))validatePlan(p);
   const plan={...p,candidate:candidate(p),tools:tools(p)};
   plan.localAuto=p.mode!=='controlled'&&p.state==='ready'&&eligible(plan,store.policy(p.folder));
+  if(p.state==='done'&&p.body.steps.some(s=>s.comparison))plan.comparisonText=require('./report026.cjs').comparisonText(plan);
   return plan;
  }
  function checkAuto(ticket){

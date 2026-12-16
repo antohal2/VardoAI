@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 const pinned='c67621b8592ed27774cf689042af018e56916902eebe17a35dfcfc54026c6f52';
 const children=JSON.parse(fs.readFileSync(new URL('./browser-children028.json',import.meta.url)));
 const additions = new Map([
+  ['tests/result028.test.mjs', ["B150 exact standalone report, collision, one file, unchanged sources and restart", "B150 Chrome keyboard navigation in both themes and guarded long line"]],
   ['tests/recovery028.test.mjs', ["B149 restart before and after send never auto-dispatches or bypasses revoked inputs", "B149 restart at write boundary reconciles only durable receipts and prevents duplicates"]],
   ['tests/comparison028.test.mjs', ["B148 decimal and calendar results require both exact ranges and receipts", "B148 missing duplicates contradictions instructions truncation and revocation cannot match", "B148 explicit key disambiguates rows, not duplicates of the same key", "B148 real Files and sealed plan reach both rows then reject revocation"]],
   ['tests/evidence028.test.mjs', [
@@ -45,6 +46,8 @@ export function classify({file,name,failed,skip,todo,code}) {
     if(skip===expected)reason=kind;
   } else if(file==='tests/personal-transport.test.mjs' && name==='live LM Studio personal chat completes without a project and retains history') {
     lane='live'; if(skip==='LIVE_FORBIDDEN')reason=skip;
+  } else if(file==='tests/result028.test.mjs' && name.includes('Chrome')) {
+    lane='system'; if(skip==='CHROME_UNAVAILABLE')reason=skip;
   } else if(file==='tests/evidence028.test.mjs' && name.startsWith('B147 renderer ')) {
     lane='system'; if(skip==='CHROME_UNAVAILABLE') reason=skip;
   } else if(browserFiles.has(file) && !name.startsWith('index: unique local load set')) {
