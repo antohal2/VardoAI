@@ -716,6 +716,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    }
    if(q.op==='start'&&q.body!==undefined&&(!q.body||Object.keys(q.body).length!==1||typeof q.body.verify!=='boolean'))throw Error('Проверьте параметры запуска.');
    const p=steps.command(folder,q);
+   if(q.op==='cancel'&&p.cancelRun)scheduler.abort(folder,p.cancelRun);
    if(p.state==='done'){p.exported=reports.history(p);if(p.exported?.state==='unknown')p.goalState='unknown'}
    if(q.op!=='start'){if(q.op!=='view')refresh();return p}
    p.verify=q.body?.verify===true;

@@ -6,7 +6,13 @@ const finishState=completed=>completed?'review':'interrupted';
 
 // The host loads the trusted snapshot and applies the decision in one transaction.
 function transition(p,{op,rev,body},{define,bind}){
- if(p.rev!==rev||p.state==='running')throw stale();
+ if(p.rev!==rev||p.state==='cancelled')throw stale();
+ if(['running','ready','review','interrupted'].includes(p.state)){
+  if(op==='cancel')return {state:'cancelled',pause:false};
+  if(op==='pause'&&!p.paused)return {state:p.state,pause:true};
+  if(op==='resume'&&p.paused&&p.state!=='running')return {state:p.state,pause:false};
+ }
+ if(p.paused||p.state==='running')throw stale();
  if(op==='mode'&&p.state==='draft'&&p.version&&['controlled','rules','autonomous'].includes(body))return {state:'draft',mode:body};
  if(op==='replan')return require('./plan-control.cjs').revise(p,body,define);
  if(op==='save')return {state:'draft',body:define(body),version:p.version+1,pos:0};
@@ -42,7 +48,7 @@ async function advance({folder,id,rev,steps,execute,current,refresh,confirmLocal
  if(plan.rev!==rev||plan.state!=='ready')throw Error('Для автозапуска нужен утверждённый план.');
  const clock=steps.clock??Date.now,until=clock()+limits.launchMs;
  const bound=plan.mode==='controlled'?0:plan.mode==='rules'?1:MAX_STEPS;
- for(let count=0;count<bound&&plan.state==='ready';count++){
+ for(let count=0;count<bound&&!plan.paused&&plan.state==='ready';count++){
   current();
   const step=plan.body.steps[plan.pos];
   let automatic;
@@ -66,7 +72,7 @@ async function advance({folder,id,rev,steps,execute,current,refresh,confirmLocal
   const completed=await execute(ticket);
   current();
   plan=command('view');
-  if(clock()>=ticket.deadline)break;
+  if(plan.paused||plan.state==='cancelled'||clock()>=ticket.deadline)break;
   if(automatic)steps.checkAuto(ticket);
   if(plan.rev!==ticket.rev+1||plan.state!=='review'||!completed||plan.reviews[plan.pos]?.pass!==true)break;
   plan=command('accept',plan.rev);refresh();

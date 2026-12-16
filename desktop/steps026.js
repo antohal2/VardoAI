@@ -199,13 +199,20 @@ window.openSteps026=async(api,folder,id,draw)=>{
    });
    const modes={legacy:'Явный запуск 0.2.6',controlled:'Под контролем',rules:'По правилам',autonomous:'Автономно'};
    box.append(el('small',modes[plan.mode]+' · до 8 шагов, 2 попытки на шаг, 2 пересмотра. До 2 мин на попытку и 5 мин на автозапуск.'));
+   if(plan.paused||state==='cancelled'){
+    box.append(el('p',state==='cancelled'?'План отменён.':state==='running'?'Пауза после текущего шага.':'Пауза. Продолжение не запускает шаг автоматически.'));
+    if(plan.paused&&state!=='running')box.append(button('Снять паузу',()=>update('resume')));
+    box.append(button('Закрыть',()=>box.close()),error);return;
+   }
+   if(['ready','review','running','interrupted'].includes(state))box.append(button('Пауза после шага',()=>update('pause')),button('Отменить план',()=>update('cancel')));
    if(state==='draft'){
     const mode=el('select');mode.setAttribute('aria-label','Степень самостоятельности');
     for(const [key,name] of Object.entries(modes))if(key!=='legacy'||plan.mode==='legacy')mode.append(new Option(name,key));
     mode.value=plan.mode;mode.onchange=()=>update('mode',mode.value).catch(e=>{error.textContent=e.message});
     box.append(mode,el('p','Под контролем — ручная приёмка. По правилам — один проверенный шаг. Автономно — до границы разрешений. Права не меняются.'),button('Утвердить план',()=>update('approve')));
    }
-   if(state==='interrupted')box.append(el('p','Шаг прерван. Перед повтором проверьте последний ответ в чате.'));
+   if(state==='interrupted')box.append(el('p',plan.evidence[pos].reason||'Шаг прерван. Перед повтором проверьте последний ответ в чате.'));
+   if(state==='ready'&&body.steps[pos]?.kind!=='text')box.append(el('p','Граница автоматического запуска: проверьте источник или действие вручную.'));
    if(['ready','interrupted'].includes(state)){
     if(body.steps[pos].tool)box.append(el('p','Вызов и передача результата модели подтверждаются отдельно. Перед повтором проверьте, не выполнено ли действие.'));
     if(body.steps[pos].source)box.append(el('p','Перед чтением потребуется отдельное разрешение.'));

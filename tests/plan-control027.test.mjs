@@ -109,3 +109,16 @@ test('restart on step two distinguishes pre-send, lost response and durable answ
   else assert.equal(f.cmd('accept').state,'done');
  }
 });
+
+test('pause during auto survives restart; resume never dispatches, stale cancel fails',async t=>{
+ const f=fixture(t),p=f.ready('autonomous');let calls=0;
+ const stopped=await advance({...p,steps:f.steps,current(){},refresh(){},execute:async ticket=>{
+  const run=f.run(ticket.prompt);f.steps.link(ticket,run);calls++;f.cmd('pause');
+  f.steps.recordReview(ticket,run,{pass:true});f.store.update(run,'Завершено','one');f.steps.finish(ticket,true);return true;
+ }});
+ assert.equal(calls,1);assert.equal(stopped.state,'review');f.reopen();assert.ok(f.view().paused);
+ assert.throws(()=>f.cmd('accept'));f.cmd('resume');assert.throws(()=>f.cmd('cancel',undefined,stopped.rev));
+ assert.equal(f.cmd('accept').pos,1);f.cmd('pause');assert.throws(()=>f.cmd('start'));f.cmd('resume');
+ const {ticket,attempt}=f.start();assert.equal(f.cmd('cancel').cancelRun,attempt);assert.throws(()=>f.steps.dispatch(ticket,attempt,'answer'));
+ f.steps.finish(ticket,false);f.reopen();assert.equal(f.view().state,'cancelled');assert.throws(()=>f.cmd('start'));assert.deepEqual(f.view().outputs,['one']);
+});

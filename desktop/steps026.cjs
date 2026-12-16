@@ -32,6 +32,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
  db.exec(`CREATE TABLE IF NOT EXISTS plans026(
   id TEXT PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE, folder TEXT NOT NULL, route TEXT NOT NULL,
   rev INTEGER NOT NULL, version INTEGER NOT NULL, state TEXT NOT NULL, pos INTEGER NOT NULL, body TEXT);
+ CREATE TABLE IF NOT EXISTS plan_pause027(plan TEXT PRIMARY KEY REFERENCES plans026(id) ON DELETE CASCADE);
  CREATE TABLE IF NOT EXISTS plan_send027(plan TEXT REFERENCES plans026(id) ON DELETE CASCADE, launch INTEGER, run TEXT, phase TEXT, received INTEGER DEFAULT 0, PRIMARY KEY(plan,launch,phase));
  CREATE TABLE IF NOT EXISTS plan_stops027(plan TEXT REFERENCES plans026(id) ON DELETE CASCADE, launch INTEGER, reason TEXT, PRIMARY KEY(plan,launch));
  CREATE TABLE IF NOT EXISTS plan_effect027(plan TEXT REFERENCES plans026(id) ON DELETE CASCADE, launch INTEGER, call TEXT UNIQUE, item TEXT, fingerprint TEXT, outcome TEXT, PRIMARY KEY(plan,launch));
@@ -59,9 +60,11 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
   db.prepare("INSERT INTO plans026 VALUES(?,?,?,0,0,'draft',0,NULL)").run(id,folder,JSON.stringify(store.runRoute(id)));
   if(offered.length)db.prepare('INSERT INTO plan_offers027 VALUES(?,?)').run(id,JSON.stringify(offered));
  }
+ const paused=id=>!!db.prepare('SELECT 1 FROM plan_pause027 WHERE plan=?').get(id);
  function badge(run){
   const row=get.get(run)??linked.get(run);
-  return row?{id:row.id,state:row.state,pos:row.pos,version:row.version,total:row.body?JSON.parse(row.body).steps.length:0}:null;
+  const s=row?.body&&JSON.parse(row.body).steps[row.pos];
+  return row?{id:row.id,rev:row.rev,paused:paused(row.id),action:s?.action,source:s?.sources?.map(x=>x.path).join(', ')||s?.source?.path||s?.tool?.name,provider:JSON.parse(row.route).model,state:row.state,pos:row.pos,version:row.version,total:row.body?JSON.parse(row.body).steps.length:0}:null;
  }
  function load(folder,id){
   const p=get.get(id);
@@ -92,7 +95,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
    if(attempt&&db.prepare('SELECT 1 FROM plan_send027 WHERE run=? AND received=0').get(attempt.run))return {expected:step.expected,run:attempt.run,status:'unknown'};
    return assessStep(step,{attempt,usage:usage[i],events,effect,reason,answer:outputs[i]});
   });
-  return {...p,body,route,outputs,reviews,usage,mode,evidence,goalState:goalState(evidence)};
+  return {...p,paused:paused(id),body,route,outputs,reviews,usage,mode,evidence,goalState:goalState(evidence)};
  }
  function change(p,state,{body=p.body,version=p.version,pos=p.pos}={}){
   const updated=db.prepare('UPDATE plans026 SET body=?,version=?,pos=?,state=?,rev=rev+1 WHERE id=? AND rev=?')
@@ -145,6 +148,12 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
     define:data=>definition(data,s=>bind(p,s)),
     bind:step=>bind(p,step)
    });
+   if(decision.pause!==undefined){
+    const cancelRun=op==='cancel'&&p.state==='running'?db.prepare('SELECT run FROM attempts026 WHERE plan=? AND launch=?').get(id,rev)?.run:null;
+    db.prepare(decision.pause?'INSERT INTO plan_pause027 VALUES(?)':'DELETE FROM plan_pause027 WHERE plan=?').run(id);
+    if(!(decision.pause&&p.state==='running'))change(p,decision.state);
+    return {...describe(load(folder,id)),cancelRun};
+   }
    if(decision.ticket?.input.tool){
     const input=decision.ticket.input;
     if(db.prepare("SELECT 1 FROM plan_effect027 WHERE plan=? AND item=? AND (outcome='unknown' OR fingerprint=?)").get(id,input.tool.id,effectKey(input)))
@@ -189,6 +198,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
   if(!db.prepare('UPDATE plan_send027 SET received=1 WHERE plan=? AND launch=? AND run=? AND phase=? AND received=0').run(ticket.id,ticket.rev,run,phase).changes)throw stale();
  }
  function finish(ticket,ok){
+  if(get.get(ticket.id)?.state==='cancelled')return;
   if(ok){
    const a=db.prepare('SELECT run FROM attempts026 WHERE plan=? AND launch=?').get(ticket.id,ticket.rev);
    if(!a||!result.get(a.run,ticket.folder)?.result?.trim())throw stale();
