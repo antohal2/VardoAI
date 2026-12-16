@@ -18,7 +18,9 @@ function graph(steps){
 }
 const {proposedInput}=require('./plan-catalog.cjs');
 function proposal(text,offered=[]){
- const p=JSON.parse(text);
+ // Only an entire fenced response may wrap the proposal. Keep original for review.
+ const block=/^```(?:json)?[ \t]*\r?\n([\s\S]*)\r?\n[ \t]*```$/i.exec(text.trim());
+ const p=JSON.parse(block ? block[1] : text);
  if(!exact(p,'goal,schema,steps')||p.schema!==1||!Array.isArray(p.steps)||!p.steps.length||p.steps.length>MAX_STEPS)throw invalid();
  const steps=p.steps.map(s=>{
   if(!exact(s,'action,arguments,dependsOn,expected,id,sources,tool')||!Array.isArray(s.sources)||s.sources.length)throw invalid();

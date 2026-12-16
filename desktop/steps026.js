@@ -79,7 +79,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
    if(version)box.append(el('p','Сохранение создаст новую версию. Её нужно утвердить заново. Предыдущие ответы останутся в чате.'));
    if(body.original){
     const details=el('details');details.append(el('summary','Исходный ответ модели'),el('pre',body.original));box.append(details);
-    box.append(el('small',body.invalid?'Структура ответа неверна. Заполните план вручную.':'Сверьте шаги с исходным ответом.'));
+    box.append(el('small',body.invalid?'Не удалось импортировать план. Проверьте формат JSON, поля и зависимости шагов или заполните план вручную.':'Сверьте шаги с исходным ответом.'));
    }
    const field=(label,value,max)=>{
     const t=el('textarea');t.rows=2;t.maxLength=max;t.value=value;t.placeholder=label;t.setAttribute('aria-label',label);

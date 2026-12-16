@@ -318,3 +318,23 @@ test('a matching hash without a durable Files receipt is not a successful export
  }),/не подтверждена/);
  assert.equal(reports.history(view()).state,'unknown');
 });
+
+test('single fenced JSON imports as a reviewable draft without granting authority',t=>{
+ const {store,id,cmd,view}=fixture(t);
+ const a={id:'a',dependsOn:[],action:'14 + 19',expected:'33',tool:null,arguments:{},sources:[]};
+ const b={...a,id:'b',dependsOn:['a'],action:'Удвоить',expected:'66'};
+ const plan=(step=b)=>JSON.stringify({schema:1,goal:'Расчёт',steps:[a,step]},null,2);
+ const fence=(s,tag='json')=>'```'+tag+'\n'+s+'\n```';
+ for(const text of [plan(),fence(plan()),fence(plan(),''),'  '+fence(plan(),'JSON').replaceAll('\n','\r\n')+'\n']){
+  store.update(id,'Завершено',text);
+  const {body,state}=view();
+  assert.equal(state,'draft');assert.equal(body.original,text);
+  assert.deepEqual(body.steps.map(s=>s.action),[a.action,b.action]);
+  assert.deepEqual(body.steps[1].dependsOn,['a']);assert.throws(()=>cmd('start'));
+ }
+ for(const text of [fence(plan())+' пояснение',fence(plan())+'\n'+fence(plan()),fence(plan(),'js'),fence('{'),fence(plan({...b,dependsOn:['x']})),fence(plan({...b,approved:true})),fence(plan({...b,tool:'shell'}))]){
+  store.update(id,'Завершено',text);
+  const {body,state}=view();assert.equal(state,'draft');assert.ok(body.invalid);
+  assert.equal(body.original,text);assert.equal(body.steps[0].action,'');assert.throws(()=>cmd('approve'));
+ }
+});
