@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import {verifyOAuthEvidence} from './b040-oauth-readback.mjs';
-const file=process.env.B040_OAUTH_EVIDENCE??path.join(os.homedir(),'VardoAI-QA-evidence/b040-ui09/oauth/attempt-04/evidence.json'),skip=!existsSync(file);
+const file=process.env.B040_OAUTH_EVIDENCE??path.join(os.homedir(),'VardoAI-QA-evidence/b040-ui09/oauth/attempt-04/evidence.json'),skip=!existsSync(file)&&'OAUTH_CAPTURE';
 test('closed packaged OAuth SQLite readback is deterministic and provider-free',{skip},async()=>{const a=await verifyOAuthEvidence(file),b=await verifyOAuthEvidence(file);assert.deepEqual(a,b);assert.equal(a.providerRequests,0);assert.equal(a.successfulActions,2);assert.equal(a.handlerDeliveries,3)});
 for(const mutation of ['denied-delivery','false-remote-assurance','missing-receipt','screenshot-corruption','secret-scan-failure'])test('OAuth evidence rejects '+mutation,{skip},async()=>{
  const root=await fs.mkdtemp(path.join(os.homedir(),'.hermes/cache/scratch/b040-oauth-mutation-'));try{

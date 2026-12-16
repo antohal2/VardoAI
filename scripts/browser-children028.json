@@ -1,0 +1,85 @@
+{
+  "tests/b057-layout-observer.test.mjs": [
+    "parent clips tail despite element scrollWidth matching clientWidth",
+    "text truncated before insertion is not complete",
+    "line-clamp is not readable text merely because DOM contains it",
+    "normal wheel reaches exact tail inside a scroll container",
+    "active palette option must be in visible list viewport"
+  ],
+  "tests/b057-task-reading.test.mjs": [
+    "checkpoint reading position and focus survive two real renderer draws",
+    "exact attempt disclosure and its independent scroll survive redraw",
+    "old attempt reading state does not attach to a different attempt",
+    "reading identity boundary: project",
+    "reading identity boundary: task",
+    "reading identity boundary: attempt",
+    "reading identity boundary: request-id",
+    "reading identity boundary: request-digest",
+    "reading identity boundary: revoked"
+  ],
+  "tests/quick-access-ui.test.mjs": [
+    "inline listbox keyboard; Save unavailable until host delivery; no autosave",
+    "closing settings while begin is in flight cancels the returned trial",
+    "failed IPC stays visible, does not claim saved or disable retry",
+    "default restoration begins a test rather than saving immediately"
+  ],
+  "tests/stage3-home-layout.test.mjs": [
+    "system preview follows light/dark media when host resolution is absent",
+    "host effective system appearance and explicit preference beat preview media",
+    "wide dashboard gives activity a larger card without changing saved order",
+    "narrow host column fits without horizontal overflow even in a wide window"
+  ],
+  "tests/stage3-run-return.test.mjs": [
+    "one Back restores sidebar-selected Task and historical attempt after closed-checkpoint acknowledgement",
+    "one Back restores deep-linked Task and historical attempt after closed-checkpoint acknowledgement",
+    "Back preserves calendar/filter/month, Inspector visibility and task scroll despite replacement draws",
+    "board horizontal scroll survives busy draws, Back and subsequent Core redraw",
+    "history captures current Inspector state rather than a stale content focusout",
+    "new same-Run host notification still navigates after Back and focuses the Run, without dispatch"
+  ],
+  "tests/stage3-shell-integration.test.mjs": [
+    "fresh profile starts wizard; existing profile bypasses it; compact window stays separate",
+    "Core transport failure shows recovery wizard and live settings instead of a blank workspace",
+    "S01 metrics form a compact read-only row from current Core data",
+    "S01 metric names and values are separated in visible and accessible text",
+    "S05 header controls the shown task inspector at wide and narrow widths, preserving edits",
+    "message transfer pins exact dialog connection and only the draft-selected enabled source",
+    "message transfer fails closed on missing source, revoked root/connection or changed dialog",
+    "transfer resolves the explicitly edited draft file, never the first project source",
+    "hub and metric control focus survives a same-context Core refresh",
+    "navigation and Back preserve composer text, selection and independent task editor",
+    "home quick input transfers only to real composer and resolves a conflicting draft explicitly",
+    "S02 create from message opens metadata form without sending or losing draft",
+    "palette keyboard selection opens exact registered result and Escape restores input selection",
+    "stale palette result is revalidated and cannot open a removed Run",
+    "task selection opens its exact Run/checkpoint in the existing Inspector with no decision",
+    "registered viewer and scroll survive a hub visit and Back without another protected read",
+    "host focus notifications reveal exact B052 run from any hub; toggles survive refresh",
+    "settings returns to the same wizard step; theme commits only on an explicit action"
+  ],
+  "tests/stage3-task-ui-layout.test.mjs": [
+    "table / board / calendar and inspector fit wide, narrow and nested mounts",
+    "search keeps focus and exact multiline draft survives trusted render",
+    "keyboard-accessible board move writes only metadata, all other views are inert"
+  ],
+  "tests/stage4-connections-shell.test.mjs": [],
+  "tests/stage4-integrated-renderer.test.mjs": [
+    "all destinations from ordinary navigation and indexed palette; no implicit actions",
+    "960/1280 light/dark: loading AND settled knowledge text; dark docs on first frame",
+    "import, toolbar and sidebar use one route/history with no protected read on Back",
+    "files/docs share uncommitted inputs; epochs drop old bytes and late pending result",
+    "Back keeps the security tab and keyboard focus; revoked legacy file read cannot repaint",
+    "ordinary settings select project history → exact registered viewer → Run; compact has no full shell"
+  ],
+  "tests/stage4-knowledge-ui.test.mjs": [
+    "mount is navigation only: no indexing, source reads, provider calls or memory writes",
+    "search escapes executable markup, exposes version and exact line",
+    "fragment to draft sends IDs only; no prompt/memory mutation or automatic AI run",
+    "no matches does not invent a quote",
+    "explicit collection create and rebuild are separate actions",
+    "revocation hides bytes synchronously and rejects racing late response",
+    "Core loss / project switch drops all snapshots and disables effects",
+    "narrow host width wraps excerpts and controls; no horizontal clipping"
+  ],
+  "tests/stage4-recovery-ui.test.mjs": []
+}

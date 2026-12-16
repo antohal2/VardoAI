@@ -30,7 +30,7 @@ test('production LM adapter verifies exact model, sends no tools and stops on ma
  assert.deepEqual(bodies[1].messages.slice(1),[{role:'user',content:'First'},{role:'assistant',content:'Synthetic answer'},{role:'user',content:'Second'}]);
 });
 
-test('live LM Studio personal chat completes without a project and retains history',{skip:process.env.VARDO_PERSONAL_LIVE!=='1',timeout:180000},async t=>{
+test('live LM Studio personal chat completes without a project and retains history',{skip:process.env.VARDO_PERSONAL_LIVE!=='1'&&'LIVE_FORBIDDEN',timeout:180000},async t=>{
  const p=fixture(t);const models=await p.request({action:'models',provider:'lm'});
  const model=process.env.VARDO_PERSONAL_MODEL??models.find(m=>!m.includes('embedding'));assert.ok(model,'Live chat model required');assert.ok(models.includes(model));
  const c=await p.request({action:'connect',provider:'lm',model});

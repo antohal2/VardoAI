@@ -13,7 +13,7 @@ test('row diff preserves exact removed/added content',()=>{
  const a={tables:{events:[{run:'a',seq:1,detail:'original'}]}},b={tables:{events:[{run:'a',seq:1,detail:'changed'}]}};
  assert.deepEqual(delta(a,b),{events:{removed:a.tables.events,added:b.tables.events}});
 });
-test('primary full portable verification', {skip:!root},()=>assert.equal(verifyReport(report,root).status,'PASS'));
+test('primary full portable verification', {skip:!root&&'QA05_CAPTURE'},()=>assert.equal(verifyReport(report,root).status,'PASS'));
 const mutations=[
  ['modified original journal',r=>{r.upgradedIdle.db.tables.events[0].detail='{"tampered":true}'}],
  ['unexpected provider POST',r=>{r.upgradedIdle.probe.fetch.push({method:'POST',url:'http://127.0.0.1/forbidden'})}],
@@ -31,7 +31,7 @@ const mutations=[
  ['hidden grant counter',r=>{r.upgradedIdle.counters.grants=1}],
  ['unknown effect replay scheduling',r=>{r.upgradedIdle.db.tables.schedule_occurrences.find(x=>x.id===r.recoveryFixture.unknown.occurrenceId).state='queued'}]
 ];
-for(const [name,mutate]of mutations)test('reject '+name,{skip:!root},()=>{
+for(const [name,mutate]of mutations)test('reject '+name,{skip:!root&&'QA05_CAPTURE'},()=>{
  const r=clone(report);mutate(r);assert.throws(()=>verifyIdle(r,r.upgradedIdle,original,baseline,r.profile));
 });
 for(const [name,mutate]of [
@@ -42,6 +42,6 @@ for(const [name,mutate]of [
  ['external original bytes mismatch',r=>{r.externalBytes[0].base64=Buffer.from('changed').toString('base64')}],
  ['unproven signature',r=>{r.originalIdentities.old.codesign.verifyStatus=1}],
  ['invented schema upgrade',r=>{r.schemas.new.version=15}]
-])test('full verifier rejects '+name,{skip:!root},()=>{
+])test('full verifier rejects '+name,{skip:!root&&'QA05_CAPTURE'},()=>{
  const r=clone(report);mutate(r);assert.throws(()=>verifyReport(r,root));
 });

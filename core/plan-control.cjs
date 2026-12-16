@@ -23,13 +23,13 @@ function effectKey(input){
 // Acceptance controls workflow only. Neither text, a reviewer nor a matching
 // quotation is a comparison of the claims in the answer with source values.
 function assessStep(step,{attempt,usage,events=[],effect,reason,answer,review,unreceived=false,cancelled=false}){
- const accepted=attempt?.accepted===1||attempt?.accepted===true;
+ const accepted=(attempt?.accepted===1||attempt?.accepted===true)&&!!answer?.trim();
  const sources=step.sources??(step.source?[step.source]:[]);
  const actionOutcome=!step.tool?'none':effect?.outcome==='unknown'?'unknown':
-  effect?.outcome==='completed'&&effect.call&&effect.item===step.tool.id&&effect.fingerprint===effectKey(step)?'completed':'unconfirmed';
+  effect?.outcome==='completed'&&typeof effect.call==='string'&&effect.call.trim()&&effect.item===step.tool.id&&effect.fingerprint===effectKey(step)?'completed':'unconfirmed';
  const readOutcome=!sources.length?'none':sources.every(s=>events.some(inv=>
-  inv.kind==='ToolInvocation'&&inv.tool==='files_read'&&inv.invocationId&&inv.args?.path===s.path&&
-  s.revision&&events.some(receipt=>
+  inv.kind==='ToolInvocation'&&inv.tool==='files_read'&&typeof inv.invocationId==='string'&&inv.invocationId.trim()&&inv.args?.path===s.path&&
+  /^[a-f0-9]{64}$/.test(s.revision)&&events.some(receipt=>
    receipt.kind==='Receipt'&&receipt.invocationId===inv.invocationId&&receipt.outcome==='succeeded'&&
    receipt.detail?.sha256===s.revision&&(!s.rootId||receipt.detail.path===require('node:path').join(s.rootId,s.path)))))?'completed':'unconfirmed';
  const result=status=>({expected:step.expected,run:attempt?.run??null,reason,call:effect?.call??null,status,

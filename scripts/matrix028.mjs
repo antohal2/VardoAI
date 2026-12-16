@@ -4,8 +4,9 @@ import {createHash} from 'node:crypto';
 import {spawnSync,execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 
-// Sorted multiset of test names from rc.4 full-final, before the failure recap.
-const baseline='2b1f5390282b450633a1e8cd58071b1d83dbf9ca8701d89635adfa0c5db4fca6';
+// The rc.4 inventory plus its 63 browser children, bound to file + name + depth.
+const pinned='c67621b8592ed27774cf689042af018e56916902eebe17a35dfcfc54026c6f52';
+const children=JSON.parse(fs.readFileSync(new URL('./browser-children028.json',import.meta.url)));
 const additions = new Map([
   ['tests/evidence028.test.mjs', [
     "B147 F1: acceptance and positive model advice do not verify content",
@@ -14,6 +15,8 @@ const additions = new Map([
     "B147 renderer labels F1, model advice and saved file separately"
   ]],
   ['tests/matrix028.test.mjs', [
+    'B146 private workspace excludes synchronized profiles',
+    'B146 exact skip reasons, nested accounting and file identity',
     'B146 inventory preserves duplicates and catches same-size substitutions',
     'B146 failures and unexplained skips outrank unavailable prerequisites',
   ]],
@@ -33,9 +36,13 @@ export function classify({file,name,failed,skip,todo,code}) {
   } else if (file==='tests/documents.test.mjs' && name===documentRace) {
     lane='system'; if(skip==='PS_DENIED') reason=skip;
   } else if (protectedFiles.has(file) && name!=='row diff preserves exact removed/added content') {
-    lane='protected'; reason=protectedFiles.get(file);
+    lane='protected';
+    const kind=protectedFiles.get(file);
+    const expected=kind!=='MCP_CAPTURE'?kind:/^B040 (immutable observer|revoke verifier)/.test(name)?
+      'explicit negative capture unavailable':'explicit protected MCP evidence unavailable';
+    if(skip===expected)reason=kind;
   } else if(file==='tests/personal-transport.test.mjs' && name==='live LM Studio personal chat completes without a project and retains history') {
-    lane='live'; reason='LIVE_FORBIDDEN';
+    lane='live'; if(skip==='LIVE_FORBIDDEN')reason=skip;
   } else if(file==='tests/evidence028.test.mjs' && name.startsWith('B147 renderer ')) {
     lane='system'; if(skip==='CHROME_UNAVAILABLE') reason=skip;
   } else if(browserFiles.has(file) && !name.startsWith('index: unique local load set')) {
@@ -49,43 +56,49 @@ export function verdict(rows,complete) {
   if(!complete || !rows.length || rows.some(r=>r.status==='FAIL')) return 'FAIL';
   return rows.some(r=>r.status!=='PASS')?'BLOCKED':'PASS';
 }
-const browserFiles=new Set([
-  "tests/b057-layout-observer.test.mjs",
-  "tests/b057-task-reading.test.mjs",
-  "tests/quick-access-ui.test.mjs",
-  "tests/stage3-home-layout.test.mjs",
-  "tests/stage3-run-return.test.mjs",
-  "tests/stage3-shell-integration.test.mjs",
-  "tests/stage3-task-ui-layout.test.mjs",
-  "tests/stage4-connections-shell.test.mjs",
-  "tests/stage4-integrated-renderer.test.mjs",
-  "tests/stage4-knowledge-ui.test.mjs",
-  "tests/stage4-recovery-ui.test.mjs"
-]);
+const browserFiles=new Set(Object.keys(children));
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
-// The 11 crashed browser parents in rc.4 never registered their 63 children.
-const browserChildren='aef0188ff7d2ff8533811a9d8e5e29983dffeb9a0b57baf8d9363052c6f095d1';
-const historicalSkips='6966cb0d2e863c05749d6918d22bcc2e5d1fe26fe072d5ff46a6fe3cdf5afcbf';
-function inventory(files,rows,unavailable) {
-  const child=r=>browserFiles.has(r.file)&&r.nesting>0;
-  const children=rows.filter(child).map(r=>r.name);
-  const childrenOK=unavailable?children.length===0 && rows.filter(r=>browserFiles.has(r.file)&&r.reason==='CHROME_UNAVAILABLE').length===browserFiles.size:digest(children)===browserChildren;
-  const skipNames=rows.filter(r=>['protected','live'].includes(r.lane)&&r.status!=='PASS').map(r=>r.name);
-  const skipsOK=digest(skipNames)===historicalSkips;
-  const names=rows.filter(r=>!additions.has(r.file)&&!child(r)).map(r=>r.name);
+export const identity=rows=>digest(rows.map(r=>JSON.stringify([r.file,r.name,r.nesting])));
+export function account(events,unavailable){
+  return events.flatMap(event=>{
+    const {file,nesting}=event;
+    const row={...classify(event),nesting};
+    if(row.reason!=='CHROME_UNAVAILABLE')return [row];
+    if(!unavailable||nesting!==0)return [{...row,status:'FAIL',reason:'UNEXPECTED_SKIP'}];
+    // These children were not emitted by Node. Preserve identities, never passes.
+    return [row,...(children[file]??[]).map(name=>({...row,name,nesting:1,notStarted:true}))];
+  });
+}
+export function inventory(files,rows,tracked,expected=pinned,extra=additions){
+  const base=rows.filter(r=>!extra.has(r.file));
   const missing=files.filter(f=>!rows.some(r=>r.file===f));
-  const unexpected=rows.filter(r=>!files.includes(r.file));
-  const extrasOK=[...additions].every(([f,expected])=>digest(rows.filter(r=>r.file===f).map(r=>r.name))===digest(expected));
-  const tracked=git('ls-files','tests/*.test.mjs','core/*.test.mjs').split('\n').filter(f=>f.split('/').length===2);
-  const complete=childrenOK && skipsOK && digest(names)===baseline && !missing.length && !unexpected.length && extrasOK && digest(files)===digest(tracked);
-  return {complete,missing,extrasOK,childrenOK,skipsOK,browserChildren:children.length,blockedChildren:unavailable?63:0,baselineCount:names.length,baselineDigest:digest(names),allDigest:digest(rows.map(r=>[r.file,r.name].join(':')))};
+  const extrasOK=[...extra].every(([file,names])=>identity(rows.filter(r=>r.file===file))===
+    identity(names.map(name=>({file,name,nesting:0}))));
+  const complete=identity(base)===expected && extrasOK && !missing.length &&
+    rows.every(r=>files.includes(r.file)) && digest(files)===digest(tracked);
+  return {complete,missing,extrasOK,baselineCount:base.length,baselineDigest:identity(base),
+    blockedChildren:rows.filter(r=>r.notStarted).length,allDigest:identity(rows)};
+}
+export function isolatedRoot(){
+  const work=fs.mkdtempSync('/private/tmp/vardo028-');
+  const own=fs.lstatSync(work);
+  if(!own.isDirectory() || own.uid!==process.getuid() || (own.mode&0o777)!==0o700 || fs.realpathSync(work)!==work)
+    throw Error('Unsafe test root');
+  const cleanup=()=>{
+    const now=fs.lstatSync(work);
+    if(now.dev!==own.dev || now.ino!==own.ino || !now.isDirectory())throw Error('Replaced test root');
+    fs.rmSync(work,{recursive:true});
+  };
+  return {work,cleanup};
 }
 async function run() {
   if(process.cwd()!==git('rev-parse','--show-toplevel')) throw Error('Run from repository root');
   if(process.versions.node.split('.')[0]!=='26') throw Error('Use Node 26 for the reference matrix');
   const out=fs.realpathSync(process.argv[2]);
   const dir=fs.mkdtempSync(path.join(out,'run-'));
-  const home=path.join(dir,'home'),tmp=path.join(dir,'tmp');
+  const {work,cleanup}=isolatedRoot();
+  process.once('exit',cleanup);
+  const home=path.join(work,'home'),tmp=path.join(work,'tmp');
   const env={PATH:path.dirname(process.execPath)+path.delimiter+process.env.PATH,HOME:home,TMPDIR:tmp,TEMP:tmp,TMP:tmp,LANG:'en_US.UTF-8',
     XDG_CACHE_HOME:path.join(home,'.cache'),CLANG_MODULE_CACHE_PATH:path.join(tmp,'clang'),
     CFFIXED_USER_HOME:home,VARDO_MATRIX_ISOLATED:'1'};
@@ -104,20 +117,21 @@ async function run() {
   const chrome=spawnSync(process.execPath,['--input-type=module','-e',`
     import {chromium} from 'playwright-core';
     const browser=await chromium.launch({channel:'chrome',chromiumSandbox:true,headless:true});
-    try {const page=await browser.newPage();await page.setContent('<title>probe</title>');
+    try {console.log('LAUNCHED');const page=await browser.newPage();await page.setContent('<title>probe</title>');
       if(await page.title()!=='probe') throw Error('DOM'); console.log(browser.version());}
     finally {await browser.close()}
   `],{env,encoding:'utf8',timeout:45000});
-  const unavailable=chrome.status!==0 && /SIGABRT|EPERM|EACCES|not found|doesn.t exist/.test(chrome.stderr||'');
+  const unavailable=chrome.status!==0 && !chrome.stdout?.includes('LAUNCHED') && /SIGABRT|EPERM|EACCES|executable doesn.t exist|distribution .*not found/i.test(chrome.stderr||'');
   if(unavailable) env.VARDO_MATRIX_CHROME='CHROME_UNAVAILABLE';
-  const preflight={revision,tree,node:process.version,files,ctimeChanges,temporary:'PASS',ps:env.VARDO_MATRIX_PS||'PASS',uid:'UID_CACHE_FORBIDDEN',
-    chrome:chrome.status===0?chrome.stdout.trim():unavailable?'BLOCKED':'FAIL',live:'LIVE_FORBIDDEN',protected:'NO_CAPTURE'};
+  const preflight={revision,tree,node:process.version,files,ctimeChanges,workspace:'private-mkdtemp-0700',temporary:'PASS',ps:env.VARDO_MATRIX_PS||'PASS',uid:'UID_CACHE_FORBIDDEN',
+    chrome:chrome.status===0?chrome.stdout.trim().split('\n').at(-1):unavailable?'BLOCKED':'FAIL',live:'LIVE_FORBIDDEN',protected:'NO_CAPTURE'};
   const save=(file,data)=>fs.writeFileSync(path.join(dir,file),JSON.stringify(data,null,2)+'\n',{flag:'wx',mode:0o600});
   save('preflight.json',preflight);
   const suite=spawnSync(process.execPath,['--test','--test-concurrency=2','--test-reporter=./scripts/matrix028-reporter.mjs',...files],
     {env,encoding:'utf8',maxBuffer:16*1024*1024});
-  const rows=suite.stdout.trim().split('\n').filter(Boolean).map(line=>{const event=JSON.parse(line);return {...classify(event),nesting:event.nesting}});
-  const check=inventory(files,rows,unavailable);
+  const rows=account(suite.stdout.trim().split('\n').filter(Boolean).map(line=>JSON.parse(line)),unavailable);
+  const tracked=git('ls-files','tests/*.test.mjs','core/*.test.mjs').split('\n').filter(f=>f.split('/').length===2);
+  const check=inventory(files,rows,tracked);
   const stable=git('rev-parse','HEAD')===revision && git('write-tree')===tree && !git('diff','--name-only');
   const status=verdict(rows,check.complete && stable && suite.status===0 && preflight.chrome!=='FAIL');
   const counts={};

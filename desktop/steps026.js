@@ -167,7 +167,9 @@ window.openSteps026=async(api,folder,id,draw)=>{
    const status={pending:'Ожидает',partial:'Не все шаги приняты или не хватает доказательств',
     refused:'Отказ',cancelled:'Остановлено',unknown:'Исход неизвестен',accepted:'Ответ принят, содержание не проверено'};
    const labelFor=value=>status[value]??'Содержание не проверено';
-   const summary=plan.goalState==='accepted'&&pos>1?'Ответы приняты, содержание не проверено':labelFor(plan.goalState);
+   const overall=plan.goalState==='unknown'||plan.exported?.state==='unknown'?'unknown':
+    state==='cancelled'?'cancelled':plan.goalState;
+   const summary=overall==='accepted'&&pos>1?'Ответы приняты, содержание не проверено':labelFor(overall);
    box.append(el('strong','Итог · '+summary));
    body.steps.forEach((s,i)=>{
     const card=el('section');
@@ -230,7 +232,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
     mode.value=plan.mode;mode.onchange=()=>update('mode',mode.value).catch(e=>{error.textContent=e.message});
     box.append(mode,el('p','Под контролем — ручная приёмка. По правилам — один шаг с оценкой модели. Автономно — до границы разрешений. Права не меняются.'),button('Утвердить план',()=>update('approve')));
    }
-   if(state==='interrupted')box.append(el('p',plan.evidence[pos].reason||'Шаг прерван. Перед повтором проверьте последний ответ в чате.'));
+   if(state==='interrupted')box.append(el('p',overall==='unknown'?'Исход неизвестен. Не повторяйте действие без сверки.':'Шаг прерван. Перед повтором проверьте последний ответ в чате.'));
    if(state==='ready'&&body.steps[pos]?.kind!=='text')box.append(el('p','Граница автоматического запуска: проверьте источник или действие вручную.'));
    if(['ready','interrupted'].includes(state)){
     if(body.steps[pos].tool)box.append(el('p','Вызов и передача результата модели подтверждаются отдельно. Перед повтором проверьте, не выполнено ли действие.'));

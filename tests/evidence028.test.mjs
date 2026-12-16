@@ -14,6 +14,7 @@ test('B147 F1: acceptance and positive model advice do not verify content',()=>{
   assert.equal(e.modelReview,review?(review.pass?'positive':'negative'):'none');
  }
  assert.equal(assessStep(step,{...input,answer:'  '}).status,'partial');
+ assert.equal(assessStep(step,{...input,answer:'  '}).accepted,false);
  assert.equal(assessStep(step,{...input,attempt:{accepted:0}}).accepted,false);
  assert.notEqual(goalState([{status:'success'}]),'success');
 });
@@ -21,6 +22,7 @@ test('B147 completed action is separate from prose, stop and unresolved delivery
  const tool={...step,tool:{id:'write'},argument:'demo'};
  const effect={item:'write',call:'call',fingerprint:effectKey(tool),outcome:'completed'};
  const e=assessStep(tool,{...input,effect});
+ assert.equal(assessStep(tool,{...input,effect:{...effect,call:' '}}).status,'partial');
  assert.equal(e.actionOutcome,'completed');assert.equal(e.status,'accepted');
  assert.equal(e.dataCheck,'unchecked');assert.equal(goalState([e]),'accepted');
  assert.equal(assessStep(tool,{...input,effect:{...effect,fingerprint:'wrong'}}).status,'partial');
@@ -55,6 +57,12 @@ test('B147 renderer labels F1, model advice and saved file separately',{skip:pro
   await window.openSteps026({steps026:async()=>p},'project','id',()=>{});
   const dialog=document.querySelector('dialog[open]'),text=dialog.innerText;dialog.close();return text;
  },p)}
+ const cancelled=await render({...plan,state:'cancelled',goalState:'accepted',pos:0,outputs:[],reviews:[],evidence:[{status:'cancelled'}]});
+ assert.match(cancelled,/Остановлено/);assert.doesNotMatch(cancelled,/Ответ принят,/);
+ const missing=await render({...plan,goalState:'partial',evidence:[{...e,status:'partial',actionOutcome:'unconfirmed'}]});
+ assert.match(missing,/Нет подтверждения действия/);assert.doesNotMatch(missing,/Подтверждено/);
+ const old=await render({...plan,goalState:'success',evidence:[{status:'success'}],reviews:[]});
+ assert.doesNotMatch(old,/Итог · Подтверждено/);
  const text=await render(plan);
  assert.match(text,/Ответ принят, содержание не проверено/);assert.match(text,/Мнение модели · положительное/);
  assert.match(text,/Сохранено в проекте · test.md/);assert.doesNotMatch(text,/Подтверждено|Модель подтвердила/);
