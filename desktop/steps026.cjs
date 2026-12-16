@@ -32,6 +32,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
  db.exec(`CREATE TABLE IF NOT EXISTS plans026(
   id TEXT PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE, folder TEXT NOT NULL, route TEXT NOT NULL,
   rev INTEGER NOT NULL, version INTEGER NOT NULL, state TEXT NOT NULL, pos INTEGER NOT NULL, body TEXT);
+ CREATE TABLE IF NOT EXISTS plan_send027(plan TEXT REFERENCES plans026(id) ON DELETE CASCADE, launch INTEGER, run TEXT, phase TEXT, received INTEGER DEFAULT 0, PRIMARY KEY(plan,launch,phase));
  CREATE TABLE IF NOT EXISTS plan_stops027(plan TEXT REFERENCES plans026(id) ON DELETE CASCADE, launch INTEGER, reason TEXT, PRIMARY KEY(plan,launch));
  CREATE TABLE IF NOT EXISTS plan_effect027(plan TEXT REFERENCES plans026(id) ON DELETE CASCADE, launch INTEGER, call TEXT UNIQUE, item TEXT, fingerprint TEXT, outcome TEXT, PRIMARY KEY(plan,launch));
  CREATE TABLE IF NOT EXISTS plan_mode027(plan TEXT PRIMARY KEY REFERENCES plans026(id) ON DELETE CASCADE, mode TEXT NOT NULL);
@@ -88,6 +89,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
    const reason=attempt&&db.prepare('SELECT reason FROM plan_stops027 WHERE plan=? AND launch=?').get(id,attempt.launch)?.reason;
    const events=attempt&&(step.source||step.sources)?db.prepare("SELECT detail FROM events WHERE run=? AND type IN ('v1:Receipt','v1:ToolInvocation')").all(attempt.run)
     .map(row=>JSON.parse(row.detail)).filter(m=>m.runId===attempt.run&&m.projectId===folder):[];
+   if(attempt&&db.prepare('SELECT 1 FROM plan_send027 WHERE run=? AND received=0').get(attempt.run))return {expected:step.expected,run:attempt.run,status:'unknown'};
    return assessStep(step,{attempt,usage:usage[i],events,effect,reason,answer:outputs[i]});
   });
   return {...p,body,route,outputs,reviews,usage,mode,evidence,goalState:goalState(evidence)};
@@ -132,7 +134,10 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
    if(op==='view')return describe(p);
    if(p.rev!==rev)throw stale();
    if(op!=='save')validatePlan(p);
-   if(op==='start')checkSources(p);
+   if(op==='start'){
+    if(db.prepare('SELECT 1 FROM plan_send027 WHERE plan=? AND received=0').get(id))throw Error('Неизвестный исход отправки. Повтор плана заблокирован.');
+    checkSources(p);
+   }
    const launches=db.prepare('SELECT count(*) n FROM plan_launch027 WHERE plan=? AND version=? AND step=?').get(id,p.version,p.body.steps[p.pos]?.id??'');
    admit(op,p.version,launches.n);
 
@@ -173,6 +178,16 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
   if(!same(store.runRoute(run),ticket.route))throw stale();
   db.prepare('INSERT INTO attempts026(run,plan,version,step,launch) VALUES(?,?,?,?,?)').run(run,ticket.id,ticket.version,ticket.step,ticket.rev);
  }
+ function dispatch(ticket,run,phase){
+  check(ticket);
+  if(!['answer','review'].includes(phase)||!db.prepare('SELECT 1 FROM attempts026 WHERE run=? AND plan=? AND launch=?').get(run,ticket.id,ticket.rev))throw stale();
+  if(phase==='review'&&(!ticket.verify||!db.prepare("SELECT 1 FROM plan_send027 WHERE run=? AND phase='answer' AND received=1").get(run)))throw stale();
+  db.prepare('INSERT INTO plan_send027(plan,launch,run,phase) VALUES(?,?,?,?)').run(ticket.id,ticket.rev,run,phase);
+ }
+ function received(ticket,run,phase){
+  check(ticket);
+  if(!db.prepare('UPDATE plan_send027 SET received=1 WHERE plan=? AND launch=? AND run=? AND phase=? AND received=0').run(ticket.id,ticket.rev,run,phase).changes)throw stale();
+ }
  function finish(ticket,ok){
   if(ok){
    const a=db.prepare('SELECT run FROM attempts026 WHERE plan=? AND launch=?').get(ticket.id,ticket.rev);
@@ -202,6 +217,6 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
   if(!db.prepare('SELECT 1 FROM attempts026 WHERE run=? AND plan=? AND launch=?').get(run,ticket.id,ticket.rev))throw stale();
   db.prepare('INSERT INTO reviews026 VALUES(?,?)').run(run,JSON.stringify(review));
  }
- return {refuse,effect,completeEffect,clock,epoch,checkAuto,tag,badge,command,check,link,finish,recordReview,recordUsage,checkExport(p){validatePlan(p);checkSources(p)}};
+ return {dispatch,received,refuse,effect,completeEffect,clock,epoch,checkAuto,tag,badge,command,check,link,finish,recordReview,recordUsage,checkExport(p){validatePlan(p);checkSources(p)}};
 }
 module.exports={createSteps};

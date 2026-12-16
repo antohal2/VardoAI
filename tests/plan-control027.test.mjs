@@ -90,3 +90,22 @@ test('accepted run evidence distinguishes partial and complete text goals',t=>{
  const {attempt}=f.answer('two');const p=f.cmd('accept');assert.equal(p.goalState,'success');
  assert.equal(p.evidence[1].run,attempt);
 });
+
+test('restart on step two distinguishes pre-send, lost response and durable answer; never resumes',t=>{
+ for(const stage of ['linked','sent','answered']){
+  const f=fixture(t);f.ready('autonomous');f.answer();f.cmd('accept');
+  const {ticket,attempt}=f.start();
+  if(stage!=='linked'){
+   assert.throws(()=>f.steps.dispatch(ticket,f.id,'answer'));
+   f.steps.dispatch(ticket,attempt,'answer');assert.throws(()=>f.steps.dispatch(ticket,attempt,'answer'));
+  }
+  if(stage==='answered'){f.steps.received(ticket,attempt,'answer');f.store.update(attempt,'Завершено','two')}
+  f.reopen();const p=f.view();assert.equal(p.pos,1);assert.equal(p.outputs[0],'one');
+  assert.equal(p.state,stage==='answered'?'review':'interrupted');assert.throws(()=>f.steps.check(ticket));
+  if(stage==='sent'){
+   assert.equal(p.goalState,'unknown');assert.throws(()=>f.cmd('start'),/исход/);
+   f.cmd('replan',p.body);f.cmd('approve');assert.throws(()=>f.cmd('start'),/исход/);
+  }else if(stage==='linked')assert.ok(f.cmd('start'));
+  else assert.equal(f.cmd('accept').state,'done');
+ }
+});

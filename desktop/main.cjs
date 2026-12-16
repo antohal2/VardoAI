@@ -559,14 +559,20 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      const {messages,limited}=planContext??projectWindow({summary,warnOnMissingFacts:!ticket&&!planOnly&&!studying,provider:codex?'codex':'lm',model,system:projects023.metadata(folder)?.instructions,
       text:planOnly?planPrompt(prompt,offered):studying?researchPrompt(prompt,study?.suffix??req.attachmentText):prompt+(req.attachmentText||'')},runs);
      if(limited)store.db.prepare('INSERT INTO project_limited025 VALUES(?)').run(id);
-     const complete=async(messages,usage)=>codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal,fresh}):
+     const complete=async(messages,usage,phase='answer')=>{
+      const dispatch=()=>{fresh();if(ticket)steps.dispatch(ticket,id,phase)};
+      if(codex)dispatch();
+      const value=codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal,fresh}):
       (await localLM.complete(localLM.connection(model),messages,[],signal,undefined,{maxTokens,authorizeSend:async send=>{
        if(ticket){
         const current=await windowFor();
         checkWindow(usage.input,maxTokens,current??contextLength);
        }
-       fresh();return send();
+       dispatch();return send();
       }})).content;
+      if(ticket)steps.received(ticket,id,phase);
+      return value;
+     };
      prepared=true;
      const answer=await complete(messages,planContext?.usage);
      fresh();if(typeof answer!=='string'||!answer.trim())throw Error('EMPTY_RESPONSE');
@@ -575,7 +581,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
       const verdict=await require('./review026.cjs').assess(ticket.criteria,answer,async text=>{
        fresh();
        const review=fitPlan({model,text,maxTokens,cloud:codex,contextLength:await windowFor()??contextLength});
-       return complete(review.messages,review.usage);
+       return complete(review.messages,review.usage,'review');
       });
       fresh();steps.recordReview(ticket,id,verdict);
      }
