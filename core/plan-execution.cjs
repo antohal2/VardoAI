@@ -1,11 +1,13 @@
 'use strict';
-const MAX_STEPS=8;
+const {limits}=require('./plan-control.cjs');
+const MAX_STEPS=limits.steps;
 const stale=()=>Error('План или чат изменился. Откройте план заново.');
 const finishState=completed=>completed?'review':'interrupted';
 
 // The host loads the trusted snapshot and applies the decision in one transaction.
 function transition(p,{op,rev,body},{define,bind}){
  if(p.rev!==rev||p.state==='running')throw stale();
+ if(op==='mode'&&p.state==='draft'&&p.version&&['controlled','rules','autonomous'].includes(body))return {state:'draft',mode:body};
  if(op==='save')return {state:'draft',body:define(body),version:p.version+1,pos:0};
  if(op==='approve'&&p.state==='draft'&&p.version)return {state:'ready'};
  if(op==='accept'&&p.state==='review'){
@@ -37,7 +39,9 @@ async function advance({folder,id,rev,steps,execute,current,refresh,confirmLocal
  const command=(op,rev)=>steps.command(folder,{id,op,rev});
  let plan=command('view');
  if(plan.rev!==rev||plan.state!=='ready')throw Error('Для автозапуска нужен утверждённый план.');
- for(let count=0;count<MAX_STEPS&&plan.state==='ready';count++){
+ const clock=steps.clock??Date.now,until=clock()+limits.launchMs;
+ const bound=plan.mode==='controlled'?0:plan.mode==='rules'?1:MAX_STEPS;
+ for(let count=0;count<bound&&plan.state==='ready';count++){
   current();
   const step=plan.body.steps[plan.pos];
   let automatic;
@@ -53,12 +57,15 @@ async function advance({folder,id,rev,steps,execute,current,refresh,confirmLocal
    if(live.rev!==plan.rev||!live.localAuto||steps.epoch(folder)!==epoch)throw stale();
    automatic={epoch,step:step.id,argument:step.argument,digest:step.tool.digest};
   }
+  if(clock()>=until)break;
   const ticket=command('start',plan.rev);
+  ticket.deadline=Math.min(until,ticket.deadline);
   if(automatic)ticket.automatic=automatic;
   ticket.verify=true;
   const completed=await execute(ticket);
   current();
   plan=command('view');
+  if(clock()>=ticket.deadline)break;
   if(automatic)steps.checkAuto(ticket);
   if(plan.rev!==ticket.rev+1||plan.state!=='review'||!completed||plan.reviews[plan.pos]?.pass!==true)break;
   plan=command('accept',plan.rev);refresh();

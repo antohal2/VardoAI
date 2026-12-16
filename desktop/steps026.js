@@ -189,7 +189,14 @@ window.openSteps026=async(api,folder,id,draw)=>{
     }
     box.append(card);
    });
-   if(state==='draft')box.append(button('Утвердить план',()=>update('approve')));
+   const modes={legacy:'Явный запуск 0.2.6',controlled:'Под контролем',rules:'По правилам',autonomous:'Автономно'};
+   box.append(el('small',modes[plan.mode]+' · до 8 шагов, 2 попытки на шаг, 2 пересмотра. До 2 мин на попытку и 5 мин на автозапуск.'));
+   if(state==='draft'){
+    const mode=el('select');mode.setAttribute('aria-label','Степень самостоятельности');
+    for(const [key,name] of Object.entries(modes))if(key!=='legacy'||plan.mode==='legacy')mode.append(new Option(name,key));
+    mode.value=plan.mode;mode.onchange=()=>update('mode',mode.value).catch(e=>{error.textContent=e.message});
+    box.append(mode,el('p','Под контролем — ручная приёмка. По правилам — один проверенный шаг. Автономно — до границы разрешений. Права не меняются.'),button('Утвердить план',()=>update('approve')));
+   }
    if(state==='interrupted')box.append(el('p','Шаг прерван. Перед повтором проверьте последний ответ в чате.'));
    if(['ready','interrupted'].includes(state)){
     if(body.steps[pos].tool)box.append(el('p','Вызов и передача результата модели подтверждаются отдельно. Перед повтором проверьте, не выполнено ли действие.'));
@@ -200,7 +207,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
     box.append(el('p','Модель получит цель, текущий шаг, инструкции проекта и принятые ответы этого плана.'),
      button('Выполнить шаг '+(pos+1),()=>update('start',{verify:verify.checked})));
     if(plan.localAuto)box.append(button('Автовыполнение со статистикой…',()=>update('autoLocal')));
-    if(local&&state==='ready'&&(!body.steps[pos].kind||body.steps[pos].kind==='text')){
+    if(plan.mode!=='controlled'&&local&&state==='ready'&&(!body.steps[pos].kind||body.steps[pos].kind==='text')){
      box.append(button('Автовыполнение…',()=>{
       box.replaceChildren(el('h2','Автовыполнение'),el('p','На каждый текстовый шаг уйдут два запроса к той же модели. Шаг принимается только после положительной проверки. При сомнении нужно ваше решение. Перед файлом, инструментом или навыком план остановится. Запись итогового документа останется ручной.'),
        button('Запустить автоматически',()=>update('auto')),button('Назад',()=>render(false)),error);

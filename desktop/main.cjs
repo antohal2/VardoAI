@@ -499,6 +499,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    const filePrompt=guidance?`${guidance}\n\n${prompt}`:prompt;
    const measuredRoute=store.runRoute(id),measuredEpochs=store.epochs(folder);
    const execute=async()=>{
+   const deadlineTimer=ticket?setTimeout(()=>ac.abort(),Math.max(0,ticket.deadline-Date.now())):null;
    activeRoutes.set(ac,{folder,route:measuredRoute});
    try{
     if(ticket)steps.link(ticket,id);
@@ -652,7 +653,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     }
     liveStatus.failed(err)
    }
-   finally{activeRoutes.delete(ac);scheduler.finish();refresh()}
+   finally{clearTimeout(deadlineTimer);activeRoutes.delete(ac);scheduler.finish();refresh()}
    return {composerReturn:!ac.signal.aborted?composerReturn.complete(focusTicket):null};
    };
    if(ticket||studyFile||!supportsAIObservation(req,refs))return execute();
