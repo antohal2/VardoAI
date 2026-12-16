@@ -141,3 +141,23 @@ test('each cloud projection requires fresh separate approval of exactly the tran
  assert.deepEqual(sent,shown);assert.match(sent[0],/synthetic/);
  await assert.rejects(ask(async()=>{valid=false;return true}));assert.equal(sent.length,1);
 });
+
+test('schema 1 save cannot reset accepted history or replace the goal; replan preserves the Run',t=>{
+ const f=fixture(t);const initial=f.ready();
+ assert.throws(()=>f.cmd('save',{...initial.body,goal:'replacement'}));
+ const first=f.answer();const p=f.cmd('accept');f.reopen();
+ const changed=structuredClone(p.body);changed.steps[0].action='replacement';
+ for(const body of [p.body,changed,{...p.body,goal:'replacement'},{goal:'other',steps:[{action:'x',expected:'y'}]}])assert.throws(()=>f.cmd('save',body));
+ assert.deepEqual(f.view(),p);assert.throws(()=>f.cmd('replan',changed));
+ const next=structuredClone(p.body);next.steps[1].action='new suffix';f.cmd('replan',next);f.reopen();
+ assert.equal(f.view().evidence[0].run,first.attempt);assert.deepEqual(f.view().outputs,['one']);
+ assert.throws(()=>f.cmd('start'));f.cmd('approve');assert.match(f.cmd('start').text,/new suffix/);
+});
+test('done schema 1 rejects both edit paths before and after restart without losing export history',t=>{
+ const f=fixture(t);f.ready();f.answer();f.cmd('accept');f.answer('two');const p=f.cmd('accept');
+ const preview=()=>createReports(f.store,f.steps).preview(f.folder,p);const original=preview();
+ for(const op of ['save','replan']){
+  assert.throws(()=>f.cmd(op,{...p.body,goal:'other'}));assert.throws(()=>f.cmd(op,p.body));f.reopen();
+  assert.deepEqual(f.view(),p);assert.deepEqual(preview(),original);assert.equal(f.store.dialogRuns(f.folder,f.dialogId).length,3);
+ }
+});

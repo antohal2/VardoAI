@@ -141,7 +141,9 @@ try{
   assert.ok(!(await app.evaluate(()=>globalThis.prompts)).includes('Прочитать файл для исследования?'));
   console.log({root,paths,stepPosts:posts.length-1});
  }else{
- await click('Проверить ответ');await click('Принять результат');await click('Предпросмотр итога');
+ await click('Проверить ответ');await click('Принять результат');
+ await box.getByText('Все результаты приняты.').waitFor();
+ assert.equal(await box.getByRole('button',{name:'Изменить план'}).count(),0);await click('Предпросмотр итога');
  const preview=await box.locator('pre.report026').textContent();
  assert.match(preview,/Conflict.*Alpha 027: 10.*Beta 027: 20/);assert.doesNotMatch(preview,/Invented|S9/);
  fs.writeFileSync(path.join(folder,'existing.md'),'untouched');

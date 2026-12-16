@@ -15,7 +15,11 @@ function transition(p,{op,rev,body},{define,bind}){
  if(p.paused||p.state==='running')throw stale();
  if(op==='mode'&&p.state==='draft'&&p.version&&['controlled','rules','autonomous'].includes(body))return {state:'draft',mode:body};
  if(op==='replan')return require('./plan-control.cjs').revise(p,body,define);
- if(op==='save')return {state:'draft',body:define(body),version:p.version+1,pos:0};
+ if(op==='save'){
+  // Only an explicit replan may carry an accepted prefix into another version.
+  if(p.version&&p.body.schema===1&&(p.pos>0||p.state==='done'||body?.goal!==p.body.goal))throw stale();
+  return {state:'draft',body:define(body),version:p.version+1,pos:0};
+ }
  if(op==='approve'&&p.state==='draft'&&p.version)return {state:'ready'};
  if(op==='accept'&&p.state==='review'){
   const pos=p.pos+1;

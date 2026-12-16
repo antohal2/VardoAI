@@ -163,7 +163,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
    const p=load(folder,id);
    if(op==='view')return describe(p);
    if(p.rev!==rev||op!=='cancel'&&restricted(p))throw stale();
-   if(op!=='save')validatePlan(p);
+   if(op!=='save'||p.version)validatePlan(p);
    if(op==='start'){
     if(db.prepare('SELECT 1 FROM plan_send027 WHERE plan=? AND received=0').get(id))throw Error('Неизвестный исход отправки. Повтор плана заблокирован.');
     checkSources(p);

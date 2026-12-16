@@ -244,7 +244,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
     box.append(button('Предпросмотр итога',preview));
    }
    if(state==='running')box.append(el('p','Шаг выполняется. Остановить его можно в чате.'));
-   else box.append(button('Изменить план',()=>render(true)));
+   else if(state!=='done')box.append(button('Изменить план',()=>render(true)));
   }
   box.append(button('Закрыть',()=>box.close()),error);
  }

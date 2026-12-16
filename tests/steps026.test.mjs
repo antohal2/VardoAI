@@ -68,9 +68,11 @@ test('restart returns the saved answer to review without accepting or sending ag
  createSteps(store);
  assert.equal(view().state,'interrupted');assert.deepEqual(view().outputs,[]);
 });
-test('editing after a completed attempt resets approvals and hides the old controls',t=>{
- const {cmd,ready,answer,view,service}=fixture(t);
- ready();const {r}=answer('OLD');cmd('accept');
+test('legacy 0.2.6 save resets approvals and hides the old controls',t=>{
+ const {cmd,answer,view,service,store,id}=fixture(t);
+ const body=view().body;body.steps.forEach((s,i)=>s.id='legacy'+i);
+ store.db.prepare("UPDATE plans026 SET body=?,version=1,state='ready' WHERE id=?").run(JSON.stringify(body),id);
+ const {r}=answer('OLD');cmd('accept');
  cmd('save',view().body);
  assert.equal(service.badge(r),null);assert.equal(view().pos,0);
  assert.equal(view().state,'draft');assert.throws(()=>cmd('start'));
@@ -120,10 +122,10 @@ test('report excludes paths, hidden files, control characters and unsafe names',
   assert.throws(()=>filename(name));
 });
 test('report requires current preview and checks it again immediately before publication',async t=>{
- const {q,cmd,view,reports,dir}=finished(t);
+ const {q,store,view,reports,dir}=finished(t);
  await assert.rejects(reports.save(dir,{...q,digest:'fake'},assert.fail),/Содержимое/);
  await assert.rejects(reports.save(dir,q,async(_,ops)=>{
-  cmd('save',view().body);
+  store.db.prepare('UPDATE plans026 SET rev=rev+1 WHERE id=?').run(q.id);
   ops.before('stale');
  }),/Версия/);
  assert.equal(reports.history(view()),undefined);
