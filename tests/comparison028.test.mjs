@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {ground} from '../core/plan-context.mjs';
 import {assessStep} from '../core/plan-control.cjs';
 const sha=s=>createHash('sha256').update(s).digest('hex');
@@ -89,4 +90,52 @@ test('B147 review: contradictions use exact canonical money across aliases',()=>
  for(const g of [cited('900 RUB'),cited('100.01 ₽','100 RUB'),cited('9007199254740993 EUR','9007199254740992 €')]){
   assert.equal(g.contradiction,true);assert.deepEqual(g.citations,[]);
  }
+});
+
+import {createReports} from '../desktop/report026.cjs';
+test('B148 ASCII spaces after either closing quote preserve the original answer hash',()=>{
+ for(const [one,two] of [[' ',''],['','  '],['  ','   '],['    ',' ']]){
+  const result=pair(a,b,amount,o=>{
+   o.answer=o.answer.replace('\n',one+'\r\n')+two;
+   o.after=u=>assert.equal(u.answerHash,sha(o.answer));
+  });
+  assert.equal(result.dataCheck,'match');
+ }
+ assert.notEqual(pair(a,b,amount,o=>{o.answer+='  ';o.after=u=>{u.answerHash=sha(o.answer.trim())}}).dataCheck,'match');
+});
+test('B148 reject changes inside quotes, non-ASCII padding, extra claims and stale sources',()=>{
+ for(const side of [0,1]){
+  for(const tail of ['\t','\u00a0','\u200b','  вывод','  »','  \n[S3] «другое»','\rX']){
+   assert.equal(pair(a,b,amount,o=>{const lines=o.answer.split('\n');lines[side]+=tail;o.answer=lines.join('\n')}).dataCheck,'clarify',JSON.stringify([side,tail]));
+  }
+  for(const mutate of [s=>s.replace('»',' »  '),s=>s.replace('«','« '),s=>' '+s,s=>s.replace('100','900')]){
+   assert.equal(pair(a,b,amount,o=>{const lines=o.answer.split('\n');lines[side]=mutate(lines[side]);o.answer=lines.join('\n')}).dataCheck,'clarify');
+  }
+  assert.notEqual(pair(a,b,amount,o=>{o.answer=o.answer.replace('\n','  \n');o.step.sources[side].revision=sha('other')}).dataCheck,'match');
+ }
+ assert.equal(pair(a,b,amount,o=>o.answer+='  \r\n').dataCheck,'match');
+ assert.equal(pair(a,b,amount,o=>o.answer+='\n\n').dataCheck,'clarify');
+ const spaced=a+'  ';
+ assert.equal(pair(spaced,b,amount,o=>o.answer=o.answer.replace('\n','  \n')).dataCheck,'match');
+ assert.equal(pair(spaced,b,amount,o=>o.answer=o.answer.replace('  »','»  ')).dataCheck,'clarify');
+});
+test('B148 live hard break replay through Files, both source lines and saved report',async t=>{
+ const lines=['**Оплата**: 100 ₽','Оплата: 900 ₽'];
+ const f=await documentStep(t,lines),{options,cmd,attempt,service,ticket,folder,store,id}=f;
+ const study=await researchSource({...options,approve:async()=>true});
+ const answer='[S1] «**Оплата**: 100 ₽»  \n[S2] «Оплата: 900 ₽»';
+ assert.equal(sha(answer),'8c41c7383a1828e039c2950ee996f82ce7a45bb96772a8e1c2b86c4ed4ead8a5');
+ service.dispatch(ticket,attempt,'answer');service.received(ticket,attempt,'answer');
+ const context=fitPlan({items:study.items,text:ticket.text,maxTokens:1024,model:'fixture'});
+ service.recordUsage(ticket,attempt,ground(context,answer,ticket.input));
+ store.update(attempt,'Завершено',answer);service.finish(ticket,true);
+ const p=cmd('accept',ticket.rev+1);
+ assert.equal(p.usage[0].answerHash,sha(answer));assert.equal(p.outputs[0],answer);
+ assert.equal(p.evidence[0].dataCheck,'difference');
+ const host={...f,policy:()=>store.policy(folder),plan:()=>cmd('view')};
+ for(const [i,text] of lines.entries())assert.deepEqual(await comparisonLine({index:0,id:'S'+(i+1)},host),{line:1,text});
+ const reports=createReports(store,service),q={id,rev:p.rev,name:'comparison.md'},doc=reports.preview(folder,q);
+ assert.equal(doc.text,p.comparisonText);assert.match(doc.text,/Значения различаются\n\n- S1 · строка 1 · 100\.00 RUB\n- S2 · строка 1 · 900\.00 RUB/);
+ await reports.save(folder,{...q,digest:doc.digest},(req,ops)=>f.files(req,null,ops));
+ assert.equal(readFileSync(folder+'/'+q.name,'utf8'),doc.text);
 });

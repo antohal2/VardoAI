@@ -95,14 +95,18 @@ function compare(step,fragments,answer){
  try{
   const refs=step.sources,c=spec(step.comparison,refs);
   if(fragments.length!==2)return unclear;
-  const claims=answer.trim().split(/\r?\n/),rows=[];
+  // A final line ending is optional. Only ASCII spaces after the exact
+  // closing quote are layout (including a Markdown hard break).
+  const claims=answer.split(/\r?\n/),rows=[];
+  if(claims.at(-1)==='')claims.pop();
   let missing=false;
   for(const [i,f] of fragments.entries()){
    if(f.id!=='S'+(i+1)||f.omitted!==0||hash(f.text)!==refs[i].revision)return unclear;
    const hit=candidate(f.text,refs[i],c,f.id);
    if(!hit?.raw){missing=true;continue}
    const {raw,...row}=hit;
-   if(claims[i]!==`[${f.id}] «${f.text.slice(row.start,row.end)}»`)return unclear;
+   const exact=`[${f.id}] «${f.text.slice(row.start,row.end)}»`;
+   if(!claims[i]?.startsWith(exact)||/[^ ]/.test(claims[i].slice(exact.length)))return unclear;
    rows.push({...row,...normalize(raw,c.type)});
   }
   if(missing)return {status:'missing',rows};

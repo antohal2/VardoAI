@@ -5,13 +5,13 @@ import {Store} from '../desktop/store.cjs';
 import {createFilesService} from '../core/files.mjs';
 import {createToolBroker} from '../core/broker.mjs';
 import {makeRun} from '../core/contracts.mjs';
-function sources(t){
+function sources(t,lines){
  const temp=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'plan027-'))),folder=path.join(temp,'project');
  fs.mkdirSync(folder);let store=new Store(path.join(temp,'db'));
  t.after(()=>{store.close();fs.rmSync(temp,{recursive:true,force:true})});
  store.createProject(folder);store.select(folder);store.setMode(folder,'autonomous');
- for(const name of ['one.md','two.txt']){
-  fs.writeFileSync(path.join(folder,name),'Оплата: 100 ₽');store.addSource(folder,folder,name);
+ for(const [i,name] of ['one.md','two.txt'].entries()){
+  fs.writeFileSync(path.join(folder,name),lines[i]);store.addSource(folder,folder,name);
  }
 
  const project=()=>store.project(folder),currentEpochs=()=>store.epochs(folder);
@@ -25,8 +25,8 @@ function sources(t){
 }
 
 import {createSteps} from '../desktop/steps026.cjs';
-export async function documentStep(t){
- const f=sources(t),{store,folder}=f;
+export async function documentStep(t,lines=['Оплата: 100 ₽','Оплата: 100 ₽']){
+ const f=sources(t,lines),{store,folder}=f;
  const {pinSource}=await import('../core/plan-sources.cjs');
  const refs=[];for(const row of f.project().sources)refs.push(await pinSource(row.id,f));
  store.setConnection(folder,'synthetic');const dialogId=store.dialogState(folder).activeDialogId;
