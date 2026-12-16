@@ -506,10 +506,12 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     await scheduler.start([...(ticket?.input.sources??[]).map(s=>fileResource(s.rootId,s.path)),...(refs.length||chatOnly?[]:[fileResource(sourceSelection?.rootId??folder,file)]),...(codex?[{key:'codex:subscription',mode:'exclusive'}]:[]),...(req.memory!==undefined?[{key:'memory:'+folder,mode:'exclusive'}]:[]),...(mode==='proposal'&&destination?[fileResource(folder,destination,'exclusive')]:[])]);
     globalCatalog.model(folder,measuredRoute);
     if(chatResponse){
+     const offered=planOnly&&!codex?planTools.choices(store,globalCatalog,folder).slice(0,32):[];
      let prepared=false;
      const check=()=>{
       scheduler.fresh();
       if(ticket)steps.check(ticket);
+      if(offered.length&&!require('node:util').isDeepStrictEqual(offered,planTools.choices(store,globalCatalog,folder).slice(0,32)))throw Error('Каталог изменился.');
       checkChatScope({store,selected,folder,id,route:measuredRoute,req,ticket,studying,planOnly,chatOnly,prepared});
       globalCatalog.model(folder,measuredRoute);require('./stage4-admission.cjs').requireAdmission(store);
       if(store.dialogState(folder).activeDialogId!==req.dialogId)throw Error('STALE_DIALOG');
@@ -553,7 +555,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      fresh();
      const {summary,runs}=ticket?{runs:[]}:pointService.projectInput(folder,req.dialogId);
      const {messages,limited}=planContext??projectWindow({summary,warnOnMissingFacts:!ticket&&!planOnly&&!studying,provider:codex?'codex':'lm',model,system:projects023.metadata(folder)?.instructions,
-      text:planOnly?planPrompt(prompt):studying?researchPrompt(prompt,study?.suffix??req.attachmentText):prompt+(req.attachmentText||'')},runs);
+      text:planOnly?planPrompt(prompt,offered):studying?researchPrompt(prompt,study?.suffix??req.attachmentText):prompt+(req.attachmentText||'')},runs);
      if(limited)store.db.prepare('INSERT INTO project_limited025 VALUES(?)').run(id);
      const complete=async(messages,usage)=>codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal,fresh}):
       (await localLM.complete(localLM.connection(model),messages,[],signal,undefined,{maxTokens,authorizeSend:async send=>{
@@ -576,7 +578,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
       fresh();steps.recordReview(ticket,id,verdict);
      }
      if(!ticket?.input.tool&&!ticket?.input.sources&&!studying&&!req.attachmentText)pointService.mark(id);
-     if(planOnly)steps.tag(id,folder);
+     if(planOnly)steps.tag(id,folder,offered);
      store.update(id,'Завершено',answer);
      if(!ticket)drafts.consume(folder,req.dialogId,prompt);
      return {composerReturn:composerReturn.complete(focusTicket)};

@@ -15,4 +15,18 @@ function capabilities(project,{list,policy,binding}){
  }
  return result;
 }
-module.exports={capabilities};
+function publicTools(list){
+ return list.map(({id,kind,name})=>({id,kind,name:name.replace(/ · MCP :\d+$/,''),arguments:kind==='skill'?{}:{text:'string'}}));
+}
+function proposedInput(id,args,offered){
+ const bad=()=>Error('Недоступный инструмент или неверные аргументы.');
+ if(!args||typeof args!=='object'||Array.isArray(args))throw bad();
+ const keys=Object.keys(args);
+ if(id===null&&!keys.length)return {kind:'text'};
+ const tool=offered.find(t=>t.id===id);
+ if(!tool)throw bad();
+ if(tool.kind==='skill'&&!keys.length)return {kind:'tool',tool,argument:''};
+ if(tool.kind==='skill'||keys.length!==1||keys[0]!=='text'||typeof args.text!=='string'||!args.text.trim()||args.text.length>4000||args.text.includes('\0'))throw bad();
+ return {kind:'tool',tool,argument:args.text};
+}
+module.exports={capabilities,publicTools,proposedInput};

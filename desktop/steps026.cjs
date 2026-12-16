@@ -15,9 +15,9 @@ function bindInput(s,source,tools){
  if(query&&/[\r\n]/.test(query))throw Error('Введите одну строку для поиска.');
  return {kind,source:validateSourceSelection(source),query};
 }
-function draft(goal,text){
+function draft(goal,text,offered){
  if(/^(?:\s*[{\[]|\s*```)/.test(text)){
-  try{return proposal(text)}catch{return {goal:goal.slice(0,1000),steps:[{action:'',expected:''}],original:text,invalid:true}}
+  try{return proposal(text,offered)}catch{return {goal:goal.slice(0,1000),steps:[{action:'',expected:''}],original:text,invalid:true}}
  }
  const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(x=>/^\d+[.)]\s+/.test(x));
  const steps=lines.slice(0,MAX_STEPS).map(x=>{
@@ -32,6 +32,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[]){
   id TEXT PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE, folder TEXT NOT NULL, route TEXT NOT NULL,
   rev INTEGER NOT NULL, version INTEGER NOT NULL, state TEXT NOT NULL, pos INTEGER NOT NULL, body TEXT);
  CREATE TABLE IF NOT EXISTS plan_seals027(id TEXT PRIMARY KEY REFERENCES plans026(id) ON DELETE CASCADE,digest TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS plan_offers027(id TEXT PRIMARY KEY REFERENCES plans026(id) ON DELETE CASCADE, tools TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS attempts026(
   run TEXT PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE, plan TEXT REFERENCES plans026(id) ON DELETE CASCADE,
   version INTEGER NOT NULL, step TEXT NOT NULL, launch INTEGER NOT NULL, accepted INTEGER NOT NULL DEFAULT 0, UNIQUE(plan,launch));
@@ -48,8 +49,9 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[]){
  const usageFor=db.prepare('SELECT data FROM plan_usage027 WHERE run=?');
  const verdict=db.prepare('SELECT verdict FROM reviews026 WHERE run=?');
  const result=db.prepare("SELECT prompt,result FROM runs WHERE id=? AND folder=? AND status='Завершено' AND file=''");
- function tag(id,folder){
+ function tag(id,folder,offered=[]){
   db.prepare("INSERT INTO plans026 VALUES(?,?,?,0,0,'draft',0,NULL)").run(id,folder,JSON.stringify(store.runRoute(id)));
+  if(offered.length)db.prepare('INSERT INTO plan_offers027 VALUES(?,?)').run(id,JSON.stringify(offered));
  }
  function badge(run){
   const row=get.get(run)??linked.get(run);
@@ -62,7 +64,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[]){
   if(route.dialogId!==d||!same(route,store.runRoute(id))||!same(route,{dialogId:d,...store.dialogRoute(folder,d)}))throw stale();
   const answer=result.get(id,folder);
   if(!answer)throw stale();
-  const body=p.body?JSON.parse(p.body):draft(answer.prompt,answer.result);
+  const body=p.body?JSON.parse(p.body):draft(answer.prompt,answer.result,JSON.parse(db.prepare('SELECT tools FROM plan_offers027 WHERE id=?').get(id)?.tools??'[]'));
   const attempts=db.prepare('SELECT * FROM attempts026 WHERE plan=? AND version=? ORDER BY rowid').all(id,p.version);
   const outputs=[],reviews=[],usage=[];
   for(const a of attempts){

@@ -16,12 +16,13 @@ function graph(steps){
   seen.add(id);
  }
 }
-function proposal(text){
+const {proposedInput}=require('./plan-catalog.cjs');
+function proposal(text,offered=[]){
  const p=JSON.parse(text);
  if(!exact(p,'goal,schema,steps')||p.schema!==1||!Array.isArray(p.steps)||!p.steps.length||p.steps.length>MAX_STEPS)throw invalid();
  const steps=p.steps.map(s=>{
-  if(!exact(s,'action,arguments,dependsOn,expected,id,sources,tool')||s.tool!==null||!exact(s.arguments,'')||!Array.isArray(s.sources)||s.sources.length)throw invalid();
-  return {id:s.id,dependsOn:s.dependsOn,kind:'text',action:field(s.action,800),expected:field(s.expected,400)};
+  if(!exact(s,'action,arguments,dependsOn,expected,id,sources,tool')||!Array.isArray(s.sources)||s.sources.length)throw invalid();
+  return {id:s.id,dependsOn:s.dependsOn,...proposedInput(s.tool,s.arguments,offered),action:field(s.action,800),expected:field(s.expected,400)};
  });
  graph(steps);
  return {schema:1,goal:field(p.goal,1000),steps,original:text};
