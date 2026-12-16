@@ -163,8 +163,11 @@ window.openSteps026=async(api,folder,id,draw)=>{
    })));
   }else{
    box.append(el('strong',body.goal),el('p','Принято шагов · '+pos+' из '+body.steps.length));
+   const status={pending:'Ожидает',partial:'Частично',refused:'Отказ',unknown:'Исход неизвестен',success:'Подтверждено'};
+   box.append(el('strong','Результат по квитанциям и приёмке · '+status[plan.goalState]));
    body.steps.forEach((s,i)=>{
     const card=el('section');
+    card.append(el('small',status[plan.evidence[i].status]));
     card.append(el('strong',(i<pos?'✓ ':'')+(i+1)+'. '+s.action),el('p','Ожидаемый результат — '+s.expected));
     if(s.tool)card.append(el('strong',s.tool.name),el('p',s.argument||'Применить навык к текущему шагу'));
     if(s.sources)card.append(el('p','Чтение с отдельным подтверждением'),...s.sources.map(sourceDetails));

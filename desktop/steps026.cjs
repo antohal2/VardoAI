@@ -26,12 +26,13 @@ function draft(goal,text,offered){
  });
  return {goal:goal.slice(0,1000),steps:steps.length?steps:[{action:'',expected:''}],original:text};
 }
-const {admit,deadline,effectKey}=require('../core/plan-control.cjs');
+const {admit,deadline,effectKey,assessStep,goalState}=require('../core/plan-control.cjs');
 function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
  const db=store.db;
  db.exec(`CREATE TABLE IF NOT EXISTS plans026(
   id TEXT PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE, folder TEXT NOT NULL, route TEXT NOT NULL,
   rev INTEGER NOT NULL, version INTEGER NOT NULL, state TEXT NOT NULL, pos INTEGER NOT NULL, body TEXT);
+ CREATE TABLE IF NOT EXISTS plan_stops027(plan TEXT REFERENCES plans026(id) ON DELETE CASCADE, launch INTEGER, reason TEXT, PRIMARY KEY(plan,launch));
  CREATE TABLE IF NOT EXISTS plan_effect027(plan TEXT REFERENCES plans026(id) ON DELETE CASCADE, launch INTEGER, call TEXT UNIQUE, item TEXT, fingerprint TEXT, outcome TEXT, PRIMARY KEY(plan,launch));
  CREATE TABLE IF NOT EXISTS plan_mode027(plan TEXT PRIMARY KEY REFERENCES plans026(id) ON DELETE CASCADE, mode TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS plan_launch027(plan TEXT REFERENCES plans026(id) ON DELETE CASCADE, rev INTEGER, version INTEGER, step TEXT, PRIMARY KEY(plan,rev));
@@ -81,7 +82,15 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
   }
   if(outputs.length!==p.pos+Number(p.state==='review'))throw stale();
   const mode=db.prepare('SELECT mode FROM plan_mode027 WHERE plan=?').get(id)?.mode??'legacy';
-  return {...p,body,route,outputs,reviews,usage,mode};
+  const evidence=body.steps.map((step,i)=>{
+   const attempt=attempts.findLast(a=>a.step===step.id);
+   const effect=attempt&&db.prepare('SELECT * FROM plan_effect027 WHERE plan=? AND launch=?').get(id,attempt.launch);
+   const reason=attempt&&db.prepare('SELECT reason FROM plan_stops027 WHERE plan=? AND launch=?').get(id,attempt.launch)?.reason;
+   const events=attempt&&(step.source||step.sources)?db.prepare("SELECT detail FROM events WHERE run=? AND type IN ('v1:Receipt','v1:ToolInvocation')").all(attempt.run)
+    .map(row=>JSON.parse(row.detail)).filter(m=>m.runId===attempt.run&&m.projectId===folder):[];
+   return assessStep(step,{attempt,usage:usage[i],events,effect,reason,answer:outputs[i]});
+  });
+  return {...p,body,route,outputs,reviews,usage,mode,evidence,goalState:goalState(evidence)};
  }
  function change(p,state,{body=p.body,version=p.version,pos=p.pos}={}){
   const updated=db.prepare('UPDATE plans026 SET body=?,version=?,pos=?,state=?,rev=rev+1 WHERE id=? AND rev=?')
@@ -172,6 +181,9 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
   const r=db.prepare("UPDATE plans026 SET state=?,rev=rev+1 WHERE id=? AND rev=? AND state='running'").run(finishState(ok),ticket.id,ticket.rev);
   if(!r.changes)throw stale();
  }
+ function refuse(ticket,code){
+  db.prepare('INSERT OR IGNORE INTO plan_stops027 VALUES(?,?,?)').run(ticket.id,ticket.rev,code);
+ }
  function effect(ticket,call){
   check(ticket);
   db.prepare("INSERT INTO plan_effect027 VALUES(?,?,?,?,?,'unknown')").run(ticket.id,ticket.rev,call,ticket.input.tool.id,effectKey(ticket.input));
@@ -190,6 +202,6 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
   if(!db.prepare('SELECT 1 FROM attempts026 WHERE run=? AND plan=? AND launch=?').get(run,ticket.id,ticket.rev))throw stale();
   db.prepare('INSERT INTO reviews026 VALUES(?,?)').run(run,JSON.stringify(review));
  }
- return {effect,completeEffect,clock,epoch,checkAuto,tag,badge,command,check,link,finish,recordReview,recordUsage,checkExport(p){validatePlan(p);checkSources(p)}};
+ return {refuse,effect,completeEffect,clock,epoch,checkAuto,tag,badge,command,check,link,finish,recordReview,recordUsage,checkExport(p){validatePlan(p);checkSources(p)}};
 }
 module.exports={createSteps};

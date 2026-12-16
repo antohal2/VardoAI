@@ -73,3 +73,20 @@ test('export with unknown outcome blocks a renamed second write after reopening'
  await assert.rejects(reports.save(f.folder,q,async(_,ops)=>{ops.before('lost');throw Error('lost')}));
  f.reopen();await assert.rejects(createReports(f.store,f.steps).save(f.folder,{...q,name:'two.md'},assert.fail),/Повтор/);
 });
+test('model pass alone cannot confirm a tool result, refused and unknown are distinct',t=>{
+ for(const state of ['refused','unknown','partial']){
+  const f=fixture(t);f.ready(null,withTool(f));const {ticket,attempt}=f.start();
+  if(state==='unknown')f.steps.effect(ticket,'lost');
+  if(state==='refused')f.steps.refuse(ticket,'STEP_DECLINED');
+  if(state==='partial'){
+   f.steps.recordReview(ticket,attempt,{pass:true});f.store.update(attempt,'Завершено','claim');
+  }
+  f.steps.finish(ticket,state==='partial');if(state==='partial')f.cmd('accept');
+  const p=f.view();assert.equal(p.goalState,state);assert.equal(p.evidence[0].expected,'report');
+ }
+});
+test('accepted run evidence distinguishes partial and complete text goals',t=>{
+ const f=fixture(t);f.ready();f.answer();assert.equal(f.cmd('accept').goalState,'partial');
+ const {attempt}=f.answer('two');const p=f.cmd('accept');assert.equal(p.goalState,'success');
+ assert.equal(p.evidence[1].run,attempt);
+});

@@ -647,6 +647,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     if(chatResponse){
      const stopped=ac.signal.aborted||err?.code==='CANCELLED';
      const code=stopped?'CANCELLED':failureCodeFor(err),info=recovery(code);
+     if(ticket&&['APPROVAL_DENIED','POLICY_DENIED','STEP_DECLINED','CANCELLED'].includes(code))steps.refuse(ticket,code);
      store.db.prepare('INSERT INTO chat_failure025 VALUES(?,?)').run(id,code);
      liveStatus.failed(Object.assign(Error(info.message),{code:stopped?'CANCELLED':'CHAT_FAILED'}));
      if(stopped)return {stopped:true};
@@ -709,7 +710,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    }
    if(q.op==='start'&&q.body!==undefined&&(!q.body||Object.keys(q.body).length!==1||typeof q.body.verify!=='boolean'))throw Error('Проверьте параметры запуска.');
    const p=steps.command(folder,q);
-   if(p.state==='done')p.exported=reports.history(p);
+   if(p.state==='done'){p.exported=reports.history(p);if(p.exported?.state==='unknown')p.goalState='unknown'}
    if(q.op!=='start'){if(q.op!=='view')refresh();return p}
    p.verify=q.body?.verify===true;
    await execute(p);
