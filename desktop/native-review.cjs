@@ -58,8 +58,12 @@ function inspectText(parent,text,signal,cloud){
  const area=screen.getDisplayMatching(parent.getBounds()).workAreaSize;
  const w=new BrowserWindow({parent,modal:true,show:false,width:Math.min(700,area.width),height:Math.min(560,area.height),title:'Все параметры действия',webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,devTools:false}});
  w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault());
- return new Promise(resolve=>{let back=false;const close=()=>{if(!w.isDestroyed())w.destroy()};signal?.addEventListener('abort',close,{once:true});parent.once('closed',close);w.once('closed',()=>{parent.removeListener('closed',close);signal?.removeEventListener('abort',close);resolve(signal?.aborted?false:back)});
- w.webContents.on('before-input-event',(event,input)=>{if(input.type==='keyDown'&&input.key==='Escape'){event.preventDefault();close()}});
+ return new Promise(resolve=>{let back=false;const close=()=>{if(!w.isDestroyed())w.destroy()};signal?.addEventListener('abort',close,{once:true});parent.once('closed',close);w.once('closed',()=>{parent.removeListener('closed',close);signal?.removeEventListener('abort',close);if(!parent.isDestroyed())parent.focus();resolve(signal?.aborted?false:back)});
+ w.webContents.on('before-input-event',(event,input)=>{
+  const cmdW=input.meta&&input.code==='KeyW'&&!input.alt&&!input.shift&&!input.control;
+  if(input.type!=='keyDown'||input.isComposing||!(cmdW||input.key==='Escape'))return;
+  event.preventDefault();if(!input.isAutoRepeat){back=false;close()}
+ });
  w.loadFile(path.join(__dirname,'review-details.html')).then(async()=>{if(w.isDestroyed())return;await w.webContents.executeJavaScript(`document.querySelector('pre').textContent=${JSON.stringify(text)};void 0`);if(w.isDestroyed())return;
  if(cloud){
   const summary='Codex · '+label(cloud.model,80)+' · '+cloud.goal;
@@ -79,7 +83,7 @@ function inspectText(parent,text,signal,cloud){
   await w.webContents.executeJavaScript("new Promise(resolve=>document.querySelector('body > button:last-of-type').onclick=()=>resolve(true))");
   if(w.isDestroyed()||signal?.aborted)return close();
   const answer=await require('electron').dialog.showMessageBox(w,{type:'question',message:summary,detail:'Отправить показанные сообщения в облако один раз?',buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0});
-  if(answer.response===1&&!parent.isDestroyed()&&!signal?.aborted)back='approved';
+  if(answer.response===1&&!w.isDestroyed()&&!parent.isDestroyed()&&!signal?.aborted)back='approved';
   close();return;
  }
  w.show();const returned=await w.webContents.executeJavaScript(`new Promise(resolve=>document.querySelector('button').onclick=()=>resolve(true))`);back=returned===true;close()}).catch(close);
