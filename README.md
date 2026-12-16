@@ -56,6 +56,8 @@
 
 ## Разработка и проверки
 
+0.2.8 в разработке, не релиз. Из согласованного клона определите корень через `git rev-parse --show-toplevel`. [Начало работы](HERMES_START.md) · [Реестр 0.2.8](docs/11_BACKLOG.md)
+
 [Отчёт о проверке v0.2.7](docs/reports/V027.md) · [Ветка разработки](https://github.com/antohal2/VardoAI/tree/development)
 
 [Регламент выпуска](docs/14_DEVELOPMENT_AND_RELEASE.md) · [Задачи](https://github.com/antohal2/VardoAI/issues) · [Архив ранних прототипов и команд](https://github.com/antohal2/VardoAI/blob/v0.2.3/README.md)
