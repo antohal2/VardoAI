@@ -10,6 +10,7 @@ import {Store} from '../desktop/store.cjs';
 const executablePath=process.argv[2],noRoom=process.argv[3]==='--no-room';
 assert.ok(path.isAbsolute(executablePath));
 const mcp=process.argv[3]==='--mcp',auto=process.argv[3]==='--auto';
+const crash=process.argv[3]==='--crash';
 let peer,tool=null,args={};
 const root=fs.mkdtempSync('/private/tmp/vardo-plan-ui-'),profile=path.join(root,'profile'),folder=path.join(root,'Project027');
 fs.mkdirSync(profile);fs.mkdirSync(folder);
@@ -22,7 +23,8 @@ const server=createServer(async(req,res)=>{
  if(req.url!=='/v1/chat/completions'){res.writeHead(404);res.end();return}
  let raw='';req.setEncoding('utf8');for await(const chunk of req)raw+=chunk;
  posts.push(JSON.parse(raw));
- const content=posts.length===1?JSON.stringify({schema:1,goal:'Compare',steps:[{id:'a',dependsOn:[],action:'Compare',expected:'Citations',tool,arguments:args,sources:[]}]}):posts.length===3?JSON.stringify({pass:true,reason:'checked',suggestion:''}):'First [S1] «Alpha 027»\nSecond [S2] «Beta 027»';
+ if(crash&&posts.length===3)return; // simulate a lost response
+ const content=crash?(posts.length===1?'1. First | one\n2. Second | two':'first accepted'):posts.length===1?JSON.stringify({schema:1,goal:'Compare',steps:[{id:'a',dependsOn:[],action:'Compare',expected:'Citations',tool,arguments:args,sources:[]}]}):posts.length===3?JSON.stringify({pass:true,reason:'checked',suggestion:''}):'Conflict [S1] «Alpha 027: 10» [S2] «Beta 027: 20»\nInvented [S9] «Absent»';
  send({model,choices:[{finish_reason:'stop',message:{role:'assistant',content}}]});
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -30,7 +32,7 @@ let app,w;
 try{
  const store=new Store(file);store.createProject(folder);
  store.addLocalConnection(folder,{model,origin:'http://127.0.0.1:'+server.address().port});store.createDialog(folder);
- for(const [name,text] of [['one.md','Alpha 027'],['two.txt','Beta 027']]){
+ for(const [name,text] of [['one.md','Alpha 027: 10'],['two.txt','Beta 027: 20']]){
   fs.writeFileSync(path.join(folder,name),text);store.addSource(folder,folder,name);
  }
  store.select(folder);
@@ -72,9 +74,36 @@ try{
  const click=async name=>w.getByRole('button',{name,exact:true}).first().click();
  await w.locator('#surface020 aside').getByText('Project027',{exact:true}).first().click();
  await click('Открыть чат проекта');
+ const jumped=await w.evaluate(()=>{
+  const base={folder:'A',dialogId:'d',file:'',userPrompt026:true,status:'Завершено'};
+  const source={...base,id:'brief',created:1,prompt:'Бюджет 12 300 ₽.'};
+  const answer={...base,id:'now',created:2,prompt:'Напомни',result:'Бюджет: 12300; Стоимость: 98765',historyLimited:true};
+  const wrap=document.createElement('section'),first=document.createElement('article'),title=document.createElement('h3'),current=document.createElement('article');
+  first.dataset.runId=source.id;first.append(title);wrap.append(first,current);document.body.append(wrap);
+  window.vardoFacts026.append(current,answer,[answer,source]);
+  const [budget,cost]=current.querySelectorAll('details');budget.open=true;budget.querySelector('button').click();
+  const result=[document.activeElement===title,cost.querySelectorAll('button').length,cost.querySelector('summary').textContent];wrap.remove();return result;
+ });
+ assert.deepEqual(jumped.slice(0,2),[true,0]);assert.match(jumped[2],/не подтверждено/);
  await w.locator('#plan026').selectOption('plan');await w.locator('#prompt').fill('Compare two synthetic files');await w.locator('#prompt').press('Enter');
  await click('Разобрать план');const box=w.locator('#steps026');
- if(tool){
+ if(crash){
+  await click('Сохранить план');await click('Утвердить план');await click('Выполнить шаг 1');
+  await click('Проверить ответ');await click('Принять результат');await click('Выполнить шаг 2');
+  for(let i=0;i<100&&posts.length<3;i++)await new Promise(r=>setTimeout(r,50));
+  assert.equal(posts.length,3);
+  const closed=app.waitForEvent('close');app.process().kill('SIGKILL');await closed;app=null;
+  app=await _electron.launch({executablePath,args:['--user-data-dir='+profile],env:{HOME:root,TMPDIR:root,PATH:'/usr/bin:/bin'},timeout:15000});
+  await app.firstWindow();w=null;
+  for(let i=0;i<100&&!w;i++){w=app.windows().find(p=>p.url().endsWith('/index.html'));if(!w)await new Promise(r=>setTimeout(r,100))}
+  w.setDefaultTimeout(7500);
+  await w.locator('#surface020 aside').getByText('Project027',{exact:true}).first().click();await click('Открыть чат проекта');
+  await click('Шаг прерван · открыть');
+  const resumed=w.locator('#steps026');await resumed.getByText('Принято шагов · 1 из 2').waitFor();
+  assert.match(await resumed.textContent(),/first accepted/);
+  await click('Выполнить шаг 2');await resumed.getByText(/Повтор плана заблокирован/).waitFor();assert.equal(posts.length,3);
+  console.log({root,crash:'interrupted',posts:posts.length});
+ }else if(tool){
   const request=posts[0].messages.at(-1).content;
   assert.ok(request.includes(JSON.stringify(tool)));assert.ok(!peer||!request.includes(peer.url));
   assert.equal(await box.getByLabel('Тип шага').inputValue(),'tool:'+tool);
@@ -114,7 +143,10 @@ try{
  }else{
  await click('Проверить ответ');await click('Принять результат');await click('Предпросмотр итога');
  const preview=await box.locator('pre.report026').textContent();
- assert.match(preview,/Alpha 027/);assert.match(preview,/Beta 027/);
+ assert.match(preview,/Conflict.*Alpha 027: 10.*Beta 027: 20/);assert.doesNotMatch(preview,/Invented|S9/);
+ fs.writeFileSync(path.join(folder,'existing.md'),'untouched');
+ await box.getByLabel('Имя нового файла').fill('existing.md');await click('Сохранить в проект');
+ await box.getByText(/уже существует/).waitFor();assert.equal(fs.readFileSync(path.join(folder,'existing.md'),'utf8'),'untouched');
  await box.getByLabel('Имя нового файла').fill('result.md');await click('Сохранить в проект');
  await box.getByText(/Сохранено в проекте/).waitFor();
  assert.equal(posts.length,2);assert.ok(posts.every(p=>p.model===model&&p.max_tokens===4096&&!p.tools.length));
