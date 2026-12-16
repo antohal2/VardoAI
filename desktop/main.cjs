@@ -526,7 +526,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      if(ticket?.input.tool){
       catalogCalls++;
       try{
-       extra=await planTools.runTool({folder,input:ticket.input,catalog:globalCatalog,check,model:codex?'Codex (облако) · '+model:model,gate:gateIPC,
+       extra=await planTools.runTool({folder,input:ticket.input,automatic:ticket.automatic,catalog:globalCatalog,check,model:codex?'Codex (облако) · '+model:model,gate:gateIPC,
         confirm:(title,detail)=>stageReview(BrowserWindow.fromWebContents(e.sender),title,detail,ac.signal)});
       }catch(error){
        if(!ac.signal.aborted&&error.code!=='STEP_DECLINED')throw Object.assign(Error('Расширение недоступно'),{code:'STEP_TOOL'});
@@ -696,8 +696,10 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     }finally{steps.finish(p,ok);refresh()}
     return ok;
    };
-   if(q.op==='auto'){
-    return require('./auto026.cjs').advance({folder,id:q.id,rev:q.rev,steps,execute,refresh,current:()=>{
+   if(q.op==='auto'||q.op==='autoLocal'){
+    const confirmLocal=q.op==='autoLocal'?detail=>stageReview(BrowserWindow.fromWebContents(e.sender),
+     'Разрешить один подсчёт и передачу статистики локальной модели с проверкой ответа?',detail):undefined;
+    return require('./auto026.cjs').advance({folder,id:q.id,rev:q.rev,steps,execute,refresh,confirmLocal,current:()=>{
      selected(folder);
      if(quitting||e.sender.isDestroyed()||e.sender!==main?.webContents)throw Error('Окно закрыто');
      require('./stage4-admission.cjs').requireAdmission(store);

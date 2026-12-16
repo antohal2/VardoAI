@@ -1,6 +1,6 @@
 const {field,definition,proposal,seal,validate,checkTicket}=require('../core/plan-schema.cjs');
 const {isDeepStrictEqual:same}=require('node:util');
-const {MAX_STEPS,stale,finishState,transition}=require('../core/plan-execution.cjs');
+const {MAX_STEPS,stale,finishState,transition,eligible}=require('../core/plan-execution.cjs');
 
 const {validateSourceSelection}=require('../core/source-selection.cjs');
 const {selectedTool}=require('./plan-tool026.cjs');
@@ -97,7 +97,19 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[]){
  function checkSources(p){
   for(const s of p.body.steps.slice(0,p.pos))if(s.kind==='documents')bind(p,s);
  }
- const describe=p=>({...p,candidate:candidate(p),tools:tools(p)});
+ const epoch=folder=>JSON.stringify(store.epochs(folder));
+ function describe(p){
+  const plan={...p,candidate:candidate(p),tools:tools(p)};
+  plan.localAuto=p.state==='ready'&&eligible(plan,store.policy(p.folder));
+  return plan;
+ }
+ function checkAuto(ticket){
+  const grant=ticket.automatic;
+  if(grant.epoch!==epoch(ticket.folder)||grant.step!==ticket.step||grant.argument!==ticket.input.argument||
+     grant.digest!==ticket.input.tool?.digest)throw stale();
+  const plan=describe(load(ticket.folder,ticket.id));
+  if(!eligible(plan,store.policy(ticket.folder)))throw stale();
+ }
  const validatePlan=p=>validate(p,db.prepare('SELECT digest FROM plan_seals027 WHERE id=?').get(p.id)?.digest);
  function command(folder,{id,rev,op,body}){
   return store.transaction(()=>{
@@ -123,6 +135,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[]){
  function check(ticket){
   const p=load(ticket.folder,ticket.id);
   validatePlan(p);
+  if(ticket.automatic)checkAuto(ticket);
   checkSources(p);checkTicket(p,ticket,step=>bind(p,step));
  }
  function link(ticket,run){
@@ -148,6 +161,6 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[]){
   if(!db.prepare('SELECT 1 FROM attempts026 WHERE run=? AND plan=? AND launch=?').get(run,ticket.id,ticket.rev))throw stale();
   db.prepare('INSERT INTO reviews026 VALUES(?,?)').run(run,JSON.stringify(review));
  }
- return {tag,badge,command,check,link,finish,recordReview,recordUsage,checkExport(p){validatePlan(p);checkSources(p)}};
+ return {epoch,checkAuto,tag,badge,command,check,link,finish,recordReview,recordUsage,checkExport(p){validatePlan(p);checkSources(p)}};
 }
 module.exports={createSteps};

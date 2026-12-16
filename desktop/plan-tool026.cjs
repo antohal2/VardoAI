@@ -21,11 +21,15 @@ function selectedTool(input,list){
   throw Error('Введите текст инструмента до 4000 символов.');
  return {kind:'tool',tool,argument:tool.schema?JSON.stringify(parameters(tool.schema,argument)):argument};
 }
-async function runTool({folder,input,catalog,check,confirm,gate,model}){
+async function runTool({folder,input,catalog,check,confirm,gate,model,automatic}){
  const {tool,argument}=input;
  const current=()=>{check();return true};
  const ask=async(title,detail)=>{
   current();
+  if(automatic){
+   if(tool.id!=='text'||tool.kind!=='module')throw Error('Недоступно для автозапуска.');
+   return true;
+  }
   if(!await confirm(title,detail))throw Object.assign(Error('Отменено'),{code:'STEP_DECLINED'});
   current();return true;
  };

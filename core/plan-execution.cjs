@@ -25,22 +25,44 @@ function transition(p,{op,rev,body},{define,bind}){
 }
 
 // Each launch is explicit. Never infer a new launch from persisted status.
-async function advance({folder,id,rev,steps,execute,current,refresh}){
+function eligible(plan,policy){
+ const step=plan.body.steps[plan.pos];
+ if(plan.body.schema!==1||!/^http:\/\/127\.0\.0\.1:\d+$/.test(plan.route.origin)||step?.kind!=='tool'||
+    step.tool?.kind!=='module'||step.tool.id!=='text'||!plan.tools.some(t=>t.id==='text'&&t.digest===step.tool.digest))return false;
+ const tool='text_summarize',projectId=plan.folder;
+ return policy.rules.some(r=>r.scope==='project'&&r.project===projectId&&r.tool===tool&&r.decision==='allow')&&
+  require('./policy.cjs').effectivePermission({policy,tool,projectId,resource:projectId})==='allow';
+}
+async function advance({folder,id,rev,steps,execute,current,refresh,confirmLocal}){
  const command=(op,rev)=>steps.command(folder,{id,op,rev});
  let plan=command('view');
  if(plan.rev!==rev||plan.state!=='ready')throw Error('Для автозапуска нужен утверждённый план.');
  for(let count=0;count<MAX_STEPS&&plan.state==='ready';count++){
   current();
   const step=plan.body.steps[plan.pos];
-  if(!step||(step.kind!==undefined&&step.kind!=='text'))break;
+  let automatic;
+  if(!step||!/^http:\/\/127\.0\.0\.1:\d+$/.test(plan.route.origin))break;
+  if(step.kind!==undefined&&step.kind!=='text'){
+   if(!confirmLocal||!plan.localAuto)break;
+   const epoch=steps.epoch(folder);
+   const detail=JSON.stringify({folder,plan:id,rev:plan.rev,step:step.id,tool:step.tool.name,text:step.argument,
+    model:plan.route.model,origin:plan.route.origin},null,2);
+   if(!await confirmLocal(detail))break;
+   current();
+   const live=command('view');
+   if(live.rev!==plan.rev||!live.localAuto||steps.epoch(folder)!==epoch)throw stale();
+   automatic={epoch,step:step.id,argument:step.argument,digest:step.tool.digest};
+  }
   const ticket=command('start',plan.rev);
+  if(automatic)ticket.automatic=automatic;
   ticket.verify=true;
   const completed=await execute(ticket);
   current();
   plan=command('view');
+  if(automatic)steps.checkAuto(ticket);
   if(plan.rev!==ticket.rev+1||plan.state!=='review'||!completed||plan.reviews[plan.pos]?.pass!==true)break;
   plan=command('accept',plan.rev);refresh();
  }
  return plan;
 }
-module.exports={MAX_STEPS,stale,finishState,transition,advance};
+module.exports={MAX_STEPS,stale,finishState,transition,advance,eligible};

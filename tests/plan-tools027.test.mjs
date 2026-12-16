@@ -66,3 +66,59 @@ test('closed MCP schema: validate before consent; compare schema again before th
  peer.pages[0].at(-1).inputSchema.required=['text'];
  await assert.rejects(c.call(folder,id,JSON.stringify(args),yes));assert.equal(peer.calls(),1);
 });
+import {advance} from '../core/plan-execution.cjs';
+import {loadBuiltinText} from '../modules/text/index.mjs';
+async function localAuto(t){
+ const {folder,c,store,steps,propose}=fixture(t);c.set(folder,'text',true);
+ const worker=await loadBuiltinText();await worker.start();await worker.describe();t.after(()=>worker.shutdown());
+ let calls=0,grants=0;
+ const catalogHost=catalog({store,personal:{connections:()=>[]},textModule:{ready:async()=>{
+  options.beforeWorker?.();return {revision:worker.revision,invoke(...args){calls++;return worker.invoke(...args)}};
+ }}});
+ const cmd=propose('text',{text:'Synthetic 027'});cmd('save',0,cmd().body);const p=cmd('approve',1);
+ const rule=decision=>store.setPolicy(folder,{scope:'project',project:folder,resource:'',tool:'text_summarize',decision});
+ const options={folder,id:p.id,rev:p.rev,steps,current(){},refresh(){},confirmLocal:async detail=>{
+  grants++;assert.ok(detail.includes('Synthetic 027'));return true;
+ },execute:async ticket=>{
+  const run=store.beginDialogRun(folder,{dialogId:p.route.dialogId,model:'fixture',file:'',prompt:ticket.prompt});
+  steps.link(ticket,run);let ok=false;
+  try{
+   const output=await runTool({folder,catalog:catalogHost,input:ticket.input,check:()=>steps.check(ticket),automatic:ticket.automatic,confirm:assert.fail});
+   assert.match(output,/Символов/);steps.recordReview(ticket,run,{pass:true});store.update(run,'Завершено','ok');ok=true;return true;
+  }finally{steps.finish(ticket,ok)}
+ }};
+ return {options,cmd,rule,calls:()=>calls,grants:()=>grants,store};
+}
+test('auto stops on ask and deny; scoped opt-in runs built-in exactly once',async t=>{
+ const {options,rule,calls,grants,store}=await localAuto(t);
+ store.setMode(options.folder,'autonomous');
+ for(const decision of [null,'deny','ask']){
+  if(decision)rule(decision);assert.equal((await advance(options)).state,'ready');
+ }
+ assert.equal(grants(),0);assert.equal(calls(),0);rule('allow');
+ assert.equal((await advance({...options,confirmLocal:undefined})).state,'ready');
+ assert.equal((await advance(options)).state,'done');assert.equal(calls(),1);assert.equal(grants(),1);
+ await assert.rejects(advance(options));assert.equal(calls(),1);
+});
+test('after approval, policy revoke and restore at worker acquisition cannot dispatch or auto retry',async t=>{
+ const {options,cmd,rule,calls,store}=await localAuto(t);rule('allow');
+ options.beforeWorker=()=>{rule('deny');rule('allow')};
+ await assert.rejects(advance(options));assert.equal(calls(),0);assert.equal(cmd().state,'interrupted');
+ await assert.rejects(advance({...options,rev:cmd().rev}));assert.equal(calls(),0);
+ assert.equal(store.db.prepare('SELECT outcome FROM calls023').get().outcome,'unknown');
+});
+test('no automatic MCP or cloud dispatch even with an allow rule and a read hint',async t=>{
+ const {folder,store,steps,propose,id,peer}=await mcp(t);
+ store.setPolicy(folder,{scope:'project',project:folder,resource:'',tool:'mcp_call',decision:'allow'});
+ const cmd=propose(id,{text:'one',count:1});cmd('save',0,cmd().body);const p=cmd('approve',1);
+ const options={folder,id:p.id,rev:p.rev,steps,confirmLocal:assert.fail,execute:assert.fail,current(){},refresh(){}};
+ assert.equal((await advance(options)).rev,p.rev);assert.equal(peer.calls(),0);
+ const cloud={...p,route:{origin:'codex:subscription'},body:{steps:[{kind:'text'}]}};
+ assert.equal(await advance({...options,steps:{command:()=>cloud}}),cloud);
+});
+test('consent cannot follow edits or a revoked project rule into a dispatch',async t=>{
+ const {options,cmd,calls,rule}=await localAuto(t);rule('allow');
+ await assert.rejects(advance({...options,confirmLocal:async()=>{
+  const p=cmd();p.body.steps[0].argument='changed';cmd('save',p.rev,p.body);return true;
+ }}));assert.equal(calls(),0);assert.equal(cmd().state,'draft');
+});

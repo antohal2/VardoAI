@@ -151,7 +151,9 @@ export function catalog({store,personal,textModule,installer,transport,revoke=()
  async function call(scope,id,text,approve,current=()=>true){
   if(typeof text!=='string'||text.length>4000||text.includes('\0'))throw Error('До 4000 символов');
   const item=items().find(x=>x.id===id),start=version(scope,id),runId=randomUUID();
+  const epochs=scope&&store.epochs?.(scope);
   function guard(){
+   if(epochs&&!isDeepStrictEqual(epochs,store.epochs(scope)))throw Error('Контекст изменился');
    requireAdmission(store);check(scope,id);if(!current()||start!==version(scope,id))throw Error('Контекст изменился');
    const tool={sdk:'module_model_invoke',module:'text_summarize',skill:'skills_read',mcp:'mcp_call'}[item.kind];
    if(!tool||db.prepare("SELECT 1 FROM tool_policies WHERE (project IS NULL OR project=?) AND tool IN ('*',?) AND decision='deny'").get(scope,tool))throw Error('Запрещено политикой');

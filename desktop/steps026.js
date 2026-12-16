@@ -18,7 +18,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
  }
  async function update(op,body){
   working=true;
-  const start=op==='start'||op==='auto';
+  const start=op==='start'||op==='auto'||op==='autoLocal';
   if(start)box.close();
   try{
    plan=await call(op,body);
@@ -199,7 +199,8 @@ window.openSteps026=async(api,folder,id,draw)=>{
     box.append(label);
     box.append(el('p','Модель получит цель, текущий шаг, инструкции проекта и принятые ответы этого плана.'),
      button('Выполнить шаг '+(pos+1),()=>update('start',{verify:verify.checked})));
-    if(state==='ready'&&(!body.steps[pos].kind||body.steps[pos].kind==='text')){
+    if(plan.localAuto)box.append(button('Автовыполнение со статистикой…',()=>update('autoLocal')));
+    if(local&&state==='ready'&&(!body.steps[pos].kind||body.steps[pos].kind==='text')){
      box.append(button('Автовыполнение…',()=>{
       box.replaceChildren(el('h2','Автовыполнение'),el('p','На каждый текстовый шаг уйдут два запроса к той же модели. Шаг принимается только после положительной проверки. При сомнении нужно ваше решение. Перед файлом, инструментом или навыком план остановится. Запись итогового документа останется ручной.'),
        button('Запустить автоматически',()=>update('auto')),button('Назад',()=>render(false)),error);
