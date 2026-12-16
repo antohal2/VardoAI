@@ -101,7 +101,10 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
   // Replanning can remove the original step, not the uncertainty of its effects.
   const unresolved=!!db.prepare(`SELECT 1 FROM plan_send027 WHERE plan=? AND received=0
    UNION ALL SELECT 1 FROM plan_effect027 WHERE plan=? AND outcome='unknown' LIMIT 1`).get(id,id);
-  return {...p,paused:paused(id),body,route,outputs,reviews,usage,mode,evidence,goalState:goalState(evidence,unresolved)};
+  const action=unresolved?'inspect':p.state==='review'?'review':p.state==='done'?'report':
+   p.state==='cancelled'?'stop':paused(id)?'paused':p.state==='interrupted'||p.state==='ready'?'manual':'wait';
+  const recovery={accepted:p.pos,action};
+  return {...p,paused:paused(id),body,route,outputs,reviews,usage,mode,evidence,recovery,goalState:goalState(evidence,unresolved)};
  }
  function change(p,state,{body=p.body,version=p.version,pos=p.pos}={}){
   const updated=db.prepare('UPDATE plans026 SET body=?,version=?,pos=?,state=?,rev=rev+1 WHERE id=? AND rev=?')
@@ -173,6 +176,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
    if(op!=='save'||p.version)validatePlan(p);
    if(op==='start'){
     if(db.prepare('SELECT 1 FROM plan_send027 WHERE plan=? AND received=0').get(id))throw Error('Неизвестный исход отправки. Повтор плана заблокирован.');
+    if(db.prepare("SELECT 1 FROM plan_effect027 WHERE plan=? AND outcome='unknown'").get(id))throw Error('Неизвестный исход действия. Повтор запрещён.');
     checkSources(p);
    }
    const launches=db.prepare('SELECT count(*) n FROM plan_launch027 WHERE plan=? AND version=? AND step=?').get(id,p.version,p.body.steps[p.pos]?.id??'');

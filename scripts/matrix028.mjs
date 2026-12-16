@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 const pinned='c67621b8592ed27774cf689042af018e56916902eebe17a35dfcfc54026c6f52';
 const children=JSON.parse(fs.readFileSync(new URL('./browser-children028.json',import.meta.url)));
 const additions = new Map([
+  ['tests/recovery028.test.mjs', ["B149 restart before and after send never auto-dispatches or bypasses revoked inputs", "B149 restart at write boundary reconciles only durable receipts and prevents duplicates"]],
   ['tests/comparison028.test.mjs', ["B148 decimal and calendar results require both exact ranges and receipts", "B148 missing duplicates contradictions instructions truncation and revocation cannot match", "B148 explicit key disambiguates rows, not duplicates of the same key", "B148 real Files and sealed plan reach both rows then reject revocation"]],
   ['tests/evidence028.test.mjs', [
     "B147 F1: acceptance and positive model advice do not verify content",

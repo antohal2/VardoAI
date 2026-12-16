@@ -56,6 +56,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
     render(false);
    }finally{working=false;name.disabled=save.disabled=false;await draw()}
   });
+  save.disabled=!!plan.exported;
   save.className='saveReport026';
   box.replaceChildren(el('h2','Итоговый документ'),el('p','Markdown · Только принятые ответы версии '+plan.version+'.'),
    label,location,formatted,text,toggle,save,button('Назад к плану',()=>render(false)),error);
@@ -177,6 +178,12 @@ window.openSteps026=async(api,folder,id,draw)=>{
     state==='cancelled'?'cancelled':plan.goalState;
    const summary=overall==='accepted'&&pos>1?'Ответы приняты, содержание не проверено':labelFor(overall);
    box.append(el('strong','Итог · '+summary));
+   if(plan.recovery){
+    const next={inspect:'Проверьте историю. Повтор заблокирован.',review:'Проверьте ответ без новой отправки.',
+     manual:'Продолжить можно вручную после проверки доступа.',stop:'План остановлен.',paused:'Снимите паузу для продолжения.',
+     report:plan.exported?'Сверьте состояние файла.':'Откройте предпросмотр.',wait:'Дождитесь завершения или проверьте черновик.'};
+    box.append(el('p',(plan.recovery.accepted?'Последний принятый шаг: '+plan.recovery.accepted:'Принятых шагов нет')+'. '+next[plan.recovery.action]));
+   }
    body.steps.forEach((s,i)=>{
     const card=el('section');
     const evidence=plan.evidence[i];
@@ -258,7 +265,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
    }
    if(state==='interrupted')box.append(el('p',overall==='unknown'?'Исход неизвестен. Не повторяйте действие без сверки.':'Шаг прерван. Перед повтором проверьте последний ответ в чате.'));
    if(state==='ready'&&body.steps[pos]?.kind!=='text')box.append(el('p','Граница автоматического запуска: проверьте источник или действие вручную.'));
-   if(['ready','interrupted'].includes(state)){
+   if(['ready','interrupted'].includes(state)&&overall!=='unknown'){
     if(body.steps[pos].tool)box.append(el('p','Вызов и передача результата модели подтверждаются отдельно. Перед повтором проверьте, не выполнено ли действие.'));
     if(body.steps[pos].source)box.append(el('p','Перед чтением потребуется отдельное разрешение.'));
     const verify=el('input'),label=el('label');verify.type='checkbox';

@@ -7,21 +7,21 @@ import {createToolBroker} from '../core/broker.mjs';
 import {makeRun} from '../core/contracts.mjs';
 function sources(t){
  const temp=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'plan027-'))),folder=path.join(temp,'project');
- fs.mkdirSync(folder);const store=new Store(path.join(temp,'db'));
+ fs.mkdirSync(folder);let store=new Store(path.join(temp,'db'));
  t.after(()=>{store.close();fs.rmSync(temp,{recursive:true,force:true})});
  store.createProject(folder);store.select(folder);store.setMode(folder,'autonomous');
  for(const name of ['one.md','two.txt']){
-  fs.writeFileSync(path.join(folder,name),'Оплата: 100 ₽');if(name!=='other.js')store.addSource(folder,folder,name);
+  fs.writeFileSync(path.join(folder,name),'Оплата: 100 ₽');store.addSource(folder,folder,name);
  }
 
  const project=()=>store.project(folder),currentEpochs=()=>store.epochs(folder);
- async function files(request){
+ async function files(request,guard,ops){
   const runId=store.begin('test','Files v1','',folder),signal=new AbortController().signal;
   const snapshot=makeRun({runId,projectId:folder,model:'Files v1',connectionId:'files',...currentEpochs()});
-  const broker=createToolBroker({snapshot,signal,currentEpochs,policy:()=>store.policy(folder),journal:m=>store.record(m.runId,'v1:'+m.kind,JSON.stringify(m)),approve:async()=>true});
-  return {ok:true,...await createFilesService({broker,signal,currentEpochs,projectId:folder,projectContext:project}).execute(request)};
+  const broker=createToolBroker({snapshot,signal,currentEpochs,policy:ops?.policy??(()=>store.policy(folder)),journal:m=>store.record(m.runId,'v1:'+m.kind,JSON.stringify(m)),approve:async()=>true});
+  guard?.();return {ok:true,runId,...await createFilesService({broker,signal,currentEpochs,projectId:folder,projectContext:project}).execute(request,false,()=>ops?.before(runId))};
  }
- return {folder,store,project,files,currentEpochs};
+ return {folder,store,project,files,currentEpochs,reopen(){store.close();store=new Store(path.join(temp,'db'));return {store,steps:createSteps(store)}}};
 }
 
 import {createSteps} from '../desktop/steps026.cjs';

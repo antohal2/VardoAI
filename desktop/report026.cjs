@@ -40,7 +40,19 @@ function createReports(store,steps){
   run TEXT PRIMARY KEY, plan TEXT NOT NULL REFERENCES plans026(id) ON DELETE CASCADE,
   version INTEGER NOT NULL, name TEXT NOT NULL, digest TEXT NOT NULL, state TEXT NOT NULL)`);
  const active=new Set();
- const history=(p)=>db.prepare("SELECT name,state,run,digest FROM plan_exports026 WHERE plan=? AND version=? AND state IN ('unknown','saved') ORDER BY rowid DESC LIMIT 1").get(p.id,p.version);
+ function confirmed(run,folder,name,digest){
+   const events=run?db.prepare("SELECT detail FROM events WHERE run=? AND type IN ('v1:ToolInvocation','v1:Receipt') ORDER BY seq").all(run).map(row=>JSON.parse(row.detail)):[];
+   const invocation=events.find(m=>m.kind==='ToolInvocation'&&m.runId===run&&m.projectId===folder&&m.tool==='files_write_text'&&
+    m.args?.rootId===folder&&m.args.path===name&&m.args.expectedRevision===null&&m.args.sha256===digest);
+   const receipt=invocation?.invocationId?.trim()&&events.findLast(m=>m.kind==='Receipt'&&m.runId===run&&m.projectId===folder&&m.invocationId===invocation.invocationId);
+   return receipt?.outcome==='succeeded'&&receipt.detail?.path===path.join(folder,name)&&receipt.detail.sha256===digest;
+ }
+ function history(p){
+  const record=db.prepare("SELECT name,state,run,digest FROM plan_exports026 WHERE plan=? AND version=? AND state IN ('unknown','saved') ORDER BY rowid DESC LIMIT 1").get(p.id,p.version);
+  // Read-only reconciliation: never reissue a write after losing the host reply.
+  if(record?.state==='unknown'&&!active.has(p.id)&&confirmed(record.run,p.folder,record.name,record.digest))return {...record,state:'saved'};
+  return record;
+ }
  function view(folder,q){
   const p=steps.command(folder,{id:q.id,op:'view'});
   if(p.hidden||p.rev!==q.rev)throw Error('Версия плана изменилась. Откройте предпросмотр заново.');
@@ -70,11 +82,7 @@ function createReports(store,steps){
   active.add(p.id);
   try{
    const result=await write({operation:'write_text',rootId:folder,path:name,text:doc.text,expectedRevision:null},{fresh,policy,before});
-   const events=run?db.prepare("SELECT detail FROM events WHERE run=? AND type IN ('v1:ToolInvocation','v1:Receipt') ORDER BY seq").all(run).map(row=>JSON.parse(row.detail)):[];
-   const invocation=events.find(m=>m.kind==='ToolInvocation'&&m.runId===run&&m.projectId===folder&&m.tool==='files_write_text'&&
-    m.args.rootId===folder&&m.args.path===name&&m.args.expectedRevision===null&&m.args.sha256===doc.digest);
-   const receipt=invocation&&events.findLast(m=>m.kind==='Receipt'&&m.runId===run&&m.projectId===folder&&m.invocationId===invocation.invocationId);
-   if(result.ok&&run&&result.runId===run&&result.sha256===doc.digest&&receipt?.outcome==='succeeded'&&receipt.detail.path===resource&&receipt.detail.sha256===doc.digest){
+   if(result.ok&&run&&result.runId===run&&result.sha256===doc.digest&&confirmed(run,folder,name,doc.digest)){
     db.prepare("UPDATE plan_exports026 SET state='saved' WHERE run=?").run(run);
     return {name};
    }
