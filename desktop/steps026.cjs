@@ -94,10 +94,14 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
    const reason=attempt&&db.prepare('SELECT reason FROM plan_stops027 WHERE plan=? AND launch=?').get(id,attempt.launch)?.reason;
    const events=attempt&&(step.source||step.sources)?db.prepare("SELECT detail FROM events WHERE run=? AND type IN ('v1:Receipt','v1:ToolInvocation')").all(attempt.run)
     .map(row=>JSON.parse(row.detail)).filter(m=>m.runId===attempt.run&&m.projectId===folder):[];
-   if(attempt&&db.prepare('SELECT 1 FROM plan_send027 WHERE run=? AND received=0').get(attempt.run))return {expected:step.expected,run:attempt.run,status:'unknown'};
-   return assessStep(step,{attempt,usage:usage[i],events,effect,reason,answer:outputs[i]});
+   const unreceived=!!attempt&&!!db.prepare('SELECT 1 FROM plan_send027 WHERE run=? AND received=0').get(attempt.run);
+   return assessStep(step,{attempt,usage:usage[i],events,effect,reason,answer:outputs[i],
+    review:reviews[i],unreceived,cancelled:p.state==='cancelled'&&i===p.pos});
   });
-  return {...p,paused:paused(id),body,route,outputs,reviews,usage,mode,evidence,goalState:goalState(evidence)};
+  // Replanning can remove the original step, not the uncertainty of its effects.
+  const unresolved=!!db.prepare(`SELECT 1 FROM plan_send027 WHERE plan=? AND received=0
+   UNION ALL SELECT 1 FROM plan_effect027 WHERE plan=? AND outcome='unknown' LIMIT 1`).get(id,id);
+  return {...p,paused:paused(id),body,route,outputs,reviews,usage,mode,evidence,goalState:goalState(evidence,unresolved)};
  }
  function change(p,state,{body=p.body,version=p.version,pos=p.pos}={}){
   const updated=db.prepare('UPDATE plans026 SET body=?,version=?,pos=?,state=?,rev=rev+1 WHERE id=? AND rev=?')

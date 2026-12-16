@@ -40,6 +40,7 @@ test('mode selection is explicit, revision-bound and cannot change project polic
    f.steps.recordReview(ticket,run,{pass:true});f.store.update(run,'Завершено',ticket.criteria.expected);
    f.steps.finish(ticket,true);return true;
   }});
+  if(count){assert.equal(result.evidence[0].modelReview,'positive');assert.equal(result.evidence[0].dataCheck,'unchecked')}
   assert.equal(result.pos,count);assert.equal(calls,count);assert.deepEqual(f.store.policy(f.folder),policy);
  }
 });
@@ -62,7 +63,9 @@ test('unknown and completed calls survive edits, new ids and restart without rep
   const f=fixture(t);f.ready(null,withTool(f));const {ticket}=f.start();
   f.steps.effect(ticket,'call');if(outcome==='completed')f.steps.completeEffect(ticket,'call');
   f.reopen();assert.throws(()=>f.cmd('start'),/повтор/i);
-  f.cmd('save',withTool(f));f.cmd('approve');assert.throws(()=>f.cmd('start'),/повтор/i);
+  f.cmd('save',withTool(f));f.cmd('approve');
+  if(outcome==='unknown')assert.equal(f.view().goalState,'unknown');
+  assert.throws(()=>f.cmd('start'),/повтор/i);
  }
 });
 import {createReports} from '../desktop/report026.cjs';
@@ -87,7 +90,8 @@ test('model pass alone cannot confirm a tool result, refused and unknown are dis
 });
 test('accepted run evidence distinguishes partial and complete text goals',t=>{
  const f=fixture(t);f.ready();f.answer();assert.equal(f.cmd('accept').goalState,'partial');
- const {attempt}=f.answer('two');const p=f.cmd('accept');assert.equal(p.goalState,'success');
+ const {attempt}=f.answer('two');const p=f.cmd('accept');assert.equal(p.goalState,'accepted');
+ f.reopen();assert.equal(f.view().goalState,'accepted');assert.equal(f.view().evidence[1].dataCheck,'unchecked');
  assert.equal(p.evidence[1].run,attempt);
 });
 
@@ -104,7 +108,7 @@ test('restart on step two distinguishes pre-send, lost response and durable answ
   assert.equal(p.state,stage==='answered'?'review':'interrupted');assert.throws(()=>f.steps.check(ticket));
   if(stage==='sent'){
    assert.equal(p.goalState,'unknown');assert.throws(()=>f.cmd('start'),/исход/);
-   f.cmd('replan',p.body);f.cmd('approve');assert.throws(()=>f.cmd('start'),/исход/);
+   f.cmd('replan',p.body);f.cmd('approve');assert.equal(f.view().goalState,'unknown');assert.throws(()=>f.cmd('start'),/исход/);
   }else if(stage==='linked')assert.ok(f.cmd('start'));
   else assert.equal(f.cmd('accept').state,'done');
  }
@@ -120,7 +124,7 @@ test('pause during auto survives restart; resume never dispatches, stale cancel 
  assert.throws(()=>f.cmd('accept'));f.cmd('resume');assert.throws(()=>f.cmd('cancel',undefined,stopped.rev));
  assert.equal(f.cmd('accept').pos,1);f.cmd('pause');assert.throws(()=>f.cmd('start'));f.cmd('resume');
  const {ticket,attempt}=f.start();assert.equal(f.cmd('cancel').cancelRun,attempt);assert.throws(()=>f.steps.dispatch(ticket,attempt,'answer'));
- f.steps.finish(ticket,false);f.reopen();assert.equal(f.view().state,'cancelled');assert.throws(()=>f.cmd('start'));assert.deepEqual(f.view().outputs,['one']);
+ f.steps.finish(ticket,false);f.reopen();assert.equal(f.view().state,'cancelled');assert.equal(f.view().goalState,'cancelled');assert.throws(()=>f.cmd('start'));assert.deepEqual(f.view().outputs,['one']);
 });
 
 test('history links are read-only and revoked tool results cannot leave via view or export',t=>{

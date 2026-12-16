@@ -7,6 +7,12 @@ import {fileURLToPath} from 'node:url';
 // Sorted multiset of test names from rc.4 full-final, before the failure recap.
 const baseline='2b1f5390282b450633a1e8cd58071b1d83dbf9ca8701d89635adfa0c5db4fca6';
 const additions = new Map([
+  ['tests/evidence028.test.mjs', [
+    "B147 F1: acceptance and positive model advice do not verify content",
+    "B147 completed action is separate from prose, stop and unresolved delivery",
+    "B147 F2 boundary: matching read and quoted text do not prove the adjacent amount",
+    "B147 renderer labels F1, model advice and saved file separately"
+  ]],
   ['tests/matrix028.test.mjs', [
     'B146 inventory preserves duplicates and catches same-size substitutions',
     'B146 failures and unexplained skips outrank unavailable prerequisites',
@@ -30,6 +36,8 @@ export function classify({file,name,failed,skip,todo,code}) {
     lane='protected'; reason=protectedFiles.get(file);
   } else if(file==='tests/personal-transport.test.mjs' && name==='live LM Studio personal chat completes without a project and retains history') {
     lane='live'; reason='LIVE_FORBIDDEN';
+  } else if(file==='tests/evidence028.test.mjs' && name.startsWith('B147 renderer ')) {
+    lane='system'; if(skip==='CHROME_UNAVAILABLE') reason=skip;
   } else if(browserFiles.has(file) && !name.startsWith('index: unique local load set')) {
     lane='system'; if(skip==='CHROME_UNAVAILABLE') reason=skip;
   }
@@ -61,7 +69,7 @@ const historicalSkips='6966cb0d2e863c05749d6918d22bcc2e5d1fe26fe072d5ff46a6fe3cd
 function inventory(files,rows,unavailable) {
   const child=r=>browserFiles.has(r.file)&&r.nesting>0;
   const children=rows.filter(child).map(r=>r.name);
-  const childrenOK=unavailable?children.length===0 && rows.filter(r=>r.reason==='CHROME_UNAVAILABLE').length===browserFiles.size:digest(children)===browserChildren;
+  const childrenOK=unavailable?children.length===0 && rows.filter(r=>browserFiles.has(r.file)&&r.reason==='CHROME_UNAVAILABLE').length===browserFiles.size:digest(children)===browserChildren;
   const skipNames=rows.filter(r=>['protected','live'].includes(r.lane)&&r.status!=='PASS').map(r=>r.name);
   const skipsOK=digest(skipNames)===historicalSkips;
   const names=rows.filter(r=>!additions.has(r.file)&&!child(r)).map(r=>r.name);

@@ -164,12 +164,22 @@ window.openSteps026=async(api,folder,id,draw)=>{
    })));
   }else{
    box.append(el('strong',body.goal),el('p','Принято шагов · '+pos+' из '+body.steps.length));
-   const status={pending:'Ожидает',partial:'Частично',refused:'Отказ',unknown:'Исход неизвестен',success:'Подтверждено'};
-   box.append(el('strong','Итог проверки · '+status[plan.goalState]));
+   const status={pending:'Ожидает',partial:'Не все шаги приняты или не хватает доказательств',
+    refused:'Отказ',cancelled:'Остановлено',unknown:'Исход неизвестен',accepted:'Ответ принят, содержание не проверено'};
+   const labelFor=value=>status[value]??'Содержание не проверено';
+   const summary=plan.goalState==='accepted'&&pos>1?'Ответы приняты, содержание не проверено':labelFor(plan.goalState);
+   box.append(el('strong','Итог · '+summary));
    body.steps.forEach((s,i)=>{
     const card=el('section');
-    card.append(el('small',status[plan.evidence[i].status]));
-    const run=plan.evidence[i].run;
+    const evidence=plan.evidence[i];
+    card.append(el('small',evidence.status==='partial'?
+     (evidence.accepted?'Ответ принят, доказательства неполны':'Ответ не принят'):labelFor(evidence.status)));
+    if(evidence.actionOutcome==='completed')card.append(el('p','Выполнение действия подтверждено. Это не проверка ответа.'));
+    if(evidence.actionOutcome==='unknown')card.append(el('p','Исход действия неизвестен.'));
+    if(evidence.actionOutcome==='unconfirmed'&&evidence.run)card.append(el('p','Нет подтверждения действия.'));
+    if(evidence.readOutcome==='completed')card.append(el('p','Чтение подтверждено. Значения в ответе не сверены.'));
+    if(evidence.readOutcome==='unconfirmed'&&evidence.run)card.append(el('p','Чтение всех источников не подтверждено.'));
+    const run=evidence.run;
     if(run)card.append(button('Открыть запуск шага '+(i+1),async()=>{
      const current=await call('view');
      if(current.hidden||current.rev!==plan.rev||current.evidence[i].run!==run){plan=current;render(false);return}
@@ -193,7 +203,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
      card.append(details);
      const review=plan.reviews?.[i];
      if(review){
-      card.append(el('strong',review.pass?'Модель подтвердила результат':'Нужна проверка'),el('p',review.reason));
+      card.append(el('strong',review.pass===true?'Мнение модели · положительное':'Мнение модели · требуется проверка'),el('p',review.reason));
       if(review.suggestion){
        card.append(el('p','Предложение · '+review.suggestion));
        if(i===pos&&state==='review')card.append(button('Исправить в черновике',()=>{
@@ -207,7 +217,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
     box.append(card);
    });
    const modes={legacy:'Ручной запуск',controlled:'Под контролем',rules:'По правилам',autonomous:'Автономно'};
-   box.append(el('small',modes[plan.mode]+' · до 8 шагов, 2 попытки на шаг, 2 пересмотра. До 2 мин на попытку и 5 мин на автозапуск.'));
+   box.append(el('small',(modes[plan.mode]??modes.legacy)+' · до 8 шагов, 2 попытки на шаг, 2 пересмотра. До 2 мин на попытку и 5 мин на автозапуск.'));
    if(plan.paused||state==='cancelled'){
     box.append(el('p',state==='cancelled'?'План отменён.':state==='running'?'Пауза после текущего шага.':'Пауза. Продолжение не запускает шаг автоматически.'));
     if(plan.paused&&state!=='running')box.append(button('Снять паузу',()=>update('resume')));
@@ -218,7 +228,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
     const mode=el('select');mode.setAttribute('aria-label','Степень самостоятельности');
     for(const [key,name] of Object.entries(modes))if(key!=='legacy'||plan.mode==='legacy')mode.append(new Option(name,key));
     mode.value=plan.mode;mode.onchange=()=>update('mode',mode.value).catch(e=>{error.textContent=e.message});
-    box.append(mode,el('p','Под контролем — ручная приёмка. По правилам — один проверенный шаг. Автономно — до границы разрешений. Права не меняются.'),button('Утвердить план',()=>update('approve')));
+    box.append(mode,el('p','Под контролем — ручная приёмка. По правилам — один шаг с оценкой модели. Автономно — до границы разрешений. Права не меняются.'),button('Утвердить план',()=>update('approve')));
    }
    if(state==='interrupted')box.append(el('p',plan.evidence[pos].reason||'Шаг прерван. Перед повтором проверьте последний ответ в чате.'));
    if(state==='ready'&&body.steps[pos]?.kind!=='text')box.append(el('p','Граница автоматического запуска: проверьте источник или действие вручную.'));
@@ -226,14 +236,14 @@ window.openSteps026=async(api,folder,id,draw)=>{
     if(body.steps[pos].tool)box.append(el('p','Вызов и передача результата модели подтверждаются отдельно. Перед повтором проверьте, не выполнено ли действие.'));
     if(body.steps[pos].source)box.append(el('p','Перед чтением потребуется отдельное разрешение.'));
     const verify=el('input'),label=el('label');verify.type='checkbox';
-    label.append(verify,' Проверить ответ вторым запросом к той же модели');
+    label.append(verify,' Запросить мнение той же модели об ответе');
     box.append(label);
     box.append(el('p','Модель получит цель, текущий шаг, инструкции проекта и принятые ответы этого плана.'),
      button('Выполнить шаг '+(pos+1),()=>update('start',{verify:verify.checked})));
     if(plan.localAuto)box.append(button('Автовыполнение со статистикой…',()=>update('autoLocal')));
     if(plan.mode!=='controlled'&&local&&state==='ready'&&(!body.steps[pos].kind||body.steps[pos].kind==='text')){
      box.append(button('Автовыполнение…',()=>{
-      box.replaceChildren(el('h2','Автовыполнение'),el('p','На каждый текстовый шаг уйдут два запроса к той же модели. Шаг принимается только после положительной проверки. При сомнении нужно ваше решение. Перед файлом, инструментом или навыком план остановится. Запись итогового документа останется ручной.'),
+      box.replaceChildren(el('h2','Автовыполнение'),el('p','На каждый текстовый шаг уйдут два запроса к той же модели. Для автоприёмки нужна положительная оценка модели. Она не доказывает верность ответа. При сомнении нужно ваше решение. Перед файлом, инструментом или навыком план остановится. Запись итогового документа останется ручной.'),
        button('Запустить автоматически',()=>update('auto')),button('Назад',()=>render(false)),error);
      }));
     }
