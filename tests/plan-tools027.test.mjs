@@ -122,3 +122,51 @@ test('consent cannot follow edits or a revoked project rule into a dispatch',asy
   const p=cmd();p.body.steps[0].argument='changed';cmd('save',p.rev,p.body);return true;
  }}));assert.equal(calls(),0);assert.equal(cmd().state,'draft');
 });
+test('0.2.6 catalog migration, personal and A/B isolation, global revoke, removal and restart',async t=>{
+ const root=fs.realpathSync(fs.mkdtempSync(os.tmpdir()+'/migration027-')),old=root+'/old.sqlite',file=root+'/copy.sqlite';
+ const peer=await server();let store=new Store(old);
+ t.after(()=>{peer.close();store.close();fs.rmSync(root,{recursive:true,force:true})});
+ const a=root+'/A',b=root+'/B';
+ for(const folder of [a,b]){fs.mkdirSync(folder);store.createProject(folder);store.setConnection(folder,'fixture')}
+ // Only the pre-027 catalog tables exist in this synthetic source database.
+ store.db.exec(`CREATE TABLE catalog023(id TEXT PRIMARY KEY,kind TEXT,name TEXT,value TEXT);
+ CREATE TABLE access023(scope TEXT,id TEXT,enabled INTEGER,PRIMARY KEY(scope,id));
+ INSERT INTO access023 VALUES('','legacy',1);`);
+ store.db.prepare("INSERT INTO catalog023 VALUES('legacy','mcp','echo',?)").run(peer.url);
+ store.db.prepare("INSERT INTO access023 VALUES(?,'legacy',1)").run(a);
+ store.db.exec('DELETE FROM selection');store.close();fs.copyFileSync(old,file);
+ const open=()=>{store=new Store(file);return catalog({store,personal:{connections:()=>[]}})};
+ let c=open();const invoke=(scope,approve=yes)=>c.call(scope,'legacy','probe',approve);
+ assert.equal(store.state().folder,null);assert.equal(await invoke(''),'echo: probe');
+ assert.deepEqual(choices(store,c,''),[]);await assert.rejects(invoke(b));assert.equal(peer.calls(),1);
+ store.select(a);assert.equal(await invoke(a),'echo: probe');c.set(b,'legacy',true);c.set(a,'legacy',false);
+ await assert.rejects(invoke(a));assert.equal(await invoke(b),'echo: probe');
+ await assert.rejects(invoke(b,async()=>{c.set(null,'legacy',false);return true}));
+ assert.equal(peer.calls(),3);store.close();c=open();
+ for(const scope of ['',a,b])await assert.rejects(invoke(scope));assert.equal(peer.calls(),3);
+ c.set(null,'legacy',true);await assert.rejects(invoke(a));assert.equal(await invoke(b),'echo: probe');
+ c.remove('legacy');store.close();c=open();
+ for(const scope of ['',a,b])await assert.rejects(invoke(scope));
+ assert.equal(peer.calls(),4);assert.equal(peer.auth,false);
+ assert.equal(store.db.prepare("SELECT count(*) n FROM calls023 WHERE outcome='completed'").get().n,4);
+});
+test('global revoke while listing prevents dispatch; revoke after call records unknown and never retries',async t=>{
+ const {folder,c,peer,id,store,propose,steps}=await mcp(t);
+ const args={text:'item',count:1};
+ const start=()=>{
+  const cmd=propose(id,args);cmd('save',0,cmd().body);cmd('approve',1);
+  const ticket=cmd('start',2);
+  return {cmd,ticket,call:()=>runTool({folder,catalog:c,input:ticket.input,check:()=>steps.check(ticket),
+   confirm:yes,gate:(p,k,a,fn)=>fn()})};
+ };
+ for(const boundary of ['tools/list','tools/call']){
+  const {cmd,ticket,call}=start();
+  peer.onRequest=method=>{if(method===boundary){c.set(null,id,false);c.set(null,id,true)}};
+  await assert.rejects(call());steps.finish(ticket,false);
+  assert.equal(peer.calls(),boundary==='tools/list'?0:1);
+  const p=cmd();assert.equal(p.state,'interrupted');
+  await assert.rejects(advance({folder,id:p.id,rev:p.rev,steps,execute:assert.fail,current(){},refresh(){}}));
+ }
+ assert.equal(peer.calls(),1);
+ assert.equal(store.db.prepare("SELECT count(*) n FROM calls023 WHERE outcome='unknown'").get().n,2);
+});
