@@ -39,7 +39,10 @@ try {
  await fs.copyFile('core/evidence-memory.mjs',path.join(stage,'core','evidence-memory.mjs'));
  await fs.mkdir(path.join(stage,'spikes/codex-prod'),{recursive:true});
  for(const name of ['connect-proxy.mjs','tls-gate.mjs'])await fs.copyFile(path.join('spikes/codex-prod',name),path.join(stage,'spikes/codex-prod',name));
- const codexResources=process.env.VARDO_CODEX_BUILD?[await (await import('./package-codex.mjs')).stageCodex(stage,process.env.VARDO_CODEX_BUILD)]:[];
+ const stable=process.env.VARDO_STABLE_026_ZIP;
+ if(stable&&process.env.VARDO_CODEX_BUILD)throw Error('Choose exactly one Codex source');
+ const codexResources=stable?[(await import('./rc027.mjs')).stableAdapter(stage,stable)]:
+  process.env.VARDO_CODEX_BUILD?[await (await import('./package-codex.mjs')).stageCodex(stage,process.env.VARDO_CODEX_BUILD)]:[];
  execFileSync(process.execPath,['scripts/build-files.mjs',helper],{stdio:'inherit'});
  execFileSync('codesign',['--force','--sign','-',helper],{stdio:'inherit'});
  execFileSync('codesign',['--force','--sign','-',path.join(stage,'core','documents-helper')],{stdio:'inherit'});
@@ -58,5 +61,6 @@ try {
  execFileSync('codesign',['--force','--deep','--sign','-',app],{stdio:'inherit'});
  execFileSync('codesign',['--verify','--deep','--strict',app],{stdio:'inherit'});
  execFileSync(process.execPath,['tests/b042-verify-packaged-imports.mjs',app],{stdio:'inherit'});
+ if(stable)execFileSync(process.execPath,['scripts/rc027.mjs',app],{stdio:'inherit'});
  console.log(app);
 }finally{await fs.rm(stage,{recursive:true,force:true})}
