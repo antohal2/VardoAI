@@ -8,6 +8,7 @@ const finishState=completed=>completed?'review':'interrupted';
 function transition(p,{op,rev,body},{define,bind}){
  if(p.rev!==rev||p.state==='running')throw stale();
  if(op==='mode'&&p.state==='draft'&&p.version&&['controlled','rules','autonomous'].includes(body))return {state:'draft',mode:body};
+ if(op==='replan')return require('./plan-control.cjs').revise(p,body,define);
  if(op==='save')return {state:'draft',body:define(body),version:p.version+1,pos:0};
  if(op==='approve'&&p.state==='draft'&&p.version)return {state:'ready'};
  if(op==='accept'&&p.state==='review'){

@@ -148,7 +148,7 @@ export function catalog({store,personal,textModule,installer,transport,revoke=()
   db.prepare("INSERT OR IGNORE INTO catalog023 VALUES(?,'sdk',?,?)").run(key,id,revision);bump(null,key);
  }
  function remove(id){const item=items().find(x=>x.id===id);if(!db.prepare("DELETE FROM catalog023 WHERE id=? AND kind IN ('skill','mcp','sdk')").run(id).changes)throw Error('Не удалено');bump(null,id);revoke(null,item)}
- async function call(scope,id,text,approve,current=()=>true){
+ async function call(scope,id,text,approve,current=()=>true,effects){
   if(typeof text!=='string'||text.length>4000||text.includes('\0'))throw Error('До 4000 символов');
   const item=items().find(x=>x.id===id),start=version(scope,id),runId=randomUUID();
   const epochs=scope&&store.epochs?.(scope);
@@ -163,7 +163,7 @@ export function catalog({store,personal,textModule,installer,transport,revoke=()
   const expected=pinned?JSON.parse(pinned):schema;
   const args=pinned?planCatalog.parameters(expected,text):{text};
   if(!await approve([scope||'Личный чат',kind==='sdk'?'Доверенный код с правами пользователя, без OS sandbox. Один текстовый инструмент.':kind,name,value,kind==='skill'?'':JSON.stringify(args)].join('\n')))throw Error('Отменено');
-  guard();db.prepare("INSERT INTO calls023 VALUES(?,?,?,'unknown')").run(runId,id,scope);
+  guard();effects?.before(runId);db.prepare("INSERT INTO calls023 VALUES(?,?,?,'unknown')").run(runId,id,scope);
   let result;
   if(kind==='skill')result=value;
   if(kind==='module'){
@@ -192,7 +192,7 @@ export function catalog({store,personal,textModule,installer,transport,revoke=()
     result=reply.content.map(x=>x.text).join('\n');
    }finally{await client.close()}
   }
-  guard();if(!valid(result,12000))throw Error('Нет результата');db.prepare("UPDATE calls023 SET outcome='completed' WHERE id=?").run(runId);return result;
+  guard();if(!valid(result,12000))throw Error('Нет результата');db.prepare("UPDATE calls023 SET outcome='completed' WHERE id=?").run(runId);effects?.after(runId);return result;
  }
  function disablePackage(name){for(const x of items())if(x.kind==='sdk'&&x.name===name)set(null,x.id,false)}
  return {discover,chooseMcp,forgetMcp,readSkill,packageAllowed,textAllowed,textLease,list,set,check,model,install,remove,call,register,disablePackage};

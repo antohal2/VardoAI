@@ -47,3 +47,29 @@ test('expiry blocks dispatch and retry counts survive reopening',t=>{
  const f=fixture(t);f.ready('rules');const first=f.cmd('start');f.tick(120000);
  assert.throws(()=>f.steps.check(first));f.reopen();f.cmd('start');f.reopen();assert.throws(()=>f.cmd('start'),/попытки/);
 });
+function withTool(f){return {goal:'goal',steps:[{action:'read',expected:'report',kind:'tool',tool:f.tools[0],argument:'x'}]}}
+test('revision preserves accepted prefix, invalidates grants and limits edits',t=>{
+ const f=fixture(t);f.ready();f.answer();const p=f.cmd('accept');
+ const bad=structuredClone(p.body);bad.steps[0].action='replace';assert.throws(()=>f.cmd('replan',bad));
+ const edit=structuredClone(p.body);edit.steps[1].action='new';const next=f.cmd('replan',edit);
+ assert.equal(next.state,'draft');assert.equal(next.pos,1);assert.deepEqual(next.outputs,['one']);
+ assert.throws(()=>f.cmd('start'));assert.throws(()=>f.cmd('approve',null,p.rev));
+ const last=f.cmd('replan',next.body);assert.throws(()=>f.cmd('replan',last.body),/пересмотра/);
+ f.reopen();f.cmd('approve');assert.match(f.cmd('start').prompt,/new/);
+});
+test('unknown and completed calls survive edits, new ids and restart without replay',t=>{
+ for(const outcome of ['unknown','completed']){
+  const f=fixture(t);f.ready(null,withTool(f));const {ticket}=f.start();
+  f.steps.effect(ticket,'call');if(outcome==='completed')f.steps.completeEffect(ticket,'call');
+  f.reopen();assert.throws(()=>f.cmd('start'),/повтор/i);
+  f.cmd('save',withTool(f));f.cmd('approve');assert.throws(()=>f.cmd('start'),/повтор/i);
+ }
+});
+import {createReports} from '../desktop/report026.cjs';
+test('export with unknown outcome blocks a renamed second write after reopening',async t=>{
+ const f=fixture(t);f.ready();f.answer();f.cmd('accept');f.answer('two');const p=f.cmd('accept');
+ const reports=createReports(f.store,f.steps),q={id:f.id,rev:p.rev,name:'one.md'};
+ q.digest=reports.preview(f.folder,q).digest;
+ await assert.rejects(reports.save(f.folder,q,async(_,ops)=>{ops.before('lost');throw Error('lost')}));
+ f.reopen();await assert.rejects(createReports(f.store,f.steps).save(f.folder,{...q,name:'two.md'},assert.fail),/Повтор/);
+});

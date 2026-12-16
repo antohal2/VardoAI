@@ -21,7 +21,7 @@ function selectedTool(input,list){
   throw Error('Введите текст инструмента до 4000 символов.');
  return {kind:'tool',tool,argument:tool.schema?JSON.stringify(parameters(tool.schema,argument)):argument};
 }
-async function runTool({folder,input,catalog,check,confirm,gate,model,automatic}){
+async function runTool({folder,input,catalog,check,confirm,gate,model,automatic,effects}){
  const {tool,argument}=input;
  const current=()=>{check();return true};
  const ask=async(title,detail)=>{
@@ -35,7 +35,7 @@ async function runTool({folder,input,catalog,check,confirm,gate,model,automatic}
  };
  const call=()=>{
   current();
-  return catalog.call(folder,tool.id,argument,detail=>ask('Разрешить действие · '+tool.name,detail),current);
+  return catalog.call(folder,tool.id,argument,detail=>ask('Разрешить действие · '+tool.name,detail),current,effects);
  };
  const output=await (['sdk','mcp'].includes(tool.kind)?gate(folder,'catalogTool',[],call):call());
  await ask('Передать результат модели '+model+'?',tool.name+'\n\n'+output);

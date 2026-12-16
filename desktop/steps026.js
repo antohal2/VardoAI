@@ -152,8 +152,13 @@ window.openSteps026=async(api,folder,id,draw)=>{
     card.graph=s.id?{id:s.id,dependsOn:s.dependsOn||[]}:{};
     list.append(card);add.disabled=list.children.length>=8;
    }
-   body.steps.forEach(row);
-   box.append(el('strong','Цель'),goal,list,add,button('Сохранить план',()=>update('save',{
+   const revising=version>0&&state!=='done'&&body.schema===1;
+   if(revising)goal.disabled=true;
+   body.steps.forEach((s,i)=>{
+    row(s);
+    if(revising&&i<pos){const card=list.lastElementChild;card.disabled=true;card.values=()=>s}
+   });
+   box.append(el('strong','Цель'),goal,list,add,button('Сохранить план',()=>update(revising?'replan':'save',{
     goal:goal.value,steps:[...list.children].map(c=>({...c.values(),...c.graph}))
    })));
   }else{

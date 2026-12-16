@@ -527,7 +527,8 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      if(ticket?.input.tool){
       catalogCalls++;
       try{
-       extra=await planTools.runTool({folder,input:ticket.input,automatic:ticket.automatic,catalog:globalCatalog,check,model:codex?'Codex (облако) · '+model:model,gate:gateIPC,
+       extra=await planTools.runTool({folder,input:ticket.input,automatic:ticket.automatic,
+        effects:{before:key=>steps.effect(ticket,key),after:key=>steps.completeEffect(ticket,key)},catalog:globalCatalog,check,model:codex?'Codex (облако) · '+model:model,gate:gateIPC,
         confirm:(title,detail)=>stageReview(BrowserWindow.fromWebContents(e.sender),title,detail,ac.signal)});
       }catch(error){
        if(!ac.signal.aborted&&error.code!=='STEP_DECLINED')throw Object.assign(Error('Расширение недоступно'),{code:'STEP_TOOL'});

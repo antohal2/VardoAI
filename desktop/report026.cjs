@@ -49,6 +49,7 @@ function createReports(store,steps){
  function preview(folder,q){return report(view(folder,q))}
  async function save(folder,q,write){
   const p=view(folder,q),doc=report(p),name=filename(q.name);
+  if(db.prepare("SELECT 1 FROM plan_exports026 WHERE plan=? AND state IN ('unknown','saved')").get(p.id))throw Error('Повтор записи с завершённым или неизвестным исходом запрещён.');
   if(active.has(p.id))throw Error('Сохранение уже выполняется.');
   const fresh=()=>{
    if(q.digest!==report(view(folder,q)).digest)throw Error('Содержимое изменилось. Откройте предпросмотр заново.');
