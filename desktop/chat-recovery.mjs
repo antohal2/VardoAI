@@ -34,6 +34,7 @@ const known=new Map([
  ['STREAM_INCOMPLETE',['incomplete','Модель не завершила ответ.']],
  ['PROTOCOL_ERROR',['invalid','Получен некорректный ответ модели.']],
  ['EMPTY_RESPONSE',['empty','Модель вернула пустой ответ.']],
+ ['PLAN_CONTEXT_LIMIT',['size','В окне модели нет места для запроса, шаблона и ответа. Сократите вход или измените лимит генерации в настройках проекта.','edit']],
  ['CHAT_INPUT_TOO_LARGE',['size',tooLarge,'edit']],
  ['PERSONAL_INTERRUPTED',['interrupted','Запрос прерван до получения ответа.']],
  ['CANCELLED',['stopped','Запрос остановлен']]

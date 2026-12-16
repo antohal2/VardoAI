@@ -116,7 +116,7 @@ app=await _electron.launch({executablePath:qa+'/MacOS/Electron',args:[path.resol
   const modal=win.locator('#steps026');
   const press=label=>modal.getByRole('button',{name:label,exact:true}).click();
   const openPlan=label=>win.locator('#runs').getByRole('button',{name:label,exact:true}).last().click();
-  await openPlan('Разобрать план');
+  await win.locator('#work026').getByText('Проверить и утвердить план').click();
   await modal.getByLabel('Действие').first().fill('Определить цель проекта');
   await modal.getByLabel('Ожидаемый результат').first().fill('Одна измеримая цель');
   await press('Добавить шаг');
@@ -129,7 +129,7 @@ app=await _electron.launch({executablePath:qa+'/MacOS/Electron',args:[path.resol
   assert.equal(await app.evaluate(()=>global.posts),5);
   for(const n of [1,2]){
    await press('Выполнить шаг '+n);
-   await openPlan('Проверить шаг '+n);
+   await win.locator('#work026').getByRole('button',{name:'Проверить результат',exact:true}).click();
    assert.equal(await app.evaluate(()=>global.posts),5+n);
    if(n===2)assert(await app.evaluate(()=>global.qaMessages.at(-1).content.includes('Одна измеримая цель')));
    await press('Принять результат');
@@ -199,11 +199,11 @@ app=await _electron.launch({executablePath:qa+'/MacOS/Electron',args:[path.resol
   assert.equal(await app.evaluate(()=>global.posts),9);
   await app.evaluate(()=>{global.qaConsent=true});
   await press('Выполнить шаг 1');
-  await openPlan('Проверить шаг 1');
+  await win.locator('#work026').getByRole('button',{name:'Проверить результат',exact:true}).click();
   assert(await app.evaluate(()=>global.posts===10&&global.qaMessages.at(-1).content.includes('RESEARCH_026_SELECTED')&&!JSON.stringify(global.qaMessages).includes('NOT_FOR_SEARCH_108')));
   await press('Принять результат');
   await press('Выполнить шаг 2');
-  await openPlan('Проверить шаг 2');
+  await win.locator('#work026').getByRole('button',{name:'Проверить результат',exact:true}).click();
   assert(await app.evaluate(()=>global.posts===11&&global.qaMessages.at(-1).content.includes('NOT_FOR_SEARCH_108')));
   await press('Принять результат');
   await modal.getByText('Все результаты приняты.').waitFor();
@@ -261,7 +261,7 @@ app=await _electron.launch({executablePath:qa+'/MacOS/Electron',args:[path.resol
   await shot(win,'work114');
   await work.getByText('Перейти к шагу').click();
   await press('Выполнить шаг 2');
-  await openPlan('Проверить шаг 2');
+  await win.locator('#work026').getByRole('button',{name:'Проверить результат',exact:true}).click();
   assert(await app.evaluate(()=>global.posts===14&&global.qaMessages.at(-1).content.includes('SKILL114')));
   await press('Принять результат');
   await press('Закрыть');

@@ -154,6 +154,29 @@ function drawRequest(){
 }
 $('pendingSelect').onchange=guard(async()=>{selectedPending=$('pendingSelect').value;await draw()});
 let retryChat;
+function primaryPlan(runs,dialog){
+ const plans=(runs||[]).filter(r=>r.dialogId===dialog&&r.plan026);
+ return plans.find(r=>r.plan026.state==='running')||plans[0];
+}
+function previewPlan(body,raw){
+ let plan;
+ try{
+  const block=/^```(?:json)?[ \t]*\r?\n([\s\S]*)\r?\n[ \t]*```$/i.exec(raw.trim());
+  plan=JSON.parse(block?block[1]:raw);
+ }catch{return}
+ if(plan?.schema!==1||typeof plan.goal!=='string'||!Array.isArray(plan.steps)||!plan.steps.length||plan.steps.length>8||
+  !plan.steps.every(s=>typeof s?.action==='string'&&typeof s.id==='string'&&Array.isArray(s.dependsOn)&&s.dependsOn.every(id=>typeof id==='string')))return;
+ const heading=document.createElement('strong'),list=document.createElement('ol');
+ heading.textContent='Предложение модели · '+plan.goal;
+ for(const step of plan.steps){
+  const item=document.createElement('li');
+  item.textContent=step.id+' · '+step.action+(step.dependsOn.length?' (после '+step.dependsOn.join(', ')+')':'');
+  list.append(item);
+ }
+ const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');
+ summary.textContent='Исходный ответ модели';pre.textContent=raw;details.append(summary,pre);
+ body.replaceChildren(heading,list,details);
+}
 function renderRun(r){
  const a=document.createElement('article'),view=window.vardoResultView.summarizeRun(r);a.dataset.runId=r.id;a.dataset.outcome=view.outcome;
  if(!compact&&navigationContext().run?.id===r.id){
@@ -163,9 +186,10 @@ function renderRun(r){
  const title=document.createElement('h3');title.textContent=r.prompt;const status=document.createElement('p');status.className='run-status';status.textContent=view.label;const body=document.createElement('div');body.className='result-summary';body.textContent=r.file===''&&r.result?r.result:view.summary;if(!compact&&r.file===''&&r.result&&r.status==='Завершено')window.vardoAnswers025?.format(body,r.result);body.hidden=view.outcome==='active'&&view.summary===view.label;a.append(title,status,body);
  if(!compact&&r.plan026&&r.dialogId===state.dialogState?.activeDialogId&&$('dialogHistory').value==='dialog'){
   const {id,pos,state:phase,version}=r.plan026;
-  const label={draft:version?'Черновик плана':'Разобрать план',ready:'Запустить шаг '+(pos+1),running:'Выполняется шаг '+(pos+1),review:'Проверить шаг '+(pos+1),interrupted:'Шаг прерван',done:'План выполнен'}[phase];
+  const label=r.plan026.paused?'План на паузе':{hidden:'Результаты скрыты',cancelled:'План отменён',draft:version?'Черновик плана':'Проверить и утвердить план',ready:'Запустить шаг '+(pos+1),running:'Выполняется шаг '+(pos+1),review:'Проверить результат',interrupted:'Шаг прерван',done:'План выполнен'}[phase];
   const folder=state.folder;
-  a.append(action(label,async()=>{await flushDraft();await window.openSteps026(v,folder,id,draw)}));
+  if(r.id===id&&phase!=='hidden')previewPlan(body,r.result);
+  if(!['draft','review'].includes(phase)||primaryPlan(state.dialogRuns,r.dialogId)?.plan026.id!==id)a.append(action(label,async()=>{await flushDraft();await window.openSteps026(v,folder,id,draw)}));
  }
  if(!compact&&r.plain025&&r.status==='Завершено'&&r.dialogId===state.dialogState?.activeDialogId&&$('dialogHistory').value==='dialog')window.pointMenu025?.(a,{project:state.folder,dialog:r.dialogId,answer:r.id});
  if(!compact&&!r.plain025&&r.file===''&&r.status==='Завершено'&&r.dialogId===state.dialogState?.activeDialogId&&$('dialogHistory').value==='dialog'){
@@ -193,7 +217,7 @@ function renderRun(r){
   hint.textContent+='Чтобы уточнить ответ, повторите важные детали или приложите исходный файл.';a.append(hint)}
  if(r.validatedMCPResults?.length){const note=document.createElement('p');note.className='run-status';note.textContent='Данные инструмента · не проверены независимо';a.append(note)}
  const reason=waitingReason(r);if(reason){const pending=document.createElement('p');pending.className='pending-reason';pending.textContent=reason;a.append(pending)}
- const navigate=action('Открыть это поручение',async()=>{await flushDraft();await v.focusRun(r.id)});navigate.dataset.focusRun=r.id;a.append(navigate);
+ const navigate=action('Открыть запуск',async()=>{await flushDraft();await v.focusRun(r.id)});navigate.dataset.focusRun=r.id;a.append(navigate);
  runArtifacts(a,r);
  evidenceActions(a,r);
  const technical=document.createElement('details'),label=document.createElement('summary');label.textContent='Технические детали';technical.className='run-technical';technical.append(label);
@@ -487,7 +511,9 @@ function renderWork026(runs){
  }
  const folder=state.folder,dialog=state.dialogState?.activeDialogId;
  const plans=(runs||[]).filter(r=>r.dialogId===dialog&&r.plan026);
- const run=plans.find(r=>r.plan026.state==='running')||plans[0];
+ const opened=$('steps026');
+ if(opened&&plans.some(r=>r.plan026.id===opened.dataset.plan&&r.plan026.state==='hidden'))opened.close();
+ const run=primaryPlan(plans,dialog);
  const p=run?.plan026;
  bar.hidden=!p||p.state==='done';
  const key=JSON.stringify([folder,dialog,run?.id,p]);
@@ -496,12 +522,18 @@ function renderWork026(runs){
  if(bar.hidden)return;
  const title=document.createElement('strong');
  title.textContent='Работа'+(p.total?' · '+(p.pos+1)+' из '+p.total:'');
- const label={draft:p.version?'Утвердить или изменить':'Разобрать план',running:'Выполняется',review:'Проверить ответ',ready:'Перейти к шагу',interrupted:'Шаг прерван · открыть'}[p.state];
+ if(p.action)bar.append(document.createTextNode([p.action,p.source,p.provider].filter(Boolean).join(' · ')));
+ const label=p.paused?'Пауза · открыть':{hidden:'Результаты скрыты',cancelled:'План отменён',draft:p.version?'Утвердить или изменить':'Проверить и утвердить план',running:'Выполняется',review:'Проверить результат',ready:'Перейти к шагу',interrupted:'Шаг прерван · открыть'}[p.state];
  bar.append(title,action(label,async()=>{
   await flushDraft();
   if(bar.dataset.key===key)await window.openSteps026(v,folder,p.id,draw);
  }));
- if(p.state==='running'&&run.id!==p.id)bar.append(action('Остановить шаг',()=>v.cancel(run.id)));
+ if(p.state==='running'){
+  const control=op=>v.steps026({folder,id:p.id,rev:p.rev,op});
+  if(!p.paused)bar.append(action('Пауза после шага',()=>control('pause')));
+  bar.append(action('Отменить план',()=>control('cancel')));
+  if(run.id!==p.id)bar.append(action('Остановить шаг',()=>v.cancel(run.id)));
+ }
 }
 async function sendProject(retry){
  const ensureRetry=()=>{

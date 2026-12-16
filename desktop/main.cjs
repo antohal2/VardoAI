@@ -14,7 +14,7 @@ const composerReturn=require('./composer-return.cjs').createComposerReturn({cont
 const nativeAnswers=new WeakMap();
 const {present,inspectText}=require('./native-review.cjs');
 // Observe all host native dialogs, including other feature confirmations/pickers.
-const dialog=new Proxy(nativeDialog,{get(target,key){const fn=target[key];if(!['showMessageBox','showOpenDialog','showSaveDialog','showMessageBoxSync','showOpenDialogSync','showSaveDialogSync'].includes(key))return typeof fn==='function'?fn.bind(target):fn;return (...args)=>{const serial=composerReturn.nativeStart();try{const [parent,options]=args;const result=key==='showMessageBox'?present(options,o=>fn.call(target,parent,o),(text,signal)=>inspectText(parent,text,signal)):fn.apply(target,args);if(result?.then)return result.then(answer=>{if(answer&&typeof answer==='object')nativeAnswers.set(answer,serial);return answer}).finally(()=>composerReturn.nativeEnd(serial));composerReturn.nativeEnd(serial);return result}catch(error){composerReturn.nativeEnd(serial);throw error}}}});
+const dialog=new Proxy(nativeDialog,{get(target,key){const fn=target[key];if(!['showMessageBox','showOpenDialog','showSaveDialog','showMessageBoxSync','showOpenDialogSync','showSaveDialogSync'].includes(key))return typeof fn==='function'?fn.bind(target):fn;return (...args)=>{const serial=composerReturn.nativeStart();try{const [parent,options]=args;const result=key==='showMessageBox'?present(options,o=>fn.call(target,parent,o),(text,signal,cloud)=>inspectText(parent,text,signal,cloud)):fn.apply(target,args);if(result?.then)return result.then(answer=>{if(answer&&typeof answer==='object')nativeAnswers.set(answer,serial);return answer}).finally(()=>composerReturn.nativeEnd(serial));composerReturn.nativeEnd(serial);return result}catch(error){composerReturn.nativeEnd(serial);throw error}}}});
 app.on('browser-window-blur',()=>composerReturn.invalidate());
 app.on('browser-window-focus',()=>composerReturn.invalidate());
 function win(compact){const w=new BrowserWindow({title:compact?'VardoAI · Быстрая панель':'VardoAI',width:compact?540:1000,height:compact?650:820,show:false,alwaysOnTop:compact,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}});w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault());w.on('close',e=>{if(!quitting){e.preventDefault();w.hide()}});w.loadURL(page+(compact?'#panel':''));return w}
@@ -275,7 +275,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   const artifactsFor=(projectId,prepareMemory)=>createArtifacts({projectId,getRun:id=>store.db.prepare('select * from runs where id=?').get(id),getEvents:runEvents,record:(id,e)=>store.record(id,'artifact:'+e.kind,JSON.stringify(e)),projectContext:()=>store.project(projectId),prepareMemory});
   const {validateMCPSelection,validatedMCPResults}=require('./mcp-model.cjs');
   let visibleApprovals=[];
-  const artifactState=r=>{const events=runEvents(r.id),e=events.find(e=>e.kind==='ExtractionSnapshot');const taskBinding=store.db.prepare('select taskId,snapshot from task_attempts where runId=?').get(r.id);const binding=store.db.prepare('select dialog as dialogId,connection as connectionId,model,origin from run_dialog_bindings where run=?').get(r.id)??(taskBinding?JSON.parse(taskBinding.snapshot).route:null);const waitingApproval=visibleApprovals.find(a=>a.runId===r.id);const failure=r.file===''&&failureCode.get(r.id);return {...r,userPrompt026:r.file===''&&!taskBinding&&!stepAttempt.get(r.id),plan026:steps.badge(r.id),plain025:r.file===''&&!!store.db.prepare('SELECT 1 FROM plain025 WHERE run=?').get(r.id),...failure?{recovery:recovery(failure.code)}:{},...r.file===''&&limitedRun.get(r.id)?{historyLimited:true}:{},taskId:taskBinding?.taskId??null,waitingApproval:waitingApproval?{...waitingApproval,tool:waitingApproval.preview.tool,resource:waitingApproval.preview.resource}:null,technicalEvidence:events.filter(e=>['Receipt','MCPReceipt','ModelToolResult'].includes(e.kind)),validatedMCPResults:validatedMCPResults(r,events),route:binding?.connectionId?{...binding}:null,artifacts:events.filter(e=>e.kind==='Artifact'),extraction:e?{status:e.result.status,completeness:e.result.completeness,truncated:e.result.truncated,warnings:e.result.warnings,units:e.result.units.length,revision:e.result.revision}:null}};
+  const artifactState=r=>{if(steps.hidden(r.id))return {id:r.id,folder:r.folder,dialogId:r.dialogId,status:r.status,prompt:'Доступ отозван',result:'',file:'',artifacts:[],technicalEvidence:[],validatedMCPResults:[]};const events=runEvents(r.id),e=events.find(e=>e.kind==='ExtractionSnapshot');const taskBinding=store.db.prepare('select taskId,snapshot from task_attempts where runId=?').get(r.id);const binding=store.db.prepare('select dialog as dialogId,connection as connectionId,model,origin from run_dialog_bindings where run=?').get(r.id)??(taskBinding?JSON.parse(taskBinding.snapshot).route:null);const waitingApproval=visibleApprovals.find(a=>a.runId===r.id);const failure=r.file===''&&failureCode.get(r.id);return {...r,userPrompt026:r.file===''&&!taskBinding&&!stepAttempt.get(r.id),plan026:steps.badge(r.id),plain025:r.file===''&&!!store.db.prepare('SELECT 1 FROM plain025 WHERE run=?').get(r.id),...failure?{recovery:recovery(failure.code)}:{},...r.file===''&&limitedRun.get(r.id)?{historyLimited:true}:{},taskId:taskBinding?.taskId??null,waitingApproval:waitingApproval?{...waitingApproval,tool:waitingApproval.preview.tool,resource:waitingApproval.preview.resource}:null,technicalEvidence:events.filter(e=>['Receipt','MCPReceipt','ModelToolResult'].includes(e.kind)),validatedMCPResults:validatedMCPResults(r,events),route:binding?.connectionId?{...binding}:null,artifacts:events.filter(e=>e.kind==='Artifact'),extraction:e?{status:e.result.status,completeness:e.result.completeness,truncated:e.result.truncated,warnings:e.result.warnings,units:e.result.units.length,revision:e.result.revision}:null}};
   const {registerBackgroundApproval}=await import('./background-approval.mjs');
   backgroundApproval=registerBackgroundApproval({bind:(key,handler)=>bind(key,(e,...args)=>{if(key==='backgroundReview'&&projectTasks?.ownsCheckpoint(args[1]?.id))return projectTaskHost.review(e,...args);const result=handler(e,...args);return key==='backgroundApprovals'?[...result,...(projectTasks?.approvals(args[0])??[])]:result}),store,queue:scheduler.queue,selected,refresh,dialog,windowFor:e=>BrowserWindow.fromWebContents(e.sender),Notification:require('electron').Notification,showMain:target=>{if(!target)return show(main);const row=store.db.prepare('select folder from runs where id=?').get(target.runId);if(row?.folder!==target.projectId)return;runNavigation.open(target);panel.hide();app.focus({steal:true});show(main,false);refresh()},isQuitting:()=>quitting});
   const {registerStage4Privacy}=await import('./stage4-privacy-host.mjs');
@@ -366,8 +366,8 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   const filesCursors=new Map();
   bind('files',(e,request)=>performFiles(e,request));
   bind('stage4Files',(e,...a)=>{if(a.length!==2)throw Error('INVALID_INPUT');selected(a[0]);return performFiles(e,a[1],a[0])});
-  async function performFiles(e,request,expected=null,report=null){
-   const checkExpected=()=>{if(expected!==null)selected(expected);
+  async function performFiles(e,request,expected=null,report=null,guardPlan=null){
+   const checkExpected=()=>{if(expected!==null)selected(expected);guardPlan?.();
     if(report){require('./stage4-admission.cjs').requireAdmission(store);report.fresh()}};checkExpected();
    const folder=scheduler.project();if(!folder)throw Error('Выберите проект');selected(folder);
    const {makeRun,validateFilesRequest}=await import('../core/contracts.mjs');
@@ -380,7 +380,12 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     checkExpected();const snapshot=makeRun({runId:id,projectId:folder,model:'Files v1',connectionId:'files',...scheduler.epochs()});store.record(id,'v1:Run',JSON.stringify(snapshot));
     const broker=createToolBroker({snapshot,singleSearch:expected!==null&&request.operation==='search_text'&&!request.cursor,currentEpochs:()=>store.epochs(folder),policy:report?.policy??(()=>store.policy(folder)),signal:ac.signal,journal:m=>store.record(id,'v1:'+m.kind,JSON.stringify(m)),approve:async preview=>{
      checkExpected();store.update(id,'Ожидает подтверждения',preview.resource);refresh();
-     const answer=await approval(BrowserWindow.fromWebContents(e.sender),{type:'question',title:'Разрешение Files',message:report?'Создать итоговый документ «'+request.path+'»?':preview.search?'Один локальный поиск по тексту в папке и подпапках':preview.tool+' · '+preview.resource,detail:report?[preview.resource,'Новый файл Markdown · '+Buffer.byteLength(request.text)+' байт','Существующие файлы не будут заменены.'].join('\n'):(preview.search?'Папка: '+JSON.stringify(preview.resource)+'\nЗапрос: '+preview.summary+'\nСписки и чтение текста: ≤512 элементов, глубина 8, ≤1 МиБ/файл. Без записи и передачи модели.':preview.summary??preview.purpose??'')+'\nAction digest: '+preview.actionDigest+'\n\n'+(preview.text??''),buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal:ac.signal});return answer.response===1&&!ac.signal.aborted;
+     if(preview.tool==='files_list'&&!preview.search){
+      const options=require('./native-review.cjs').folderOptions(preview);
+      const answer=await approval(BrowserWindow.fromWebContents(e.sender),{...options,signal:ac.signal});
+      return answer.response===1&&!ac.signal.aborted;
+     }
+     const answer=await approval(BrowserWindow.fromWebContents(e.sender),{type:'question',title:'Доступ к файлам',message:report?'Создать итоговый документ «'+request.path+'»?':preview.search?'Один локальный поиск по тексту в папке и подпапках':preview.tool+' · '+preview.resource,detail:report?[preview.resource,'Новый файл Markdown · '+Buffer.byteLength(request.text)+' байт','Существующие файлы не будут заменены.'].join('\n'):(preview.search?'Папка: '+JSON.stringify(preview.resource)+'\nЗапрос: '+preview.summary+'\nСписки и чтение текста: ≤512 элементов, глубина 8, ≤1 МиБ/файл. Без записи и передачи модели.':preview.summary??preview.purpose??'')+'\nAction digest: '+preview.actionDigest+'\n\n'+(preview.text??''),buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal:ac.signal});return answer.response===1&&!ac.signal.aborted;
     }});
     const service=createFilesService({broker,projectId:folder,projectContext:()=>{checkExpected();return store.project(folder)},currentEpochs:()=>{checkExpected();return store.epochs(folder)},signal:ac.signal,cursors:filesCursors});
     const result=compare?await service.compareText(request):await service.execute(request,false,()=>{if(report){checkExpected();report.before(id)}});if(request.operation==='extract_document')artifactsFor(folder).captureExtraction(id,request,result);if(request.operation==='write_text')artifactsFor(folder).register(id,{...result,rootId:request.rootId,relativePath:request.path});const documentStatus={text:'Завершено',partial:'Частично извлечено',empty:'Пустой документ',no_text_layer:'Нет текстового слоя',limit:'Достигнут лимит',no_supported_content:'Нет поддержанного содержимого'};store.update(id,request.operation==='extract_document'?documentStatus[result.status]:'Завершено',result.path??JSON.stringify({count:result.items?.length,completeness:result.completeness,...(compare?{different:result.different,left:result.left.source,right:result.right.source}:{})}));checkExpected();return {ok:true,...result,runId:id,epochs:store.epochs(folder),receipts:runEvents(id).filter(e=>e.kind==='Receipt'),capabilities:service.capabilities};
@@ -438,7 +443,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
 
   app.once('will-quit',()=>{void codexHost.close()});
   const {registerHubs}=await import('./stage4-host.mjs');
-  const stageReview=async(w,title,detail,signal)=>{const a=await approval(w,{type:'question',title,message:title,detail,buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal});return a.response===1&&!quitting&&!w.isDestroyed()&&!signal?.aborted};
+  const stageReview=async(w,title,detail,signal,cloud)=>{const a=await approval(w,{type:'question',title,message:title,detail,cloud,buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal});return a.response===1&&!quitting&&!w.isDestroyed()&&!signal?.aborted};
   hubs=registerHubs({settingsSender:e=>notifyPreferences.accepts(e),store,scheduler,bind,selected,refresh,isQuitting:()=>quitting,review:stageReview,windowFor:e=>BrowserWindow.fromWebContents(e.sender),main,userData:app.getPath('userData'),installer:moduleInstaller,mcp,skills,artifactsFor,privacy,aiObservations,observeCatalogue:appearanceHealth.observeCatalogue,getCodexStatus:()=>({available:codexHost.available(),authenticated:codexHost.isAuthenticated()}),onManagedCommitted:()=>managedEvents?.notify()});
   bind('checkAI',async(_,...args)=>{if(args.length>1||args.length&&(!Number.isSafeInteger(args[0])||args[0]<1))throw Error('INVALID_INPUT');const p=store.state().folder;const s=await appearanceHealth.snapshot({folder:p,dialogState:p?store.dialogState(p):null},{probe:true,expectedRevision:args[0]});refresh();return s.aiStatus});
   const {createProjectTasks,registerProjectTasks}=await import('./project-tasks.mjs');
@@ -499,27 +504,36 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    const filePrompt=guidance?`${guidance}\n\n${prompt}`:prompt;
    const measuredRoute=store.runRoute(id),measuredEpochs=store.epochs(folder);
    const execute=async()=>{
+   const deadlineTimer=ticket?setTimeout(()=>ac.abort(),Math.max(0,ticket.deadline-Date.now())):null;
    activeRoutes.set(ac,{folder,route:measuredRoute});
    try{
     if(ticket)steps.link(ticket,id);
     if(sourceSelection)store.record(id,'source:Selection',JSON.stringify(sourceSelection));
-    await scheduler.start([...(refs.length||chatOnly?[]:[fileResource(sourceSelection?.rootId??folder,file)]),...(codex?[{key:'codex:subscription',mode:'exclusive'}]:[]),...(req.memory!==undefined?[{key:'memory:'+folder,mode:'exclusive'}]:[]),...(mode==='proposal'&&destination?[fileResource(folder,destination,'exclusive')]:[])]);
+    await scheduler.start([...(ticket?.input.sources??[]).map(s=>fileResource(s.rootId,s.path)),...(refs.length||chatOnly?[]:[fileResource(sourceSelection?.rootId??folder,file)]),...(codex?[{key:'codex:subscription',mode:'exclusive'}]:[]),...(req.memory!==undefined?[{key:'memory:'+folder,mode:'exclusive'}]:[]),...(mode==='proposal'&&destination?[fileResource(folder,destination,'exclusive')]:[])]);
     globalCatalog.model(folder,measuredRoute);
     if(chatResponse){
+     const offered=planOnly&&!codex?planTools.choices(store,globalCatalog,folder).slice(0,32):[];
      let prepared=false;
      const check=()=>{
       scheduler.fresh();
       if(ticket)steps.check(ticket);
+      if(offered.length&&!require('node:util').isDeepStrictEqual(offered,planTools.choices(store,globalCatalog,folder).slice(0,32)))throw Error('Каталог изменился.');
       checkChatScope({store,selected,folder,id,route:measuredRoute,req,ticket,studying,planOnly,chatOnly,prepared});
       globalCatalog.model(folder,measuredRoute);require('./stage4-admission.cjs').requireAdmission(store);
       if(store.dialogState(folder).activeDialogId!==req.dialogId)throw Error('STALE_DIALOG');
       if(codex)privacy.guard(folder,{kind:'codex-subscription'});
      };
+     const signal=ac.signal,maxTokens=projects023.budget(folder);
+     const {fitPlan,ground,planWindow,checkWindow}=ticket?await import('../core/plan-context.mjs'):{};
+     const windowFor=async()=>{check();const size=await planWindow({model,cloud:codex,signal});check();return size};
+     const contextLength=ticket?await windowFor():null;
+     if(ticket)fitPlan({model,system:guidance,text:ticket.text,maxTokens,cloud:codex,contextLength});
      let extra='';
      if(ticket?.input.tool){
       catalogCalls++;
       try{
-       extra=await planTools.runTool({folder,input:ticket.input,catalog:globalCatalog,check,model:codex?'Codex (облако) · '+model:model,gate:gateIPC,
+       extra=await planTools.runTool({folder,input:ticket.input,automatic:ticket.automatic,
+        effects:{before:key=>steps.effect(ticket,key),after:key=>steps.completeEffect(ticket,key)},catalog:globalCatalog,check,model:codex?'Codex (облако) · '+model:model,gate:gateIPC,
         confirm:(title,detail)=>stageReview(BrowserWindow.fromWebContents(e.sender),title,detail,ac.signal)});
       }catch(error){
        if(!ac.signal.aborted&&error.code!=='STEP_DECLINED')throw Object.assign(Error('Расширение недоступно'),{code:'STEP_TOOL'});
@@ -527,7 +541,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
       }finally{catalogCalls--}
      }
      let study;
-     if(studyFile){
+     if(studyFile||ticket?.input.sources){
       const {researchSource}=await import('./research026.mjs');
       study=await researchSource({folder,model,id,step:ticket?.input,cloud:codex,source:sourceSelection,signal:ac.signal,check,
        epochs:measuredEpochs,currentEpochs:()=>store.epochs(folder),policy:()=>store.policy(folder),
@@ -537,31 +551,50 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
         [preview.resource,preview.purpose,'Модель · '+model].join('\n'),ac.signal)});
      }
      const fresh=study?.fresh??check;
-     if(codex&&study){
+     const planContext=ticket?fitPlan({
+      items:study?.items,model,contextLength,system:guidance,text:ticket.text+extra+(study?.suffix??''),maxTokens,cloud:codex
+     }):null;
+     if(codex&&study&&!ticket){
       const {confirmPlanSource}=await import('./personal-codex.mjs');
-      await confirmPlanSource({suffix:study.suffix,fresh,confirm:(title,detail)=>
+      await confirmPlanSource({suffix:study.suffix??planContext.suffix,fresh,confirm:(title,detail)=>
        stageReview(BrowserWindow.fromWebContents(e.sender),title,detail,ac.signal)});
      }
      fresh();
      const {summary,runs}=ticket?{runs:[]}:pointService.projectInput(folder,req.dialogId);
-     const {messages,limited}=projectWindow({summary,warnOnMissingFacts:!ticket&&!planOnly&&!studying,provider:codex?'codex':'lm',model,system:projects023.metadata(folder)?.instructions,
-      text:ticket?ticket.text+extra+(study?.suffix??''):planOnly?planPrompt(prompt):studying?researchPrompt(prompt,study?.suffix??req.attachmentText):prompt+(req.attachmentText||'')},runs);
+     const {messages,limited}=planContext??projectWindow({summary,warnOnMissingFacts:!ticket&&!planOnly&&!studying,provider:codex?'codex':'lm',model,system:projects023.metadata(folder)?.instructions,
+      text:planOnly?planPrompt(prompt,offered):studying?researchPrompt(prompt,study?.suffix??req.attachmentText):prompt+(req.attachmentText||'')},runs);
      if(limited)store.db.prepare('INSERT INTO project_limited025 VALUES(?)').run(id);
-     const signal=ac.signal,maxTokens=projects023.budget(folder);
-     const complete=async messages=>codex?await personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages,signal,fresh}):
-      (await localLM.complete(localLM.connection(model),messages,[],signal,undefined,{maxTokens,authorizeSend:send=>{fresh();return send()}})).content;
+     const complete=async(messages,usage,phase='answer')=>{
+      const dispatch=()=>{fresh();if(ticket)steps.dispatch(ticket,id,phase)};
+      const cloud=projection=>{
+       dispatch();return personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages:projection,signal,fresh});
+      };
+      const value=codex?await (ticket||planOnly?(await import('./personal-codex.mjs')).sendPlanProjection({messages,fresh,send:cloud,
+       confirm:(title,detail)=>stageReview(BrowserWindow.fromWebContents(e.sender),title+' · '+model,detail,signal,{model,goal:planOnly?'Составить план':'Выполнить шаг плана'})}):cloud(messages)):
+      (await localLM.complete(localLM.connection(model),messages,[],signal,undefined,{maxTokens,authorizeSend:async send=>{
+       if(ticket){
+        const current=await windowFor();
+        checkWindow(usage.input,maxTokens,current??contextLength);
+       }
+       dispatch();return send();
+      }})).content;
+      if(ticket)steps.received(ticket,id,phase);
+      return value;
+     };
      prepared=true;
-     const answer=await complete(messages);
+     const answer=await complete(messages,planContext?.usage);
      fresh();if(typeof answer!=='string'||!answer.trim())throw Error('EMPTY_RESPONSE');
+     if(planContext)steps.recordUsage(ticket,id,ground(planContext,answer));
      if(ticket?.verify){
-      const verdict=await require('./review026.cjs').assess(ticket.criteria,answer,text=>{
+      const verdict=await require('./review026.cjs').assess(ticket.criteria,answer,async text=>{
        fresh();
-       return complete(projectWindow({provider:codex?'codex':'lm',model,text},[]).messages);
+       const review=fitPlan({model,text,maxTokens,cloud:codex,contextLength:await windowFor()??contextLength});
+       return complete(review.messages,review.usage,'review');
       });
       fresh();steps.recordReview(ticket,id,verdict);
      }
-     if(!ticket?.input.tool&&!studying&&!req.attachmentText)pointService.mark(id);
-     if(planOnly)steps.tag(id,folder);
+     if(!ticket&&!studying&&!req.attachmentText)pointService.mark(id);
+     if(planOnly)steps.tag(id,folder,offered);
      store.update(id,'Завершено',answer);
      if(!ticket)drafts.consume(folder,req.dialogId,prompt);
      return {composerReturn:composerReturn.complete(focusTicket)};
@@ -628,6 +661,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     if(chatResponse){
      const stopped=ac.signal.aborted||err?.code==='CANCELLED';
      const code=stopped?'CANCELLED':failureCodeFor(err),info=recovery(code);
+     if(ticket&&['APPROVAL_DENIED','POLICY_DENIED','STEP_DECLINED','CANCELLED'].includes(code))steps.refuse(ticket,code);
      store.db.prepare('INSERT INTO chat_failure025 VALUES(?,?)').run(id,code);
      liveStatus.failed(Object.assign(Error(info.message),{code:stopped?'CANCELLED':'CHAT_FAILED'}));
      if(stopped)return {stopped:true};
@@ -635,7 +669,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     }
     liveStatus.failed(err)
    }
-   finally{activeRoutes.delete(ac);scheduler.finish();refresh()}
+   finally{clearTimeout(deadlineTimer);activeRoutes.delete(ac);scheduler.finish();refresh()}
    return {composerReturn:!ac.signal.aborted?composerReturn.complete(focusTicket):null};
    };
    if(ticket||studyFile||!supportsAIObservation(req,refs))return execute();
@@ -647,6 +681,17 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    const folder=scheduler.project();
    if(!folder||q?.folder!==folder||typeof q.id!=='string')throw Error('Выберите текущий проект.');
    selected(folder);
+   if(q.op==='findSources'||q.op==='pinSource'){
+    const project=()=>{
+     const p=selected(folder);
+     require('./stage4-admission.cjs').requireAdmission(store);
+     if(steps.command(folder,{id:q.id,op:'view'}).rev!==q.rev)throw Error('План изменился.');
+     return p;
+    };
+    const host={folder,project,policy:()=>store.policy(folder),currentEpochs:()=>store.epochs(folder),
+     files:(req,check=project)=>performFiles(e,req,folder,null,check)};
+    return require('../core/plan-sources.cjs')[q.op](q.body,host);
+   }
    if(q.op==='preview')return reports.preview(folder,q);
    if(q.op==='export'){
     try{return await reports.save(folder,q,(request,report)=>performFiles(e,request,folder,report))}
@@ -668,15 +713,19 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     }finally{steps.finish(p,ok);refresh()}
     return ok;
    };
-   if(q.op==='auto'){
-    return require('./auto026.cjs').advance({folder,id:q.id,rev:q.rev,steps,execute,refresh,current:()=>{
+   if(q.op==='auto'||q.op==='autoLocal'){
+    const confirmLocal=q.op==='autoLocal'?detail=>stageReview(BrowserWindow.fromWebContents(e.sender),
+     'Разрешить один подсчёт и передачу статистики локальной модели с проверкой ответа?',detail):undefined;
+    return require('./auto026.cjs').advance({folder,id:q.id,rev:q.rev,steps,execute,refresh,confirmLocal,current:()=>{
      selected(folder);
      if(quitting||e.sender.isDestroyed()||e.sender!==main?.webContents)throw Error('Окно закрыто');
      require('./stage4-admission.cjs').requireAdmission(store);
     }});
    }
+   if(q.op==='start'&&q.body!==undefined&&(!q.body||Object.keys(q.body).length!==1||typeof q.body.verify!=='boolean'))throw Error('Проверьте параметры запуска.');
    const p=steps.command(folder,q);
-   if(p.state==='done')p.exported=reports.history(p);
+   if(q.op==='cancel'&&p.cancelRun)scheduler.abort(folder,p.cancelRun);
+   if(!p.hidden&&p.state==='done'){p.exported=reports.history(p);if(p.exported?.state==='unknown')p.goalState='unknown'}
    if(q.op!=='start'){if(q.op!=='view')refresh();return p}
    p.verify=q.body?.verify===true;
    await execute(p);
