@@ -36,7 +36,20 @@ if(!model){
  assert.equal(p.state,'interrupted');assert.equal(p.pos,1);assert.deepEqual(p.outputs,['VARDO027']);
  assert.equal(createDraftSession({db:migrated.db}).read(folder,dialogId).prompt,'unsent');
  assert.deepEqual(migrated.policy(folder),policy);assert.equal(migrated.dialogRuns(folder,dialogId).length,3);
- migrated.close();console.log({root,migration:p.state,accepted:p.pos});
+ migrated.close();
+ // Restore a closed 0.2.6 backup to a fresh location, never downgrade the migrated database.
+ const restoredPath=file+'.restored';
+ fs.copyFileSync(file,restoredPath,fs.constants.COPYFILE_EXCL);
+ const restored=new (old('./store.cjs').Store)(restoredPath);
+ try{
+  assert.equal(restored.dialogState(folder).activeDialogId,dialogId);
+  assert.deepEqual(restored.policy(folder),policy);
+  assert.equal(restored.dialogRuns(folder,dialogId).length,3);
+  assert.equal(old('./draft-session.cjs').createDraftSession({db:restored.db}).read(folder,dialogId).prompt,'unsent');
+  const previous=old('./steps026.cjs').createSteps(restored).command(folder,{id,op:'view'});
+  assert.equal(previous.pos,1);assert.deepEqual(previous.outputs,['VARDO027']);
+ }finally{restored.close()}
+ console.log({root,migration:p.state,accepted:p.pos,restored026:true});
 }else{
  const {store,steps,action,ticket,attempt}=seed(Store,createSteps,createDraftSession);
  const {origin,connectionId}=ticket.route,signal=AbortSignal.timeout(90000),maxTokens=1024;

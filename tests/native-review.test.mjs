@@ -34,3 +34,10 @@ test('cloud review preserves exact projection and requires a distinct native dec
   assert.equal(result.response,expected);
  }
 });
+test('cloud review leads with the latest request and keeps the complete ordered transcript',()=>{
+ const raw=JSON.stringify([{role:'system',content:'policy'},{role:'user',content:'first'},{role:'assistant',content:'reply'},{role:'user',content:'last'}]);
+ const review=api().cloudText(raw);
+ assert.ok(review.indexOf('last')<review.indexOf('policy'));
+ assert.match(review,/policy.*first.*reply.*last/s);
+ assert.equal(api().cloudText('{"unknown":true}'),'{"unknown":true}');
+});

@@ -91,6 +91,12 @@ exports.install=({store,globalCatalog,registry,updates,installCatalog,main,panel
   if(win){win.show();win.focus();return}
   owner=parent;
   win=new BrowserWindow({width:680,height:510,minWidth:490,minHeight:380,show:false,title:'Настройки',webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,preload:path.join(__dirname,'preferences-preload.cjs')}});
+  win.webContents.on('before-input-event',(event,k)=>{
+   if(k.type==='keyDown'&&k.meta&&!k.shift&&!k.control&&!k.alt&&!k.isComposing&&k.code==='KeyW'){
+    event.preventDefault();
+    if(!k.isAutoRepeat)win?.webContents.send('prefs020:close');
+   }
+  });
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());
   win.once('ready-to-show',()=>win?.show());win.webContents.on('did-start-loading',invalidate);win.on('closed',()=>{cancelLogin();invalidate();win=null;if(!quitting()&&!owner.isDestroyed()){owner.focus();owner.webContents.send('v:restore020')}});win.loadURL(page);
  }

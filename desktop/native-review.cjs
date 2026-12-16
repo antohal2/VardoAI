@@ -19,7 +19,9 @@ function folderOptions(p){
 function cloudText(raw){
  const messages=JSON.parse(raw);
  if(!Array.isArray(messages)||!messages.every(m=>typeof m?.content==='string'))return raw;
- return messages.map((m,i)=>(i+1)+'. '+({user:'Запрос',system:'Инструкции',assistant:'Ответ модели'})[m.role]+'\n'+m.content).join('\n\n');
+ const last=messages.findLastIndex(m=>m.role==='user');
+ const preview=last>0?'Последний запрос пользователя\n'+messages[last].content+'\n\nВсе сообщения в порядке отправки\n':'';
+ return preview+messages.map((m,i)=>(i+1)+'. '+({user:'Запрос',system:'Инструкции',assistant:'Ответ модели'})[m.role]+'\n'+m.content).join('\n\n');
 }
 async function present(options,ask,inspect){
  const {reviewText,technical,cloud,...o}=options, message=o.message??'',detail=o.detail??'';
@@ -68,7 +70,7 @@ function inspectText(parent,text,signal,cloud){
    const toggle=document.createElement('button');toggle.textContent='Исходные данные';
    const readable=${JSON.stringify(cloudText(text))};pre.textContent=readable;
    let source=false;toggle.onclick=()=>{source=!source;pre.textContent=source?raw:readable;pre.scrollTop=0;toggle.textContent=source?'К сообщениям':'Исходные данные'};
-   const decide=document.querySelector('button');decide.textContent='Принять решение…';pre.before(toggle);
+   const decide=document.querySelector('button');decide.textContent='Перейти к подтверждению…';pre.before(toggle);
    const deny=document.createElement('button');deny.textContent='Отклонить';decide.before(deny);
    deny.onclick=()=>window.close();deny.focus();void 0;
   }`);

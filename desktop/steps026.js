@@ -182,8 +182,10 @@ window.openSteps026=async(api,folder,id,draw)=>{
     if(i===pos)card.className='current';
     const usage=plan.usage?.[i];
     if(usage){
-     card.append(el('small',`Вход ${usage.input} Б · резерв ответа ${usage.reserve} Б · бюджет ${usage.limit} Б`));
-     for(const src of usage.sources)card.append(el('p',`${src.id} · ${src.name}: передано ${src.included} Б · пропущено ${src.omitted} Б`));
+     const stats=el('details');
+     stats.append(el('summary','Использование контекста'),el('small',`Вход ${usage.input} Б · резерв ответа ${usage.reserve} Б · бюджет ${usage.limit} Б`));
+     card.append(stats);
+     for(const src of usage.sources)stats.append(el('p',`${src.id} · ${src.name}: передано ${src.included} Б · пропущено ${src.omitted} Б`));
     }
     if(outputs[i]){
      const details=el('details');details.open=i===pos;

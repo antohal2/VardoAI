@@ -56,3 +56,10 @@ test('Core transport loss hides cached content and mutation transport loss never
 test('passing a file to chat transfers reference only, explicitly without launching',async()=>{
  const f=fixture(state(),{route:'files'});await f.click('list');await f.click('file-0');await f.click('attach');assert.deepEqual(f.calls.at(-1),{name:'navigate',target:{route:'chat',projectId:project,source:{rootId:project,path:'original.md',revision:'b'.repeat(64),sourceId:ids.source,identity:'1:2:26:1:0:1:0'},launch:false}});assert.equal(f.calls.filter(x=>x.name==='files').length,2);
 });
+
+test('file screen offers only the other route and waits for explicit listing',()=>{
+ const f=fixture({route:'files'});
+ f.ui.update(state({route:'files'}));
+ assert.ok(f.key('route-docs'));assert.ok(!f.key('route-files'));
+ assert.equal(f.key('list').textContent,'Показать папку');assert.deepEqual(f.calls,[]);
+});

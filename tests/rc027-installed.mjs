@@ -30,7 +30,7 @@ async function launch(name,check){
  }
  const app=await _electron.launch({executablePath,args:['--user-data-dir='+profile],env:{HOME:profile,TMPDIR:profile,PATH:'/usr/bin:/bin'},timeout:20000});
  try{
-  assert.deepEqual(await app.evaluate(({app})=>[app.getVersion(),app.getPath('userData'),process.execPath]),['0.2.7-rc.3',profile,executablePath]);
+  assert.deepEqual(await app.evaluate(({app})=>[app.getVersion(),app.getPath('userData'),process.execPath]),['0.2.7-rc.4',profile,executablePath]);
   await app.firstWindow();let w;
   for(let i=0;i<100&&!w;i++){w=app.windows().find(p=>p.url().endsWith('/index.html'));if(!w)await new Promise(r=>setTimeout(r,100))}
   w.setDefaultTimeout(10000);await w.locator('#surface020 aside').waitFor();await check(app,w);
@@ -38,7 +38,7 @@ async function launch(name,check){
  }finally{await app.close()}
 }
 await launch('clean',async(app,w)=>{
- const s=await w.evaluate(()=>window.vardo.state());assert.equal(s.core.version,'0.2.7-rc.3');assert.equal(s.runs.length,0);
+ const s=await w.evaluate(()=>window.vardo.state());assert.equal(s.core.version,'0.2.7-rc.4');assert.equal(s.runs.length,0);
  await app.evaluate(({dialog})=>{globalThis.prompts=[];dialog.showMessageBox=async(...args)=>{globalThis.prompts.push(args.at(-1).message);return {response:0}}});
  const opened=app.waitForEvent('window',{timeout:10000});await w.evaluate(()=>window.vardo.open020('models'));
  const prefs=await opened;prefs.setDefaultTimeout(12000);

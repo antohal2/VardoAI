@@ -158,7 +158,7 @@ function projectChrome(){
  };
  head.id='project021';$('send').textContent='↑';$('send').setAttribute('aria-label','Отправить');$('send').title='Отправить';
  const toggle=button('•••',()=>{const open=main.classList.toggle('expanded021');toggle.setAttribute('aria-expanded',String(open))});
- toggle.setAttribute('aria-label','Параметры, история и Inspector');
+ toggle.setAttribute('aria-label','Параметры, история и инспектор');
  const add=button('＋',()=>{main.classList.add('expanded021');toggle.setAttribute('aria-expanded','true');$('file').focus()});
  $('setupNext').addEventListener('click',()=>{if($('setupNext').textContent==='Выбрать источник'){main.classList.add('expanded021');toggle.setAttribute('aria-expanded','true')}},true);
  projectFiles=attachments($('composer'),projectKey,[['Источник проекта',()=>add.click()]]);
@@ -291,7 +291,7 @@ function chat(){
   const pending=el('p',dialog?.status==='running'?'Отправлено · ожидаю ответ…':
    'Одновременно выполняется один запрос. '+(activeChat?'Ответ готовится в чате «'+(activeChat.title||'Новый чат')+'».':'Ответ готовится в другом чате или окне.'),'pending021');
   if(activeChat&&activeChat!==dialog)pending.append(button('Перейти к чату',()=>enter('chat',activeChat.id)));
-  stream.append(pending);
+  if(active)stream.append(pending);else if(activeChat&&activeChat!==dialog)stream.append(pending.lastElementChild);
  }
  if(dialog?.recovery){
   const {message,action}=dialog.recovery,last=dialog.messages.at(-1);
@@ -309,6 +309,11 @@ function chat(){
    input.value=last.content;input.oninput();input.focus();
   }));
   stream.append(retry);
+ }
+ if(data.busy&&!active){
+  const wait=el('small','Сейчас выполняется другой запрос. После его завершения отправка снова станет доступна.','wait027');
+  wait.id='wait027';wait.setAttribute('role','status');action.setAttribute('aria-describedby',wait.id);
+  composer.append(wait);
  }
  composer.append(row,plus,data.connections.length?picker:button('Подключить модель',()=>api.open020('models')),select('Режим',[['chat','Чат'],['agent','Агент · проект'],['plan','Планирование']],mode,x=>{if(x==='agent'){render();return pickProject('chat')}mode=x}),input,action);
  stream.scrollTop=stream.scrollHeight;

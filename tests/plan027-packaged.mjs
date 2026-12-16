@@ -89,7 +89,7 @@ try{
  await click('Проверить и утвердить план');const box=w.locator('#steps026');
  if(crash){
   await click('Сохранить план');await click('Утвердить план');await click('Выполнить шаг 1');
-  await click('Проверить ответ');await click('Принять результат');await click('Выполнить шаг 2');
+  await click('Проверить результат');await click('Принять результат');await click('Выполнить шаг 2');
   for(let i=0;i<100&&posts.length<3;i++)await new Promise(r=>setTimeout(r,50));
   assert.equal(posts.length,3);
   const closed=app.waitForEvent('close');app.process().kill('SIGKILL');await closed;app=null;
@@ -109,7 +109,7 @@ try{
   assert.equal(await box.getByLabel('Тип шага').inputValue(),'tool:'+tool);
   await click('Сохранить план');await click('Утвердить план');
   if(mcp){
-   await click('Выполнить шаг 1');await click('Проверить ответ');await click('Принять результат');
+   await click('Выполнить шаг 1');await click('Проверить результат');await click('Принять результат');
    assert.deepEqual(peer.invocations,[{name:'lookup',arguments:args}]);
    assert.ok(posts[1].messages.at(-1).content.includes('lookup: item027'));
   }else{
@@ -141,7 +141,7 @@ try{
   assert.ok(!(await app.evaluate(()=>globalThis.prompts)).includes('Прочитать файл для исследования?'));
   console.log({root,paths,stepPosts:posts.length-1});
  }else{
- await click('Проверить ответ');await click('Принять результат');
+ await click('Проверить результат');await click('Принять результат');
  await box.getByText('Все результаты приняты.').waitFor();
  assert.equal(await box.getByRole('button',{name:'Изменить план'}).count(),0);await click('Предпросмотр итога');
  const preview=await box.locator('pre.report026').textContent();
