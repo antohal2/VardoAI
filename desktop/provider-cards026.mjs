@@ -39,13 +39,14 @@ export function providerCards(stream,request){
    const phase=pending?.id===id&&['list','check','test','toggle'].includes(pending.op)?'checking':p.phase;
    const card=el('section',null,'provider026'),head=el('div'),actions=el('div'),details=el('details');
    card.dataset.provider=id;
-   const status=el('span',phases[phase]);status.dataset.phase=phase;status.role='status';
+   const status=el('span',id==='codex'&&phase==='unknown'?'Нет свежей диагностики':phases[phase]);status.dataset.phase=phase;status.role='status';
    const mark=el('span',p.icon==='local'?'▣':'☁','mark026');mark.ariaHidden='true';
    head.append(mark,el('strong',p.name),status,toggle(p.name,enabled,value=>run({id,op:'toggle',enabled:value}),!!pending||login));
    const action=(title,op,model)=>Object.assign(button(title,()=>run({id,op,...model&&{model}})),{disabled:!enabled||!!pending||login});
    actions.append(action('Проверить','check'),action('Обновить список','list'));
    if(id==='codex')actions.append(login?button('Отменить вход',()=>request('cancelLogin')):Object.assign(button('Войти через ChatGPT',signIn),{disabled:!enabled||!!pending}));
    card.append(head,el('small',p.address+(p.success?' · Последняя успешная проверка '+date(p.success):'')),actions);
+   if(id==='codex'&&phase==='unknown')card.append(el('small','Ответы в чате не обновляют диагностику подключения. Нажмите «Проверить», чтобы обновить статус и список доступных моделей.'));
    if(p.error)card.append(el('small',p.error,'error026'));
    if(models.some(m=>m.isDefault&&(!enabled||!m.enabled||!m.personal||['auth','offline'].includes(phase)||phase==='connected'&&!m.found)))
     card.append(el('small','Основная модель недоступна. Выберите другую для новых чатов.','error026'));

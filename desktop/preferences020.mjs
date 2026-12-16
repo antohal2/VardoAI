@@ -61,6 +61,8 @@ async function draw(tab){
  document.querySelector('.issue').textContent='';bar.replaceChildren();stream.replaceChildren(el('h1',tab));
  const symbols=['M4 6H20 M4 12H20 M4 18H20 M8 4V8 M16 10V14 M10 16V20','M2 7L12 2L22 7L12 12Z M2 12L12 17L22 12 M2 17L12 22L22 17','M3 4H10A3 3 0 1 1 16 4H20V11A3 3 0 1 1 20 17V21H3Z','M12 2L21 6V12Q21 18 12 22Q3 18 3 12V6Z','M12 2A10 10 0 1 1 11.99 2 M7 12H8 M12 12H13 M17 12H18'];
  for(const name of tabs){const b=button(name,()=>draw(name));b.prepend(icon(symbols[tabs.indexOf(name)]));if(name===tab)b.setAttribute('aria-current','page');bar.append(b)}
+ const close=button('×',()=>window.close());close.title='Закрыть настройки (⌘W)';
+ close.setAttribute('aria-label','Закрыть настройки');close.id='closePrefs';bar.append(close);
  if(tab==='Основные'){
   const box=el('section');box.id='updates023';stream.append(box);let timer;
   dispose=()=>clearTimeout(timer);
@@ -145,9 +147,11 @@ async function draw(tab){
  for(const id of [...routes[tab],...tab==='Расширения'?['terminal']:tab==='Ещё'?['recovery']:[]])stream.append(button(labels[id]+' ›',()=>detail(tab,id),'line'));
 }
 window.addEventListener('keydown',e=>{
- if(e.key!=='Escape'||e.defaultPrevented||document.querySelector('dialog[open]'))return;
+ if(e.defaultPrevented||document.querySelector('dialog[open]')||e.isComposing)return;
+ if(e.key!=='Escape')return;
  const back=document.getElementById('returnPrefs');if(back)back.click();else window.close();
 });
+window.preferences.onClose?.(()=>{if(!document.querySelector('dialog[open]'))window.close()});
 window.preferences.onModels(()=>draw('Модели').catch(failure));
 window.preferences.onUpdates?.(()=>draw('Основные').catch(failure));
 draw('Основные').catch(failure);

@@ -158,7 +158,7 @@ function projectChrome(){
  };
  head.id='project021';$('send').textContent='↑';$('send').setAttribute('aria-label','Отправить');$('send').title='Отправить';
  const toggle=button('•••',()=>{const open=main.classList.toggle('expanded021');toggle.setAttribute('aria-expanded',String(open))});
- toggle.setAttribute('aria-label','Параметры, история и Inspector');
+ toggle.setAttribute('aria-label','Параметры, история и инспектор');
  const add=button('＋',()=>{main.classList.add('expanded021');toggle.setAttribute('aria-expanded','true');$('file').focus()});
  $('setupNext').addEventListener('click',()=>{if($('setupNext').textContent==='Выбрать источник'){main.classList.add('expanded021');toggle.setAttribute('aria-expanded','true')}},true);
  projectFiles=attachments($('composer'),projectKey,[['Источник проекта',()=>add.click()]]);
@@ -286,7 +286,13 @@ function chat(){
  const action=active?button('Стоп',()=>personal({action:'cancel',...active}),'primary'):button('↑',send,'primary');
  action.disabled=!active&&(data.busy||!model||data.connections.some(c=>c.id===model&&c.disabled));action.title=active?'Отменить этот запрос':'Отправить';
  if(dialog?.historyLimited)stream.append(el('small','Часть истории не вошла в запрос','history025'));
- if(data.busy)stream.append(el('p',dialog?.status==='running'?'Отправлено · ожидаю ответ…':'Ответ готовится в другом чате или окне','pending021'));
+ if(data.busy){
+  const activeChat=data.dialogs.find(x=>x.status==='running');
+  const pending=el('p',dialog?.status==='running'?'Отправлено · ожидаю ответ…':
+   'Одновременно выполняется один запрос. '+(activeChat?'Ответ готовится в чате «'+(activeChat.title||'Новый чат')+'».':'Ответ готовится в другом чате или окне.'),'pending021');
+  if(activeChat&&activeChat!==dialog)pending.append(button('Перейти к чату',()=>enter('chat',activeChat.id)));
+  if(active)stream.append(pending);else if(activeChat&&activeChat!==dialog)stream.append(pending.lastElementChild);
+ }
  if(dialog?.recovery){
   const {message,action}=dialog.recovery,last=dialog.messages.at(-1);
   const retry=el('div',null,'retry021');retry.append(el('span',message));
@@ -297,7 +303,17 @@ function chat(){
    issue.textContent='';input.value=last.content;input.oninput();input.focus();
    if(action==='retry')await send(dialog.retryMode);
   }));
+  if(dialog.recovery.category==='stopped'&&last?.role==='user')retry.append(button('Вернуть в поле ввода',()=>{
+   if(current()!==dialog||data.busy||submittingPersonal)return;
+   if(input.value||files(personalKey()).length){issue.textContent='Сначала завершите текущий черновик или уберите вложения.';return}
+   input.value=last.content;input.oninput();input.focus();
+  }));
   stream.append(retry);
+ }
+ if(data.busy&&!active){
+  const wait=el('small','Сейчас выполняется другой запрос. После его завершения отправка снова станет доступна.','wait027');
+  wait.id='wait027';wait.setAttribute('role','status');action.setAttribute('aria-describedby',wait.id);
+  composer.append(wait);
  }
  composer.append(row,plus,data.connections.length?picker:button('Подключить модель',()=>api.open020('models')),select('Режим',[['chat','Чат'],['agent','Агент · проект'],['plan','Планирование']],mode,x=>{if(x==='agent'){render();return pickProject('chat')}mode=x}),input,action);
  stream.scrollTop=stream.scrollHeight;

@@ -5,6 +5,7 @@ import {randomUUID} from 'node:crypto';
 import {MCPClient,MCP_LIMITS} from '../core/mcp-client.mjs';
 import {requireAdmission} from './stage4-admission.cjs';
 import {isDeepStrictEqual} from 'node:util';
+import planCatalog from '../core/plan-catalog.cjs';
 const schema={type:'object',properties:{text:{type:'string'}},required:['text'],additionalProperties:false};
 const valid=(s,max)=>typeof s==='string'&&s.trim()&&s.length<=max&&!s.includes('\0');
 const toolName=name=>typeof name==='string'&&/^[a-zA-Z0-9_.-]{1,80}$/.test(name);
@@ -14,16 +15,18 @@ function endpoint(url){
 }
 // Discovery and dispatch must agree on every page, including duplicate names.
 async function compatible(client,guard){
- const seen=new Set(),cursors=new Set(),names=[];let cursor;
+ const seen=new Set(),cursors=new Set(),schemas=new Map();let cursor;
  for(let page=0;page<MCP_LIMITS.pages;page++){
   guard();const {tools,nextCursor}=await client.request('tools/list',cursor?{cursor}:{},{guard});guard();
   if(!Array.isArray(tools))throw Error('Некорректный список MCP');
   for(const tool of tools){
    if(typeof tool?.name!=='string'||seen.has(tool.name)||seen.size>=MCP_LIMITS.tools)throw Error('Некорректный список MCP');
    seen.add(tool.name);
-   if(toolName(tool.name)&&tool.execution?.taskSupport!=='required'&&tool.outputSchema===undefined&&isDeepStrictEqual(tool.inputSchema,schema))names.push(tool.name);
+   if(toolName(tool.name)&&tool.execution?.taskSupport!=='required'&&tool.outputSchema===undefined){
+    try{schemas.set(tool.name,planCatalog.inputSchema(tool.inputSchema))}catch{continue}
+   }
   }
-  if(nextCursor===undefined)return names;
+  if(nextCursor===undefined)return schemas;
   if(!valid(nextCursor,4096)||cursors.has(nextCursor))throw Error('Некорректная страница MCP');
   cursor=nextCursor;cursors.add(cursor);
  }
@@ -60,9 +63,14 @@ export function catalog({store,personal,textModule,installer,transport,revoke=()
  function bump(scope,id){const k=key(scope,id);versions.set(k,(versions.get(k)??0)+1)}
  const version=(scope,id)=>[versions.get(key(null,id)),versions.get(key(scope,id))].join(':');
  db.exec(`CREATE TABLE IF NOT EXISTS catalog023(id TEXT PRIMARY KEY,kind TEXT,name TEXT,value TEXT);
+ CREATE TABLE IF NOT EXISTS plan_mcp027(id TEXT PRIMARY KEY REFERENCES catalog023(id) ON DELETE CASCADE,schema TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS managed023(name TEXT PRIMARY KEY);
  INSERT OR IGNORE INTO managed023 SELECT name FROM catalog023 WHERE kind='sdk';
  CREATE TABLE IF NOT EXISTS access023(scope TEXT,id TEXT,enabled INTEGER,PRIMARY KEY(scope,id));
+ CREATE TABLE IF NOT EXISTS plan_access027(scope TEXT,id TEXT,rev INTEGER NOT NULL,PRIMARY KEY(scope,id));
+ CREATE TRIGGER IF NOT EXISTS plan_access_set027 AFTER INSERT ON access023 BEGIN
+  INSERT INTO plan_access027 VALUES(NEW.scope,NEW.id,1) ON CONFLICT(scope,id) DO UPDATE SET rev=rev+1;
+ END;
  CREATE TABLE IF NOT EXISTS calls023(id TEXT PRIMARY KEY,item TEXT,scope TEXT,outcome TEXT);
  INSERT OR IGNORE INTO catalog023 VALUES('text','module','Статистика текста','')`);
  const connections=()=>personal.connections?.()??personal.state().connections;
@@ -116,9 +124,8 @@ export function catalog({store,personal,textModule,installer,transport,revoke=()
   try{
    if(!await approve(url))throw Error('Поиск отменён');guard();
    const client=new MCPClient({transport:'http',url,protocolVersion:'2025-11-25'},{guard});
-   let names;
-   try{await client.start();names=await compatible(client,guard)}finally{await client.close()}
-   guard();ticket.names=names;ticket.until=Date.now()+60000;
+   try{await client.start();ticket.schemas=await compatible(client,guard)}finally{await client.close()}
+   guard();const names=[...ticket.schemas.keys()];ticket.names=names;ticket.until=Date.now()+60000;
    return {token:ticket.token,names:[...names]};
   }catch(e){forgetMcp();throw e}finally{scanning=false}
  }
@@ -127,7 +134,11 @@ export function catalog({store,personal,textModule,installer,transport,revoke=()
   if(!t?.names||token!==t.token||!t.current()||Date.now()>=t.until||!t.names.includes(name))throw Error('Повторите поиск MCP');
   forgetMcp();
   if(db.prepare("SELECT 1 FROM catalog023 WHERE kind='mcp' AND name=? AND value=?").get(name,t.url))throw Error('Инструмент уже есть в каталоге');
-  return install('mcp',name,t.url);
+  return store.transaction(()=>{
+   const id=install('mcp',name,t.url),input=t.schemas.get(name);
+   if(!isDeepStrictEqual(input,schema))db.prepare('INSERT INTO plan_mcp027 VALUES(?,?)').run(id,JSON.stringify(input));
+   return id;
+  });
  }
  function register({id,revision}){
   db.prepare('INSERT OR IGNORE INTO managed023 VALUES(?)').run(id);
@@ -137,17 +148,22 @@ export function catalog({store,personal,textModule,installer,transport,revoke=()
   db.prepare("INSERT OR IGNORE INTO catalog023 VALUES(?,'sdk',?,?)").run(key,id,revision);bump(null,key);
  }
  function remove(id){const item=items().find(x=>x.id===id);if(!db.prepare("DELETE FROM catalog023 WHERE id=? AND kind IN ('skill','mcp','sdk')").run(id).changes)throw Error('Не удалено');bump(null,id);revoke(null,item)}
- async function call(scope,id,text,approve,current=()=>true){
+ async function call(scope,id,text,approve,current=()=>true,effects){
   if(typeof text!=='string'||text.length>4000||text.includes('\0'))throw Error('До 4000 символов');
   const item=items().find(x=>x.id===id),start=version(scope,id),runId=randomUUID();
+  const epochs=scope&&store.epochs?.(scope);
   function guard(){
+   if(epochs&&!isDeepStrictEqual(epochs,store.epochs(scope)))throw Error('Контекст изменился');
    requireAdmission(store);check(scope,id);if(!current()||start!==version(scope,id))throw Error('Контекст изменился');
    const tool={sdk:'module_model_invoke',module:'text_summarize',skill:'skills_read',mcp:'mcp_call'}[item.kind];
    if(!tool||db.prepare("SELECT 1 FROM tool_policies WHERE (project IS NULL OR project=?) AND tool IN ('*',?) AND decision='deny'").get(scope,tool))throw Error('Запрещено политикой');
   }
   guard();const {kind,name,value}=item;
-  if(!await approve([scope||'Личный чат',kind==='sdk'?'Доверенный код с правами пользователя, без OS sandbox. Один текстовый инструмент.':kind,name,value,kind==='skill'?'':JSON.stringify({text})].join('\n')))throw Error('Отменено');
-  guard();db.prepare("INSERT INTO calls023 VALUES(?,?,?,'unknown')").run(runId,id,scope);
+  const pinned=kind==='mcp'?db.prepare('SELECT schema FROM plan_mcp027 WHERE id=?').get(id)?.schema:null;
+  const expected=pinned?JSON.parse(pinned):schema;
+  const args=pinned?planCatalog.parameters(expected,text):{text};
+  if(!await approve([scope||'Личный чат',kind==='sdk'?'Доверенный код с правами пользователя, без OS sandbox. Один текстовый инструмент.':kind,name,value,kind==='skill'?'':JSON.stringify(args)].join('\n')))throw Error('Отменено');
+  guard();effects?.before(runId);db.prepare("INSERT INTO calls023 VALUES(?,?,?,'unknown')").run(runId,id,scope);
   let result;
   if(kind==='skill')result=value;
   if(kind==='module'){
@@ -169,14 +185,14 @@ export function catalog({store,personal,textModule,installer,transport,revoke=()
   if(kind==='mcp'){
    const client=new MCPClient({transport:'http',url:value,protocolVersion:'2025-11-25'},{guard});
    try{
-    await client.start();const names=await compatible(client,guard);guard();
-    if(!names.includes(name))throw Error('Требуется инструмент с единственным строковым аргументом text');
-    const reply=await client.request('tools/call',{name,arguments:{text}},{guard});
+    await client.start();const live=await compatible(client,guard);guard();
+    if(!isDeepStrictEqual(live.get(name),expected))throw Error('Схема MCP изменилась. Выполните поиск заново.');
+    const reply=await client.request('tools/call',{name,arguments:args},{guard});
     if(reply.isError||!reply.content.every(x=>x.type==='text'&&valid(x.text,12000)))throw Error('Нет текстового ответа');
     result=reply.content.map(x=>x.text).join('\n');
    }finally{await client.close()}
   }
-  guard();if(!valid(result,12000))throw Error('Нет результата');db.prepare("UPDATE calls023 SET outcome='completed' WHERE id=?").run(runId);return result;
+  guard();if(!valid(result,12000))throw Error('Нет результата');db.prepare("UPDATE calls023 SET outcome='completed' WHERE id=?").run(runId);effects?.after(runId);return result;
  }
  function disablePackage(name){for(const x of items())if(x.kind==='sdk'&&x.name===name)set(null,x.id,false)}
  return {discover,chooseMcp,forgetMcp,readSkill,packageAllowed,textAllowed,textLease,list,set,check,model,install,remove,call,register,disablePackage};
