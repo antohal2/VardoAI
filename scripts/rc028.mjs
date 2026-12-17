@@ -14,7 +14,7 @@ assert.equal(fs.realpathSync(app),app);
 const contents=path.join(app,'Contents'),res=path.join(contents,'Resources');
 const exe=path.join(contents,'MacOS/VardoAI'),asar=path.join(res,'app.asar');
 const manifest=JSON.parse(cmd('git','show','HEAD:package.json'));
-assert.match(manifest.version,/^0\.2\.8-rc\.[1-9]\d*$/);
+assert.match(manifest.version,/^0\.2\.8(?:-rc\.[1-9]\d*)?$/);
 assert.equal(cmd('git','status','--porcelain'),'','Dirty checkout');
 cmd('/usr/bin/codesign','--verify','--strict','--deep',app);
 verifyAdapter(path.join(res,'vardo-codex'));
