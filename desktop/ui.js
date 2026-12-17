@@ -529,6 +529,8 @@ function renderWork026(runs){
   if(bar.dataset.key===key)await window.openSteps026(v,folder,p.id,draw);
  }));
  if(p.state==='running'){
+  const phases={prepare:'Подготовка запроса',read:'Чтение источников и проверка доступа',approval:'Ожидание согласия',model:'Ожидание ответа модели',review:'Ожидание оценки модели'};
+  if(phases[p.phase])bar.append(document.createTextNode(' · '+phases[p.phase]+' '));
   const control=op=>v.steps026({folder,id:p.id,rev:p.rev,op});
   if(!p.paused)bar.append(action('Пауза после шага',()=>control('pause')));
   bar.append(action('Отменить план',()=>control('cancel')));

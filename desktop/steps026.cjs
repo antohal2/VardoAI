@@ -62,11 +62,37 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
   if(offered.length)db.prepare('INSERT INTO plan_offers027 VALUES(?,?)').run(id,JSON.stringify(offered));
  }
  const paused=id=>!!db.prepare('SELECT 1 FROM plan_pause027 WHERE plan=?').get(id);
+ const activePhase=new Map();
+ function phases(run,plan=run,notify=()=>{}){
+  const ms={};let at,phase,closed=false;
+  function elapsed(){
+   const now=performance.now();
+   if(phase)ms[phase]=(ms[phase]??0)+Math.max(0,Math.round(now-at));
+   at=now;
+  }
+  return {
+   enter(next){
+    if(!['prepare','read','approval','model','review','save'].includes(next))throw Error('Invalid phase');
+    if(closed||next===phase)return;
+    elapsed();phase=next;activePhase.set(plan,{run,phase});
+    // Never place a refresh callback between the send marker and transport.
+    queueMicrotask(()=>{if(!closed&&phase===next){try{notify()}catch{/* observer only */}}});
+   },
+   finish(outcome){
+    if(closed)return;
+    closed=true;elapsed();
+    if(activePhase.get(plan)?.run===run)activePhase.delete(plan);
+    if(!['done','cancelled','timeout','failed'].includes(outcome))outcome='failed';
+    // Timing is observational. A failed metric must not change a durable effect.
+    try{store.record(run,'plan:duration028',JSON.stringify({ms,outcome}))}catch{/* no payload fallback */}
+   }
+  };
+ }
  function badge(run){
   const row=get.get(run)??linked.get(run);
   if(row?.body&&restricted({...row,route:JSON.parse(row.route),body:JSON.parse(row.body)}))return {id:row.id,state:'hidden',rev:row.rev};
   const s=row?.body&&JSON.parse(row.body).steps[row.pos];
-  return row?{id:row.id,rev:row.rev,paused:paused(row.id),action:s?.action,source:s?.sources?.map(x=>x.path).join(', ')||s?.source?.path||s?.tool?.name,provider:JSON.parse(row.route).model,state:row.state,pos:row.pos,version:row.version,total:row.body?JSON.parse(row.body).steps.length:0}:null;
+  return row?{id:row.id,rev:row.rev,phase:activePhase.get(row.id)?.phase,paused:paused(row.id),action:s?.action,source:s?.sources?.map(x=>x.path).join(', ')||s?.source?.path||s?.tool?.name,provider:JSON.parse(row.route).model,state:row.state,pos:row.pos,version:row.version,total:row.body?JSON.parse(row.body).steps.length:0}:null;
  }
  function load(folder,id){
   const p=get.get(id);
@@ -94,10 +120,20 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
    const reason=attempt&&db.prepare('SELECT reason FROM plan_stops027 WHERE plan=? AND launch=?').get(id,attempt.launch)?.reason;
    const events=attempt&&(step.source||step.sources)?db.prepare("SELECT detail FROM events WHERE run=? AND type IN ('v1:Receipt','v1:ToolInvocation')").all(attempt.run)
     .map(row=>JSON.parse(row.detail)).filter(m=>m.runId===attempt.run&&m.projectId===folder):[];
-   if(attempt&&db.prepare('SELECT 1 FROM plan_send027 WHERE run=? AND received=0').get(attempt.run))return {expected:step.expected,run:attempt.run,status:'unknown'};
-   return assessStep(step,{attempt,usage:usage[i],events,effect,reason,answer:outputs[i]});
+   const unreceived=!!attempt&&!!db.prepare('SELECT 1 FROM plan_send027 WHERE run=? AND received=0').get(attempt.run);
+   const send=attempt&&db.prepare("SELECT received FROM plan_send027 WHERE run=? AND phase='answer'").get(attempt.run);
+   const transfer=!send?'unconfirmed':send.received?'received':'unknown';
+   const timing=attempt&&db.prepare("SELECT detail FROM events WHERE run=? AND type='plan:duration028' ORDER BY seq DESC LIMIT 1").get(attempt.run);
+   return {transfer,...(timing?{timing:JSON.parse(timing.detail)}:{}),...assessStep(step,{attempt,usage:usage[i],events,effect,reason,answer:outputs[i],
+    review:reviews[i],unreceived,cancelled:p.state==='cancelled'&&i===p.pos})};
   });
-  return {...p,paused:paused(id),body,route,outputs,reviews,usage,mode,evidence,goalState:goalState(evidence)};
+  // Replanning can remove the original step, not the uncertainty of its effects.
+  const unresolved=!!db.prepare(`SELECT 1 FROM plan_send027 WHERE plan=? AND received=0
+   UNION ALL SELECT 1 FROM plan_effect027 WHERE plan=? AND outcome='unknown' LIMIT 1`).get(id,id);
+  const action=unresolved?'inspect':p.state==='review'?'review':p.state==='done'?'report':
+   p.state==='cancelled'?'stop':paused(id)?'paused':p.state==='interrupted'||p.state==='ready'?'manual':'wait';
+  const recovery={accepted:p.pos,action};
+  return {...p,paused:paused(id),body,route,outputs,reviews,usage,mode,evidence,recovery,goalState:goalState(evidence,unresolved)};
  }
  function change(p,state,{body=p.body,version=p.version,pos=p.pos}={}){
   const updated=db.prepare('UPDATE plans026 SET body=?,version=?,pos=?,state=?,rev=rev+1 WHERE id=? AND rev=?')
@@ -114,7 +150,9 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
  function bind(p,s){
   if(s.kind!=='documents')return bindInput(s,candidate(p),tools(p));
   if(!supported(p))throw stale();
-  return require('../core/plan-sources.cjs').bindSources(s.sources,store.project(p.folder),store.policy(p.folder));
+  const bound=require('../core/plan-sources.cjs').bindSources(s.sources,store.project(p.folder),store.policy(p.folder));
+  if(s.comparison!==undefined)bound.comparison=require('../core/compare028.cjs').spec(s.comparison,bound.sources);
+  return bound;
  }
  function checkSources(p){
   checkInputs(p,p.body.steps.slice(0,p.pos));
@@ -146,8 +184,10 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
  const epoch=folder=>JSON.stringify(store.epochs(folder));
  function describe(p){
   if(restricted(p))return {id:p.id,rev:p.rev,state:p.state,hidden:true};
+  if(p.version&&p.body.steps.some(s=>s.comparison))validatePlan(p);
   const plan={...p,candidate:candidate(p),tools:tools(p)};
   plan.localAuto=p.mode!=='controlled'&&p.state==='ready'&&eligible(plan,store.policy(p.folder));
+  if(p.state==='done'&&p.body.steps.some(s=>s.comparison))plan.comparisonText=require('./report026.cjs').comparisonText(plan);
   return plan;
  }
  function checkAuto(ticket){
@@ -166,6 +206,7 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
    if(op!=='save'||p.version)validatePlan(p);
    if(op==='start'){
     if(db.prepare('SELECT 1 FROM plan_send027 WHERE plan=? AND received=0').get(id))throw Error('Неизвестный исход отправки. Повтор плана заблокирован.');
+    if(db.prepare("SELECT 1 FROM plan_effect027 WHERE plan=? AND outcome='unknown'").get(id))throw Error('Неизвестный исход действия. Повтор запрещён.');
     checkSources(p);
    }
    const launches=db.prepare('SELECT count(*) n FROM plan_launch027 WHERE plan=? AND version=? AND step=?').get(id,p.version,p.body.steps[p.pos]?.id??'');
@@ -258,6 +299,6 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
   if(!db.prepare('SELECT 1 FROM attempts026 WHERE run=? AND plan=? AND launch=?').get(run,ticket.id,ticket.rev))throw stale();
   db.prepare('INSERT INTO reviews026 VALUES(?,?)').run(run,JSON.stringify(review));
  }
- return {hidden,dispatch,received,refuse,effect,completeEffect,clock,epoch,checkAuto,tag,badge,command,check,link,finish,recordReview,recordUsage,checkExport(p){validatePlan(p);checkSources(p)}};
+ return {phases,hidden,dispatch,received,refuse,effect,completeEffect,clock,epoch,checkAuto,tag,badge,command,check,link,finish,recordReview,recordUsage,checkExport(p){validatePlan(p);checkSources(p)}};
 }
 module.exports={createSteps};
