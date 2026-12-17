@@ -1,3 +1,4 @@
+import {settleFixtures} from './fixture-stability028.mjs';
 import {tmpdir} from 'node:os';
 // Keep revision-sensitive native fixtures outside synced worktrees.
 const temporaryRoot=fs.realpathSync(tmpdir());
@@ -94,6 +95,7 @@ test('S13 concrete production factory uses actual Core scheduler/broker/helper a
 });
 test('S13 complete actual PDF/DOCX extraction retains pointers and partial PDF is rejected',async t=>{
  const f=fixture(t);fs.writeFileSync(path.join(f.a,'sample.pdf'),pdf(['PDF needle alpha']));zip(path.join(f.a,'sample.docx'),docx('<w:p><w:r><w:t>Document needle beta</w:t></w:r></w:p>'));fs.writeFileSync(path.join(f.a,'partial.pdf'),pdf(['PDF needle alpha','']));
+ await settleFixtures(['sample.pdf','sample.docx','partial.pdf'].map(n=>path.join(f.a,n)));
  const pdfSource=f.store.addSource(f.a,f.a,'sample.pdf'),wordSource=f.store.addSource(f.a,f.a,'sample.docx'),partial=f.store.addSource(f.a,f.a,'partial.pdf');await f.index([pdfSource.id,wordSource.id]);const hits=(await f.search()).items;assert.equal(hits.length,2);assert.equal(hits.find(x=>x.path.endsWith('.pdf')).location.page,1);assert.equal(hits.find(x=>x.path.endsWith('.docx')).location.paragraph,1);const c=await f.create([partial.id],'Partial');await assert.rejects(f.execute({operation:'rebuild',id:c.id,revision:1}),{code:'KNOWLEDGE_PARTIAL_DOCUMENT'});assert.equal((await f.search('needle',c.id)).items.length,0);
 });
 

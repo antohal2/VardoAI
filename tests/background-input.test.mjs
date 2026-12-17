@@ -1,3 +1,4 @@
+import {settleFixtures} from './fixture-stability028.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,6 +13,7 @@ import {createBackgroundLMExecutor} from '../core/background-lm.mjs';
 const {Store}=createRequire(import.meta.url)('../desktop/store.cjs');
 async function fixture(t,{output='ask',tools=['files_read','files_create_markdown']}={}){
  const root=fs.mkdtempSync(path.join(os.homedir(),'.hermes/cache/scratch/b044-input-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));fs.writeFileSync(path.join(root,'source.txt'),'PRIVATE INPUT MARKER');
+ await settleFixtures([path.join(root,'source.txt')]);
  let onRequest;const requests=[];const server=http.createServer(async(req,res)=>{let text='';for await(const b of req)text+=b;const body=JSON.parse(text);requests.push(body);await onRequest?.(body);const first=body.tools.length>0;res.setHeader('content-type','application/json');res.end(JSON.stringify({choices:[{finish_reason:first?'tool_calls':'stop',message:{role:'assistant',content:first?null:'# Continued input',...(first?{tool_calls:[{id:'read',type:'function',function:{name:'files_read',arguments:'{"path":"source.txt"}'}}]}:{})}}]}))});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
  let store=new Store(path.join(root,'store.sqlite'));store.createProject(root);store.addSource(root,root,'source.txt');store.setConnection(root,'fixture');store.setPolicy(root,{project:root,scope:'project',resource:'',tool:'files_read',decision:'ask'});
  if(output!=='ask')store.setPolicy(root,{project:root,scope:'project',resource:'',tool:'files_create_markdown',decision:output});

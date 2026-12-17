@@ -152,6 +152,8 @@ test('report content and project are chosen by host, writes require permission a
  });
  assert.equal(result.name,q.name);
  assert.equal(createReports(store,service).history(view()).state,'saved');
+ assert.equal(view().goalState,'accepted');
+ assert.ok(view().evidence.every(e=>e.dataCheck==='unchecked'));
 });
 test('report never replays uncertain writes on reopen',async t=>{
  const {q,reports,dir,view,store,service}=finished(t);

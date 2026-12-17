@@ -1,3 +1,4 @@
+import {settleFixtures} from './fixture-stability028.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -13,6 +14,7 @@ async function fixture(t,{getCodexService}={}){
  const {createProjectTasks}=await import(backend);
  const dir=fs.mkdtempSync(path.join(os.homedir(),'.hermes/cache/scratch/stage3-task-unit-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
  const project=path.join(dir,'A'),other=path.join(dir,'B');fs.mkdirSync(project);fs.mkdirSync(other);fs.writeFileSync(path.join(project,'source.txt'),'SYNTHETIC_TASK_SOURCE');fs.writeFileSync(path.join(project,'excluded.txt'),'DO_NOT_SEND_THIS');
+ await settleFixtures([path.join(project,'source.txt')]);
  const requests=[];let hold;
  const server=http.createServer(async(req,res)=>{if(req.method==='GET'){res.setHeader('content-type','application/json');return res.end(JSON.stringify({data:[{id:'fixture'}]}))}let text='';for await(const b of req)text+=b;const body=JSON.parse(text);requests.push(body);await hold?.();const first=body.tools.length>0;res.setHeader('content-type','application/json');res.end(JSON.stringify({model:'fixture',choices:[{finish_reason:first?'tool_calls':'stop',message:{role:'assistant',content:first?null:'# Synthetic Task result',...(first?{tool_calls:[{id:'task-read',type:'function',function:{name:'files_read',arguments:'{"path":"source.txt"}'}}]}:{})}}]}))});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
  let store=new Store(path.join(dir,'db'));store.createProject(other);store.createProject(project);const source=store.addSource(project,project,'source.txt');store.addSource(project,project,'excluded.txt');const route=store.addLocalConnection(project,{model:'fixture',origin:`http://127.0.0.1:${server.address().port}`});store.setPolicy(project,{project,scope:'project',resource:'',tool:'files_read',decision:'ask'});

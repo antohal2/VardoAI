@@ -30,7 +30,7 @@ function proposal(text,offered=[]){
  return {schema:1,goal:field(p.goal,1000),steps,original:text};
 }
 function shape(s){
- const extra=new Map([['text',[]],['documents',['sources']],['read',['source','query']],['search',['source','query']],['tool',['tool','argument']]]).get(s.kind===undefined?'text':s.kind);
+ const extra=new Map([['text',[]],['documents',['sources','comparison']],['read',['source','query']],['search',['source','query']],['tool',['tool','argument']]]).get(s.kind===undefined?'text':s.kind);
  if(!extra||Object.keys(s).some(k=>!['action','expected','id','dependsOn','kind',...extra].includes(k))||
     s.kind==='read'&&s.query!=null||s.kind==='tool'&&s.tool?.kind==='skill'&&s.argument!=='')throw invalid();
 }

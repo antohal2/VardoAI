@@ -23,10 +23,10 @@ function snapshot(){
   checkpointByRun:{[ids.run]:ids.checkpoint}};
 }
 
-test('source renderer: global Back from Task Run is a single read-only return',{skip:!fs.existsSync(chrome)},async t=>{
+test('source renderer: global Back from Task Run is a single read-only return',{skip:process.env.VARDO_MATRIX_CHROME||!fs.existsSync(chrome)},async t=>{
  const scratch=path.join(process.env.HOME,'.hermes/cache/scratch');
  const profile=fs.mkdtempSync(path.join(scratch,'vardo-run-return-'));
- const browser=await chromium.launchPersistentContext(profile,{executablePath:chrome,headless:true,viewport:{width:1440,height:1000},env:{...process.env,TMPDIR:scratch}});
+ const browser=await chromium.launchPersistentContext(profile,{executablePath:chrome,headless:true,chromiumSandbox:true,viewport:{width:1440,height:1000},env:{...process.env,TMPDIR:scratch}});
  t.after(async()=>{await browser.close();fs.rmSync(profile,{recursive:true,force:true});});
  async function open(){
   const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));

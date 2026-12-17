@@ -2,6 +2,7 @@ const {contextBridge,ipcRenderer}=require('electron');const api={};for(const k o
 for(const key of ['quickAccessSet','quickAccessConfirm','quickAccessCancel','quickAccessSettings'])api[key]=(...args)=>ipcRenderer.invoke('v:'+key,...args);
 for(const key of ['eventStatus','eventHistory','eventConfigure'])api[key]=(...args)=>ipcRenderer.invoke('v:'+key,...args);
 api.briefingGenerate=(...args)=>ipcRenderer.invoke('v:briefingGenerate',...args);
+api.onClose=fn=>ipcRenderer.on('v:close-top',()=>fn());
 api.onQuickAccessSettings=fn=>ipcRenderer.on('v:quick-access-settings',()=>fn());
 // Host is the only theme authority. This bridge runs in both main and #panel;
 // it updates CSS data attributes only, never localStorage or native preferences.

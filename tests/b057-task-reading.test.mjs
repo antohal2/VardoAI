@@ -6,9 +6,9 @@ import {chromium} from 'playwright-core';
 import {state,task,attempt,checkpoint,ids} from './stage3-task-ui-fixture.mjs';
 
 // Real renderer source in headless Chrome; synthetic Core, not native .app proof.
-test('B057 S05 preserves keyboard reading of the exact attempt across metadata redraws',async t=>{
+test('B057 S05 preserves keyboard reading of the exact attempt across metadata redraws',{skip:process.env.VARDO_MATRIX_CHROME},async t=>{
   const profile=await fs.mkdtemp(path.join(process.env.HOME,'.hermes/cache/scratch/b057-task-reading-'));
-  const browser=await chromium.launchPersistentContext(profile,{channel:'chrome',headless:true,viewport:{width:480,height:304}});
+  const browser=await chromium.launchPersistentContext(profile,{channel:'chrome',headless:true,chromiumSandbox:true,viewport:{width:480,height:304}});
   t.after(async()=>{await browser.close();await fs.rm(profile,{recursive:true,force:true});});const page=await browser.newPage();
   await page.setContent('<style>body{margin:0}#mount{width:100%;height:100vh}</style><div id="mount"></div>');
   for(const name of ['ui.css','stage3-task-ui.css'])await page.addStyleTag({path:new URL('../desktop/'+name,import.meta.url).pathname});

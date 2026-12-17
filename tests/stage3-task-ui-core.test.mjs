@@ -1,3 +1,4 @@
+import {settleFixtures} from './fixture-stability028.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,6 +13,7 @@ import {load,tick} from './stage3-task-ui-fixture.mjs';
 // adapter. No actual provider, authentication, user profile or OS prompt.
 test('S05 real Task create → one Start → exact parked input → native deny → explicit new Retry, no provider or chat',async t=>{
  const dir=fs.mkdtempSync(path.join(os.homedir(),'.hermes/cache/scratch/stage3-task-ui-core-'));const project=path.join(dir,'A');fs.mkdirSync(project);fs.writeFileSync(path.join(project,'fixture.txt'),'SYNTHETIC_TASK_UI_ONLY');
+ await settleFixtures([path.join(project,'fixture.txt')]);
  const store=new Store(path.join(dir,'core.sqlite'));let tasks;
  t.after(async()=>{await tasks?.stop();store.close();fs.rmSync(dir,{recursive:true,force:true});});store.createProject(project);const source=store.addSource(project,project,'fixture.txt'),route=store.addLocalConnection(project,{model:'fixture-model',origin:'http://127.0.0.1:1234'});
  const queue=new RunQueue({limit:2});store.setPolicy(project,{project,scope:'project',resource:'',tool:'files_read',decision:'ask'});tasks=createProjectTasks({store,queue});

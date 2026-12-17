@@ -23,6 +23,7 @@ try {
  for(const name of ['index.mjs','worker.mjs'])await fs.copyFile(path.join('modules/text',name),path.join(stage,'modules/text',name));
  for(const name of ['index.mjs','worker.mjs','contract.mjs'])await fs.copyFile(path.join('modules/terminal',name),path.join(stage,'modules/terminal',name));
  await fs.mkdir(path.join(stage,'core'));
+ await fs.copyFile('core/compare028.cjs',path.join(stage,'core','compare028.cjs'));
  await fs.copyFile('core/plan-control.cjs',path.join(stage,'core','plan-control.cjs'));
  await fs.copyFile('core/plan-context.mjs',path.join(stage,'core','plan-context.mjs'));
  await fs.copyFile('core/plan-sources.cjs',path.join(stage,'core','plan-sources.cjs'));
@@ -40,6 +41,7 @@ try {
  await fs.mkdir(path.join(stage,'spikes/codex-prod'),{recursive:true});
  for(const name of ['connect-proxy.mjs','tls-gate.mjs'])await fs.copyFile(path.join('spikes/codex-prod',name),path.join(stage,'spikes/codex-prod',name));
  const stable=process.env.VARDO_STABLE_026_ZIP;
+ if(manifest.version==='0.2.8'&&!stable)throw Error('Stable 0.2.8 requires the pinned subscription adapter');
  if(stable&&process.env.VARDO_CODEX_BUILD)throw Error('Choose exactly one Codex source');
  const codexResources=stable?[(await import('./rc027.mjs')).stableAdapter(stage,stable)]:
   process.env.VARDO_CODEX_BUILD?[await (await import('./package-codex.mjs')).stageCodex(stage,process.env.VARDO_CODEX_BUILD)]:[];
@@ -61,6 +63,6 @@ try {
  execFileSync('codesign',['--force','--deep','--sign','-',app],{stdio:'inherit'});
  execFileSync('codesign',['--verify','--deep','--strict',app],{stdio:'inherit'});
  execFileSync(process.execPath,['tests/b042-verify-packaged-imports.mjs',app],{stdio:'inherit'});
- if(stable)execFileSync(process.execPath,['scripts/rc027.mjs',app],{stdio:'inherit'});
+ if(stable)execFileSync(process.execPath,[manifest.version==='0.2.8'?'scripts/rc028.mjs':'scripts/rc027.mjs',app],{stdio:'inherit'});
  console.log(app);
 }finally{await fs.rm(stage,{recursive:true,force:true})}

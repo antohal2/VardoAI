@@ -17,7 +17,10 @@ const {present,inspectText}=require('./native-review.cjs');
 const dialog=new Proxy(nativeDialog,{get(target,key){const fn=target[key];if(!['showMessageBox','showOpenDialog','showSaveDialog','showMessageBoxSync','showOpenDialogSync','showSaveDialogSync'].includes(key))return typeof fn==='function'?fn.bind(target):fn;return (...args)=>{const serial=composerReturn.nativeStart();try{const [parent,options]=args;const result=key==='showMessageBox'?present(options,o=>fn.call(target,parent,o),(text,signal,cloud)=>inspectText(parent,text,signal,cloud)):fn.apply(target,args);if(result?.then)return result.then(answer=>{if(answer&&typeof answer==='object')nativeAnswers.set(answer,serial);return answer}).finally(()=>composerReturn.nativeEnd(serial));composerReturn.nativeEnd(serial);return result}catch(error){composerReturn.nativeEnd(serial);throw error}}}});
 app.on('browser-window-blur',()=>composerReturn.invalidate());
 app.on('browser-window-focus',()=>composerReturn.invalidate());
-function win(compact){const w=new BrowserWindow({title:compact?'VardoAI · Быстрая панель':'VardoAI',width:compact?540:1000,height:compact?650:820,show:false,alwaysOnTop:compact,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}});w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault());w.on('close',e=>{if(!quitting){e.preventDefault();w.hide()}});w.loadURL(page+(compact?'#panel':''));return w}
+function win(compact){const w=new BrowserWindow({title:compact?'VardoAI · Быстрая панель':'VardoAI',width:compact?540:1000,height:compact?650:820,show:false,alwaysOnTop:compact,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}});w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault());w.on('close',e=>{if(!quitting){e.preventDefault();w.hide()}});w.webContents.on('before-input-event',(event,k)=>{
+ if(k.type!=='keyDown'||!k.meta||k.control||k.alt||k.shift||k.isComposing||k.code!=='KeyW')return;
+ event.preventDefault();if(!k.isAutoRepeat)w.webContents.send('v:close-top');
+});w.loadURL(page+(compact?'#panel':''));return w}
 // Showing the main window is not a request to navigate to Chat. Only explicit
 // composer entry points and the quick panel send the focus/navigation signal.
 function show(w,composer=false){w.show();w.focus();if(composer)w.webContents.send('v:composer-focus')}
@@ -375,7 +378,9 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    try{if(compare)(await import('../core/stage4-file-compare.mjs')).validateTextComparison(request);else validateFilesRequest(request)}catch(error){return {ok:false,code:error.code??'INVALID_INPUT',message:error.message}}selected(folder);
    const {createToolBroker}=await import('../core/broker.mjs'),{createFilesService}=await import('../core/files.mjs');selected(folder);
    const id=beginRun('Files · '+request.operation,'Files v1',request.path??request.query??''),ac=new AbortController();scheduler.activate({id,ac});refresh();
+   const saving=report?steps.phases(id,report.plan):null;let saveOutcome='failed';
    try{
+    if(report){report.started(id);saving.enter('save')}
     await scheduler.start(compare?[request.left,request.right].flatMap(s=>filesResources({operation:'read_text',rootId:s.rootId,path:s.path},store.project(folder))):filesResources(request,store.project(folder)));
     checkExpected();const snapshot=makeRun({runId:id,projectId:folder,model:'Files v1',connectionId:'files',...scheduler.epochs()});store.record(id,'v1:Run',JSON.stringify(snapshot));
     const broker=createToolBroker({snapshot,singleSearch:expected!==null&&request.operation==='search_text'&&!request.cursor,currentEpochs:()=>store.epochs(folder),policy:report?.policy??(()=>store.policy(folder)),signal:ac.signal,journal:m=>store.record(id,'v1:'+m.kind,JSON.stringify(m)),approve:async preview=>{
@@ -388,9 +393,9 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      const answer=await approval(BrowserWindow.fromWebContents(e.sender),{type:'question',title:'Доступ к файлам',message:report?'Создать итоговый документ «'+request.path+'»?':preview.search?'Один локальный поиск по тексту в папке и подпапках':preview.tool+' · '+preview.resource,detail:report?[preview.resource,'Новый файл Markdown · '+Buffer.byteLength(request.text)+' байт','Существующие файлы не будут заменены.'].join('\n'):(preview.search?'Папка: '+JSON.stringify(preview.resource)+'\nЗапрос: '+preview.summary+'\nСписки и чтение текста: ≤512 элементов, глубина 8, ≤1 МиБ/файл. Без записи и передачи модели.':preview.summary??preview.purpose??'')+'\nAction digest: '+preview.actionDigest+'\n\n'+(preview.text??''),buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal:ac.signal});return answer.response===1&&!ac.signal.aborted;
     }});
     const service=createFilesService({broker,projectId:folder,projectContext:()=>{checkExpected();return store.project(folder)},currentEpochs:()=>{checkExpected();return store.epochs(folder)},signal:ac.signal,cursors:filesCursors});
-    const result=compare?await service.compareText(request):await service.execute(request,false,()=>{if(report){checkExpected();report.before(id)}});if(request.operation==='extract_document')artifactsFor(folder).captureExtraction(id,request,result);if(request.operation==='write_text')artifactsFor(folder).register(id,{...result,rootId:request.rootId,relativePath:request.path});const documentStatus={text:'Завершено',partial:'Частично извлечено',empty:'Пустой документ',no_text_layer:'Нет текстового слоя',limit:'Достигнут лимит',no_supported_content:'Нет поддержанного содержимого'};store.update(id,request.operation==='extract_document'?documentStatus[result.status]:'Завершено',result.path??JSON.stringify({count:result.items?.length,completeness:result.completeness,...(compare?{different:result.different,left:result.left.source,right:result.right.source}:{})}));checkExpected();return {ok:true,...result,runId:id,epochs:store.epochs(folder),receipts:runEvents(id).filter(e=>e.kind==='Receipt'),capabilities:service.capabilities};
+    const result=compare?await service.compareText(request):await service.execute(request,false,()=>{if(report){checkExpected();report.before(id)}});if(request.operation==='extract_document')artifactsFor(folder).captureExtraction(id,request,result);if(request.operation==='write_text')artifactsFor(folder).register(id,{...result,rootId:request.rootId,relativePath:request.path});const documentStatus={text:'Завершено',partial:'Частично извлечено',empty:'Пустой документ',no_text_layer:'Нет текстового слоя',limit:'Достигнут лимит',no_supported_content:'Нет поддержанного содержимого'};store.update(id,request.operation==='extract_document'?documentStatus[result.status]:'Завершено',result.path??JSON.stringify({count:result.items?.length,completeness:result.completeness,...(compare?{different:result.different,left:result.left.source,right:result.right.source}:{})}));checkExpected();saveOutcome='done';return {ok:true,...result,runId:id,epochs:store.epochs(folder),receipts:runEvents(id).filter(e=>e.kind==='Receipt'),capabilities:service.capabilities};
    }catch(error){store.update(id,error.code==='WRITE_UNKNOWN'?'Нужна проверка результата':error.code==='CANCELLED'?'Остановлено':error.code==='APPROVAL_DENIED'?'Отклонено':'Ошибка',[error.code,error.message,error.path].filter(Boolean).join(' · '));return {ok:false,code:error.code??'FILES_FAILED',message:error.message,...(error.path?{path:error.path}:{}),...(error.currentRevision?{currentRevision:error.currentRevision}:{})};}
-   finally{scheduler.finish();refresh()}
+   finally{saving?.finish(ac.signal.aborted?'cancelled':saveOutcome);scheduler.finish();refresh()}
   }
   bind('artifact',async(e,...args)=>{
    const folder=scheduler.project();selected(folder);const request=args[0],keys=request&&typeof request==='object'?Object.keys(request).sort().join(','):'';
@@ -504,10 +509,12 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    const filePrompt=guidance?`${guidance}\n\n${prompt}`:prompt;
    const measuredRoute=store.runRoute(id),measuredEpochs=store.epochs(folder);
    const execute=async()=>{
-   const deadlineTimer=ticket?setTimeout(()=>ac.abort(),Math.max(0,ticket.deadline-Date.now())):null;
+   const timing=ticket?steps.phases(id,ticket.id,refresh):null;
+   let timedOut=false,phaseResult='failed';
+   const deadlineTimer=ticket?setTimeout(()=>{if(!ac.signal.aborted){timedOut=true;ac.abort()}},Math.max(0,ticket.deadline-Date.now())):null;
    activeRoutes.set(ac,{folder,route:measuredRoute});
    try{
-    if(ticket)steps.link(ticket,id);
+    if(ticket){steps.link(ticket,id);timing.enter('prepare')}
     if(sourceSelection)store.record(id,'source:Selection',JSON.stringify(sourceSelection));
     await scheduler.start([...(ticket?.input.sources??[]).map(s=>fileResource(s.rootId,s.path)),...(refs.length||chatOnly?[]:[fileResource(sourceSelection?.rootId??folder,file)]),...(codex?[{key:'codex:subscription',mode:'exclusive'}]:[]),...(req.memory!==undefined?[{key:'memory:'+folder,mode:'exclusive'}]:[]),...(mode==='proposal'&&destination?[fileResource(folder,destination,'exclusive')]:[])]);
     globalCatalog.model(folder,measuredRoute);
@@ -543,6 +550,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      let study;
      if(studyFile||ticket?.input.sources){
       const {researchSource}=await import('./research026.mjs');
+      timing?.enter('read');
       study=await researchSource({folder,model,id,step:ticket?.input,cloud:codex,source:sourceSelection,signal:ac.signal,check,
        epochs:measuredEpochs,currentEpochs:()=>store.epochs(folder),policy:()=>store.policy(folder),
        projectContext:()=>dialogProjectContext(store,folder,id),
@@ -565,7 +573,8 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
       text:planOnly?planPrompt(prompt,offered):studying?researchPrompt(prompt,study?.suffix??req.attachmentText):prompt+(req.attachmentText||'')},runs);
      if(limited)store.db.prepare('INSERT INTO project_limited025 VALUES(?)').run(id);
      const complete=async(messages,usage,phase='answer')=>{
-      const dispatch=()=>{fresh();if(ticket)steps.dispatch(ticket,id,phase)};
+      const dispatch=()=>{fresh();if(ticket){steps.dispatch(ticket,id,phase);timing.enter(phase==='review'?'review':'model')}};
+      timing?.enter(codex?'approval':'prepare');
       const cloud=projection=>{
        dispatch();return personalCodex(()=>privacy.codexFor(folder,codexHost),null).complete({model,messages:projection,signal,fresh});
       };
@@ -584,7 +593,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      prepared=true;
      const answer=await complete(messages,planContext?.usage);
      fresh();if(typeof answer!=='string'||!answer.trim())throw Error('EMPTY_RESPONSE');
-     if(planContext)steps.recordUsage(ticket,id,ground(planContext,answer));
+     if(planContext)steps.recordUsage(ticket,id,ground(planContext,answer,ticket.input));
      if(ticket?.verify){
       const verdict=await require('./review026.cjs').assess(ticket.criteria,answer,async text=>{
        fresh();
@@ -595,7 +604,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
      }
      if(!ticket&&!studying&&!req.attachmentText)pointService.mark(id);
      if(planOnly)steps.tag(id,folder,offered);
-     store.update(id,'Завершено',answer);
+     store.update(id,'Завершено',answer);phaseResult='done';
      if(!ticket)drafts.consume(folder,req.dialogId,prompt);
      return {composerReturn:composerReturn.complete(focusTicket)};
     }
@@ -660,16 +669,17 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    }catch(err){
     if(chatResponse){
      const stopped=ac.signal.aborted||err?.code==='CANCELLED';
-     const code=stopped?'CANCELLED':failureCodeFor(err),info=recovery(code);
+     const code=timedOut?'PROVIDER_TIMEOUT':stopped?'CANCELLED':failureCodeFor(err),info=recovery(code);
+     phaseResult=code==='PROVIDER_TIMEOUT'?'timeout':stopped?'cancelled':'failed';
      if(ticket&&['APPROVAL_DENIED','POLICY_DENIED','STEP_DECLINED','CANCELLED'].includes(code))steps.refuse(ticket,code);
      store.db.prepare('INSERT INTO chat_failure025 VALUES(?,?)').run(id,code);
-     liveStatus.failed(Object.assign(Error(info.message),{code:stopped?'CANCELLED':'CHAT_FAILED'}));
+     liveStatus.failed(Object.assign(Error(info.message),{code:stopped&&!timedOut?'CANCELLED':'CHAT_FAILED'}));
      if(stopped)return {stopped:true};
      throw Error(info.message);
     }
     liveStatus.failed(err)
    }
-   finally{clearTimeout(deadlineTimer);activeRoutes.delete(ac);scheduler.finish();refresh()}
+   finally{clearTimeout(deadlineTimer);timing?.finish(phaseResult);activeRoutes.delete(ac);scheduler.finish();refresh()}
    return {composerReturn:!ac.signal.aborted?composerReturn.complete(focusTicket):null};
    };
    if(ticket||studyFile||!supportsAIObservation(req,refs))return execute();
@@ -681,17 +691,19 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    const folder=scheduler.project();
    if(!folder||q?.folder!==folder||typeof q.id!=='string')throw Error('Выберите текущий проект.');
    selected(folder);
-   if(q.op==='findSources'||q.op==='pinSource'){
+   if(q.op==='findSources'||q.op==='pinSource'||q.op==='comparisonLine'){
     const project=()=>{
      const p=selected(folder);
      require('./stage4-admission.cjs').requireAdmission(store);
      if(steps.command(folder,{id:q.id,op:'view'}).rev!==q.rev)throw Error('План изменился.');
      return p;
     };
-    const host={folder,project,policy:()=>store.policy(folder),currentEpochs:()=>store.epochs(folder),
+    const host={folder,project,plan:()=>steps.command(folder,{id:q.id,op:'view'}),
+     policy:()=>store.policy(folder),currentEpochs:()=>store.epochs(folder),
      files:(req,check=project)=>performFiles(e,req,folder,null,check)};
     return require('../core/plan-sources.cjs')[q.op](q.body,host);
    }
+   if(q.op==='cancelExport')return reports.cancel(folder,q,(project,run)=>scheduler.abort(project,run));
    if(q.op==='preview')return reports.preview(folder,q);
    if(q.op==='export'){
     try{return await reports.save(folder,q,(request,report)=>performFiles(e,request,folder,report))}

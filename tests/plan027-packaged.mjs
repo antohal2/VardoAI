@@ -163,9 +163,9 @@ try{
   const p=await view(),run=p.evidence[0].run;
   await v.revokeSource(folder,p.body.steps[0].sources[0].sourceId);
   const after=await v.state();
-  return {goal:p.goalState,hidden:(await view()).hidden,rows:[after.runs,after.dialogRuns].map(list=>list.find(r=>r.id===run)?.result)};
+  return {goal:p.goalState,read:p.evidence[0].readOutcome,data:p.evidence[0].dataCheck,hidden:(await view()).hidden,rows:[after.runs,after.dialogRuns].map(list=>list.find(r=>r.id===run)?.result)};
  },folder);
- assert.deepEqual(audit,{goal:'success',hidden:true,rows:['','']});assert.equal(posts.length,2);
+ assert.deepEqual(audit,{goal:'accepted',read:'completed',data:'unchecked',hidden:true,rows:['','']});assert.equal(posts.length,2);
  await app.close();app=null;
  const db=new DatabaseSync(file,{readOnly:true}),out=fs.readFileSync(path.join(folder,'result.md'));
  assert.equal(out.toString(),preview);const hash=createHash('sha256').update(out).digest('hex');

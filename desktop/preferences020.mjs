@@ -151,7 +151,7 @@ window.addEventListener('keydown',e=>{
  if(e.key!=='Escape')return;
  const back=document.getElementById('returnPrefs');if(back)back.click();else window.close();
 });
-window.preferences.onClose?.(()=>{if(!document.querySelector('dialog[open]'))window.close()});
+
 window.preferences.onModels(()=>draw('Модели').catch(failure));
 window.preferences.onUpdates?.(()=>draw('Основные').catch(failure));
 draw('Основные').catch(failure);

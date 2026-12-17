@@ -20,25 +20,38 @@ function effectKey(input){
  const args=input.tool.schema?Object.entries(JSON.parse(input.argument)).sort(([a],[b])=>a<b?-1:a>b?1:0):input.argument;
  return require('node:crypto').createHash('sha256').update(JSON.stringify([input.tool.id,args])).digest('hex');
 }
-function assessStep(step,{attempt,usage,events,effect,reason,answer}){
- const evidence={expected:step.expected,run:attempt?.run??null,reason,call:effect?.call??null};
- const result=status=>({...evidence,status});
- if(effect?.outcome==='unknown'||events.some(e=>e.outcome==='unknown'))return result('unknown');
- if(reason||events.some(e=>e.outcome==='cancelled_before_dispatch'))return result('refused');
- if(!attempt)return result('pending');
- if(!attempt.accepted||!answer?.trim())return result('partial');
- if(step.tool&&(effect?.outcome!=='completed'||effect.item!==step.tool.id||effect.fingerprint!==effectKey(step)))return result('partial');
+// Acceptance controls workflow only. Neither text, a reviewer nor a matching
+// quotation is a comparison of the claims in the answer with source values.
+function assessStep(step,{attempt,usage,events=[],effect,reason,answer,review,unreceived=false,cancelled=false}){
+ const accepted=(attempt?.accepted===1||attempt?.accepted===true)&&!!answer?.trim();
  const sources=step.sources??(step.source?[step.source]:[]);
- for(const [i,s] of sources.entries()){
-  const invocation=events.find(e=>e.kind==='ToolInvocation'&&e.tool==='files_read'&&e.args.path===s.path);
-  if(!invocation||!events.some(e=>e.kind==='Receipt'&&e.invocationId===invocation.invocationId&&e.outcome==='succeeded'&&e.detail.sha256===s.revision))return result('partial');
-  if(step.sources&&(!usage?.citations?.some(c=>c.links.some(link=>link.id==='S'+(i+1)))||usage.sources[i]?.omitted!==0))return result('partial');
- }
- return result('success');
+ const actionOutcome=!step.tool?'none':effect?.outcome==='unknown'?'unknown':
+  effect?.outcome==='completed'&&typeof effect.call==='string'&&effect.call.trim()&&effect.item===step.tool.id&&effect.fingerprint===effectKey(step)?'completed':'unconfirmed';
+ const readOutcome=!sources.length?'none':sources.every(s=>events.some(inv=>
+  inv.kind==='ToolInvocation'&&inv.tool==='files_read'&&typeof inv.invocationId==='string'&&inv.invocationId.trim()&&inv.args?.path===s.path&&
+  /^[a-f0-9]{64}$/.test(s.revision)&&events.some(receipt=>
+   receipt.kind==='Receipt'&&receipt.invocationId===inv.invocationId&&receipt.outcome==='succeeded'&&
+   receipt.detail?.sha256===s.revision&&(!s.rootId||receipt.detail.path===require('node:path').join(s.rootId,s.path)))))?'completed':'unconfirmed';
+ const pair=step.comparison&&readOutcome==='completed'?require('./compare028.cjs').verified(step,usage,answer):null;
+ const result=status=>({expected:step.expected,run:attempt?.run??null,reason,call:effect?.call??null,status,
+  accepted,modelReview:review?.pass===true?'positive':review?.pass===false?'negative':'none',
+  actionOutcome,readOutcome,dataCheck:'unchecked',
+  ...(pair&&['partial','accepted'].includes(status)?{comparison:pair,dataCheck:pair.status}:{})});
+ if(unreceived||effect?.outcome==='unknown'||events.some(e=>e.outcome==='unknown'))return result('unknown');
+ if(cancelled||reason==='CANCELLED')return result('cancelled');
+ if(reason)return result('refused');
+ if(events.some(e=>e.outcome==='cancelled_before_dispatch'))return result('cancelled');
+ if(!attempt)return result('pending');
+ if(!accepted||!answer?.trim()||actionOutcome==='unconfirmed'||readOutcome==='unconfirmed')return result('partial');
+ if(step.comparison)return result(['match','difference'].includes(pair?.status)?'accepted':'partial');
+ if(step.sources&&sources.some((s,i)=>usage?.sources?.[i]?.omitted!==0||
+  !usage?.citations?.some(c=>c.links?.some(link=>link.id==='S'+(i+1)))))return result('partial');
+ return result('accepted');
 }
-function goalState(evidence){
- for(const state of ['unknown','refused'])if(evidence.some(e=>e.status===state))return state;
+function goalState(evidence,unresolved=false){
+ if(unresolved)return 'unknown';
+ for(const state of ['unknown','cancelled','refused'])if(evidence.some(e=>e.status===state))return state;
  if(evidence.every(e=>e.status==='pending'))return 'pending';
- return evidence.every(e=>e.status==='success')?'success':'partial';
+ return evidence.every(e=>e.status==='accepted'&&e.accepted)?'accepted':'partial';
 }
 module.exports={limits,deadline,admit,revise,effectKey,assessStep,goalState};

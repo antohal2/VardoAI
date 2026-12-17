@@ -61,6 +61,6 @@ if(!model){
   }});
   steps.received(ticket,attempt,'answer');assert.match(content,/VARDO027/);
   steps.recordUsage(ticket,attempt,ctx.usage);store.update(attempt,'Завершено',content);steps.finish(ticket,true);
-  const p=action('accept');assert.equal(p.state,'done');assert.equal(p.goalState,'success');console.log({root,model,origin,contextLength,attempt,accepted:p.pos});
+  const p=action('accept');assert.equal(p.state,'done');assert.equal(p.goalState,'accepted');assert.equal(p.evidence[0].dataCheck,'unchecked');console.log({root,model,origin,contextLength,attempt,accepted:p.pos});
  });store.close();
 }
