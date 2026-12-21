@@ -73,9 +73,8 @@ export async function listModels({baseURL=DEFAULT_BASE_URL,signal} = {}) {
   if (!Array.isArray(data.data) || data.data.some(m => typeof m.id !== 'string')) throw fail('PROTOCOL_ERROR','Invalid LM Studio model catalogue');
   return data.data.map(m => m.id);
 }
-export function completionBody(model,messages,tools=[],maxTokens=2048) {
-  return {model,messages,stream:false,temperature:0,max_tokens:maxTokens,tools,tool_choice:tools.length ? 'auto':'none'};
-}
+import {completionBody} from './completion-body.mjs';
+export {completionBody};
 
 export async function complete(config,messages,tools,signal,onIncomplete,{maxTokens=2048,authorizeSend=send=>send()}={}) {
   if(!Number.isInteger(maxTokens)||maxTokens<1||maxTokens>8192)throw fail('INVALID_INPUT','Completion budget must be 1..8192 tokens');

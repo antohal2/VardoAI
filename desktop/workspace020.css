@@ -279,3 +279,11 @@ body.stage3-shell #project021 button:last-child{min-width:3rem}
 #surface020.preferences .bar #closePrefs{flex:none;font-size:1.45rem;line-height:1;width:32px;height:32px;padding:0;border-radius:50%;background:var(--soft)}
 #surface020 .entry .wait027{flex:1 0 100%;order:-2;padding:.25rem .4rem;box-sizing:border-box}
 [data-doc-key="list"]{font-weight:650;border:1px solid var(--focus);background:color-mix(in srgb,var(--blue) 12%,transparent)}
+#project021{flex-wrap:wrap}
+#mainCard:not(.expanded021) #project021 > button:last-child{display:none!important}
+#project021 strong{flex-basis:9rem}
+#composer #plan026[hidden],#surface020 .wizard023 [hidden]{display:none!important}
+#surface020 .wizard023 button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+@media(max-width:820px){#project021 strong{flex-basis:60%}#project021 button{font-size:.84rem}}
+.sourceView032{max-width:min(44rem,85vw);overflow-wrap:anywhere;background:var(--soft);color:inherit;border:1px solid var(--line);border-radius:12px}
+.sourceView032 pre{white-space:pre-wrap;max-height:55vh;overflow:auto;user-select:text}

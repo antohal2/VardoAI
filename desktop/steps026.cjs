@@ -94,10 +94,10 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
   const s=row?.body&&JSON.parse(row.body).steps[row.pos];
   return row?{id:row.id,rev:row.rev,phase:activePhase.get(row.id)?.phase,paused:paused(row.id),action:s?.action,source:s?.sources?.map(x=>x.path).join(', ')||s?.source?.path||s?.tool?.name,provider:JSON.parse(row.route).model,state:row.state,pos:row.pos,version:row.version,total:row.body?JSON.parse(row.body).steps.length:0}:null;
  }
- function load(folder,id){
+ function load(folder,id,pinnedDialog){
   const p=get.get(id);
   if(!p||p.folder!==folder)throw stale();
-  const route=JSON.parse(p.route),d=store.dialogState(folder).activeDialogId;
+  const route=JSON.parse(p.route),d=pinnedDialog??store.dialogState(folder).activeDialogId;
   if(route.dialogId!==d||!same(route,store.runRoute(id))||!same(route,{dialogId:d,...store.dialogRoute(folder,d)}))throw stale();
   const answer=result.get(id,folder);
   if(!answer)throw stale();
@@ -185,7 +185,9 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
  function describe(p){
   if(restricted(p))return {id:p.id,rev:p.rev,state:p.state,hidden:true};
   if(p.version&&p.body.steps.some(s=>s.comparison))validatePlan(p);
-  const plan={...p,candidate:candidate(p),tools:tools(p)};
+  const repeated=p.outputs.map((answer,i)=>p.outputs.slice(0,i).some(previous=>
+   previous.trim()===answer.trim()||previous.trim()&&answer.split(/\r?\n/).some(line=>line.trim()===previous.trim())));
+  const plan={...p,repeated,candidate:candidate(p),tools:tools(p)};
   plan.localAuto=p.mode!=='controlled'&&p.state==='ready'&&eligible(plan,store.policy(p.folder));
   if(p.state==='done'&&p.body.steps.some(s=>s.comparison))plan.comparisonText=require('./report026.cjs').comparisonText(plan);
   return plan;
@@ -243,9 +245,15 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
    return describe(next);
   });
  }
+ // Host-only capability: a local, manual text answer has already left the client.
+ const sentText=new WeakSet();
+ function textSent(ticket){
+  if(!ticket.automatic&&!ticket.verify&&ticket.input.kind==='text'&&
+     db.prepare("SELECT 1 FROM attempts026 a JOIN plan_inputs027 i ON i.run=a.run WHERE a.plan=? AND a.launch=? AND i.inputs='[]'").get(ticket.id,ticket.rev)&&/^http:\/\/127\.0\.0\.1:\d+$/.test(ticket.route.origin))sentText.add(ticket);
+ }
  function check(ticket){
   if(clock()>=ticket.deadline||ticket.epoch!==epoch(ticket.folder))throw stale();
-  const p=load(ticket.folder,ticket.id);
+  const p=load(ticket.folder,ticket.id,sentText.has(ticket)?ticket.route.dialogId:undefined);
   validatePlan(p);
   if(ticket.automatic)checkAuto(ticket);
   checkSources(p);checkTicket(p,ticket,step=>bind(p,step));
@@ -299,6 +307,6 @@ function createSteps(store,readDraft=()=>null,toolsFor=()=>[],clock=Date.now){
   if(!db.prepare('SELECT 1 FROM attempts026 WHERE run=? AND plan=? AND launch=?').get(run,ticket.id,ticket.rev))throw stale();
   db.prepare('INSERT INTO reviews026 VALUES(?,?)').run(run,JSON.stringify(review));
  }
- return {phases,hidden,dispatch,received,refuse,effect,completeEffect,clock,epoch,checkAuto,tag,badge,command,check,link,finish,recordReview,recordUsage,checkExport(p){validatePlan(p);checkSources(p)}};
+ return {textSent,isSentText:t=>sentText.has(t),phases,hidden,dispatch,received,refuse,effect,completeEffect,clock,epoch,checkAuto,tag,badge,command,check,link,finish,recordReview,recordUsage,checkExport(p){validatePlan(p);checkSources(p)}};
 }
 module.exports={createSteps};

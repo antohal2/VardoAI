@@ -47,7 +47,7 @@ exports.projects=({store,personal,documents,dialog,parent,refresh,guard=()=>{}})
   };
   check();
   const duplicate=()=>{if(!editing&&(store.state().projects.includes(folder)||!q.folder&&fs.existsSync(folder)))throw Error('Папка уже существует. Выберите её явно или измените имя.')};duplicate();
-  const answer=await dialog.showMessageBox(parent(e.sender),{message:editing?'Сохранить параметры проекта?':'Создать проект?',detail:[name,folder,...withBudget?['Лимит генерации LM Studio · '+q.generationTokens+' токенов']:[],'Корень проекта не даёт разрешения на чтение всех файлов.',model?model.provider+' · '+model.model+' — для новых чатов':'Без изменения модели',q.instructions?'Инструкции передаются модели в новых сообщениях проекта.':''].join('\n'),buttons:['Отмена','Подтвердить'],cancelId:0,defaultId:0});
+  const answer=await dialog.showMessageBox(parent(e.sender),{message:editing?'Сохранить параметры проекта?':'Создать проект?',detail:[name,folder,...withBudget?['Лимит генерации LM Studio · '+q.generationTokens+' токенов']:[],'Корень проекта не даёт разрешения на чтение всех файлов.',model?model.provider+' · '+model.model+' — для новых чатов':editing?'Без изменения модели':'Без модели · выбрать позже',q.instructions?'Инструкции передаются модели в новых сообщениях проекта.':''].join('\n'),buttons:['Отмена','Подтвердить'],cancelId:0,defaultId:0});
   if(answer.response!==1||e.sender.isDestroyed())return null;
   check();
   if(model){

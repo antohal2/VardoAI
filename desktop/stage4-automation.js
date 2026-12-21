@@ -70,10 +70,19 @@
    if(!rows().length)container.append(el('p','Расписаний пока нет. Создайте определение в общей форме.'));
    for(const row of rows()){
     const sc=array(status?.scenarios).find(s=>s.scheduleId===row.id&&s.projectId===bound),draft=draftFor(row,sc),card=el('section');card.className='stage4-automation-card';card.setAttribute('data-schedule-id',row.id);
-    const d=row.definition||{};card.append(el('h2',d.prompt||row.id),el('pre',row.id+' · revision '+row.definitionRevision+'\n'+d.time+' · '+d.timezone+' · '+d.connection+' / '+d.model+'\nИнструменты: '+array(d.tools).join(', ')+'\nДопуск: '+(d.maxLateness===null?'без ограничения старта':d.maxLateness/3600000+' ч')+' · '+d.missedPolicy+'\nСледующий срок: '+(row.nextDue?.scheduledForUTC||'нет')+'\nСценарий: '+(sc?.enabled?'включён':'отключён')+' · '+(sc?.eligible?'предпосылки актуальны':sc?.reason||'не включён')));
+    const d=row.definition||{},provider=({'lmstudio:project':'LM Studio · проект',lmstudio:'LM Studio','codex:subscription':'Codex · облако'})[d.connection]||d.connection;
+
+    card.append(el('h2',d.prompt||'Расписание'),el('pre',[
+     'Редакция '+row.definitionRevision,d.time+' · '+d.timezone+' · '+provider+' / '+d.model,
+     'Инструменты: '+(array(d.tools).join(', ')||'не выбраны'),
+     'Допуск: '+(d.maxLateness===null?'без ограничения старта':d.maxLateness/3600000+' ч')+' · '+(d.missedPolicy==='skip'?'Пропускать':'Объединять в последний запуск'),
+     autostart(row,sc),due(row)
+    ].join('\n')));
+    const detail=el('details');detail.append(el('summary','Технические сведения'),el('pre',JSON.stringify({id:row.id,connection:d.connection,scheduledForUTC:row.nextDue?.scheduledForUTC,reason:sc?.reason},null,2)));card.append(detail);
+
     const disabled=!available()||loading||!status||busy.has(row.id);
     const trigger=el('select',undefined,'trigger:'+row.id);trigger.setAttribute('aria-label','Триггер сценария '+row.id);
-    for(const [value,label]of [['resume','Только пробуждение · resume'],['timer_resume','Таймер + пробуждение']]){const o=el('option',label);o.value=value;trigger.append(o)}trigger.value=draft.trigger;trigger.disabled=disabled;trigger.onchange=()=>{if(valid(bound)){draft.trigger=trigger.value;draft.dirty=true}};
+    for(const [value,label]of [['resume','Только пробуждение'],['timer_resume','Таймер + пробуждение']]){const o=el('option',label);o.value=value;trigger.append(o)}trigger.value=draft.trigger;trigger.disabled=disabled;trigger.onchange=()=>{if(valid(bound)){draft.trigger=trigger.value;draft.dirty=true}};
     const source=el('select',undefined,'source:'+row.id);source.setAttribute('aria-label','Источник сценария '+row.id);const empty=el('option','Выберите источник');empty.value='';source.append(empty);for(const s of allowedSources()){const o=el('option',s.file);o.value=s.id;source.append(o)}source.value=allowedSources().some(s=>s.id===draft.sourceId)?draft.sourceId:'';source.disabled=disabled;source.onchange=()=>{if(valid(bound)){draft.sourceId=source.value;draft.dirty=true}};
     card.append(el('label','Событие Core'),trigger,el('label','Основной источник'),source,
      button(busy.has(row.id)?'Сохранение…':'Включить / сохранить сценарий…','save:'+row.id,()=>valid(bound)?save(row,true):undefined,disabled||!d.enabled),
@@ -87,8 +96,13 @@
    else if(!history.length)container.append(el('p','Событий пока нет'));
    for(const r of history){
     const card=el('article');card.className='stage4-automation-card';card.setAttribute('data-occurrence-id',r.id);
-    card.append(el('pre',(r.origin==='manual'?'Вручную':'Occurrence')+' · '+r.id+'\nРасписание: '+r.scheduleId+' · revision '+r.definitionRevision+'\n'+(r.scheduledForUTC||'Без scheduled slot')+(r.slot?' · '+r.slot.localDate+' '+r.slot.localTime+' ['+r.slot.timezone+']':'')+'\nСобытие: '+(r.event?r.event.origin+' · scenario revision '+r.event.scenarioRevision:'нет зарегистрированного события Stage 4')+'\nСостояние: '+r.state+'\nПричина: '+(r.reason||'—')+' · объединено пропусков: '+(r.missedCount||0)+'\nСрок: '+(r.deadline===null||r.deadline===undefined?'нет':new Date(r.deadline).toISOString())+'\nRun: '+(r.runId||'не создан')+'\nРезультат: '+(r.result||'Нет подтверждённого результата')));
-    if(r.runId)card.append(button('Открыть точный Run','run:'+r.id,async()=>{if(!valid(bound))return;try{await helpers.openRun?.({projectId:bound,runId:r.runId})}catch(e){showError(e,bound)}},!helpers.openRun));
+    const info=el('details');info.append(el('summary','Технические сведения'),el('pre',JSON.stringify({id:r.id,scheduleId:r.scheduleId,runId:r.runId,scheduledForUTC:r.scheduledForUTC,deadline:r.deadline,event:r.event,reason:r.reason,state:r.state},null,2)));
+    const zone=r.slot?.timezone||rows().find(x=>x.id===r.scheduleId)?.definition?.timezone;
+    card.append(el('pre',[(r.origin==='manual'?'Ручной запуск · Не по расписанию':r.event?'По событию':'По расписанию')+' · редакция '+r.definitionRevision,
+     local(r.scheduledForUTC??r.created,zone),'Состояние: '+(window.scheduleEditor?.label(r.state)||r.state),
+     'Причина: '+(window.scheduleEditor?.label(r.reason)||r.reason||'—')+' · объединено пропусков: '+(r.missedCount||0),
+     'Срок: '+local(r.deadline,zone),'Результат: '+(r.state==='Завершено'?r.result:window.scheduleEditor?.label(r.result)||r.result||'Нет подтверждённого результата')].join('\n')),info);
+    if(r.runId)card.append(button('Открыть запуск','run:'+r.id,async()=>{if(!valid(bound))return;try{await helpers.openRun?.({projectId:bound,runId:r.runId})}catch(e){showError(e,bound)}},!helpers.openRun));
     container.append(card);
    }
    if(focused)container.querySelector('[data-automation-key="'+focused.replace(/"/g,'')+'"]')?.focus();
@@ -103,5 +117,17 @@
   update(initial);
   return {update,destroy(){dead=true;++generation;eventUI?.destroy();drafts.clear();history=[];status=null;shell.replaceChildren()}};
  }
- window.Stage4Automation=Object.freeze({mount});
+ function local(value,zone){
+  if(value==null||!Number.isFinite(+new Date(value)))return '—';
+  function show(timeZone){return new Intl.DateTimeFormat('ru-RU',{timeZone,dateStyle:'short',timeStyle:'short'}).format(new Date(value))+' ['+timeZone+']'}
+  const here=Intl.DateTimeFormat().resolvedOptions().timeZone,time=show(here);
+  try{return zone&&zone!==here?time+' · '+show(zone):time}catch{return time+' · проверьте часовой пояс'}
+ }
+ function autostart(row,sc){
+  if(!row.definition.enabled||sc?.enabled===false)return 'Автозапуск выключен';
+  if(!sc)return 'Состояние автозапуска не получено';
+  return sc.eligible?'Автозапуск включён':'Автозапуск недоступен · проверьте условия';
+ }
+ function due(row){return row.nextDue?.scheduledForUTC?'Расчётное время при включённом автозапуске: '+local(row.nextDue.scheduledForUTC,row.definition.timezone):'Расчётное время не задано'}
+ window.Stage4Automation=Object.freeze({mount,local,due,autostart});
 })();

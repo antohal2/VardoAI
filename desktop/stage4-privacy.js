@@ -26,7 +26,7 @@
   function paint(){const disabled=busy||!data||!available();for(const n of [local,days,exp,del])n.disabled=disabled;reload.disabled=busy||!available();scopeSelect.disabled=busy||!available();
    older.hidden=!data?.next;older.disabled=disabled||!data?.next||!!preview;local.checked=data?.policy?.localOnly===true;days.value=String(data?.policy?.days??0);limits.textContent=data?.limitations??'';history.replaceChildren();review.replaceChildren();
    summary.textContent=data?(data.total?'Показано '+data.rows.length+' из '+data.total+' фактов.':'Для этой области подтверждённых фактов нет.'):'Журнал не загружен.';
-   for(const r of data?.rows??[]){history.append(el('li',new Date(r.at).toLocaleString('ru-RU')+' · '+names[r.recipient]+' · '+(r.fact==='provider_completed'?'Завершение модели':'Запрос инструмента')+' · Run '+r.run+' / '+r.seq))}
+   for(const r of data?.rows??[]){history.append(el('li',new Date(r.at).toLocaleString('ru-RU')+' · '+names[r.recipient]+' · '+(r.fact==='provider_completed'?'Завершение модели':'Запрос инструмента')+' · запуск '+r.run+' / '+r.seq))}
    if(preview){const isExport=preview.operation==='previewExport',item=preview,t=el('h3',isExport?'Состав экспорта':'Состав удаления');review.append(t);
     for(const m of item.members)review.append(el('p',m.label+': '+m.count+' · '+m.fields.join(', ')));
     for(const [recipient,count] of Object.entries(item.recipients??{}))review.append(el('p',names[recipient]+': '+count));

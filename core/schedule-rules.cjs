@@ -43,4 +43,22 @@ function nextDue(definition,after){
  }
  throw Error('NO_FUTURE_SLOT_WITHIN_370_DAYS');
 }
-module.exports={validateDefinition,nextDue};
+// Project routes are unique by project, canonical origin and model. Never
+// reinterpret an older 'lmstudio' definition as a project connection.
+function localTarget(store,project,d){
+ const origin='http://127.0.0.1:1234';
+ const route=d.connection==='lmstudio:project'
+  ?store.dialogState(project).connections.find(c=>c.origin===origin&&c.model===d.model)
+  :d.connection==='lmstudio'&&store.project(project).connection?.id===d.model?{origin,model:d.model}:null;
+ if(!route)return null;
+ store.checkCatalogModel?.(project,route);
+ return route;
+}
+function localProject(store,project,d){
+ const p=store.project(project);
+ if(d.connection!=='lmstudio:project')return p;
+ const route=localTarget(store,project,d);
+ if(!route)throw Object.assign(Error('MODEL_CHANGED'),{code:'MODEL_CHANGED'});
+ return {...p,connection:{id:route.model}};
+}
+module.exports={validateDefinition,nextDue,localTarget,localProject};

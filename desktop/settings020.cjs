@@ -204,11 +204,11 @@ exports.install=({store,globalCatalog,registry,updates,installCatalog,main,panel
     recovery?.invalidate();ticket.active=args[0];return;
    }
    if(key==='recovery'){
-    const {createRecoveryHost}=await import('./stage4-recovery-host.mjs');
+    const {createRecoveryHost,recoveryReview}=await import('./stage4-recovery-host.mjs');
     const scope=()=>{if(!accepts(e)||ticket!==session||!ticket.active||ticket.epoch!==generation())throw Error('STALE_SCOPE');return ticket.token};
     scope();recovery??=createRecoveryHost({store,directory:recoveryOptions.directory,scope:()=>{
      if(!session?.active||!win||quitting()||session.epoch!==generation())throw Error('STALE_SCOPE');return session.token;
-    },confirm:r=>recoveryOptions.review(win,'Резервная копия и восстановление','Незашифрованная локальная БД всех проектов и прав, без Keychain. Восстановление меняет лимит истории с обратной копией.\n'+JSON.stringify(r))});
+    },confirm:r=>recoveryOptions.review(win,...recoveryReview(r))});
     const out=await recovery.handle(args[0]);if(out.status==='applied')refresh();return out;
    }
    return handlers.get(key)(e,...args);

@@ -30,12 +30,12 @@
    for(const b of section.querySelectorAll('button'))b.disabled=!available()||busy||b.getAttribute('data-considered')==='true';
   }
   function feedback(){notice.textContent=message;notice.setAttribute('role',failed?'alert':'status');permissions()}
-  function noData(){return !snapshot?.folder?'Выберите проект для диагностики.':snapshot?.core?.available===false?'Core недоступен. Прежние данные скрыты.':!epochs(snapshot)?'Нет актуального состояния прав Core. Обновите состояние.':'Диагностика недоступна: host не подключён.'}
+  function noData(){return !snapshot?.folder?'Выберите проект для диагностики.':snapshot?.core?.available===false?'Core недоступен. Прежние данные скрыты.':!epochs(snapshot)?'Нет актуального состояния прав Core. Обновите состояние.':'Диагностика недоступна: приложение не подключено.'}
   function evidence(card,p){
    const details=el('details'),title=el('summary','Свидетельства Core · '+p.evidenceCount);details.append(title);
    for(const [index,e]of arr(p.evidence).entries()){
-    const line=el('p','Run '+e.runId+' · событие '+e.eventSeq+' · '+e.eventType+' · '+e.outcome+(e.tool?' · '+e.tool:''));
-    if(typeof helpers.navigate==='function')line.append(control('Открыть Run','run-'+p.id+'-'+index,()=>{
+    const line=el('p','Запуск '+e.runId+' · событие '+e.eventSeq+' · '+e.eventType+' · '+e.outcome+(e.tool?' · '+e.tool:''));
+    if(typeof helpers.navigate==='function')line.append(control('Открыть запуск','run-'+p.id+'-'+index,()=>{
      if(!available()||busy||!data?.proposals.some(row=>row.id===p.id))return;
      return helpers.navigate({route:'runs',projectId:snapshot.folder,runId:e.runId});
     }));details.append(line);

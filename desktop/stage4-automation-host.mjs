@@ -1,3 +1,4 @@
+import scheduleRoutes from '../core/schedule-rules.cjs';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
@@ -38,7 +39,7 @@ export function createStage4Automation({store,queue,background,powerMonitor,getC
   if(!s.definition.enabled)throw fail('SCHEDULE_DISABLED');
   const recipient=s.definition.connection==='codex:subscription'?codexScheduleRoute(store,s,getCodexService):null;
   store.checkCatalogModel?.(s.projectId,recipient??{model:s.definition.model,origin:'http://127.0.0.1:1234'});
-  if(!recipient&&(s.definition.connection!=='lmstudio'||p.connection?.id!==s.definition.model))throw fail('SCHEDULE_CONNECTION_REQUIRED');
+  if(!recipient&&!scheduleRoutes.localTarget(store,project,s.definition))throw fail('SCHEDULE_CONNECTION_REQUIRED');
   if(s.definition.tools.length!==2||s.definition.tools.some(t=>!['files_read','files_create_markdown'].includes(t)))throw fail('SCHEDULE_TOOLS_UNSUPPORTED');
   const source=p.sources.find(s=>s.id===r.sourceId&&s.root===project&&s.enabled&&p.roots.some(root=>root.folder===s.root&&root.enabled));
   if(!source)throw fail('SCHEDULE_SOURCE_REQUIRED');
@@ -63,7 +64,7 @@ export function createStage4Automation({store,queue,background,powerMonitor,getC
   const beforeDispatch=()=>{const result=c.beforeDispatch();validate(c.schedule);if((scenario(c.schedule.id)?.scenarioRevision??null)!==revision)throw fail('STALE_SCENARIO_REVISION');return result};
   beforeDispatch();
   if(!c.readConsent)store.record(c.occurrence.runId,'automation:scenario',JSON.stringify({scheduleId:c.schedule.id,scenarioRevision:revision,trigger:saved?.trigger??'timer_resume',sourceId:validate(c.schedule).sourceId}));
-  switch(c.schedule.definition.connection){case 'lmstudio':return lm({...c,beforeDispatch});case 'codex:subscription':return subscription({...c,beforeDispatch});default:throw fail('SCHEDULE_CONNECTION_REQUIRED')}
+  switch(c.schedule.definition.connection){case 'lmstudio:project':case 'lmstudio':return lm({...c,beforeDispatch});case 'codex:subscription':return subscription({...c,beforeDispatch});default:throw fail('SCHEDULE_CONNECTION_REQUIRED')}
  }
  background.setCodexBinding?.(validate);background.setReadExecutor?.(dispatch);
  const scheduler=createOccurrenceScheduler({store,queue,clock,eligibleSchedule:eligible,authorize:()=> 'allow',validate:({schedule})=>{validate(schedule)},execute:dispatch});

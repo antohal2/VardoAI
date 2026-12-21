@@ -21,7 +21,7 @@
    container.replaceChildren();container.className='managed-events';container.append(el('h2','События управляемых документов'),el('p','После подтверждённого создания документа или публикации следующей версии. Сохранение черновика и изменение обычного файла не запускают сценарий. События не проверяются таймером.'));
    if(!project){container.append(el('p','Выберите проект'));return}
    container.append(el('p','Проект: '+project),el('p','Сценарий S05: один разрешённый UTF-8 источник → закреплённый LM Studio (127.0.0.1) или подписочный Codex → отдельный Markdown. Документ-событие, его черновик и история не добавляются в контекст. Чтение/передача и запись требуют собственных разрешений.'));
-   container.append(el('p','Срок: 4 часа от события, включая ожидание согласия. Приложение должно работать. При перезапуске не начатая доставка пропускается; существующий Run не повторяется. Нет автоматической замены подключения.'));
+   container.append(el('p','Срок: 4 часа от события, включая ожидание согласия. Приложение должно работать. При перезапуске не начатая доставка пропускается; существующий запуск не повторяется. Нет автоматической замены подключения.'));
    const alert=el('p',message,'message');alert.setAttribute('role','status');container.append(alert,button('Новое событийное правило','new',()=>{draft=blank();draw()},busy||!view),button('Обновить события','refresh',load,busy));
    if(draft){const form=el('section',undefined,'form');form.className='stage4-automation-card';form.append(el('h3',draft.revision?'Редактирование правила · rev '+draft.revision:'Новое правило · ещё не включено'));
     form.append(select('Тип события','type',Object.entries(labels),draft.type,v=>draft.type=v));
@@ -29,7 +29,7 @@
     form.append(select('Подключение / получатель','connection',[['','Выберите подключение'],...(view?.connections??[]).map(c=>[c.connectionId,c.origin+' · '+c.model+(c.available?'':' · недоступно'),!c.available])],draft.connectionId,v=>{draft.connectionId=v;draft.taskId='';draft.taskRevision=0}));
     form.append(select('Сценарий S05','task',[['','Выберите сценарий'],...taskOptions().map(t=>[t.id,t.title+' · rev '+t.revision])],draft.taskId,v=>{draft.taskId=v;draft.taskRevision=taskOptions().find(t=>t.id===v)?.revision??0}));
     const task=view?.tasks.find(t=>t.id===draft.taskId),route=view?.connections.find(c=>c.connectionId===draft.connectionId);
-    if(task)form.append(el('pre','Условия: '+labels[draft.type]+' в этом проекте после включения\nПоручение: '+task.prompt+'\nПолучатель: '+route?.origin+' / '+route?.model+'\nПоследствия: новый Run, разрешённое чтение только выбранного источника, отдельная запись Markdown. Не изменяет документ-событие.'));
+    if(task)form.append(el('pre','Условия: '+labels[draft.type]+' в этом проекте после включения\nПоручение: '+task.prompt+'\nПолучатель: '+route?.origin+' / '+route?.model+'\nПоследствия: новый запуск, разрешённое чтение только выбранного источника, отдельная запись Markdown. Не изменяет документ-событие.'));
     else form.append(el('p','Создайте задачу в S05 с выбранным подключением и ровно этим источником. Дата задачи здесь не является таймером.'));
     const actions=el('div');actions.className='managed-event-actions';actions.append(button('Сохранить и включить…','save',()=>save(draft),busy||!task||!route?.available),button('Отменить редактирование','cancel-edit',()=>{draft=null;draw()},busy));form.append(actions);container.append(form);
    }
@@ -42,8 +42,8 @@
    if(!history.length)container.append(el('p','Новых подходящих событий нет. Просмотр и включение не запускают работу.'));
    for(const r of history){const card=el('article');card.className='stage4-automation-card';card.dataset.eventDelivery=r.id;
     card.append(el('h4',labels[r.type]),el('p',(states[r.state]||'Состояние требует проверки')+(r.reason?' · '+reason(r.reason):'')),el('p','Событие: '+new Date(r.created).toLocaleString('ru-RU')+' · срок до '+new Date(r.created+14400000).toLocaleString('ru-RU')),el('p',r.runId?'Связанное поручение сохранено в истории.':'Поручение не создано.'));
-    const details=el('details');details.append(el('summary','Квитанция и технические подробности'),el('pre','Квитанция: '+r.receiptId+'\nДокумент: '+r.documentId+' · версия '+r.versionId+'\nПравило: '+r.ruleId+' · rev '+r.ruleRevision+'\nСостояние: '+r.state+' · '+(r.reason||'—')+'\nRun: '+(r.runId||'не создан')+'\nРезультат: '+(r.result||'—')));card.append(details);
-    if(r.runId)card.append(button('Открыть точный Run','run:'+r.id,async()=>{const p=project;try{await helpers.openRun?.({projectId:p,runId:r.runId})}catch(e){if(project===p){message=e.message;draw()}}},!helpers.openRun));container.append(card);
+    const details=el('details');details.append(el('summary','Квитанция и технические подробности'),el('pre','Квитанция: '+r.receiptId+'\nДокумент: '+r.documentId+' · версия '+r.versionId+'\nПравило: '+r.ruleId+' · rev '+r.ruleRevision+'\nСостояние: '+r.state+' · '+(r.reason||'—')+'\nЗапуск: '+(r.runId||'не создан')+'\nРезультат: '+(r.result||'—')));card.append(details);
+    if(r.runId)card.append(button('Открыть запуск','run:'+r.id,async()=>{const p=project;try{await helpers.openRun?.({projectId:p,runId:r.runId})}catch(e){if(project===p){message=e.message;draw()}}},!helpers.openRun));container.append(card);
    }
    if(focused)container.querySelector('[data-event-key="'+focused.replace(/"/g,'')+'"]')?.focus();
   }

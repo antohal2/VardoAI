@@ -1,3 +1,4 @@
+import scheduleRoutes from '../core/schedule-rules.cjs';
 import {isDeepStrictEqual} from 'node:util';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
@@ -20,7 +21,7 @@ export function createBackgroundLifecycle({store,queue,background,powerMonitor,g
   if(!s.definition.enabled)throw fail('SCHEDULE_DISABLED');
   const recipient=s.definition.connection===codex.origin?codexScheduleRoute(store,s,getCodexService):null;
   store.checkCatalogModel?.(s.projectId,recipient??{model:s.definition.model,origin:'http://127.0.0.1:1234'});
-  if(!recipient&&(s.definition.connection!=='lmstudio'||p.connection?.id!==s.definition.model))throw fail('SCHEDULE_CONNECTION_REQUIRED');
+  if(!recipient&&!scheduleRoutes.localTarget(store,project,s.definition))throw fail('SCHEDULE_CONNECTION_REQUIRED');
   if(s.definition.tools.length!==2||s.definition.tools.some(t=>!['files_read','files_create_markdown'].includes(t)))throw fail('SCHEDULE_TOOLS_UNSUPPORTED');
   const source=p.sources.find(s=>s.id===request.sourceId&&s.root===project&&s.enabled&&p.roots.some(r=>r.folder===s.root&&r.enabled));
   if(!source)throw fail('SCHEDULE_SOURCE_REQUIRED');
@@ -38,7 +39,7 @@ export function createBackgroundLifecycle({store,queue,background,powerMonitor,g
  const eligible=s=>{try{validate(s);return true}catch{return false}};
  const lm=execute??createBackgroundLMExecutor({store,background,sourceFor:s=>validate(s).sourcePath,bindRead:false});
  const subscription=createScheduledCodex({store,background,validate,getService:getCodexService});
- const dispatch=c=>{switch(c.schedule.definition.connection){case 'lmstudio':return lm(c);case codex.origin:return subscription(c);default:throw fail('SCHEDULE_CONNECTION_REQUIRED')}};
+ const dispatch=c=>{switch(c.schedule.definition.connection){case 'lmstudio:project':case 'lmstudio':return lm(c);case codex.origin:return subscription(c);default:throw fail('SCHEDULE_CONNECTION_REQUIRED')}};
  background.setCodexBinding?.(validate);background.setReadExecutor?.(dispatch);
  const scheduler=createOccurrenceScheduler({store,queue,clock,eligibleSchedule:eligible,authorize:()=> 'allow',validate:({schedule})=>{validate(schedule)},execute:dispatch});
  function tick(origin){if(stopped||suspended)return;lastEvent={origin,at:clock()};try{scheduler.tick();lastError=null}catch(e){lastError=e.code??e.message}changed()}

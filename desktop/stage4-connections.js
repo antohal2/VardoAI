@@ -38,13 +38,13 @@
       const caption=c=>c?.name||c?.model||'не выбран';
       section.append(el('p',`Для новых диалогов: ${caption(primary)}. Резерв: ${caption(reserve)}. ${primary?.kind==='lmstudio'?'Приоритет у локальной модели. ':''}При ошибке смены адресата и повторной отправки нет.`));
       section.append(el('p','Только локально: '+(v.localOnly?'включено':'выключено')+'. Настройка профиля не даёт разрешения передавать файлы или память.'));
-      section.append(el('p','Измерения ниже: только обычный диалог → выбранный UTF-8 файл → встроенные инструменты → новый Markdown. Без памяти, цитат, редакций, расширений, расписаний и событий. Последний финальный обмен, не весь Run.'));
+      section.append(el('p','Измерения ниже: только обычный диалог → выбранный UTF-8 файл → встроенные инструменты → новый Markdown. Без памяти, цитат, редакций, расширений, расписаний и событий. Последний финальный обмен, не весь запуск.'));
       if(h.navigate)section.append(button('Правила и история передач','privacy',()=>nav('privacy')),button('Перейти в чат','chat',()=>nav('chat')));
       const feedback=el('p',message);feedback.setAttribute('role','status');section.append(feedback);
       const actionable=typeof h.api?.connectionsHub==='function'&&typeof h.refresh==='function';
       for(const [kind,title,control] of [['lmstudio','LM Studio','localModel'],['codex-subscription','Codex по подписке','codexConnection']]){
         const group=el('section');group.append(el('h3',title));section.append(group);
-        group.append(el('p',kind==='lmstudio'?'Обработка на этом Mac · локальный HTTP endpoint, без учётных данных renderer.':'Обработка у OpenAI · подписочный вход через штатный host. Не API-ключ.'));
+        group.append(el('p',kind==='lmstudio'?'Обработка на этом Mac · локальный HTTP endpoint, без учётных данных renderer.':'Обработка у OpenAI · подписочный вход через штатное приложение. Не API-ключ.'));
         if(typeof h.openLegacy==='function')group.append(button('Открыть настройку '+title,'setup-'+kind,()=>h.openLegacy(control)));
         const items=ds.filter(c=>c.kind===kind);if(!items.length){group.append(el('p','Не настроено · нет сохранённого профиля.'));continue;}
         for(const c of items){
@@ -58,7 +58,7 @@
           const observed=s.aiStatus?.projectId===s.folder&&s.aiStatus.connectionId===id&&s.aiStatus.origin===c.origin&&s.aiStatus.model===c.model?s.aiStatus:null;
           const known=kind==='codex-subscription'&&s.codexStatus?(s.codexStatus.available!==true?'no_adapter':s.codexStatus.authenticated!==true?'auth_required':r?.state??'unverified'):r?.state??(kind==='lmstudio'?observed?.state:null)??'not_checked';
           const status=el('p',checking?'Состояние подключения: проверяется…':known==='ready'&&kind==='lmstudio'?(r?'Проверка каталога: модель найдена. Эта проверка не запускает генерацию.':'Состояние подключения: модель была найдена в каталоге. Проверка каталога не запускает генерацию.'):known==='ready'&&kind==='codex-subscription'?'Состояние подписочной сессии: подтверждена; есть ранее завершённое обращение. Это не проверка ответа сейчас.':'Состояние подключения: '+(labels[known]??'Не проверено'));status.setAttribute('role','status');card.append(status);
-          if(r){card.append(el('p','Проверка: '+new Date(r.checkedAt).toLocaleString('ru-RU')));if(r.method==='catalogue'){card.append(el('p','Время проверки каталога: '+r.latencyMs+' мс'));if(r.models)card.append(el('p','Модели в ответе: '+(r.models.join(', ')||'нет')));}if(r.completed)card.append(el('p','Core зарегистрировал завершение модели · Run '+r.completed.run));}
+          if(r){card.append(el('p','Проверка: '+new Date(r.checkedAt).toLocaleString('ru-RU')));if(r.method==='catalogue'){card.append(el('p','Время проверки каталога: '+r.latencyMs+' мс'));if(r.models)card.append(el('p','Модели в ответе: '+(r.models.join(', ')||'нет')));}if(r.completed)card.append(el('p','Core зарегистрировал завершение модели · запуск '+r.completed.run));}
           else if(kind==='lmstudio'){card.append(el('p','Проверка каталога: '+(observed?.checkedAt?new Date(observed.checkedAt).toLocaleString('ru-RU'):'нет данных в этом контексте')));card.append(el('p','Время проверки каталога: '+(Number.isFinite(observed?.catalogueLatencyMs)?observed.catalogueLatencyMs+' мс':'нет данных')));}
           const observation=el('section');observation.setAttribute('data-ai-observation',id);card.append(observation);
           observation.append(el('h4','Последнее подтверждённое обращение'));

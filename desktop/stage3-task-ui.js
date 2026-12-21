@@ -82,7 +82,7 @@
     function attempts(t){return array(t?.attempts).filter(a=>uuid(a.runId)&&a.projectId===t.projectId&&a.taskId===t.id);}
     function latest(t){return attempts(t).at(-1);}
     function pending(t,a){const c=a?.checkpoint;return c?.state==='waiting_approval'&&c.projectId===t.projectId&&c.taskId===t.id&&c.runId===a.runId&&uuid(c.id)&&/^[a-f0-9]{64}$/.test(c.digest)&&c.preview&&typeof c.preview==='object'?c:null;}
-    function blocked(t){const rows=attempts(t);return rows.some(a=>a.status==='Нужна проверка результата')?'Неизвестный исход: сначала проверьте результат Run.':rows.some(a=>ACTIVE.has(a.status))?'У задачи уже есть активный Run.':rows.some(a=>!TERMINAL.has(a.status))?'Исход предыдущего Run ещё не подтверждён Core.':'';}
+    function blocked(t){const rows=attempts(t);return rows.some(a=>a.status==='Нужна проверка результата')?'Неизвестный исход: сначала проверьте результат запуска.':rows.some(a=>ACTIVE.has(a.status))?'У задачи уже есть активный запуск.':rows.some(a=>!TERMINAL.has(a.status))?'Исход предыдущего запуска ещё не подтверждён Core.':'';}
     function button(copy,id,fn,{disabled=false,primary=false}={}) {
       const n=key(el('button',copy,primary?'stage3-tasks-primary':''),id);n.type='button';n.disabled=disabled;
       n.onclick=async()=>{if(n.disabled||busy)return;try{return await fn();}catch{notice='Действие не выполнено. Обновите состояние Core.';draw();}};return n;
@@ -136,7 +136,7 @@
       if(ticket!==epoch)return false;
       await fresh(project,ticket);return true;
     }
-    const readable={TASK_CONNECTION_REQUIRED:'Получатель задачи не выбран или подключение недоступно. Выберите актуальное подключение явно.',TASK_SOURCE_REQUIRED:'Источник задачи не выбран или недоступен. Выберите разрешённый источник явно.',CONTEXT_CHANGED:'Контекст проекта изменился. Действие не отправлено в другой проект.',STALE_TASK_REVISION:'Задача изменена в Core. Обновите форму, прежде чем сохранять или запускать.',TASK_NOT_FOUND:'Задача больше недоступна в этом проекте.',CHECKPOINT_CHANGED:'Точный запрос уже изменён или закрыт. Решение не отправлено.',ATTEMPT_CHANGED:'Список попыток изменился. Выберите актуальный Run и повторите действие явно.',CORE_UNAVAILABLE:'Core недоступен. Команды заблокированы до обновления состояния.'};
+    const readable={TASK_CONNECTION_REQUIRED:'Получатель задачи не выбран или подключение недоступно. Выберите актуальное подключение явно.',TASK_SOURCE_REQUIRED:'Источник задачи не выбран или недоступен. Выберите разрешённый источник явно.',CONTEXT_CHANGED:'Контекст проекта изменился. Действие не отправлено в другой проект.',STALE_TASK_REVISION:'Задача изменена в Core. Обновите форму, прежде чем сохранять или запускать.',TASK_NOT_FOUND:'Задача больше недоступна в этом проекте.',CHECKPOINT_CHANGED:'Точный запрос уже изменён или закрыт. Решение не отправлено.',ATTEMPT_CHANGED:'Список попыток изменился. Выберите актуальный запуск и повторите действие явно.',CORE_UNAVAILABLE:'Core недоступен. Команды заблокированы до обновления состояния.'};
     // One lock covers revalidation AND dispatch, including stale DOM handlers.
     async function command({projectId,id,revision,method,request,check,verify}) {
       if(busy||!available())return null;
@@ -208,14 +208,14 @@
         await fresh(row.projectId,ticket);const live=find(row.id),run=live&&attempts(live).find(r=>r.runId===a.runId);if(!run)throw fail('TASK_NOT_FOUND');
         if(c){const current=pending(live,run);if(!current||current.id!==c.id||current.digest!==c.digest)throw fail('CHECKPOINT_CHANGED');}
         await navigate({route:'runs',projectId:row.projectId,taskId:row.id,runId:a.runId,...(c?{checkpointId:c.id}:{})});
-      } catch(error){if(ticket===epoch)notice=readable[error?.code]??'Не удалось открыть актуальный Run. Обновите Core.';}finally{busy=false;draw();}
+      } catch(error){if(ticket===epoch)notice=readable[error?.code]??'Не удалось открыть актуальный запуск. Обновите Core.';}finally{busy=false;draw();}
     }
     function visibleTasks(){return tasks().filter(t=>(filter==='all'||t.boardStatus===filter)&&(!query||text(t.title).toLocaleLowerCase().includes(query.toLocaleLowerCase())));}
     function taskLink(row){const n=button(row.title,'select-'+row.id,()=>select(row.id));n.className='stage3-tasks-link';n.setAttribute('aria-current',String(selected===row.id));n.setAttribute('data-task-id',row.id);return n;}
     const displayDue=value=>value?new Date(value+'T00:00:00Z').toLocaleDateString('ru-RU',{timeZone:'UTC'}):'Без срока';
     function metadata(parent,row){paragraph(parent,(PRIORITIES[row.priority]??'Приоритет неизвестен')+' · '+(displayDue(row.dueDate)),'stage3-tasks-meta');paragraph(parent,latest(row)?.status??'Ещё не запускалась','stage3-tasks-meta');}
     function table(parent,rows) {
-      const scroll=el('div',undefined,'stage3-tasks-table-scroll'),t=el('table');scroll.setAttribute('data-task-scroll','table');t.append(el('caption','Задачи текущего проекта · статус доски не равен результату Run'));
+      const scroll=el('div',undefined,'stage3-tasks-table-scroll'),t=el('table');scroll.setAttribute('data-task-scroll','table');t.append(el('caption','Задачи текущего проекта · статус доски не равен результату запуска'));
       const head=el('thead'),tr=el('tr');for(const name of ['Задача','На доске','Приоритет','Срок','Выполнение']){const th=el('th',name);th.setAttribute('scope','col');tr.append(th);}head.append(tr);t.append(head);
       const body=el('tbody');for(const row of rows){const r=el('tr');r.setAttribute('aria-selected',String(selected===row.id));const title=el('td');title.append(taskLink(row));r.append(title);for(const copy of [BOARDS[row.boardStatus]??'Нет данных',PRIORITIES[row.priority]??'Нет данных',displayDue(row.dueDate),latest(row)?.status??'Ещё не запускалась'])r.append(el('td',copy));body.append(r);}t.append(body);scroll.append(t);parent.append(scroll);
     }
@@ -272,13 +272,13 @@
       for(const id of array(row.sourceIds)){const source=array(snapshot.project?.sources).find(s=>s.id===id);paragraph(exact,'Источник · '+id);selectedSources.append(el('li',source?source.file+' · '+source.root+(enabledSources().some(s=>s.id===id)?'':' · недоступен'):'Источник недоступен'));}
       if(!array(row.sourceIds).length)selectedSources.append(el('li','Источники не выбраны'));aside.append(selectedSources);
       const actions=el('div',undefined,'stage3-tasks-actions'),last=latest(row),reason=blocked(row)||readable[selectionError(row,true)]||'';
-      actions.append(button('Изменить','edit',()=>edit(row),{disabled:busy||!available()}),button(last?'Повторить · новый Run':'Запустить',''+(last?'retry':'start'),()=>start(row),{primary:true,disabled:busy||!available()||!!reason}));aside.append(actions);if(reason)paragraph(aside,reason,'stage3-tasks-warning');
+      actions.append(button('Изменить','edit',()=>edit(row),{disabled:busy||!available()}),button(last?'Повторить · новый запуск':'Запустить',''+(last?'retry':'start'),()=>start(row),{primary:true,disabled:busy||!available()||!!reason}));aside.append(actions);if(reason)paragraph(aside,reason,'stage3-tasks-warning');
       aside.append(el('h3','Поручение'));paragraph(aside,row.prompt,'stage3-tasks-prompt');
       aside.append(el('h3','Попытки'));const rows=attempts(row);if(!rows.length){paragraph(aside,'Ещё не запускалась. На доске можно менять состояние независимо от выполнения.','stage3-tasks-muted');return;}
       const nav=el('div',undefined,'stage3-tasks-attempts');for(const [i,a] of rows.entries()){const b=button('Попытка '+(i+1)+' · '+a.status,'attempt-'+a.runId,()=>{selectedRun=a.runId;draw();});b.setAttribute('aria-pressed',String((selectedRun??last.runId)===a.runId));nav.append(b);}aside.append(nav);
-      const a=rows.find(a=>a.runId===selectedRun)??last,c=pending(row,a);paragraph(exact,'Run · '+a.runId,'stage3-tasks-id');paragraph(aside,'Статус Run: '+a.status);paragraph(aside,'Редакция задачи при запуске: '+a.taskRevision,'stage3-tasks-meta');
-      aside.append(button('Открыть Run','open-run-'+a.runId,()=>openRun(row,a,c),{disabled:busy||!available()}));
-      if(ACTIVE.has(a.status))aside.append(button('Остановить Run','cancel-'+a.runId,()=>cancel(row,a),{disabled:busy||!available()}));
+      const a=rows.find(a=>a.runId===selectedRun)??last,c=pending(row,a);paragraph(exact,'Запуск · '+a.runId,'stage3-tasks-id');paragraph(aside,'Статус запуска: '+a.status);paragraph(aside,'Редакция задачи при запуске: '+a.taskRevision,'stage3-tasks-meta');
+      aside.append(button('Открыть запуск','open-run-'+a.runId,()=>openRun(row,a,c),{disabled:busy||!available()}));
+      if(ACTIVE.has(a.status))aside.append(button('Остановить запуск','cancel-'+a.runId,()=>cancel(row,a),{disabled:busy||!available()}));
       // Reading state contains no cached text. Identity includes the project,
       // Task and attempt; a request also includes its exact ID AND digest.
       const readingId=json([row.projectId,row.id,a.runId,a.taskRevision]);
@@ -286,8 +286,8 @@
       const snapshotText=key(el('pre',json(a.snapshot??{})),'snapshot-text-'+readingId);snapshotText.tabIndex=0;snapshotText.setAttribute('aria-label','Полный снимок входа и маршрута попытки');snapshotText.setAttribute('data-task-scroll','snapshot-'+readingId);
       snapshotDetails.append(key(el('summary','Снимок входа и маршрута этой попытки'),'snapshot-toggle-'+readingId),snapshotText);aside.append(snapshotDetails);
       aside.append(el('h3','Результат попытки'));paragraph(aside,a.result||'Результат пока не зарегистрирован.','stage3-tasks-prompt');
-      for(const artifact of array(a.artifacts)){const item=el('div',undefined,'stage3-tasks-artifact');paragraph(item,artifact.path??artifact.name??artifact.id??'Артефакт');if(artifact.basis)paragraph(item,artifact.basis,'stage3-tasks-meta');paragraph(item,'Открытие и проверка результата — в связанном Run.','stage3-tasks-muted');aside.append(item);}
-      if(a.status==='Нужна проверка результата')paragraph(aside,'Неизвестный исход внешнего действия — не ошибка для автоматического повтора. Сверьте результат в Run.','stage3-tasks-warning');
+      for(const artifact of array(a.artifacts)){const item=el('div',undefined,'stage3-tasks-artifact');paragraph(item,artifact.path??artifact.name??artifact.id??'Артефакт');if(artifact.basis)paragraph(item,artifact.basis,'stage3-tasks-meta');paragraph(item,'Открытие и проверка результата — в связанном запуске.','stage3-tasks-muted');aside.append(item);}
+      if(a.status==='Нужна проверка результата')paragraph(aside,'Неизвестный исход внешнего действия — не ошибка для автоматического повтора. Сверьте результат в журнале запуска.','stage3-tasks-warning');
       if(c){const request=el('section',undefined,'stage3-tasks-checkpoint');request.setAttribute('data-checkpoint-id',c.id);request.append(el('h3','Нужно ваше решение'));paragraph(request,'Просмотр не разрешает действие. Решение относится только к этому точному запросу.');const requestId=json([row.projectId,row.id,a.runId,c.id,c.digest]),requestText=key(el('pre',json(c)),'request-text-'+requestId);requestText.tabIndex=0;requestText.setAttribute('aria-label','Полные параметры точного запроса');requestText.setAttribute('data-task-scroll','request-'+requestId);request.append(requestText);request.append(button('Проверить точное действие…','review-'+c.id,()=>review(row,a,c),{disabled:busy||!available()}));aside.append(request);}
     }
     function draw() {

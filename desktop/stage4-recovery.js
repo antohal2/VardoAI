@@ -15,18 +15,29 @@
    function btn(label,fn,tag,disabled=false){const b=el('button',label);b.type='button';b.disabled=busy||disabled;b.addEventListener('click',()=>{if(alive&&container.contains(b)&&!busy&&!b.disabled)fn()});if(focus===tag)next=b;return b}
    el('h2','Резервные копии и восстановление');el('p','Копия содержит внутреннюю базу всех проектов, включая историю и прежние правила доступа. Внешние файлы, значения из хранилища секретов и Keychain не копируются. Это не зашифрованный экспорт.');
    el('p',message||(busy?'Операция выполняется…':'Готово к выбору.')).setAttribute('role','status');
-   if(typeof host!=='function'){el('p','Нет связи с доверенным host. Вернитесь в настройки и откройте раздел снова.');return}
+   if(typeof host!=='function'){el('p','Нет связи с приложением. Вернитесь в настройки и откройте раздел снова.');return}
    btn('Создать локальную копию',()=>act('create'),'create');btn('Обновить список',()=>act('list'),'list');
+   el('h3','Возврат только лимита истории');el('p','Здесь можно изменить число записей в списке. Чаты и планы не восстанавливаются.');
    if(!backups.length)el('p','В списке пока нет копий.');else{const label=el('label','Копия по дате создания (местное время) ');const select=el('select',undefined,label);select.disabled=busy;
     for(const row of backups){const opt=el('option',new Date(row.createdAt).toLocaleString('ru-RU')+' · '+row.id.slice(14,22),select);opt.value=row.id}select.value=selected;
     select.addEventListener('change',()=>{if(!alive||busy||!container.contains(select))return;selected=select.value;act('select')});
     btn('Проверить и посмотреть состав',()=>act('preview'),'preview');}
    if(preview){el('h3','Проверенная копия');el('p',`Создана: ${preview.createdAt}. Совместима: схема ${preview.version}. SHA-256: ${preview.sha256}. Файлы: ${preview.members.join(', ')}.`);
     const details=el('details');el('summary','Состав внутренней базы: строки по таблицам',details);const list=el('ul',undefined,details);for(const r of preview.tables)el('li',r.name+': '+r.rows,list);
-    el('p',`Онлайн меняется только лимит истории (preferences.historyLimit): ${show(preview.before)} → ${show(preview.after)}. Затрагиваемых строк: ${preview.affectedRows}. Права, файлы и Runs не меняются. До изменения будет сохранена проверенная обратная копия.`);
-    btn('Перейти к подтверждению изменения',()=>act('apply'),'apply',!preview.changed);btn('Отменить предпросмотр',()=>act('cancel'),'cancel');}
+    el('p',`Лимит истории: ${show(preview.before)} → ${show(preview.after)}. Затрагиваемых строк: ${preview.affectedRows}. Права, файлы и запуски не меняются. До изменения будет сохранена проверенная обратная копия.`);
+    btn('Вернуть только лимит истории',()=>act('apply'),'apply',!preview.changed);btn('Отменить предпросмотр',()=>act('cancel'),'cancel');}
    if(undo)btn('Предпросмотр обратной копии',()=>{selected=undo;act('preview')},'undo');
-   const offline=el('details');el('summary','Как восстановить другие данные',offline);el('p','Не заменяйте работающую базу. Полностью завершите VardoAI и workers; сохраните текущий профиль. По процедуре B034/QA05 оператор восстанавливает проверенный снимок только в новый пустой профиль совместимой сборки. До запуска отдельно сверяются отозванные права и ожидающие действия. Если безопасный запуск не обеспечен, оставьте копию закрытой. Исходный профиль остаётся путём назад.',offline);
+   const offline=el('details');el('summary','Как восстановить чаты и планы',offline);
+   el('p','Это ручная проверка в отдельном профиле, не автоматический возврат данных. Если нет опыта работы с базами, обратитесь к специалисту.',offline);
+   const list=el('ol',undefined,offline);
+   for(const step of [
+    "Выберите свою копию по дате и нажмите «Проверить и посмотреть состав». Сверьте схему, целостность, список таблиц и SHA-256 с доверенной копией. При ошибке или несовместимости остановитесь. Запишите дату и хеш.",
+    "Подготовьте отдельно внешние файлы и доступ к секретам: их нет в снимке. Завершите VardoAI через ⌘Q. В «Мониторинге системы» убедитесь, что приложение, его помощники и фоновые процессы завершены. Сохраните весь закрытый профиль отдельно.",
+    "В Finder нажмите ⇧⌘G. Для стандартного профиля откройте ~/Library/Application Support/VardoAI/stage4-recovery, для отдельного — stage4-recovery внутри выбранной папки. Найдите по дате снимок из store.sqlite и store.sqlite.json. Сверьте SHA-256 файла store.sqlite с записанным хешем. Не используйте неполный комплект, посторонние файлы или ссылки.",
+    "Создайте новую пустую папку профиля с доступом только для себя. Скопируйте туда только проверенный store.sqlite под именем vardo.sqlite. Сверьте хеш ещё раз. Не заменяйте существующую базу. Исходный профиль и снимок оставьте без изменений.",
+    "До запуска специалист должен проверить копию только для чтения: права и их отзывы, расписания, фоновые задания и ожидающие решения. Не запускайте её, если возможны нежелательные действия или вы не уверены в проверке.",
+    "Для проверки используйте ту же версию VardoAI с отдельным профилем: запустите исполняемый файл из Contents/MacOS с параметром --user-data-dir=\"полный путь к новой папке\". Сверьте проекты, чаты, планы и историю без повторной отправки. Для возврата полностью завершите приложение и откройте его как обычно с исходным профилем. Не объединяйте базы."
+   ])el('li',step,list);
    if(next&&!next.disabled)next.focus();
   }
   async function act(op,initial=false){if(!alive||busy)return;busy=true;const old=preview;applying=op==='apply'?old.token:null;preview=null;message='';render();let focus='preview';

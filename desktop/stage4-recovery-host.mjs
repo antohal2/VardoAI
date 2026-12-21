@@ -22,6 +22,12 @@ function member(file){const s=fs.lstatSync(file);if(!s.isFile()||s.nlink!==1||s.
 function fileHash(file){const fd=fs.openSync(file,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);try{const hash=createHash('sha256'),buf=Buffer.alloc(64*1024);let n;while((n=fs.readSync(fd,buf,0,buf.length,null))>0)hash.update(buf.subarray(0,n));return hash.digest('hex')}finally{fs.closeSync(fd)}}
 const record=id=>({id,createdAt:new Date(Number(id.slice(0,13))).toISOString(),status:'created',scope:'database-only'});
 
+export function recoveryReview(r){
+ if(r.op==='create')return ['Создать незашифрованную локальную копию базы',
+  'В папке stage4-recovery текущего профиля VardoAI на этом Mac появится отдельный снимок всех проектов, чатов, планов, настроек и прав. Внешние файлы и секреты Keychain в него не входят. Текущие данные и настройки не изменятся.'];
+ if(r.op!=='apply')throw Error('INVALID_RECOVERY_REQUEST');
+ return ['Вернуть только лимит истории','Сначала будет создана обратная незашифрованная копия базы всех проектов, истории и прав в папке stage4-recovery текущего профиля, без внешних файлов и секретов Keychain. Изменится только лимит истории. Чаты и планы не восстанавливаются.\n'+JSON.stringify(r,null,2)];
+}
 export function createRecoveryHost({store,directory,scope,confirm}){
  if(!path.isAbsolute(directory)||typeof scope!=='function'||typeof confirm!=='function')throw Error('INVALID_RECOVERY_HOST');
  // Canonical numbered migrations, not whatever version/checksums a candidate declares.

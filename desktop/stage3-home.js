@@ -339,7 +339,7 @@
         paragraph('AI выбрал записи и их порядок. Формулировки проверены Core по метаданным; это не решения AI и не анализ содержимого.',box);
         const items=node('ol');for(const item of list(last.items)){const source=list(last.sources).find(f=>f.factId===item.factId&&f.projectId===snapshot.folder);if(!source)continue;const row=node('li');row.setAttribute('data-briefing-fact',item.factId);briefingSource(source,row,'briefing-result-');paragraph(source.createdAt?item.text.replace(source.createdAt,localDate(source.createdAt)):source.dueDate?item.text.replace(source.dueDate,due(source.dueDate)):item.text,row);items.append(row)}box.append(items);
         const evidence=briefingDetail('Происхождение и квитанция','briefing-evidence-'+last.runId,box);
-        evidence.append(button('Открыть Run брифинга','briefing-run-'+last.runId,()=>briefingRun(snapshot.folder,last.runId)));
+        evidence.append(button('Открыть запуск брифинга','briefing-run-'+last.runId,()=>briefingRun(snapshot.folder,last.runId)));
         paragraph('Снимок: '+new Date(last.asOf).toISOString()+' · сформирован: '+new Date(last.generatedAt).toISOString(),evidence);
         paragraph('Квитанция: '+last.receiptId+'\nSHA-256 фактов: '+last.digest+'\nSHA-256 ответа AI: '+last.answerSHA,evidence);
         paragraph('Выбранные AI ссылки в исходном порядке: '+list(last.factIds).join(', '),evidence);

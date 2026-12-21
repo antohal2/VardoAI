@@ -1,3 +1,13 @@
+import scheduleRoutes from '../core/schedule-rules.cjs';
+import {withLocalLMRoute as pinnedLM} from '../core/lmstudio.mjs';
+// Keep the destination visible on both native sheets. The mandatory full
+// review below retains the original path, tool, digest and proposed bytes.
+function actionLabel({tool,resource}){
+ const action=tool==='files_create_markdown'?'Создать Markdown-файл':tool==='files_read'?'Прочитать файл':'Разрешить действие';
+ const file=JSON.stringify(resource.split('/').pop()).replace(/[\p{Cf}\p{Cc}\u2028\u2029]/gu,c=>'\\u{'+c.codePointAt(0).toString(16)+'}');
+ const label=file.length<=60?file:file.slice(0,12)+'…'+file.slice(-46);
+ return action+' '+label+'?';
+}
 const fail=code=>Object.assign(Error(code),{code});
 // Read-only B030 projection + explicit manual runs. No scheduler construction,
 // tick, timer, replay or occurrence-state mutation is performed by this module.
@@ -21,7 +31,7 @@ export function createScheduleActions({store}){
   if(!row||row.definitionRevision!==request.definitionRevision)throw fail('STALE_SCHEDULE_REVISION');
   const d=row.definition,p=store.project(project);
   if(!d.enabled)throw fail('SCHEDULE_DISABLED');
-  if(d.connection!=='lmstudio'||p.connection?.id!==d.model)throw fail('SCHEDULE_CONNECTION_REQUIRED');
+  if(!scheduleRoutes.localTarget(store,project,d))throw fail('SCHEDULE_CONNECTION_REQUIRED');
   // This bounded host runner is the existing selected-source Markdown workflow.
   // Definitions are inert preferences, never an ambient arbitrary-tool catalogue.
   if(d.tools.length&&(['files_read','files_create_markdown'].some(t=>!d.tools.includes(t))||d.tools.some(t=>!['files_read','files_create_markdown'].includes(t))))throw fail('SCHEDULE_TOOLS_UNSUPPORTED');
@@ -35,7 +45,7 @@ export function createScheduleActions({store}){
    if(!current||current.definitionRevision!==row.definitionRevision||!current.definition.enabled)throw fail('STALE_SCHEDULE_REVISION');
    if(history(project).some(r=>r.scheduleId===row.id&&['needs_reconciliation','Нужна проверка результата'].includes(r.state)))throw fail('SCHEDULE_RECONCILIATION_REQUIRED');
    const e=store.epochs(project);if(e.contextEpoch!==epochs.contextEpoch||e.capabilityEpoch!==epochs.capabilityEpoch)throw fail('STALE_SCOPE');
-   const p=store.project(project);if(p.connection?.id!==d.model||!p.sources.some(s=>s.id===source.id&&s.enabled)||!p.roots.some(r=>r.folder===source.root&&r.enabled))throw fail('SCHEDULE_PREREQUISITE_CHANGED');
+   const p=store.project(project);if(!scheduleRoutes.localTarget(store,project,d)||!p.sources.some(s=>s.id===source.id&&s.enabled)||!p.roots.some(r=>r.folder===source.root&&r.enabled))throw fail('SCHEDULE_PREREQUISITE_CHANGED');
    return {...e};
   };
   fresh();return {project,row,source,epochs,fresh};
@@ -60,9 +70,12 @@ export function registerScheduleActions({bind,store,scheduler,selected,refresh,a
   try{
    const {fileResource}=await import('./run-queue.mjs');await scheduler.start([{key:'schedule:'+b.row.id,mode:'exclusive'},fileResource(project,b.source.file)]);b.fresh();
    const {run}=await import('../core/run.mjs');
-   const out=await run({folder:project,file:b.source.file,prompt:b.row.definition.prompt,model:b.row.definition.model,runId:id,signal:ac.signal,initialEpochs:b.epochs,currentEpochs:b.fresh,projectContext:()=>{b.fresh();return store.project(project)},policy:()=>store.policy(project),onContract:m=>store.record(id,'v1:'+m.kind,JSON.stringify(m)),onEvent:ev=>{store.record(id,'schedule-manual:'+ev.type,JSON.stringify(ev));refresh()},approve:async preview=>{
-    b.fresh();store.update(id,'Ожидает подтверждения',preview.resource);refresh();const a=await approval(windowFor(e),{type:'question',title:'Расписание · ручной запуск · точное действие',message:preview.tool+' · '+preview.resource,detail:'Ручной запуск; не scheduled occurrence. Текущие права; выбранный источник и другие включённые источники проекта.\n'+JSON.stringify(preview,null,2),buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal:ac.signal});b.fresh();return a.response===1&&!ac.signal.aborted;
+   const executeRun=()=>run({folder:project,file:b.source.file,prompt:b.row.definition.prompt,model:b.row.definition.model,runId:id,signal:ac.signal,initialEpochs:b.epochs,currentEpochs:b.fresh,projectContext:()=>{b.fresh();return scheduleRoutes.localProject(store,project,b.row.definition)},policy:()=>store.policy(project),onContract:m=>store.record(id,'v1:'+m.kind,JSON.stringify(m)),onEvent:ev=>{store.record(id,'schedule-manual:'+ev.type,JSON.stringify(ev));refresh()},approve:async preview=>{
+    b.fresh();store.update(id,'Ожидает подтверждения',preview.resource);refresh();const a=await approval(windowFor(e),{type:'question',title:'Ручной запуск · подтверждение действия',message:actionLabel(preview),detail:'Ручной запуск · Не по расписанию. Проверьте полный путь и параметры действия.',reviewText:actionLabel(preview)+'\nРучной запуск · Не по расписанию. Текущие права; выбранный источник и другие включённые источники проекта.\n'+JSON.stringify(preview,null,2),buttons:['Отклонить','Разрешить один раз'],defaultId:0,cancelId:0,signal:ac.signal});b.fresh();return a.response===1&&!ac.signal.aborted;
    }});
+   const target=scheduleRoutes.localTarget(store,project,b.row.definition);
+   if(!target)throw fail('SCHEDULE_CONNECTION_REQUIRED');
+   const out=await (target.connectionId?pinnedLM(target,executeRun):executeRun());
    const context=store.db.prepare("select detail from events where run=? and type='schedule-manual:context_assembled'").get(id);
    const lineage=(context?JSON.parse(context.detail).lineage:[]).map(s=>({sourceId:s.sourceId,rootId:s.root,path:s.path,revision:s.sha256,document:false,readTool:'files_read',completeness:'complete',scope:'bounded UTF-8 snapshot; not a claim of model comprehension'}));
    artifactsFor(project).register(id,out,{lineage,basis:'manual schedule selected-source result',completeness:'complete'});store.update(id,'Завершено',out.path);return {ok:true,runId:id,path:out.path,origin:'manual'};

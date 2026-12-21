@@ -1,3 +1,4 @@
+import scheduleRoutes from '../core/schedule-rules.cjs';
 import path from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
 import {makeRun} from './contracts.mjs';
@@ -27,7 +28,7 @@ export function createBackgroundApproval({store,queue,clock=Date.now,notify=()=>
  const db=store.db,inflight=new Map();let stopped=false,readExecutor,codexBinding;
  const purpose=codex=>codex?'Read the selected UTF-8 source and transmit to subscription Codex; then separately authorize Markdown output':'Read pinned UTF-8 project inputs and transmit to the scheduled LM Studio model; then separately authorize Markdown output';
  function routePin(schedule,metadataOnly=false){
-  if(schedule?.definition.connection==='lmstudio')return null;
+  if(['lmstudio','lmstudio:project'].includes(schedule?.definition.connection))return null;
   if(schedule?.definition.connection!=='codex:subscription')throw fail('SCHEDULE_CONNECTION_REQUIRED');
   const b=metadataOnly?JSON.parse(db.prepare('select payload from background_lifecycle_bindings where scheduleId=? and projectId=?').get(schedule.id,schedule.projectId)?.payload??'null'):codexBinding?.(schedule);
   if(!b?.activationId||b.recipient?.origin!==schedule.definition.connection||b.recipient.model!==schedule.definition.model)throw fail('STALE_LIFECYCLE_BINDING');
@@ -74,7 +75,7 @@ export function createBackgroundApproval({store,queue,clock=Date.now,notify=()=>
   if(p.deadline!==null&&time()>p.deadline)throw fail('DEADLINE_EXPIRED');
   const epochs=store.epochs(row.projectId);if(epochs.contextEpoch!==p.epochs.contextEpoch||epochs.capabilityEpoch!==p.epochs.capabilityEpoch)throw fail('STALE_SCOPE');
   const project=store.project(row.projectId),pin=routePin(s,metadataOnly);
-  if(codex?(!pin||JSON.stringify(pin)!==JSON.stringify(p.route)||p.sources.length!==1||p.sources[0].sourceId!==pin.sourceId):(pin||project.connection?.id!==p.model))throw fail('MODEL_CHANGED');
+  if(codex?(!pin||JSON.stringify(pin)!==JSON.stringify(p.route)||p.sources.length!==1||p.sources[0].sourceId!==pin.sourceId):(pin||s.definition.model!==p.model||!scheduleRoutes.localTarget(store,row.projectId,s.definition)))throw fail('MODEL_CHANGED');
   if(unknown(r)||db.prepare("select 1 from schedule_occurrences where scheduleId=? and state='needs_reconciliation' and id<>?").get(r.scheduleId,r.id))throw fail('EFFECT_UNKNOWN');
   if(!input&&permission(row.projectId,'files_create_markdown',p.preview.resource)==='deny')throw fail('POLICY_DENIED');
   for(const src of p.sources){

@@ -179,6 +179,13 @@
    if(preview){const p=make('article');p.append(make('h2',preview.source.path));p.append(make('pre',preview.extraction?array(preview.units).map(u=>json(u.source)+'\n'+u.text+(u.formula?'\nФормула (не выполняется): '+u.formula:'')).join('\n\n'):preview.text??'Запись подтверждена; содержимое ещё не прочитано. Откройте файл явно.'));info(p,'Происхождение, границы и квитанция',{path:preview.path,sha256:preview.sha256,completeness:preview.completeness,status:preview.status,truncated:preview.truncated,warnings:preview.warnings,limits:preview.capabilities,receipts:preview.receipts??preview.receipt??'Host не передал квитанцию'});
     const registered=array(snapshot.project?.sources).filter(s=>s.enabled&&s.root===preview.source.rootId&&s.file===preview.source.path);
     p.append(button('В чат','attach',()=>navigate({route:'chat',projectId:snapshot.folder,source:{...preview.source,sourceId:registered[0].id,identity:preview.identity??null},launch:false}),registered.length!==1));
+    if(!registered.length&&helpers.registerViewed&&preview.identity&&preview.runId&&/\.(txt|csv|md)$/i.test(preview.source.path)&&sourceAllowed(preview.source)){
+     const seen=preview;
+     p.append(button('Зарегистрировать источник…','register-viewed',()=>action(async token=>{
+      await fresh(token);if(seen!==preview)throw fail('STALE_VIEW');
+      if(!await helpers.registerViewed(seen.runId))notice='Регистрация отменена.';
+     }),!snapshot.dialogState?.activeDialogId||!!snapshot.draft?.file||!!snapshot.draft?.sending));
+    }
     if(registered.length!==1)p.append(make('p','Для черновика зарегистрируйте этот точный файл как источник проекта. Другой корень не подставляется.'));
     if(!preview.extraction&&typeof preview.text==='string')p.append(button('Выбрать как A','compare-a',()=>selectCompare(0),!preview.identity),button('Выбрать как B','compare-b',()=>selectCompare(1),!preview.identity));
     if(/\.(md|markdown)$/i.test(preview.source.path)){p.append(make('p','Обычный файл: правки сохраняются отдельно. Применение к этому пути недоступно.'));
@@ -197,7 +204,7 @@
    const versions=make('div');versions.setAttribute('aria-label','Неизменяемые версии');for(const v of array(d.versions))versions.append(button('Версия '+v.ordinal+(v.id===d.headVersionId?' · текущая':''),'version-'+v.id,()=>openVersion(v.id),!!editor));article.append(versions);
    if(opened.version){article.append(make('p','SHA-256: '+opened.version.sha256),make('p',opened.version.storage==='sqlite-v1'?'Внутренняя версия: '+opened.version.id:opened.version.path));article.append(button('Назад к поручению','creator',()=>navigate({route:'runs',projectId:snapshot.folder,runId:opened.version.creatorRunId,focusRunId:opened.version.creatorRunId,...(opened.version.artifactId?{artifactId:opened.version.artifactId}:{})})));}
    info(article,'Источники и границы результата',{source:d.source,lineage:d.lineage,completeness:d.completeness,warnings:d.warnings,truncated:d.truncated});
-   if(opened.version)info(article,'Квитанция подтверждённой записи Core',opened.receipt??'Квитанция не передана host. Наличие согласия не доказывает запись.');
+   if(opened.version)info(article,'Квитанция подтверждённой записи Core',opened.receipt??'Квитанция не передана приложением. Наличие согласия не доказывает запись.');
    if(array(d.unknownPublications).length){article.append(make('p','Неизвестный исход публикации. Новые версии заблокированы до сверки Core.'));info(article,'Неподтверждённая публикация',d.unknownPublications);}
    if(typeof opened.text==='string'){article.append(make('h3','Безопасный просмотр Markdown'),make('pre',opened.text));if(!editor)article.append(button('Редактировать Markdown','edit',beginEdit));}
    for(const dr of array(d.drafts))article.append(button('Восстановить черновик · '+dr.state+' · '+dr.updated,'recover-'+dr.id,()=>recover(dr),!!editor));

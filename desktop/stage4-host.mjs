@@ -8,7 +8,7 @@ import {createStage4KnowledgeHost} from './stage4-knowledge-host.mjs';
 import {createStage4Improve,registerStage4Improve} from './stage4-improve-host.mjs';
 import {createStage4Extensions,registerStage4Extensions} from './stage4-extensions-host.mjs';
 import {createStage4Memory,validateMemoryHubRequest} from './stage4-memory-host.mjs';
-import {createRecoveryHost} from './stage4-recovery-host.mjs';
+import {createRecoveryHost,recoveryReview} from './stage4-recovery-host.mjs';
 import admission from './stage4-admission.cjs';
 import policy from '../core/policy.cjs';
 import {createToolBroker} from '../core/broker.mjs';
@@ -42,7 +42,7 @@ export function registerHubs({settingsSender=()=>false,store,scheduler,bind,sele
  bind('memoryHub',async(e,...args)=>{try{if(args.length!==1)throw fail('INVALID_INPUT');const r=validateMemoryHubRequest(args[0]),p=project();live(p);if(r.projectId!==p||!isDeepStrictEqual(r.epochs,{...store.epochs(p)}))throw fail('STALE_SCOPE');return await localRun(e,p,'Память · '+r.operation,'memory',async io=>{const service=createStage4Memory({...io,store,readSource:(_p,s)=>io.files.execute({operation:'read_text',rootId:s.root,path:s.file}),mcpEvidenceState:(p,c)=>mcp.list(p).find(x=>x.id===c)});const result=await service.execute(p,r);store.record(io.runId,'memory:Result',JSON.stringify({operation:r.operation,action:r.request?.operation,id:result?.result?.id,revision:result?.result?.revision,invalidatedSummaries:result?.invalidatedSummaries,count:result?.records?.length,skipped:result?.result?.status==='skipped'}));return {ok:true,result,project:p,epochs:store.epochs(p)}})}catch(error){return {ok:false,code:error.code??'MEMORY_HUB_FAILED'}}});
  bind('securityPause',async(e,...args)=>{const [r]=args,s=admission.admission(store);if(e.sender!==main.webContents&&!settingsSender(e)||args.length!==1||!r||Object.keys(r).sort().join()!=='paused,revision'||typeof r.paused!=='boolean'||r.revision!==s.revision)throw fail('STALE_ADMISSION');if(!r.paused&&s.paused&&!await review(e.sender===main.webContents?main:windowFor(e),'Возобновить приём новых поручений?','Все проекты. Права не меняются; расписания обрабатываются по своим правилам.'))return admission.admission(store);if(isQuitting())throw fail('CANCELLED');const out=admission.changeAdmission(store,r);refresh();return out});
  const scope=()=>{if(!route||isQuitting()||main.isDestroyed())throw fail('STALE_SCOPE');const p=project();return JSON.stringify([p,p?store.epochs(p):null,generation,routeRevision])};
- const recovery=createRecoveryHost({store,directory:path.join(userData,'stage4-recovery'),scope,confirm:r=>review(main,'Резервная копия и восстановление','Локальная незашифрованная копия БД всех проектов, истории и прав; без внешних файлов и Keychain. При восстановлении меняется только лимит истории; сначала создаётся обратная копия.\n'+JSON.stringify(r,null,2))});
+ const recovery=createRecoveryHost({store,directory:path.join(userData,'stage4-recovery'),scope,confirm:r=>review(main,...recoveryReview(r))});
  const leave=()=>{route=false;routeRevision++;recovery.invalidate()};main.on('hide',leave);main.webContents.on('did-start-loading',leave);
  bind('recoveryRoute',(e,...args)=>{if(e.sender!==main.webContents||args.length!==1||typeof args[0]!=='boolean')throw fail('INVALID_ROUTE');leave();route=args[0];return route});
  bind('recovery',async(e,...args)=>{if(e.sender!==main.webContents||args.length!==1)throw fail('INVALID_REQUEST');scope();const result=await recovery.handle(args[0]);if(result.status==='applied')refresh();return result});

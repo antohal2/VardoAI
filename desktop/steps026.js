@@ -249,6 +249,7 @@ window.openSteps026=async(api,folder,id,draw)=>{
      card.append(stats);
      for(const src of usage.sources)stats.append(el('p',`${src.id} · ${src.name}: передано ${src.included} Б · пропущено ${src.omitted} Б`));
     }
+    if(plan.repeated?.[i])card.append(el('p','Ответ повторяет предыдущий результат. Проверьте, нужно ли это совпадение, и решите вручную.'));
     if(outputs[i]&&!(plan.comparisonText&&s.comparison)){
      const details=el('details');details.open=i===pos;
      details.append(el('summary',i<pos?'Принятый ответ':'Сверьте ответ с ожидаемым результатом'),el('pre',outputs[i]));

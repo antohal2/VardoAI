@@ -149,13 +149,13 @@
    const mode = card(panel, 'Режим Core', MODES[state.policy?.mode] || 'Режим не получен от Core.');
    legacy(mode, 'Открыть режим и правила…', 'policyPanel');
    const g = gate(state), admission = card(panel, 'Новые поручения · все проекты', g ? g.paused ? 'Новые поручения приостановлены Core.' : 'Приём новых поручений не приостановлен.' : 'Состояние глобальной паузы не получено от Core.');
-   admission.append(el('p', 'Пауза закрывает только новые Chat, Task и запланированные AI Runs во всех проектах. Уже начатые попытки, решения по запросам и явные вызовы инструментов она не останавливает.'));
+   admission.append(el('p', 'Пауза закрывает только новые запросы чата, задачи и запланированные запуски ИИ во всех проектах. Уже начатые попытки, решения по запросам и явные вызовы инструментов она не останавливает.'));
    if (g) admission.append(el('p', 'Ревизия Core: ' + g.revision));
    admission.append(button(g?.paused ? 'Возобновить новые поручения…' : 'Приостановить новые поручения', 'pause', binding => changeGate(binding, g), !usable() || !g || !!operation || typeof helpers.api?.securityPause !== 'function' || typeof helpers.getState !== 'function' || typeof helpers.refresh !== 'function'));
    admission.append(el('p', 'Возобновление требует отдельного системного подтверждения. Отмена сохраняет паузу.'));
    const execution = card(panel, 'Что уже выполняется', 'Ниже — текущая очередь Core. Глобальная пауза не отменяет эти попытки.');
    const jobs = rows(state.queue?.jobs).filter(j => j.projectId === state.folder && j.state === 'running');
-   for (const j of jobs) execution.append(el('p', 'Run ' + text(j.id) + ' · выполняется'));
+   for (const j of jobs) execution.append(el('p', 'Запуск ' + text(j.id) + ' · выполняется'));
    if (!jobs.length) execution.append(el('p', 'В текущем проекте нет выполняющихся попыток в снимке очереди.'));
    execution.append(el('p', Number.isSafeInteger(state.queue?.running) ? 'Во всех проектах выполняются: ' + state.queue.running + '. Другие проекты здесь не раскрываются.' : 'Общее число выполняющихся попыток не получено от Core.'));
   }
@@ -180,7 +180,7 @@
    card(panel, 'Точные запросы и решения', 'Просмотр, переход, уведомление и закрытие окна не подтверждают действие. Разрешить один раз или отклонить можно только в штатном запросе. Core повторно проверяет digest, сроки, отзыв, отмену и версию перед исполнением; позднее решение из другого окна не применяется повторно.');
    const requests = approvals(state);
    for (const r of requests) {
-    const section = card(panel, 'Запрос ' + r.id, 'Run ' + r.runId + ' · ' + (REQUESTS[r.state] || 'Состояние неизвестно'));
+    const section = card(panel, 'Запрос ' + r.id, 'Запуск ' + r.runId + ' · ' + (REQUESTS[r.state] || 'Состояние неизвестно'));
     section.append(el('p', 'Точный digest: ' + r.digest));
     section.append(el('p', 'Инструмент: ' + (TOOLS.has(r.preview?.tool) ? r.preview.tool : 'нет данных') + '. Параметры, содержимое и секреты здесь не копируются.'));
     if (r.reason === 'DEADLINE_EXPIRED') section.append(el('p', 'Причина: срок запроса истёк.'));
@@ -191,18 +191,18 @@
    if (!requests.length) panel.append(el('p', 'Точных запросов для текущего проекта в снимке нет. Неизвестные или устаревшие привязки не используются.'));
   }
   function renderAudit(panel) {
-   card(panel, 'События и квитанции Core', 'Событие, решение и квитанция — разные факты. Только соответствующая квитанция подтверждает исход отдельного вызова, не всего Run. Неизвестный исход не считается успехом и не повторяется автоматически. Содержимое аргументов, ответов инструментов и секретов здесь не показывается.');
+   card(panel, 'События и квитанции Core', 'Событие, решение и квитанция — разные факты. Только соответствующая квитанция подтверждает исход отдельного вызова, не всего запуска. Неизвестный исход не считается успехом и не повторяется автоматически. Содержимое аргументов, ответов инструментов и секретов здесь не показывается.');
    const audited = runs(state).filter(r => text(r.events) || rows(r.technicalEvidence).length);
    for (const r of audited) {
-    const section = card(panel, 'Run ' + r.id);
+    const section = card(panel, 'Запуск ' + r.id);
     const events = text(r.events).split('\n').filter(Boolean);
     for (const type of events.filter(type => EVENTS.has(type))) section.append(el('p', 'Событие Core · ' + type));
     const hidden = events.filter(type => !EVENTS.has(type)).length;
     if (hidden) section.append(el('p', 'Другие события Core: ' + hidden + ' (содержимое скрыто).'));
     const receipts = rows(r.technicalEvidence).filter(e => ['Receipt','MCPReceipt'].includes(e.kind) && e.projectId === state.folder && e.runId === r.id);
     for (const e of receipts) section.append(el('p', ['Квитанция Core', e.kind, text(e.receiptId) || text(e.operationId) || text(e.invocationId), OUTCOMES[e.outcome] || 'Исход не получен'].filter(Boolean).join(' · ')));
-    if (!receipts.length) section.append(el('p', 'Квитанция для этого Run в снимке не предоставлена. События не доказывают исполнение.'));
-    section.append(button('Открыть Run · ' + r.id, 'audit-' + r.id, binding => {
+    if (!receipts.length) section.append(el('p', 'Квитанция для этого запуска в снимке не предоставлена. События не доказывают исполнение.'));
+    section.append(button('Открыть запуск · ' + r.id, 'audit-' + r.id, binding => {
      const fresh = current(binding); if (!fresh) return;
      if (!runs(fresh).some(row => row.id === r.id)) { update(fresh); return; }
      return helpers.navigate({route:'runs',projectId:fresh.folder,runId:r.id});
@@ -213,7 +213,7 @@
   function renderIsolation(panel) {
    card(panel, 'Renderer · проверенная конфигурация исходников', 'desktop/main.cjs задаёт sandbox: true, contextIsolation: true, nodeIntegration: false для основного окна и панели. Это факт конфигурации, не live-аттестация процесса и не доказательство изоляции workers.');
    card(panel, 'Исполняемый код · граница доверия', 'Workers модулей, MCP-процессы и скрипты не являются OS sandbox. Отдельный процесс, cwd, список инструментов и Core policy сами по себе не ограничивают ambient OS-права доверенного исполняемого кода. Полная OS-изоляция здесь не подтверждена.');
-   card(panel, 'Core · полномочия', 'Проверка отправителя IPC, проекта, Run, точных аргументов, версий, отзыва и отмены принадлежит Core. Файл, навык, страница, ответ инструмента и поля payload не могут выдать себе права. Статус расширения ready не доказывает OS sandbox.');
+   card(panel, 'Core · полномочия', 'Проверка отправителя IPC, проекта, запуска, точных аргументов, версий, отзыва и отмены принадлежит Core. Файл, навык, страница, ответ инструмента и поля payload не могут выдать себе права. Статус расширения ready не доказывает OS sandbox.');
   }
   function selectTab(key) {
    tab = key; message = '';

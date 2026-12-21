@@ -9,6 +9,15 @@ function backgroundOptions(row,full,title,endpoint){
  const summary=[`Проект: ${label(path.basename(row.projectId),40)} · Поручение: ${label(title||row.runId,54)}`,read?`Файл: ${label(p.sourcePath||p.resource,55)} · Источников: ${p.sources.length}`:`Новый файл: ${label(p.name,60)} · ${Buffer.byteLength(p.markdown)} байт`,read?`Получатель: ${recipient}`:'Источник: результат фонового поручения. Запись только в проект.','Полные пути и параметры — до решения.'].join('\n');
  return {title:'Фоновое действие · точное подтверждение',type:'question',message:read?'Прочитать источники и передать модели?':'Создать отдельный Markdown-файл?',detail:summary,reviewText:full,buttons:['Отклонить','Разрешить один раз','Отмена'],defaultId:0,cancelId:2};
 }
+function readOptions(p,{side='',recipient='',cancel=false}={}){
+ const clean=x=>label(x,Number.MAX_SAFE_INTEGER);
+ const why=side?`Сравнение на этом Mac · Файл ${side}, ${side==='A'?1:2} из 2`:
+  recipient?'Передать содержимое модели · '+clean(recipient):'Показать содержимое на этом Mac';
+ return {type:'question',title:'Разовое чтение',message:`Прочитать «${label(path.basename(p.resource),60)}» один раз?`,
+  detail:[why,'Путь: '+clean(p.resource),recipient?'Без записи файла.':'Без записи и передачи модели.'].join('\n'),
+  technical:[p.tool,p.actionDigest,p.summary,p.purpose,p.text].filter(Boolean).join('\n'),
+  buttons:['Отклонить','Разрешить один раз',...(cancel?['Отмена']:[])],defaultId:0,cancelId:cancel?2:0};
+}
 function folderOptions(p){
  const folder=label(p.resource,Number.MAX_SAFE_INTEGER);
  return {type:'question',title:'Доступ к папке',message:'Показать список файлов и папок?',
@@ -35,7 +44,7 @@ async function present(options,ask,inspect){
   if(!technical)return ask(o);
   while(!o.signal?.aborted){
    const answer=await ask({...o,buttons:[...o.buttons,'Подробности…']});
-   if(answer.response!==2)return answer;
+   if(answer.response!==o.buttons.length)return answer;
    if(!await inspect(detail+'\n\n'+technical,o.signal))break;
   }
   return {response:0};
@@ -89,4 +98,4 @@ function inspectText(parent,text,signal,cloud){
  w.show();const returned=await w.webContents.executeJavaScript(`new Promise(resolve=>document.querySelector('button').onclick=()=>resolve(true))`);back=returned===true;close()}).catch(close);
  });
 }
-module.exports={folderOptions,cloudText,backgroundOptions,present,inspectText};
+module.exports={readOptions,folderOptions,cloudText,backgroundOptions,present,inspectText};

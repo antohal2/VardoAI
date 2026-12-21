@@ -2,6 +2,10 @@ import {tooLarge} from './chat-window.mjs';
 
 // Closed vocabulary: never interpolate a provider message, code, URL or model.
 const known=new Map([
+ ['PLAN_LEFT_BEFORE_SEND',['dialog','План не отправлен: во время подготовки вы перешли в другой чат. Проверьте черновик в исходном диалоге и продолжите подготовку плана.','resumePlan']],
+ ['STALE_DIALOG',['dialog','Диалог или модель изменились. Откройте исходный чат и проверьте текст перед отправкой.','edit']],
+ ['STALE_SCOPE',['scope','Права или контекст изменились. Проверьте доступ и вложения перед отправкой.','edit']],
+ ['PERSONAL_PROVIDER_ERROR',['provider','Не удалось подтвердить ответ модели. Проверьте соединение и последнюю попытку перед повтором.']],
  ['APPROVAL_DENIED',['permission','Чтение отклонено. Файл не отправлен модели.']],
  ['POLICY_DENIED',['permission','Правила проекта запрещают чтение файла.']],
  ['STALE_SOURCE_SELECTION',['source','Источник изменился. Выберите его заново в разделе «Файлы».']],
@@ -43,7 +47,7 @@ export const safeCode=code=>known.has(code)?code:'PERSONAL_PROVIDER_ERROR';
 // Compact, bounded diagnostic stored in existing attempt and run code columns.
 const incomplete=/^STREAM_INCOMPLETE:(length|content_filter|cancelled|error|missing|unknown):([0-9]{1,4}):([0-9]{1,8}|-)$/;
 export function failureCodeFor(error){
- const code=safeCode(error?.code);
+ const code=safeCode(error?.code??(['STALE_DIALOG','EMPTY_RESPONSE'].includes(error?.message)?error.message:undefined));
  if(code!=='STREAM_INCOMPLETE')return code;
  const {finishReason,maxTokens,completionTokens}=error;
  if(typeof finishReason!=='string'||!Number.isInteger(maxTokens)||maxTokens<1||maxTokens>8192)return code;

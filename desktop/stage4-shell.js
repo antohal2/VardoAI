@@ -32,6 +32,15 @@
    const factory=root[globalName];if(!factory?.mount){error('Специализированное представление не загружено. Откройте штатные настройки или проверьте состав сборки.');return true;}
    const narrow={};for(const m of methods[globalName]||[])if(typeof api[m]==='function')narrow[m]=safe((...args)=>api[m](...args));
    const h={api:narrow,getState:globalName==='Stage4Docs'?safe(getState):getSnapshot,refresh:safe(refresh),navigate:safe(target=>target.focusRunId&&target.focusRunId===target.runId?openRun({runId:target.runId,projectId:target.projectId}):navigate(target,{boundScope:binding})),openLegacy:safe(openLegacy)};
+   if(globalName==='Stage4Docs'&&api.stage4Files)h.registerViewed=safe(async runId=>{
+    const r=await api.stage4Files(s.folder,{operation:'registerViewed',runId});if(!r.ok)return false;
+    await refresh();const next=getSnapshot();
+    if(next.folder===s.folder&&next.dialogState?.activeDialogId===r.dialog&&active?.route==='files'){
+     await navigate({route:'chat',focus:'prompt'},{boundScope:scope(next)});
+     if(scope(getSnapshot())===scope(next))doc.getElementById('prompt')?.focus();
+    }
+    return true;
+   });
    if(globalName==='Stage4Automation'){h.openRun=safe(openRun);h.openSchedule=safe(openSchedule);}
    if(globalName==='Stage4Connections'&&flushDraft)h.flushDraft=safe(flushDraft);
    if(globalName==='Stage4ShellSecurity'){h.initialTab=securityTab?.binding===binding?securityTab.tab:null;h.rememberTab=safe(tab=>{securityTab={binding,tab};});}

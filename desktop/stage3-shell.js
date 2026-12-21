@@ -25,6 +25,14 @@
  LABELS.schedules='Расписания';LABELS.recovery='Резервные копии и восстановление';
  const CONTROLS={projects:'choose',provider:'localModel',security:'autonomy',memory:'memoryQuery',modules:'installPanel',files:'filesPath',terminal:'terminalExecutable',skills:'skillsChoice',mcp:'mcpConfig',schedules:'schedulePanel',resources:'queueLimit',settings:'closeSettings'};
  function runs(s){return array(s.runs).filter(r=>r.folder===s.folder&&typeof r.id==='string');}
+ function runReturn(s,{projectId,runId}){
+  const row=runs(s).find(r=>r.id===runId);
+  if(!projectId||s.folder!==projectId||!row)throw Error('Запуск больше недоступен.');
+  const dialogId=row.dialogId;
+  if(!dialogId)return null;
+  if(!array(s.dialogState?.dialogs).some(d=>d.id===dialogId&&d.projectId===projectId&&!d.legacy))throw Error('Исходный диалог недоступен.');
+  return {route:'chat',dialogId,projectId};
+ }
  function tasks(s){return array(s.tasks).filter(t=>t.projectId===s.folder&&typeof t.id==='string');}
  function sources(s){return array(s.project?.sources).filter(row=>row.enabled&&array(s.project?.roots).some(r=>r.enabled&&r.folder===row.root));}
  function attempt(s,id){for(const t of tasks(s)){const a=array(t.attempts).find(a=>a.runId===id&&a.projectId===s.folder&&a.taskId===t.id);if(a)return {task:t,run:a};}return null;}
@@ -99,13 +107,13 @@
   const taskConnectionSummary=el('p',undefined,'shellTaskConnectionSummary');taskConnectionSummary.hidden=true;$('contextBar').append(taskConnectionSummary);
   const themeSection=el('section',undefined,'shellAppearance');themeSection.append(el('h3','Оформление'));
   const themeLabel=el('label','Тема приложения'),themeSelect=el('select',undefined,'shellTheme');for(const [id,label]of [['system','Системная'],['light','Светлая'],['dark','Тёмная']]){const n=el('option',label);n.value=id;themeSelect.append(n);}themeSelect.onchange=()=>{themeDirty=true;};themeLabel.append(themeSelect);
-  const applyTheme=button('Применить тему',async()=>{if(!themeDirty)return;applyTheme.disabled=true;try{const theme=themeSelect.value;if(typeof api.stage3Theme!=='function')throw Error('Сохранение темы недоступно в host.');const receipt=await api.stage3Theme(theme);if(receipt?.theme!==theme)throw Error('Тема не подтверждена host.');await refresh();const fresh=await getState();if(fresh.appearance?.theme!==theme)throw Error('Сохранение темы не подтверждено Core.');themeDirty=false;applyAppearance(doc,fresh);notice('');}finally{applyTheme.disabled=false;}},'shellThemeApply');
+  const applyTheme=button('Применить тему',async()=>{if(!themeDirty)return;applyTheme.disabled=true;try{const theme=themeSelect.value;if(typeof api.stage3Theme!=='function')throw Error('Сохранение темы недоступно в приложении.');const receipt=await api.stage3Theme(theme);if(receipt?.theme!==theme)throw Error('Тема не подтверждена приложением.');await refresh();const fresh=await getState();if(fresh.appearance?.theme!==theme)throw Error('Сохранение темы не подтверждено Core.');themeDirty=false;applyAppearance(doc,fresh);notice('');}finally{applyTheme.disabled=false;}},'shellThemeApply');
   const coreInfo=el('pre',undefined,'shellCoreInfo');coreInfo.tabIndex=-1;themeSection.append(themeLabel,applyTheme,coreInfo);$('settingsDrawer').querySelector('.drawer-heading').after(themeSection);
   const destinations=['provider','modules','memory','knowledge','automation','security','privacy','secrets','improve','recovery'];
-  const entrances=el('nav',undefined,'stage4SettingsLinks');entrances.setAttribute('aria-label','Разделы настроек');for(const id of destinations){const b=button(LABELS[id],async()=>{const wasWizard=returnWizard;await navigate({route:id});$('settingsDrawer').hidden=true;returnWizard=false;settingsBookmark=null;if(wasWizard&&route==='home')await home.resumeWizard();});b.dataset.settingsRoute=id;entrances.append(b)}themeSection.after(entrances);
+  const entrances=el('nav',undefined,'stage4SettingsLinks');entrances.setAttribute('aria-label','Разделы настроек');for(const id of destinations){const b=button(LABELS[id],()=>{const go=async()=>{const wasWizard=returnWizard;await navigate({route:id});$('settingsDrawer').hidden=true;returnWizard=false;settingsBookmark=null;if(wasWizard&&route==='home')await home.resumeWizard();};return root.scheduleEditor?.leave?root.scheduleEditor.leave(go):go()});b.dataset.settingsRoute=id;entrances.append(b)}themeSection.after(entrances);
   const knowledgeLinks=el('p',undefined,'stage4KnowledgeDraft');knowledgeLinks.hidden=true;$('composer').prepend(knowledgeLinks);
   function openSchedule(id){const editor=id===null?$('scheduleNew'):Array.from($('scheduleList').children).find(n=>n.dataset.scheduleId===id)?.querySelector('button:not([data-action])');if(!editor||editor.disabled)throw Error('Это расписание больше недоступно.');editor.click();openSettings('scheduleTime');}
-  async function exactRun({projectId,runId}){if(!projectId||!runId||snapshot.folder!==projectId)throw Error('Контекст Run изменился.');if(!runs(snapshot).some(x=>x.id===runId)&&!attempt(snapshot,runId)){await api.focusRun(runId);await refresh();if(snapshot.folder!==projectId||snapshot.backgroundOpen?.runId!==runId)throw Error('Выбранный Run недоступен.');}await navigate({route:'runs',projectId,runId},{restore:true});const card=Array.from($('runs').children).find(n=>n.dataset.runId===runId);if(card){card.tabIndex=-1;card.focus({preventScroll:true});}}
+  async function exactRun({projectId,runId}){if(!projectId||!runId||snapshot.folder!==projectId)throw Error('Контекст запуска изменился.');if(!runs(snapshot).some(x=>x.id===runId)&&!attempt(snapshot,runId)){await api.focusRun(runId);await refresh();if(snapshot.folder!==projectId||snapshot.backgroundOpen?.runId!==runId)throw Error('Выбранный запуск недоступен.');}await navigate({route:'runs',projectId,runId},{restore:true});const card=Array.from($('runs').children).find(n=>n.dataset.runId===runId);if(card){card.tabIndex=-1;card.focus({preventScroll:true});}}
   const stage4=root.Stage4Shell?.create({doc,api,getSnapshot:()=>snapshot,getState,refresh,navigate,flushDraft:beforeNavigate,openRun:exactRun,openSchedule,openLegacy:id=>{if(id==='dialogSelect'){return navigate({route:'chat',focus:id})}openSettings(id)}});
   let home,tasksUI;
   home=root.vardoStage3Home.create({mount:homeMount,storage,getSnapshot:getState,checkAI:revision=>api.checkAI(revision),generateBriefing:r=>api.briefingGenerate(r),cancelBriefing:id=>api.cancel(id),openBriefingRun:exactRun,navigate,setTheme:async theme=>{if(typeof api.stage3Theme!=='function')throw Error('THEME_HOST_UNAVAILABLE');const result=await api.stage3Theme(theme);await refresh();return result;}});
@@ -193,6 +201,20 @@
     if(context?.restore===true)restore(bookmarks.get(keyTarget(currentTarget)),{focus:true,navigation:true});
    }finally{navigating=false;}
   }
+  async function returnFromRun(){
+   if(route!=='runs'||!currentTarget.runId)return false;
+   const visit=currentTarget,{runId,projectId}=visit,s=await getState();
+   if(currentTarget!==visit||s.folder!==projectId)throw Error('Запуск больше недоступен.');
+   if(history.at(-1)?.route==='automation'&&history.at(-1).projectId===projectId){await back();return true}
+   const target=runReturn(s,visit);if(!target)return false;
+   const {dialogId}=target;
+   await navigate(target,{remember:false});
+   if(snapshot.folder===projectId&&snapshot.dialogState.activeDialogId===dialogId){
+    const answer=Array.from($('runs').children).find(n=>n.dataset.runId===runId);
+    answer?.scrollIntoView({block:'nearest'});$('prompt').focus({preventScroll:true});
+   }
+   return true;
+  }
   async function back(){
    if(!history.length)return;const previous=history.pop();try{await navigate(previous,{remember:false,restore:true});}catch(error){history.push(previous);throw error;}layout();
   }
@@ -234,9 +256,9 @@
     for(const p of array(snapshot.projects))hubCard(snapshot.projectLabels?.[p]||name(p),p+(p===snapshot.folder?' · текущий':''),[['Открыть чат',()=>navigate({route:'chat',projectId:p})],['Задачи',()=>navigate({route:'tasks',projectId:p})],['Папки и источники',async()=>{await navigate({route:'projects',projectId:p});openSettings('sourceFile');}]]);
    }else if(route==='journal'){
     hubCard('Запуски и квитанции','Журнал показывает фактические состояния Core, а не утверждения модели.',[['Все Run',()=>navigate({route:'runs'})]]);
-    for(const r of runs(snapshot))hubCard(r.prompt||r.id,(r.status??'Нет данных')+' · '+r.id,[['Открыть Run',()=>navigate({route:'runs',projectId:snapshot.folder,runId:r.id})]]);
+    for(const r of runs(snapshot))hubCard(r.prompt||r.id,(r.status??'Нет данных')+' · '+r.id,[['Открыть запуск',()=>navigate({route:'runs',projectId:snapshot.folder,runId:r.id})]]);
    }else{
-    const copy={files:'Работа только с явно разрешёнными папками и источниками. Открытие формы ничего не читает и не записывает.',terminal:'Точные executable, argv и cwd. Запуск — отдельное явное действие через Core; не OS sandbox.',modules:'Установка, настройки и экраны независимых модулей. Установка не предоставляет права инструментам.',mcp:'Явные соединения и общий Core policy. Просмотр не вызывает инструменты и не начинает авторизацию.',skills:'Локальные инструкции и ресурсы не выдают себе права.',memory:'Просмотр, поиск, правка и удаление через действующие разрешения Core.',security:'Режим самостоятельности, точные правила и разрешённые источники.',schedules:'Сохранение определения не запускает агента. Run Now — отдельное действие.',resources:'Очередь и лимит параллельной работы из Core.',settings:'Настройки приложения, AI-подключений и возможностей Core.',provider:'Выбор явного подключения. Настройка не доказывает готовность модели или завершённую inference.'};
+    const copy={files:'Работа только с явно разрешёнными папками и источниками. Открытие формы ничего не читает и не записывает.',terminal:'Точные executable, argv и cwd. Запуск — отдельное явное действие через Core; не OS sandbox.',modules:'Установка, настройки и экраны независимых модулей. Установка не предоставляет права инструментам.',mcp:'Явные соединения и общий Core policy. Просмотр не вызывает инструменты и не начинает авторизацию.',skills:'Локальные инструкции и ресурсы не выдают себе права.',memory:'Просмотр, поиск, правка и удаление через действующие разрешения Core.',security:'Режим самостоятельности, точные правила и разрешённые источники.',schedules:'Сохранение определения не запускает агента. Ручной запуск — отдельное действие.',resources:'Очередь и лимит параллельной работы из Core.',settings:'Настройки приложения, AI-подключений и возможностей Core.',provider:'Выбор явного подключения. Настройка не доказывает готовность модели или завершённую inference.'};
     hubCard(LABELS[route],copy[route]||'Нет данных.',[['Открыть управление…',()=>openSettings(CONTROLS[route])]]);
     if(route==='settings'){hubCard('Начальная настройка','Повторный вход в мастер настройки не изменяет права.',[['Открыть мастер',()=>{setRoute({route:'home'});home.openWizard();}]]);hubCard('AI-подключения','LM Studio и Codex с явной привязкой к диалогу.',[['Подключения',()=>navigate({route:'provider'})]]);}
     if(route==='security')hubCard('Источники и области',array(snapshot.project?.roots).filter(r=>r.enabled).length+' разрешённых папок; '+array(snapshot.project?.sources).filter(s=>s.enabled).length+' источников.',[['Управлять источниками',()=>openSettings('sourceFile')],['Точные фоновые запросы',()=>openSettings('backgroundApprovalsPanel')]]);
@@ -249,7 +271,7 @@
    hub.scrollTop=old;
   }
   const overlay=el('div',undefined,'shellPalette');overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','shellPaletteTitle');
-  const paletteBox=el('div');paletteBox.className='shell-palette-box';const paletteTitle=el('h2','Поиск и команды','shellPaletteTitle'),closeSearch=button('Закрыть · Esc',()=>closePalette(true),'shellPaletteClose'),search=el('input',undefined,'shellSearch');search.type='search';search.placeholder='Раздел, проект, задача, Run или результат…';search.setAttribute('aria-label','Поиск по доступным объектам');search.setAttribute('role','combobox');search.setAttribute('aria-autocomplete','list');search.setAttribute('aria-controls','shellSearchResults');search.setAttribute('aria-expanded','false');
+  const paletteBox=el('div');paletteBox.className='shell-palette-box';const paletteTitle=el('h2','Поиск и команды','shellPaletteTitle'),closeSearch=button('Закрыть · Esc',()=>closePalette(true),'shellPaletteClose'),search=el('input',undefined,'shellSearch');search.type='search';search.placeholder='Раздел, проект, задача, запуск или результат…';search.setAttribute('aria-label','Поиск по доступным объектам');search.setAttribute('role','combobox');search.setAttribute('aria-autocomplete','list');search.setAttribute('aria-controls','shellSearchResults');search.setAttribute('aria-expanded','false');
   const results=el('div',undefined,'shellSearchResults');results.setAttribute('role','listbox');results.setAttribute('aria-label','Результаты поиска');const count=el('p',undefined,'shellSearchCount');count.setAttribute('role','status');paletteBox.append(paletteTitle,closeSearch,search,count,results);overlay.append(paletteBox);doc.body.append(overlay);
   let paletteBookmark=null,paletteRows=[],selected=0,paletteBusy=false,backgroundInert=[];
   function drawSearch(){
@@ -283,7 +305,7 @@
    home.render(next);tasksUI.render(next);
    metrics.replaceChildren();const pending=runs(next).filter(r=>r.waitingApproval?.state==='waiting_approval').length;
    for(const [label,value,destination]of [['Проекты',array(next.projects).length,'projects'],['Запуски проекта',runs(next).length,'runs'],['Задачи',tasks(next).length,'tasks'],['Ожидают решения',pending,'runs']]){const n=button('',()=>navigate({route:destination})),count=next.core?.available===false?'—':String(value);n.dataset.shellKey='metric-'+label;n.setAttribute('aria-label',label+': '+count);n.append(el('span',label+': '),el('strong',count));metrics.append(n);}
-   core.textContent=next.core?.available===true?'Core · доступен':next.core?.available===false?'Core · недоступен':'Core · нет данных';coreInfo.textContent=JSON.stringify(next.core??{available:null,reason:'Метаданные Core не сообщены host.'},null,2);
+   core.textContent=next.core?.available===true?'Core · доступен':next.core?.available===false?'Core · недоступен':'Core · нет данных';coreInfo.textContent=JSON.stringify(next.core??{available:null,reason:'Метаданные Core не переданы приложением.'},null,2);
    if(!themeDirty&&['system','light','dark'].includes(next.appearance?.theme))themeSelect.value=next.appearance.theme;
    const host=JSON.stringify(next.backgroundOpen??null);
    if(next.backgroundOpen&&host!==lastHost){
@@ -300,7 +322,7 @@
    lastHost=host;initialized=true;layout();if(!hub.hidden)drawHub();if(!overlay.hidden)drawSearch();
   }
   function unavailable(){render({...snapshot,core:{available:false,reason:'Нет связи с Core. Последний снимок не подтверждает текущий доступ.'}});}
-  layout();return {render,unavailable,navigate,back,capture,restore,settingsOpened,settingsClosed,openPalette,closePalette,createTaskFromMessage};
+  layout();return {render,unavailable,navigate,returnFromRun,back,capture,restore,settingsOpened,settingsClosed,openPalette,closePalette,createTaskFromMessage};
  }
- const api={create,searchIndex,filterSearch,validateTarget,applyAppearance};if(typeof module!=='undefined')module.exports=api;root.vardoStage3Shell=api;
+ const api={runReturn,create,searchIndex,filterSearch,validateTarget,applyAppearance};if(typeof module!=='undefined')module.exports=api;root.vardoStage3Shell=api;
 })(typeof window==='undefined'?globalThis:window);

@@ -1,4 +1,4 @@
-import {codexBytes,sizeError} from './chat-window.mjs';
+import {codexBytes,sizeError} from '../core/chat-v1.mjs';
 import {briefingCodexLease} from '../core/project-briefing.mjs';
 import route from './codex-route.cjs';
 // Like the accepted briefing, serve a bounded in-memory projection only. No filesystem broker.
@@ -39,15 +39,15 @@ export function personalCodex(host,login){
 }
 
 // A plan may disclose only its already filtered in-memory file projection.
-export async function confirmPlanSource({suffix,confirm,fresh}){
- fresh();
- if(!await confirm('Передать эти данные в облачный Codex?',suffix))
-  throw Object.assign(Error('Передача отклонена'),{code:'STEP_DECLINED'});
- fresh();
-}
+import {dispatchChat} from '../core/chat-v1.mjs';
+export {confirmPlanSource,sendPlanProjection} from '../core/chat-v1.mjs';
 
-export async function sendPlanProjection({messages,fresh,confirm,send}){
- const suffix=JSON.stringify(messages);
- await confirmPlanSource({suffix,confirm,fresh});
- fresh();return send(JSON.parse(suffix));
+// Capture the sender in the main process. Do not pass Electron objects to transport.
+export function reviewedPersonal(adapter,review,checkAccess){
+ return {...adapter,complete({owner,connectionId,model,messages,signal,mode,fresh:validate=()=>{}}){
+  const fresh=()=>{signal.throwIfAborted();validate();checkAccess(connectionId,owner,model)};
+  return dispatchChat({provider:'codex',model,messages,signal,fresh,
+   review:(_,raw)=>review(owner,model,raw,signal),
+   send:projection=>adapter.complete({model,messages:projection,mode,signal,fresh})});
+ }};
 }
